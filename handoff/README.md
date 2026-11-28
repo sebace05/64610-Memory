@@ -1,5 +1,22 @@
 # Evidence for the Modal handoff
 
+**November 27 LongBench Qasper baseline and 4,096-token continuation:**
+read [`docs/longbench-qasper-4096-handoff.md`](../docs/longbench-qasper-4096-handoff.md)
+for the teammate's fresh-account setup, fixed next-study settings, resource
+authority, required implementation/preflights and copyable continuation prompt.
+The existing launcher is a historical 2,048-token recovery controller, not a
+ready-made portable 4,096-token launcher. The committed
+`longbench-qasper-20261127-evidence.zip` preserves selected baseline evidence,
+the full final raw-trace archive, A10 training calibration and historical test
+fixtures; its adjacent checksum and internal
+`handoff/longbench-qasper-transfer-manifest.json` identify every transferred byte.
+Use `.venv/bin/python scripts/restore_longbench_qasper_handoff.py --verify-only`,
+then the same command without `--verify-only` to restore only `artifacts/` entries.
+Add `--with-raw` to verify/extract individual final traces. Conflicts stop before
+writes; archived source never replaces checkout files. No credentials, model
+weights or Python environment are included. The [completed findings](../docs/longbench-qasper-results-2026-11-27.md)
+remain the authoritative baseline; all 34 recorded Apps were verified stopped.
+
 **November 18 stock reader on writer-produced memory:**
 [`stock-memory-eval-20261118-evidence.zip`](stock-memory-eval-20261118-evidence.zip)
 contains the 64 saved writer inputs, pre-prediction evidence labels, 192 reader
