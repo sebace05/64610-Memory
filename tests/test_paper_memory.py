@@ -1,14 +1,9 @@
-"""Offline behavior checks; synthetic text and predictions never establish capability."""
-import copy
+"""Current notebook prompt and lossless chunking checks with synthetic token counters."""
 import json
 import math
-from pathlib import Path
-
 import pytest
-
 from game_memory import paper_memory as pm
-from game_memory.components import Generation
-
+from game_memory.components import Generation, MemoryContext
 
 class FixtureModel:
     metadata = dict(is_fake=True, model_id="synthetic-paper-fixture")
@@ -26,7 +21,14 @@ class FixtureModel:
         if len(self.calls) == self.fail_at:
             raise RuntimeError("synthetic transport interruption")
         if purpose != "action":
-            payload = json.loads(messages[1].content)
+            user = messages[1].content
+            if user.startswith("Notebook allowance:"):
+                previous, chunk = user.split("\n\nPrevious notebook:\n", 1)[1].split(
+                    "\n\nNew article chunk:\n", 1)
+                payload = dict(previous_memory=previous, chunk=chunk.removesuffix(
+                    "\n\nReturn the complete replacement notebook."))
+            else:
+                payload = json.loads(user)
             facts = " ".join(part for part in (payload["previous_memory"], payload["chunk"])
                              if "orbits" in part)
             # Keep just the supplied literal sentences, irrespective of question.
@@ -48,156 +50,88 @@ class FixtureModel:
         return Generation(text, 10, self.count_tokens(text), .01)
 
 
-@pytest.fixture(scope="module")
-def package(tmp_path_factory):
-    root = tmp_path_factory.mktemp("paper-inputs")
-    papers = []
-    for i in range(3):
-        paragraphs = [dict(section="Setup", text="Alpha has 17 orbits. " + "filler " * 450),
-                      dict(section="Results", text="Beta has 56 orbits. Gamma has 300 orbits. " + "filler " * 450)]
-        questions = [dict(question_id=f"P{i:02}/Q{j}", question=f"How many orbits for {name}?",
-                          gold_anchor=value, aliases=[value], evidence_index=idx,
-                          evidence_text=paragraphs[idx]["text"])
-                     for j, (name, value, idx) in enumerate((("Alpha", "17", 0), ("Beta", "56", 1), ("Gamma", "300", 1)))]
-        papers.append(dict(paper_id=f"P{i:02}", qasper_id="synthetic", title="Synthetic paper",
-                           abstract="A fixture only.", paragraphs=paragraphs, questions=questions))
-    data = dict(version=pm.VERSION, is_fake=True, papers=papers)
-    path = root / "fixture.json"
-    path.write_text(json.dumps(data))
-    pm.prepare(root / "package", path)
-    return root / "package"
-
-
-@pytest.fixture(scope="module")
-def completed(package, tmp_path_factory):
-    output = tmp_path_factory.mktemp("paper-output") / "run"
-    model, commits = FixtureModel(), []
-    report = pm.run(package, output, "P00", loader=lambda *_: model,
-                    commit=lambda: commits.append(len(model.calls)))
-    return output, report, model, commits
-
-
-def test_real_inputs_literal_gold_and_no_optional_import():
-    data = pm.transport.read(Path(pm.__file__).resolve().parents[1] / pm.DATA)
-    papers = pm.validate_data(data)
-    assert not data["is_fake"] and len(papers) == 3
-    assert pm.mp.file_sha256(Path(pm.__file__).resolve().parents[1] / pm.DATA) == pm.DATA_SHA
-    for p in papers:
-        assert "\n\n".join(pm.chunks(p)) == pm.full_text(p)
-        for q in p["questions"]:
-            assert q["gold_anchor"] in q["evidence_text"]
-
-
-def test_streaming_prompts_exclude_questions_and_preserve_only_supplied_state(package):
-    _, papers = pm.verify_package(package, Path.cwd())
-    paper = papers[0]
-    for cls in pm.WRITERS.values():
-        writer = cls()
-        messages = writer._messages("old notebook", "forbidden action", "new text", pm.PaperContext(), pm.BUDGET)
-        payload = json.loads(messages[1].content)
-        assert payload == dict(previous_memory="old notebook", chunk="new text", memory_token_limit=2048)
+@pytest.mark.parametrize("fmt", ["prose", "json"])
+@pytest.mark.parametrize("limit", [2048, 4096, 8192])
+@pytest.mark.parametrize("repair_succeeds", [True, False])
+def test_explicit_budget_writer_uses_actual_limit_and_retains_validation(fmt, limit, repair_succeeds):
+    writer = pm.WRITERS[fmt]()
+    previous = "Earlier facts." if fmt == "prose" else '{"facts":"Earlier facts."}'
+    oversized = "x" * (4 * (limit + 1))
+    valid = "Alpha has 17 orbits."
+    if fmt == "json":
+        oversized = json.dumps(dict(facts=oversized))
+        valid = json.dumps(dict(facts=valid))
+    model = FixtureModel(bad_writes=[oversized, valid if repair_succeeds else oversized])
+    result = writer.update(previous, "new chunk", MemoryContext(limit), model)
+    assert [purpose for _, purpose in model.calls] == ["memory", "memory_repair"]
+    for messages, _ in model.calls:
+        assert f"at most {limit} total Qwen tokens" in messages[0].content
+        assert messages[1].content == (
+            f"Notebook allowance: {limit} Qwen tokens\n\nPrevious notebook:\n{previous}"
+            "\n\nNew article chunk:\nnew chunk\n\nReturn the complete replacement notebook.")
         assert "forbidden action" not in str(messages)
-        assert all(q["question"] not in str(messages) for q in paper["questions"])
-        assert "recipe" not in str(messages)
-    assert "\n\n".join(pm.chunks(paper)) == pm.full_text(paper)
-    oversized = copy.deepcopy(paper)
-    oversized["paragraphs"] = [dict(section="Long", text="x" * 7000)]
-    assert "x" * 7000 in pm.chunks(oversized)[-1]
+    repair = model.calls[1][0][-1].content
+    candidate_count = model.count_tokens(writer.render(oversized))
+    assert f"uses {candidate_count} Qwen tokens" in repair
+    assert f"by at least {candidate_count - limit} tokens" in repair
+    assert "Do not repeat the rejected notebook unchanged" in repair
+    assert writer.metadata["prompt_version"] == pm.WRITER_PROMPT_VERSION
+    assert model.count_tokens(writer.render(result.memory)) <= limit
+    assert any(event.startswith("memory_rejected:over_budget:") for event in result.events)
+    if repair_succeeds:
+        assert "17 orbits" in result.memory
+        assert "memory_repair_accepted" in result.events
+    else:
+        assert result.memory == previous
+        assert result.events[-1] == "memory_fallback:previous_valid_memory"
 
 
-def test_all_conditions_count_errors_and_controls_without_accuracy_gate(completed, package):
-    output, report, model, commits = completed
-    assert report["status"]["complete"] and report["status"]["model_is_fake"]
-    assert report["metrics"]["prose"]["correct"] == report["metrics"]["json"]["correct"] == 3
-    assert report["metrics"]["full_paper"]["correct"] == 2
-    assert report["metrics"]["no_context"] == dict(correct=0, total=3, token_f1=0.0, abstentions=3)
-    assert len(report["rows"]) == 20 and not report["repeat_disagreements"]
-    assert report["known_usage"]["requests"] == len(model.calls) == 24
-    assert report["known_usage"]["unknown_usage_requests"] == 0
-    assert commits[0] == 0 and all(c in commits for c in range(1, 25))
-    assert pm.report(output) == report
-    with pytest.raises(FileExistsError):
-        pm.run(package, output, "P00", loader=lambda *_: pytest.fail("replayed"))
+@pytest.mark.parametrize("fmt", ["prose", "json"])
+def test_sectioned_writer_preserves_literal_evidence_and_excludes_other_state(fmt):
+    previous = '  Previous "quoted" café facts.\nSecond line.\n'
+    if fmt == "json":
+        previous = '{"dataset":"café","quote":"exact words"}'
+    chunk = 'Results:\nAccuracy was 91.2%.\nThe method is called "Example".\n'
+    messages = pm.WRITERS[fmt]()._messages(
+        previous, chunk, 4096)
+    assert "sole article\nevidence available for answering factual questions" in messages[0].content
+    assert "Do not replace it with a summary of\nonly the newest chunk" in messages[0].content
+    assert f"Previous notebook:\n{previous}\n\nNew article chunk:\n{chunk}\n\n" in messages[1].content
+    assert "forbidden action" not in str(messages)
 
 
-@pytest.mark.parametrize("raw,aliases,exact", [
-    (' Answer: “1,120”. ', ["1120"], True),
-    ('Answer: "1,120"', ["1120"], True),
-    ("1,120.", ["1120"], True),
-    ("-3.2", ["3.2"], False), ("10%", ["10"], False),
-    ("The Switchboard corpus", ["Switchboard corpus"], False),
-    ("", ["17"], False), (pm.ABSTAIN, ["17"], False),
+@pytest.mark.parametrize("candidate,feedback", [
+    ('{"facts":', "not valid JSON"),
+    ('{"facts":"earlier","facts":"later"}', "Use each key only once within each object"),
 ])
-def test_fixed_short_answer_scoring(raw, aliases, exact):
-    result = pm.grade(raw, aliases)
-    assert result["correct"] is exact
-    assert 0 <= result["token_f1"] <= 1
+def test_v2_json_repairs_explain_syntax_failures_with_same_evidence(candidate, feedback):
+    writer = pm.PaperJSONMemory()
+    model = FixtureModel(bad_writes=[candidate, '{"facts":"Alpha has 17 orbits."}'])
+    result = writer.update("{}", "Alpha has 17 orbits.", MemoryContext(2048), model)
+    assert "memory_repair_accepted" in result.events
+    primary, repair = (messages for messages, _ in model.calls)
+    assert repair[:2] == primary and repair[2].content == candidate
+    assert feedback in repair[-1].content
+    assert "at most 2048 total Qwen tokens" in repair[-1].content
 
 
-@pytest.mark.parametrize("bad", ["x" * 9000, "", "not JSON"])
-def test_repair_and_fallback_replay(package, tmp_path, bad):
-    # Force two invalid prose size candidates, or JSON syntax candidates.
-    if bad == "x" * 9000:
-        outputs = [bad, bad]
-    else:
-        outputs = ["Alpha has 17 orbits.", "Alpha has 17 orbits. Beta has 56 orbits. Gamma has 300 orbits.", bad, bad]
-    model = FixtureModel(bad_writes=outputs)
-    output = tmp_path / "run"
-    report = pm.run(package, output, "P00", loader=lambda *_: model)
-    assert report["known_usage"]["repairs"] >= 1
-    assert any("memory_fallback:previous_valid_memory" in w["update_events"]
-               for fmt in pm.WRITERS for w in pm.mp._jsonl(output / fmt / "writes.jsonl"))
-    assert report["metrics"]["prose"]["total"] == report["metrics"]["json"]["total"] == 3
+@pytest.mark.parametrize("text,limit", [
+    ("A paragraph.\n\nAnother paragraph.\n", 20),
+    ("汉字 🙂 café\n\n" * 40, 17),
+    ("x" * 101, 13),
+    (" \n\n \nword\n\n", 3),
+])
+def test_chunks_preserve_every_character_and_obey_limit(text, limit):
+    pieces = pm.chunk_text(text, limit, len)
+    assert "".join(pieces) == text
+    assert all(0 < len(x) <= limit for x in pieces)
 
 
-def test_interruption_retains_raw_error_and_known_usage(package, tmp_path):
-    model = FixtureModel(fail_at=2)
-    output = tmp_path / "run"
-    with pytest.raises(RuntimeError, match="synthetic transport"):
-        pm.run(package, output, "P00", loader=lambda *_: model)
-    report = pm.report(output)
-    assert not report["status"]["complete"]
-    assert report["known_usage"]["requests"] == 2
-    assert report["known_usage"]["responses"] == 1
-    assert report["known_usage"]["unknown_usage_requests"] == 1
-    assert pm.mp._jsonl(output / "prose" / "events.jsonl")[-1]["event"] == "model_error"
+def test_paragraph_boundaries_are_preferred_when_units_fit():
+    text = "Alpha.\n\nBeta.\n\nGamma."
+    assert pm.chunk_text(text, 16, len) == ["Alpha.\n\nBeta.\n\n", "Gamma."]
 
 
-def test_call_ceiling_stops_before_delegation():
-    model = FixtureModel()
-    limited = pm._LimitedModel(model, 0, 10, lambda: 0)
-    with pytest.raises(pm.mp.StageTimeout):
-        limited.generate(pm.reader_messages("", "anything"), purpose="action")
-    assert not model.calls
-
-
-def test_real_loader_refuses_fixture_before_import(package, tmp_path):
-    manifest, papers = pm.verify_package(package)
-    with pytest.raises(ValueError, match="fake papers"):
-        pm.load_model(manifest, papers[0], tmp_path)
-
-
-@pytest.mark.parametrize("fault", ["prompt", "grading", "token_count", "missing_response"])
-def test_resealed_corruption_is_caught(completed, tmp_path, fault):
-    import shutil
-    source = completed[0]
-    output = tmp_path / "copy"
-    shutil.copytree(source, output)
-    unit = output / ("prose" if fault == "token_count" else "reader")
-    filename = ("writes.jsonl" if fault == "token_count" else
-                "assessments.jsonl" if fault == "grading" else "events.jsonl")
-    rows = pm.mp._jsonl(unit / filename)
-    if fault == "prompt":
-        rows[0]["messages"][1]["content"] += " leaked hidden evidence"
-    elif fault == "grading":
-        rows[0]["correct"] = not rows[0]["correct"]
-    elif fault == "token_count":
-        rows[0]["token_counts"][0]["count"] += 1
-    else:
-        rows.pop()
-    (unit / filename).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    completion = pm.transport.read(unit / "completion.json")
-    completion["files"][filename] = pm.mp.file_sha256(unit / filename)
-    (unit / "completion.json").write_text(json.dumps(completion))
-    with pytest.raises(ValueError):
-        pm.report(output)
+def test_unrepresentable_character_fails_instead_of_dropping_text():
+    with pytest.raises(ValueError, match="Unicode character"):
+        pm.chunk_text("🙂", 1, lambda s: 2 * len(s))

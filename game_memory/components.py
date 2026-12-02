@@ -1,20 +1,7 @@
-"""Shared interfaces for independent actor, model, and memory implementations.
-
-Protocols describe required methods; implementations need not inherit from them.
-Frozen dataclasses carry the inputs/outputs shared across module boundaries.
-"""
-
+"""Contracts for fresh model requests and bounded paper notebooks."""
 from dataclasses import dataclass, field
 import math
 from typing import Protocol, Sequence
-
-from .contracts import AgentView
-
-
-# Trace identifiers shared with the independent auditor; these are names only.
-FINALIZATION_REPAIR_POLICY = "exclude_rejected_shared_finalization_v2"
-
-
 
 @dataclass(frozen=True)
 class Message:
@@ -36,7 +23,7 @@ class Generation:
     metadata: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        # Reject invalid usage records before they corrupt episode totals.
+        # Reject invalid usage records before they corrupt evaluation totals.
         if not isinstance(self.text, str):
             raise TypeError("generation text must be a string")
         for count in (self.input_tokens, self.output_tokens):
@@ -47,7 +34,7 @@ class Generation:
 
 
 class Model(Protocol):
-    """Liam's backend implements generation, token counting, and run metadata."""
+    """Backend generation, token counting, and run metadata contract."""
 
     @property
     def metadata(self) -> dict:
@@ -55,29 +42,12 @@ class Model(Protocol):
         ...
 
     def generate(self, messages: Sequence[Message], *, purpose: str) -> Generation:
-        """Use only these messages; purpose labels acting/writing/repair usage."""
+        """Use only these messages; purpose labels reading/writing/repair usage."""
         ...
 
     def count_tokens(self, text: str) -> int:
         """Count exact rendered memory without adding chat-template tokens."""
         ...
-
-
-class ChoiceModel(Model, Protocol):
-    """Optional action-only scoring capability; generate fixtures need not implement it."""
-
-    def score_choices(self, messages: Sequence[Message], *, labels: Sequence[str]) -> Generation:
-        ...
-
-
-@dataclass(frozen=True)
-class MemoryContext:
-    """Public task settings for the writer; no scores, game object, or history."""
-
-    goal: str
-    budget_remaining: int
-    recheck_cost: int
-    memory_token_limit: int
 
 
 @dataclass(frozen=True)
@@ -86,37 +56,9 @@ class MemoryUpdate:
 
     # State is serialized text. Strategies may parse it internally to edit JSON.
     memory: str
-    events: tuple[str, ...] = ()  # Logger-only details; not extra actor memory.
+    events: tuple[str, ...] = ()  # Logger-only details; not extra notebook memory.
 
 
-class MemoryStrategy(Protocol):
-    """Pablo's strategies implement the same contract, regardless of format."""
-
-    @property
-    def metadata(self) -> dict:
-        """Include strategy (full_history/prose/structured), version, and is_fake."""
-        ...
-
-    def empty(self) -> str:
-        """Return a fresh starting state; never reuse the previous game's state."""
-        ...
-
-    def update(
-        self, previous_memory: str, action: str, observation: str,
-        context: MemoryContext, model: Model,
-    ) -> MemoryUpdate:
-        """Rewrite from the prior state and latest evidence; handle repair here."""
-        ...
-
-    def render(self, memory: str) -> str:
-        """Include every separator/JSON character the actor will actually see."""
-        ...
-
-
-class Actor(Protocol):
-    """Choose an action from the approved view and rendered bounded memory."""
-
-    @property
-    def metadata(self) -> dict: ...
-
-    def choose_action(self, view: AgentView, memory: str, model: Model) -> str: ...
+@dataclass(frozen=True)
+class MemoryContext:
+    memory_token_limit: int

@@ -1,7 +1,7 @@
-"""Production bounded-memory formats using the existing MemoryStrategy contract.
+"""Strict prose and JSON notebook syntax, rendering, and bounded updates.
 
-Instances keep no episode state: the serialized string is the only factual state.
-See docs/p1-memory.md for syntax, rendering, and repair/fallback policies.
+Instances keep no article state: the serialized string is the only factual state.
+See README.md for the current Qasper evaluation workflow.
 """
 
 import json
@@ -9,17 +9,6 @@ import math
 from decimal import Decimal, InvalidOperation
 
 from .components import MemoryContext, MemoryUpdate, Message, Model
-
-
-PROMPT_VERSION = "p1-memory-v17"
-_SHARED_INSTRUCTIONS = """Rewrite the bounded memory for the next task decision.
-Use only the previous bounded memory, selected action, new observation, and public
-task context supplied in this request. Retain useful supported recipe, inventory,
-and progress information; update it from the latest evidence. Do not invent facts.
-Choose what to retain, compress, or omit to fit the stated memory-token allowance,
-which applies to the complete actor-visible rendering, including formatting.
-An empty memory is permitted. There is no other persistent notebook. Return only
-the replacement memory in the required format, without commentary or code fences."""
 
 
 class _InvalidMemory(ValueError):
@@ -112,8 +101,8 @@ class _BoundedMemory:
         return {
             "implementation": type(self).__name__,
             "strategy": self.strategy,
-            "version": 17,
-            "prompt_version": PROMPT_VERSION,
+            "version": 2,
+            "prompt_version": "paper-notebook-writer-v2",
             "is_fake": False,
             "max_repairs": 1,
             "update_policy": "syntax_and_size_one_repair_previous_state_v1",
@@ -128,32 +117,19 @@ class _BoundedMemory:
         raise NotImplementedError
 
     def _prepare(self, memory: str) -> tuple[str, str]:
-        """Return canonical serialized state and complete actor-visible text."""
+        """Return canonical serialized state and complete reader-visible text."""
         raise NotImplementedError
 
     def render(self, memory: str) -> str:
         return self._prepare(memory)[1]
 
-    def _messages(self, previous_rendered: str, action: str, observation: str,
-                  context: MemoryContext, limit: int) -> tuple[Message, ...]:
-        """Primary writer request; versioned subclasses may override (memory-probe-v1)."""
-        return (
-            Message("system", f"Memory writer {PROMPT_VERSION}\n{_SHARED_INSTRUCTIONS}"
-                    f"\n\nRequired format:\n{self.format_instructions}"),
-            Message("user", json.dumps({
-                "previous_memory": previous_rendered,
-                "action": action,
-                "observation": observation,
-                "context": {
-                    "goal": context.goal,
-                    "budget_remaining": context.budget_remaining,
-                    "recheck_cost": context.recheck_cost,
-                    "memory_token_limit": limit,
-                },
-            }, sort_keys=True, ensure_ascii=False)),
-        )
+    def _messages(self, previous_rendered, chunk, limit):
+        raise NotImplementedError
 
-    def update(self, previous_memory: str, action: str, observation: str,
+    def _repair_message(self, reason: str, limit: int) -> str:
+        raise NotImplementedError
+
+    def update(self, previous_memory: str, chunk: str,
                context: MemoryContext, model: Model) -> MemoryUpdate:
         limit = context.memory_token_limit
         if type(limit) is not int or limit < 1:
@@ -162,12 +138,12 @@ class _BoundedMemory:
         # Do not conceal an invalid predecessor or an unusably small allowance.
         previous_rendered = self.render(previous_memory)
         _within_budget(previous_rendered, limit, model)
-        messages = self._messages(previous_rendered, action, observation, context, limit)
+        messages = self._messages(previous_rendered, chunk, limit)
         events = []
         for attempt in range(2):
             purpose = "memory" if attempt == 0 else "memory_repair"
             # Transport/model/tokenizer errors propagate to the runner; they
-            # must not masquerade as a valid gameplay memory fallback.
+            # must not masquerade as a valid notebook fallback.
             generation = model.generate(messages, purpose=purpose)
             try:
                 state, rendered = self._prepare(generation.text)
@@ -176,10 +152,7 @@ class _BoundedMemory:
                 events.append(f"{purpose}_rejected:{error}")
                 if attempt == 0:
                     messages = (*messages, Message("assistant", generation.text),
-                                Message("user", f"Candidate rejected: {error}. Rewrite using "
-                                        "the same supplied evidence and required format. The "
-                                        f"complete rendering must fit {limit} tokens. Return "
-                                        "only the replacement memory."))
+                                Message("user", self._repair_message(str(error), limit)))
             else:
                 if state != generation.text:
                     events.append(f"{purpose}_json_canonicalized")

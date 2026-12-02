@@ -17,11 +17,29 @@ import traceback
 import zipfile
 import math
 
-from . import memory_probe_modal as tr
+from . import evaluation_io as tr
+from . import model_runtime as runtime
 
 PARENT = "im-lpkpC3RDMdArh7s8umL14J"
-SDK = "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages"
-TRANSPORT_VERSION = "longbench-qasper-a10-transport-v3"
+SDK = os.environ.get("MODAL_SDK_SITE_PACKAGES", "")
+TRANSPORT_VERSION = "longbench-qasper-a10-transport-v5"
+
+
+def study_for(data):
+    if data.get("version") == "longbench-qasper-release-checked-v4":
+        from . import qasper_release_v4
+        return qasper_release_v4
+    if data.get("version") == "qasper-writer-replication-v1":
+        from . import qasper_replication
+        return qasper_replication
+    if data.get("version") == "qasper-tool-pilot-v1":
+        from . import qasper_tool_pilot
+        return qasper_tool_pilot
+    if data.get("version") == "qasper-v2-budget-pilot-v2":
+        from . import qasper_budget_pilot
+        return qasper_budget_pilot
+    from . import longbench_qasper
+    return longbench_qasper
 
 
 def prepare(root, phase, data, *, resource_seconds=None):
@@ -30,7 +48,7 @@ def prepare(root, phase, data, *, resource_seconds=None):
     source = Path.cwd()
     files = [str(p) for p in sorted(Path("game_memory").glob("*.py"))]
     files += [str(p) for p in sorted(Path("tests").glob("test_*qasper*.py"))]
-    files += ["requirements-model.txt", "docs/longbench-qasper-evaluation-agent-prompt-v2.md"]
+    files += ["requirements-model.txt", "README.md"]
     with zipfile.ZipFile(root/"source.zip", "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in files:
             archive.write(source/name, name)
@@ -43,19 +61,28 @@ def prepare(root, phase, data, *, resource_seconds=None):
     if os.environ.get("MODAL_TASK_ID"):
         import modal
         sdk_path = str(Path(modal.__file__).parent.parent)
-    plan = dict(version="longbench-qasper-memory-a10-v1", transport_version=TRANSPORT_VERSION, phase=phase,
-        run_id="longbench-qasper-a10-"+phase+"-"+now.strftime("%Y%m%dT%H%M%SZ"),
+    plan = dict(version=data["version"], transport_version=TRANSPORT_VERSION, phase=phase,
+        run_id=data["version"]+"-"+phase+"-"+now.strftime("%Y%m%dT%H%M%SZ"),
         local_packet=str(root.resolve()), local_source=str(source),
         local_sdk_site_packages=sdk_path, parent_image=PARENT, gpu="A10", cloud=None, retries=0,
         startup_seconds=600, execution_seconds=600 if phase=="preflight" else 1200 if phase=="smoke" else 6480,
         reservation_seconds=0 if phase=="preflight" else 1920 if phase=="smoke" else 7200,
         manifest_sha256=tr.digest(manifest), prepared_utc=now.isoformat(),
         results_volume="memory-research-results", cache_volume="memory-research-cache",
-        authorization="User assigned v2: one A10 worker at a time; 48 aggregate GPU hours including 3 development hours; primary 2048/2048 comparison only.")
+        study_manifest_sha256=data.get("manifest_sha256"), resource_limits=data.get("resource_limits"),
+        authorization=data.get("authorization", "No inference execution authorization supplied."))
     if resource_seconds is not None:
         if phase=="preflight" or not 1500 <= resource_seconds <= 7200:
             raise ValueError("invalid bounded GPU reservation")
         plan.update(reservation_seconds=resource_seconds, execution_seconds=resource_seconds-720)
+    if data.get("version") in ("qasper-writer-replication-v1", "longbench-qasper-release-checked-v4"):
+        plan["transport_version"] = "qasper-replication-transport-v2"
+    if data.get("version") == "qasper-v2-budget-pilot-v2":
+        plan["version"] = data["version"]
+        plan["pilot_execution"] = data["pilot_execution"]
+        plan["cloud"] = data["pilot_execution"].get("cloud")
+        plan["execution_seconds"] = data["pilot_execution"]["execution_seconds"]
+        plan["reservation_seconds"] = data["pilot_execution"]["reservation_seconds"]
     tr.save(root/"plan.json", plan)
     return plan
 
@@ -65,12 +92,24 @@ def verify(packet, source=None):
     plan, manifest = tr.read(packet/"plan.json"), tr.read(packet/"manifest.json")
     if tr.digest(manifest) != plan["manifest_sha256"]:
         raise ValueError("manifest identity differs")
-    if any(plan[k]!=v for k,v in dict(version="longbench-qasper-memory-a10-v1", gpu="A10",
+    if plan.get("version") not in ("longbench-qasper-memory-a10-v3", "qasper-v2-budget-pilot-v2", "qasper-tool-pilot-v1", "qasper-writer-replication-v1", "longbench-qasper-release-checked-v4"):
+        raise ValueError("unsupported study")
+    if any(plan[k]!=v for k,v in dict(gpu="A10",
             retries=0, parent_image=PARENT, startup_seconds=600).items()):
         raise ValueError("fixed transport settings differ")
     for name, sha in manifest["files"].items():
         if tr.sha(packet/name) != sha:
             raise ValueError("packet bytes differ: "+name)
+    if plan["phase"] != "preflight":
+        data = tr.read(packet/"data.json")
+        study = study_for(data)
+        (study.validate if hasattr(study, "validate") else study.validate_protocol)(data)
+        if plan.get("version") != data["version"] or plan.get("pilot_execution") != data.get("pilot_execution"):
+            raise ValueError("pilot execution authority differs")
+        if (plan.get("study_manifest_sha256") != data.get("manifest_sha256")
+                or plan.get("resource_limits") != data.get("resource_limits")
+                or plan.get("authorization") != data.get("authorization")):
+            raise ValueError("packet study/resource authority differs from its immutable payload")
     with zipfile.ZipFile(packet/"source.zip") as archive:
         if set(archive.namelist()) != set(manifest["source_files"]):
             raise ValueError("source inventory differs")
@@ -99,17 +138,17 @@ def worker(invocation, results):
             region=os.environ.get("MODAL_REGION"), cloud_provider=os.environ.get("MODAL_CLOUD_PROVIDER")))
         results.commit()
         data = tr.read(packet/"data.json")
-        from . import longbench_qasper as study
+        study = study_for(data)
         if plan["phase"] == "preflight":
-            from . import paper_calibration as pc
+            from . import model_runtime as assets
             from . import transformers_model as tm
-            os.environ.update(tr.ENV)
-            config = tm.TransformersConfig(revision=tr.REVISION, device="cpu", dtype="float32")
-            runtime = tm.runtime_metadata(config)
-            if any(runtime[k]!=v for k,v in tr.RUNTIME.items()):
+            os.environ.update(runtime.ENV)
+            config = tm.TransformersConfig(revision=runtime.REVISION, device="cpu", dtype="float32")
+            runtime_info = tm.runtime_metadata(config)
+            if any(runtime_info[k]!=v for k,v in runtime.RUNTIME.items()):
                 raise ValueError("pinned CPU tokenizer runtime differs")
-            tr.save(output/"runtime.json", runtime)
-            tokenizer = pc.tokenizer()
+            tr.save(output/"runtime.json", runtime_info)
+            tokenizer = assets.cached_tokenizer(study.cached_model_path())
             release = output/"qasper.jsonl"
             with release.open("x") as f:
                 f.write(data["release"])
@@ -123,15 +162,21 @@ def worker(invocation, results):
                            maximum_calls=report["maximum_calls"],
                            longest_full_reader_prompt=report["longest_full_reader_prompt"])
         else:
-            if plan["phase"] == "recover-primary":
-                from .longbench_qasper_recovery import recover_primary
-                report = recover_primary(data, output/"evaluation", commit=results.commit)
-            elif plan["phase"] == "recover":
-                from .longbench_qasper_recovery import recover_one
-                report = recover_one(data, output/"evaluation", commit=results.commit)
+            if data.get("version") in ("qasper-writer-replication-v1","longbench-qasper-release-checked-v4"):
+                def deadline(job):
+                    margin = 2700 if job["kind"] == "writer" else 90
+                    return started + plan["execution_seconds"] - margin
+            elif data.get("version") == "qasper-tool-pilot-v1":
+                deadline = started + plan["execution_seconds"] - study.FINISH_MARGIN
+            elif plan.get("pilot_execution", {}).get("unit_finish_margins"):
+                margins = plan["pilot_execution"]["unit_finish_margins"]
+                def deadline(job):
+                    kind = "writer" if job["kind"] == "writer" else job.get("fit_purpose", "reader")
+                    return started+plan["execution_seconds"]-margins[kind]
             else:
-                report = study.run_shard(data, output/"evaluation", commit=results.commit,
-                                         deadline=started+min(5700, plan["execution_seconds"]-780))
+                deadline = started+(plan["execution_seconds"]-plan["pilot_execution"]["finish_margin_seconds"]
+                    if "pilot_execution" in plan else min(5700, plan["execution_seconds"]-780))
+            report = study.run_shard(data, output/"evaluation", commit=results.commit, deadline=deadline)
             outcome.update(report, evaluation_complete=report.get("evaluation_complete", report["complete"]), complete=True, exit_status=0)
     except BaseException as error:
         original = error
@@ -157,14 +202,25 @@ def worker(invocation, results):
 def launch(packet, *, commit=lambda: None):
     packet = Path(packet)
     plan = verify(packet, Path.cwd())
+    if plan["phase"] != "preflight":
+        data = tr.read(packet/"data.json")
+        study = study_for(data)
+        (study.validate if hasattr(study, "validate") else study.validate_protocol)(data)
+        if data.get("is_fake"):
+            raise ValueError("fixture packages cannot launch real inference")
+        if not data.get("authorization"):
+            raise ValueError("new inference execution authorization required")
+    if "pilot_execution" in plan:
+        from .qasper_pilot_execution import verify_launch
+        verify_launch(packet)
     # For GPU packets, the controller must first reserve against both ceilings.
     if plan["phase"] != "preflight" and not (packet/"budget-reservation.json").exists():
         raise ValueError("durable GPU reservation required")
     tr.save(packet/"submission-reservation.json", dict(plan_sha256=tr.digest(plan),
         launch_utc=datetime.now(timezone.utc).isoformat(), state="reserved; never resubmit"))
     commit()
-    modal = tr.sdk(plan)
-    image = (modal.Image.from_id(PARENT).env({**tr.ENV, "VIRTUAL_ENV":"/opt/memory/.venv",
+    modal = runtime.sdk(plan)
+    image = (modal.Image.from_id(PARENT).env({**runtime.ENV, "VIRTUAL_ENV":"/opt/memory/.venv",
         "PATH":"/opt/memory/.venv/bin:/usr/local/bin:/usr/bin:/bin"})
         .add_local_dir(packet, "/opt/qasper", copy=True))
     results = modal.Volume.from_name(plan["results_volume"], create_if_missing=False)
@@ -203,7 +259,7 @@ def collect(packet):
     attempt = Path(tempfile.mkdtemp(prefix="collection-", dir=packet))
     destination = attempt/"download"
     destination.mkdir()
-    modal = tr.sdk(plan)
+    modal = runtime.sdk(plan)
     volume = modal.Volume.from_name(plan["results_volume"], create_if_missing=False)
     for entry in volume.iterdir(plan["run_id"], recursive=True):
         if entry.type.name != "FILE":
@@ -224,10 +280,17 @@ def collect(packet):
 def reserve_budget(study_root, packet, *, development):
     """Fail closed on unknown allocations. Reconciliations require shutdown proof."""
     study_root, packet = Path(study_root), Path(packet)
+    plan = tr.read(packet/"plan.json")
+    limits = plan.get("resource_limits")
+    if (not isinstance(limits, dict) or any(type(limits.get(key)) is not int or limits[key] <= 0
+            for key in ("total_gpu_seconds", "development_gpu_seconds"))):
+        raise ValueError("explicit authorized resource ceilings required")
     total, dev = 0, 0
     for reservation_path in study_root.glob("*/budget-reservation.json"):
         prior = reservation_path.parent
         reservation = tr.read(reservation_path)
+        if reservation.get("study_manifest_sha256") != plan.get("study_manifest_sha256"):
+            raise RuntimeError("GPU ledger belongs to a different study manifest")
         reconciled = prior/"budget-reconciled.json"
         if not reconciled.exists():
             raise RuntimeError("unreconciled/unknown GPU reservation: "+str(prior))
@@ -237,13 +300,14 @@ def reserve_budget(study_root, packet, *, development):
         total += record["charged_seconds"]
         if reservation["development"]:
             dev += record["charged_seconds"]
-    plan = tr.read(packet/"plan.json")
     requested = plan["reservation_seconds"]
-    if total+requested > 48*3600 or development and dev+requested > 3*3600:
+    if (total+requested > limits["total_gpu_seconds"]
+            or development and dev+requested > limits["development_gpu_seconds"]):
         raise RuntimeError(f"GPU resource ceiling: used {total}s total/{dev}s development; requested {requested}s")
     tr.save(packet/"budget-reservation.json", dict(reserved_seconds=requested,
         used_total_seconds=total, used_development_seconds=dev, development=development,
-        reserved_utc=datetime.now(timezone.utc).isoformat(), ceilings=dict(total_seconds=172800, development_seconds=10800)))
+        reserved_utc=datetime.now(timezone.utc).isoformat(), study_manifest_sha256=plan.get("study_manifest_sha256"),
+        ceilings=dict(total_seconds=limits["total_gpu_seconds"], development_seconds=limits["development_gpu_seconds"])))
 
 
 def reconcile_budget(packet, download):
@@ -256,6 +320,16 @@ def reconcile_budget(packet, download):
     observed=[tr.read(p).get('observed_utc') for p in packet.glob('shutdown-*/verified.json')]
     observed=[datetime.fromisoformat(value) for value in observed if value]
     end=min(observed) if observed else datetime.now(timezone.utc)
+    if tr.read(packet/"plan.json")["version"] in ("qasper-writer-replication-v1","longbench-qasper-release-checked-v4"):
+        # A detached App can finish hours before a local controller reconnects.
+        app_id = tr.read(packet/"app-reference.json")["app_id"]
+        for proof_path in packet.glob("shutdown-*/verified.json"):
+            proof = tr.read(proof_path)
+            if (proof.get("app_id") == app_id and proof.get("state") == "stopped" and proof.get("tasks") == 0
+                    and proof.get("service_stop_evidence") == "App.info(refresh=True).lifecycle.stopped_at"):
+                stopped = datetime.fromisoformat(proof["service_stopped_utc"])
+                if start <= stopped <= datetime.fromisoformat(proof["observed_utc"]):
+                    end = min(end, stopped)
     elapsed = math.ceil((end-start).total_seconds())
     # Conservative upper bound includes image construction, queueing, startup,
     # inference, collection and cleanup. Never call an unknown allocation zero.
@@ -272,7 +346,7 @@ def wait_collect_stop(packet, *, before_collect=lambda: None):
     """Observe one call; observer cancellation never cancels the GPU call."""
     packet = Path(packet)
     plan = tr.read(packet/"plan.json")
-    modal = tr.sdk(plan)
+    modal = runtime.sdk(plan)
     reference = tr.read(packet/"call-reference.json")
     call = modal.FunctionCall.from_id(reference["call_id"])
     started = time.monotonic()
@@ -320,7 +394,7 @@ def wait_collect_stop(packet, *, before_collect=lambda: None):
         shutdown_verified(packet)
         before_collect()
         download = collect(packet)
-        if plan["phase"] != "preflight":
+        if plan["phase"] != "preflight" and "pilot_execution" not in plan:
             reconcile_budget(packet, download)
     except BaseException as cleanup:
         if error is not None:
@@ -337,7 +411,7 @@ def shutdown_verified(packet):
     packet = Path(packet)
     plan=tr.read(packet/'plan.json')
     app_id=tr.read(packet/'app-reference.json')['app_id']
-    modal=tr.sdk(plan)
+    modal=runtime.sdk(plan)
     app=modal.App.lookup(app_id)
     check=Path(tempfile.mkdtemp(prefix='shutdown-sdk-',dir=packet))
     app.stop()
@@ -356,6 +430,8 @@ def shutdown_verified(packet):
                 s['num_total_runners']==0 and s['num_running_inputs']==0 and s['backlog']==0 for s in stats.values()):
             tr.save(check/'verified.json',dict(app_id=app_id,state='stopped',tasks=0,
                 observed_utc=datetime.now(timezone.utc).isoformat(),
+                service_stopped_utc=info.lifecycle.stopped_at.isoformat(),
+                service_stop_evidence='App.info(refresh=True).lifecycle.stopped_at',
                 evidence='App.info(refresh=True) and Function.get_current_stats for every registered function'))
             return check
         time.sleep(2)
@@ -366,7 +442,7 @@ def collect_namespace(plan, namespace, destination):
     """Read the study's durable unit tree, preserving exact receipts locally."""
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=False)
-    volume = tr.sdk(plan).Volume.from_name(plan["results_volume"], create_if_missing=False)
+    volume = runtime.sdk(plan).Volume.from_name(plan["results_volume"], create_if_missing=False)
     for entry in volume.iterdir(namespace, recursive=True):
         if entry.type.name != "FILE":
             continue
@@ -388,7 +464,9 @@ def primary(study_root):
     from . import longbench_qasper as study
     root = Path(study_root)
     frozen = root/"frozen"
-    manifest = tr.read(frozen/"manifest.json")
+    manifest, data = study.verify_package(frozen, source=Path.cwd())
+    if data.get("is_fake"):
+        raise ValueError("fixture packages cannot launch real inference")
     expected_hash = manifest["manifest_sha256"]
     if tr.digest({k:v for k,v in manifest.items() if k!="manifest_sha256"}) != expected_hash:
         raise ValueError("frozen manifest identity differs")
@@ -400,8 +478,8 @@ def primary(study_root):
             raise ValueError("frozen payload differs: "+name)
     if not manifest["gates"]["passed"]:
         raise ValueError("preflight gates did not pass")
-    data = tr.read(frozen/"inference.json")
     data["manifest_sha256"] = expected_hash
+    total_ceiling = manifest["resource_limits"]["total_gpu_seconds"]
     shard_index = 0
     last_plan = None
     while True:
@@ -409,7 +487,7 @@ def primary(study_root):
         if packet.exists():
             raise RuntimeError("existing controller state; reconcile rather than restart or replay")
         charged = sum(tr.read(p)["charged_seconds"] for p in root.glob("*/budget-reconciled.json"))
-        remaining = 172800-charged
+        remaining = total_ceiling-charged
         if remaining < 1500:
             tr.save(root/f"resource-stop-{shard_index:03}.json", dict(charged_seconds=charged,
                 remaining_seconds=remaining, reason="insufficient startup + safe atomic unit + cleanup capacity"))
@@ -435,12 +513,9 @@ def primary(study_root):
             except BaseException as exc:
                 original = exc
                 tr.save(packet/"controller-exit.json", dict(exit_status=1, error=repr(exc), traceback=traceback.format_exc()))
-                if (packet/"app-reference.json").exists() and not list(packet.glob("shutdown-*/verified.json")):
-                    try:
-                        shutdown_verified(packet)
-                    except BaseException as cleanup:
-                        tr.save(packet/"shutdown-error.json",dict(error=repr(cleanup),traceback=traceback.format_exc()))
-                        exc.add_note(f"Owned App shutdown remains unverified: {cleanup!r}")
+                # wait_collect_stop handles known outcomes and explicit shutdown.
+                # An interrupted observer/unknown submission must retain its child
+                # and reservation; do not cancel or replay a potentially healthy call.
                 collections = list(packet.glob("collection-*/download"))
                 if len(collections)==1:
                     download = collections[0]
@@ -458,7 +533,7 @@ def primary(study_root):
                 tr.save(packet/"allocation-retry.json", dict(reason="proved wrong GPU before weights; zero delegated calls",
                     next_attempt=attempt+1, prior_outcome=outcome))
                 charged = sum(tr.read(p)["charged_seconds"] for p in root.glob("*/budget-reconciled.json"))
-                remaining = 172800-charged
+                remaining = total_ceiling-charged
         outcome = tr.read(download/"worker-outcome.json")
         print(json.dumps(dict(shard=shard_index, completed_units=len(outcome["completed_units"]),
             reused_units=outcome["reused_units"], calls=outcome["delegated_calls"],
@@ -469,7 +544,7 @@ def primary(study_root):
             raise RuntimeError("shard made no progress; stop rather than relaunch indefinitely")
         charged = sum(tr.read(p)["charged_seconds"] for p in root.glob("*/budget-reconciled.json"))
         writers_left = manifest["workload"]["writer_updates"]-outcome["covered_writer_updates"]
-        readers_left = 1000-outcome["covered_readers"]
+        readers_left = manifest["workload"]["reader_calls"]-outcome["covered_readers"]
         writer_rate = max(manifest["estimate"]["writer_seconds_per_update"],
             outcome["covered_writer_seconds"]/max(1,outcome["covered_writer_updates"]))
         reader_rate = max(manifest["estimate"]["reader_seconds_per_call"],
@@ -482,8 +557,8 @@ def primary(study_root):
             charged_seconds=charged, writers_left=writers_left, readers_left=readers_left,
             writer_seconds_per_update=writer_rate, reader_seconds_per_call=reader_rate,
             uncertainty_factor=1.25, remaining_overhead_seconds=remaining_overhead))
-        if projected > 172800:
-            raise RuntimeError(f"updated resource projection exceeds ceiling by {math.ceil(projected-172800)} seconds")
+        if projected > total_ceiling:
+            raise RuntimeError(f"updated resource projection exceeds ceiling by {math.ceil(projected-total_ceiling)} seconds")
         shard_index += 1
     collected = collect_namespace(last_plan, data["namespace"], root/"primary-collected")
     report = study.report(data, frozen/"qasper.jsonl", collected/"units", root/"report")
@@ -511,7 +586,17 @@ def main():
         result = primary(args.packet)
         print(json.dumps(dict(metrics=result["metrics"], json_minus_prose_pp=result["json_minus_prose_pp"])))
     else:
-        print(json.dumps(tr.inspect_call(args.packet)))
+        print(json.dumps(inspect_call(args.packet)))
+
+
+def inspect_call(packet):
+    packet = Path(packet)
+    plan = tr.read(packet/'plan.json')
+    modal = runtime.sdk(plan)
+    reference = packet/'call-reference.json'
+    if not reference.exists():
+        raise RuntimeError('unknown submission acknowledgement; inspect saved App and run records; never resubmit')
+    return modal.FunctionCall.from_id(tr.read(reference)['call_id']).get(timeout=0)
 
 
 if __name__ == "__main__":

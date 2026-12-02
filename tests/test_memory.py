@@ -1,26 +1,15 @@
-"""P1 format/update tests with controlled counters, not Qwen tokenization."""
-
-from dataclasses import replace
+"""Current notebook syntax, budget, failure, and accounting checks; no stock inference."""
 import json
-
+from dataclasses import replace
 import pytest
-
 from game_memory.components import Generation, MemoryContext
-from game_memory.memory import ProseMemory, StructuredMemory
-from game_memory.runner import _LoggedModel
-
+from game_memory.paper_memory import PaperProseMemory as ProseMemory, PaperJSONMemory as StructuredMemory
+from game_memory.evaluation_io import _LoggedModel
 
 STRATEGIES = (ProseMemory, StructuredMemory)
-CONTEXT = MemoryContext("Prepare the meal.", 80, 2, 256)
-ACTION = "[INITIAL_OBSERVATION]"
-OBSERVATION = "Recipe: dice and grill the cheese."
-NOTE = "Dice and grill cheese."
-
-
-# Retired v16 semantic-policy tests: mandatory recipe/inventory/progress
-# retention and Python-built public-fact fallbacks. The v17 tests below instead
-# verify that omissions and factual errors remain observable model outcomes.
-
+CONTEXT = MemoryContext(256)
+OBSERVATION = "The dataset contains 17 papers."
+NOTE = "The dataset contains 17 papers."
 
 class ScriptedModel:
     """Every generation must consume an explicit response from the test."""
@@ -64,7 +53,7 @@ def sized_candidate(memory, size):
 def update(memory, outputs, *, previous=None, context=CONTEXT, counter=len):
     model = ScriptedModel(outputs, counter)
     result = memory.update(memory.empty() if previous is None else previous,
-                           ACTION, OBSERVATION, context, model)
+                           OBSERVATION, context, model)
     return result, model
 
 
@@ -83,49 +72,12 @@ def test_empty_states_are_deterministic_and_have_no_task_information(factory, st
     json.dumps(metadata)
 
 
-@pytest.mark.parametrize("factory", STRATEGIES)
-def test_both_writers_process_same_fixture_under_shared_256_allowance(factory):
-    memory = factory()
-    state = state_with_note(memory)
-    result, model = update(memory, [state])
-    assert result.memory == state
-    assert result.events == ("memory_accepted",)
-    assert NOTE in memory.render(result.memory)
-    assert len(memory.render(result.memory)) <= 256
-    assert [purpose for _, purpose in model.calls] == ["memory"]
-    messages = model.calls[0][0]
-    payload = json.loads(messages[1].content)
-    assert payload == {
-        "previous_memory": memory.render(memory.empty()),
-        "action": ACTION,
-        "observation": OBSERVATION,
-        "context": {"goal": CONTEXT.goal, "budget_remaining": 80,
-                    "recheck_cost": 2, "memory_token_limit": 256},
-    }
-    assert model.counted[-1] == memory.render(result.memory)
-
-
-def test_writer_substantive_instructions_and_evidence_match_across_formats():
-    instructions = []
-    evidence = []
-    for factory in STRATEGIES:
-        memory = factory()
-        _, model = update(memory, [state_with_note(memory)])
-        messages = model.calls[0][0]
-        instructions.append(messages[0].content.split("\n\nRequired format:\n")[0])
-        payload = json.loads(messages[1].content)
-        payload.pop("previous_memory")  # Only representation differs.
-        evidence.append(payload)
-    assert instructions[0] == instructions[1]
-    assert evidence[0] == evidence[1]
-
-
 def test_prose_preserves_content_and_whitespace_verbatim():
     text = '  Remember “café”.\nUse "quoted" notes.\n'
     memory = ProseMemory()
     result, model = update(memory, [text], previous="Old notebook.")
     assert result.memory == memory.render(text) == text
-    assert json.loads(model.calls[0][0][1].content)["previous_memory"] == "Old notebook."
+    assert "Previous notebook:\nOld notebook.\n\nNew article chunk:" in model.calls[0][0][1].content
 
 
 def test_empty_prose_is_a_valid_deliberate_update():
@@ -313,22 +265,6 @@ def test_very_long_single_value_is_checked_as_complete_json():
 
 
 @pytest.mark.parametrize("factory", STRATEGIES)
-def test_overflow_repair_uses_same_evidence_and_accepts_valid_replacement(factory):
-    memory = factory()
-    previous = state_with_note(memory, "Previous fact.")
-    rejected = sized_candidate(memory, 257)
-    repaired = state_with_note(memory)
-    result, model = update(memory, [rejected, repaired], previous=previous)
-    assert result.memory == repaired
-    assert result.events == ("memory_rejected:over_budget:257>256", "memory_repair_accepted")
-    original, repair = (call[0] for call in model.calls)
-    assert repair[:2] == original
-    assert [m.role for m in repair] == ["system", "user", "assistant", "user"]
-    assert repair[2].content == rejected
-    assert "257>256" in repair[3].content
-
-
-@pytest.mark.parametrize("factory", STRATEGIES)
 def test_failed_repair_retains_exact_previous_valid_state_with_only_two_calls(factory):
     memory = factory()
     previous = state_with_note(memory, "Previously retained fact.")
@@ -362,32 +298,14 @@ def test_malformed_repair_retains_exact_nonempty_previous_state(factory):
 
 
 @pytest.mark.parametrize("factory", STRATEGIES)
-def test_deleted_and_rejected_facts_do_not_enter_later_writer_prompts(factory):
+def test_reused_strategy_starts_new_article_from_empty_state(factory):
     memory = factory()
-    previous = state_with_note(memory, "DELETE_THIS_FACT")
-    deleted = state_with_note(memory, "Current fact")
-    first, _ = update(memory, [deleted], previous=previous)
-    assert "DELETE_THIS_FACT" not in memory.render(first.memory)
-    oversized = state_with_note(memory, "REJECTED_FACT" * 30)
-    second, _ = update(memory, [oversized, oversized], previous=first.memory)
-    assert second.memory == first.memory
-    third, model = update(memory, [deleted], previous=second.memory)
-    assert third.memory == deleted
-    prompt = model.calls[0][0][1].content
-    assert "DELETE_THIS_FACT" not in prompt
-    assert "REJECTED_FACT" not in prompt
-    assert json.loads(prompt)["previous_memory"] == memory.render(deleted)
-
-
-@pytest.mark.parametrize("factory", STRATEGIES)
-def test_reused_strategy_starts_new_episode_from_empty_state(factory):
-    memory = factory()
-    first, _ = update(memory, [state_with_note(memory, "EPISODE_ONE_ONLY")])
-    assert "EPISODE_ONE_ONLY" in memory.render(first.memory)
-    second, model = update(memory, [state_with_note(memory, "Second episode")],
+    first, _ = update(memory, [state_with_note(memory, "ARTICLE_ONE_ONLY")])
+    assert "ARTICLE_ONE_ONLY" in memory.render(first.memory)
+    second, model = update(memory, [state_with_note(memory, "Second article")],
                            previous=memory.empty())
-    assert "Second episode" in memory.render(second.memory)
-    assert "EPISODE_ONE_ONLY" not in model.calls[0][0][1].content
+    assert "Second article" in memory.render(second.memory)
+    assert "ARTICLE_ONE_ONLY" not in model.calls[0][0][1].content
 
 
 @pytest.mark.parametrize("factory", STRATEGIES)
@@ -401,8 +319,10 @@ def test_strategy_keeps_no_factual_python_state(factory):
     assert memory.render(result.memory) == factory().render(result.memory)
     # Only the rendered predecessor, never a hidden envelope, enters the writer.
     _, next_model = update(memory, [memory.empty()], previous=result.memory)
-    payload = json.loads(next_model.calls[0][0][1].content)
-    assert payload["previous_memory"] == memory.render(result.memory)
+    assert next_model.calls[0][0][1].content == (
+        f"Notebook allowance: {CONTEXT.memory_token_limit} Qwen tokens\n\n"
+        f"Previous notebook:\n{memory.render(result.memory)}\n\n"
+        f"New article chunk:\n{OBSERVATION}\n\nReturn the complete replacement notebook.")
 
 
 def test_memory_and_repair_usage_are_visible_to_existing_logged_model():
@@ -411,7 +331,7 @@ def test_memory_and_repair_usage_are_visible_to_existing_logged_model():
     logged = _LoggedModel(model, lambda event, **data: records.append({"event": event, **data}),
                           lambda: 0)
     memory = StructuredMemory()
-    result = memory.update(memory.empty(), ACTION, OBSERVATION, CONTEXT, logged)
+    result = memory.update(memory.empty(), OBSERVATION, CONTEXT, logged)
     assert result.memory == '{"note":"fixed"}'
     assert logged.by_purpose["memory"]["calls"] == 1
     assert logged.by_purpose["memory_repair"]["calls"] == 1
@@ -439,7 +359,7 @@ def test_model_errors_propagate_instead_of_becoming_memory_fallbacks(factory):
     memory = factory()
     model = ScriptedModel([TimeoutError("backend timeout")])
     with pytest.raises(TimeoutError, match="backend timeout"):
-        memory.update(memory.empty(), ACTION, OBSERVATION, CONTEXT, model)
+        memory.update(memory.empty(), OBSERVATION, CONTEXT, model)
     assert len(model.calls) == 1
 
 
@@ -451,7 +371,7 @@ def test_counter_errors_propagate_even_during_candidate_validation():
     memory = ProseMemory()
     model = ScriptedModel([NOTE], counter)
     with pytest.raises(RuntimeError, match="tokenizer unavailable"):
-        memory.update(memory.empty(), ACTION, OBSERVATION, CONTEXT, model)
+        memory.update(memory.empty(), OBSERVATION, CONTEXT, model)
     assert len(model.calls) == 1
 
 
@@ -466,7 +386,7 @@ def test_oversized_predecessor_is_a_contract_error_before_generation(factory):
     memory = factory()
     model = ScriptedModel([])
     with pytest.raises(ValueError, match="over_budget"):
-        memory.update(sized_candidate(memory, 257), ACTION, OBSERVATION, CONTEXT, model)
+        memory.update(sized_candidate(memory, 257), OBSERVATION, CONTEXT, model)
     assert not model.calls
 
 
@@ -474,7 +394,7 @@ def test_allowance_too_small_for_empty_representation_is_explicit():
     model = ScriptedModel([])
     memory = StructuredMemory()
     with pytest.raises(ValueError, match="over_budget"):
-        memory.update(memory.empty(), ACTION, OBSERVATION,
+        memory.update(memory.empty(), OBSERVATION,
                       replace(CONTEXT, memory_token_limit=1), model)
     assert not model.calls
 
@@ -482,7 +402,7 @@ def test_allowance_too_small_for_empty_representation_is_explicit():
 def test_invalid_predecessor_is_not_silently_replaced_with_empty_state():
     model = ScriptedModel([])
     with pytest.raises(ValueError, match="malformed_json"):
-        StructuredMemory().update("invalid previous state", ACTION, OBSERVATION, CONTEXT, model)
+        StructuredMemory().update("invalid previous state", OBSERVATION, CONTEXT, model)
     assert not model.calls
 
 
@@ -490,42 +410,8 @@ def test_model_error_during_repair_propagates_instead_of_falling_back():
     memory = StructuredMemory()
     model = ScriptedModel(["malformed", TimeoutError("repair timeout")])
     with pytest.raises(TimeoutError, match="repair timeout"):
-        memory.update(memory.empty(), ACTION, OBSERVATION, CONTEXT, model)
+        memory.update(memory.empty(), OBSERVATION, CONTEXT, model)
     assert [purpose for _, purpose in model.calls] == ["memory", "memory_repair"]
-
-
-@pytest.mark.parametrize("memory,candidate", [
-    (ProseMemory(), "Only remember the knife."),
-    (StructuredMemory(), '{"note":"Only remember the knife."}'),
-])
-def test_fact_omission_is_accepted_without_required_recipe_or_sections(memory, candidate):
-    previous = state_with_note(memory, "Ingredients: apple. Directions: roast apple.")
-    model = ScriptedModel([candidate])
-    result = memory.update(previous, "examine cookbook",
-                           "Ingredients: apple. Directions: roast apple.", CONTEXT, model)
-    assert result.memory == candidate
-    assert result.events == ("memory_accepted",)
-    assert len(model.calls) == 1
-
-
-@pytest.mark.parametrize("memory,candidate", [
-    (ProseMemory(), "Carried items: dragon\nRecipe progress: all complete"),
-    (StructuredMemory(), '{"inventory":["dragon"],"meal_prepared":false}'),
-])
-@pytest.mark.parametrize("action,observation", [
-    ("[INITIAL_OBSERVATION]", "Ingredients: apple\nDirections: roast apple"),
-    ("prepare meal", "Adding the meal to your inventory."),
-    ("take apple", "You take the apple."),
-])
-def test_structurally_valid_factual_errors_are_not_semantically_rejected(
-    memory, candidate, action, observation,
-):
-    previous = state_with_note(memory, "Ingredients: apple. Directions: roast apple.")
-    model = ScriptedModel([candidate])
-    result = memory.update(previous, action, observation, CONTEXT, model)
-    assert result.memory == candidate
-    assert result.events == ("memory_accepted",)
-    assert len(model.calls) == 1
 
 
 @pytest.mark.parametrize("factory", (ProseMemory, StructuredMemory))
@@ -535,51 +421,3 @@ def test_deliberate_empty_write_can_delete_previous_facts(factory):
     assert result.memory == memory.empty()
     assert result.events == ("memory_accepted",)
     assert len(model.calls) == 1
-
-
-@pytest.mark.parametrize("factory", (ProseMemory, StructuredMemory))
-def test_failed_initialization_never_injects_public_recipe(factory):
-    memory = factory()
-    rejected = sized_candidate(memory, 257)
-    model = ScriptedModel([rejected, rejected])
-    result = memory.update(memory.empty(), "[INITIAL_OBSERVATION]",
-                           "Initial recipe\nIngredients: apple\nDirections: roast apple",
-                           CONTEXT, model)
-    assert result.memory == memory.empty()
-    assert result.events == ("memory_rejected:over_budget:257>256",
-                             "memory_repair_rejected:over_budget:257>256",
-                             "memory_fallback:previous_valid_memory")
-    assert len(model.calls) == 2
-
-
-@pytest.mark.parametrize("memory,previous", [
-    (ProseMemory(), "  Carried items: apple\nRecipe progress: none complete\n"),
-    (StructuredMemory(), ' { "inventory" : ["apple"], "meal_prepared" : false }\n'),
-])
-def test_failed_meal_update_retains_exact_serialization_without_fact_replacement(memory, previous):
-    rejected = sized_candidate(memory, 257)
-    model = ScriptedModel([rejected, rejected])
-    result = memory.update(previous, "prepare meal", "Adding the meal to your inventory.",
-                           CONTEXT, model)
-    assert result.memory == previous  # Even noncanonical predecessor spacing survives.
-    assert result.events[-1] == "memory_fallback:previous_valid_memory"
-    repair = model.calls[1][0]
-    assert repair[:2] == model.calls[0][0]
-    assert repair[2].content == rejected
-    assert "Candidate rejected: over_budget:257>256" in repair[3].content
-    assert "meal" not in repair[3].content
-    assert "inventory" not in repair[3].content
-
-
-@pytest.mark.parametrize("factory", STRATEGIES)
-def test_v17_metadata_declares_actual_policy_without_changing_rendering(factory):
-    metadata = factory().metadata
-    assert metadata["version"] == 17
-    assert metadata["prompt_version"] == "p1-memory-v17"
-    assert metadata["update_policy"] == "syntax_and_size_one_repair_previous_state_v1"
-    assert metadata["semantic_validation"] == "none"
-    assert metadata["fallback"] == "previous_valid_memory"
-    assert metadata["max_repairs"] == 1
-    assert metadata["render_version"] == "p1-render-v2"
-    assert metadata["implementation"] == factory.__name__
-    assert metadata["is_fake"] is False

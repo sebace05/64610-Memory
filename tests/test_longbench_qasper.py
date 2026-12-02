@@ -21,17 +21,44 @@ def test_pinned_release_counts_and_all_optional_metadata_retained():
     assert all("all_classes" in r for r in rows)
 
 
-def test_reader_preserves_upstream_text_and_same_single_user_template():
+def test_reader_preserves_upstream_body_and_adds_shared_completeness():
     template = q.reader_template(UPSTREAM/"dataset2prompt.json")
-    original = (UPSTREAM/"dataset2prompt.json").read_text()
-    assert template == json.loads(original)["qasper"]
-    messages = q.reader_messages(template, "context {not substituted}", "Q?")
-    assert len(messages) == 1 and messages[0].role == "user"
-    assert messages[0].content == template.replace("{context}", "context {not substituted}").replace("{input}", "Q?")
-    # Upstream config exception must not relax output validation.
-    from game_memory.memory import _object, _InvalidMemory
-    with pytest.raises(_InvalidMemory):
-        _object('{"fact":"literal\nnewline"}')
+    assert template == json.loads((UPSTREAM/"dataset2prompt.json").read_text())["qasper"]
+    for context in ('Article text.', '{"datasets":["A","B"]}', "Notebook notes.", ""):
+        messages = q.reader_messages(template, context, "Which datasets? {literal}")
+        assert len(messages) == 1 and messages[0].role == "user"
+        assert messages[0].content == (q.paper.READER_COMPLETENESS_INSTRUCTION + "\n\n"
+                                      + template.format(context=context, input="Which datasets? {literal}"))
+
+
+def writer_payload(messages):
+    user = messages[1].content
+    previous, chunk = user.split("\n\nPrevious notebook:\n", 1)[1].split("\n\nNew article chunk:\n", 1)
+    return dict(previous_memory=previous,
+                chunk=chunk.removesuffix("\n\nCall check_notebook with the complete replacement notebook."),
+                memory_token_limit=int(user.splitlines()[0].split()[2]))
+
+
+@pytest.mark.parametrize("budget", [2048, 4096])
+def test_notebook_allowance_does_not_change_source_chunks_in_preflight(monkeypatch, budget):
+    # Controlled character tokens test wiring, not Qwen capability. No inference.
+    class CharacterTokenizer:
+        def encode(self, text, **kwargs):
+            return list(text)
+
+        def apply_chat_template(self, messages, **kwargs):
+            return "\n".join(message["content"] for message in messages)
+
+    text = "A" * 2300
+    rows = [dict(_id="Q0", context=text, input="Question?")]
+    monkeypatch.setattr(q, "load_release", lambda _: (rows, {"context": dict(context=text, row_indices=[0])}))
+    monkeypatch.setattr(q, "BUDGET", budget)
+    result = q.preflight("unused", "Article: {context}\nQuestion: {input}", CharacterTokenizer())
+    group = result["contexts"]["context"]
+    assert group["chunks"] == ["A" * 2048, "A" * 252]
+    assert "".join(group["chunks"]) == text
+    assert group["tail"]["tokens"] == min(budget, len(text))
+    assert result["writer_updates"] == 4
 
 
 @pytest.mark.parametrize("prediction,answer", [
@@ -87,7 +114,7 @@ def fixture_data():
                        row_indices=[2], tail=dict(text="Gamma has 300 orbits."))}
     questions = [dict(id=f"Q{i}", input=f"How many orbits for {name}?", context_key=key)
                  for i, (name, key) in enumerate((("Alpha", "first"), ("Beta", "first"), ("Gamma", "second")))]
-    return dict(namespace="fixture-only", manifest_sha256="frozen-fixture", contexts=contexts,
+    return dict(version=q.VERSION, settings=q.settings(), namespace=q.VERSION+"/fixture-only", manifest_sha256="frozen-fixture", contexts=contexts,
         questions=questions, template="Article: {context}\nQuestion: {input}",
         jobs=q.jobs_from_preflight(dict(contexts=contexts), questions))
 
@@ -105,14 +132,16 @@ class FixtureModel:
         self.calls.append((messages, purpose))
         if len(self.calls) == self.fail_at:
             raise RuntimeError("underlying fixture failure")
-        if purpose == "action":
+        if purpose == "reader":
             text = "17"
         elif self.reject:
             text = "x"*2049
         else:
-            payload = json.loads(messages[1].content)
+            payload = writer_payload(messages)
             facts = payload["previous_memory"]+" "+payload["chunk"]
             text = json.dumps(dict(facts=facts)) if "JSON object" in messages[0].content else facts
+        if purpose != "reader":
+            text = q.checked_paper.CALL_PREFIX + text
         return Generation(text, 20, len(text), .01)
 
 
@@ -123,22 +152,75 @@ def test_runner_no_question_label_leakage_reset_and_shared_notebooks(tmp_path):
     assert len(model.calls) == 6+15
     writer_inputs = []
     for messages, purpose in model.calls:
-        if purpose != "action":
-            payload = json.loads(messages[1].content)
+        if purpose != "reader":
+            payload = writer_payload(messages)
             assert set(payload) == {"previous_memory", "chunk", "memory_token_limit"}
             assert "How many orbits" not in str(messages)
             assert "gold" not in str(messages)
+            assert q.checked_paper.WRITER_PROMPT_VERSION in messages[0].content
+            assert "at most 2048 total Qwen tokens" in messages[0].content
             writer_inputs.append(payload)
     assert writer_inputs[0]["previous_memory"] == ""
     assert writer_inputs[2]["previous_memory"] == "{}"
     assert writer_inputs[4]["previous_memory"] == ""
     assert "Alpha" not in writer_inputs[4]["chunk"]
-    prose_readers = [messages[0].content for messages, purpose in model.calls if purpose == "action"]
+    prose_readers = [messages[0].content for messages, purpose in model.calls if purpose == "reader"]
     assert prose_readers[0].split("\nQuestion:")[0] == prose_readers[5].split("\nQuestion:")[0]
     # Full replay verifies and reuses every finished unit, making zero new calls.
     resumed = FixtureModel()
     status = q.run_shard(data, tmp_path/"resume", units_root=tmp_path/"units", loader=lambda _:resumed)
     assert status["reused_units"] == 21 and not resumed.calls
+
+
+def test_v1_repair_text_is_rejected_even_when_trace_hashes_are_resealed(tmp_path):
+    data = fixture_data()
+    units = tmp_path/"units"
+    q.run_shard(data, tmp_path/"run", units_root=units, loader=lambda _:FixtureModel(reject=True))
+    path = units/"w-first-prose-000"
+    events = q.io._jsonl(path/"events.jsonl")
+    repair = next(event for event in events if event["event"] == "model_request" and event["purpose"] == "memory_repair")
+    repair["messages"][-1]["content"] = "Candidate rejected. Return the replacement memory."
+    (path/"events.jsonl").write_text("\n".join(json.dumps(event) for event in events)+"\n")
+    completion = q.io.read(path/"completion.json")
+    completion["files"]["events.jsonl"] = q.io.sha(path/"events.jsonl")
+    (path/"completion.json").write_text(json.dumps(completion))
+    with pytest.raises(q.io.AuditError, match="repair routing"):
+        q.audit_coverage(data, units, real=False)
+
+
+def test_actual_model_recounts_preflight_tokens_before_any_generation(tmp_path):
+    data = fixture_data()
+    class RealCounter(FixtureModel):
+        metadata = dict(is_fake=False)
+        def generate(self, *args, **kwargs):
+            pytest.fail("mismatched preflight reached generation")
+    data["contexts"]["first"]["source_tokens"] = 1
+    with pytest.raises(q.io.AuditError, match="tokenizer count"):
+        q.run_shard(data, tmp_path/"run", units_root=tmp_path/"units", loader=lambda _:RealCounter())
+
+
+def test_development_rebuilds_both_notebooks_instead_of_reusing_v1_notes():
+    class Tokenizer:
+        def encode(self, text, **kwargs):
+            return [0] * ((len(text) + 7)//8)
+        def apply_chat_template(self, messages, **kwargs):
+            return "\n".join(message["content"] for message in messages)
+    s02 = dict(title="Development article", abstract="Training only.",
+               paragraphs=[dict(section="Methods", text="Alpha has 17 orbits.")],
+               questions=[dict(question_id="training-question", question="How many orbits?")],
+               notes=dict(prose="FORBIDDEN_OLD_NOTE", json="FORBIDDEN_OLD_NOTE"))
+    training = {"long-train":dict(title="Separate fit article", abstract="Long fit.",
+                full_text=[dict(section_name="Body", paragraphs=["source text "*6000])],
+                qas=[dict(question_id="fit-question", question="What is described?")])}
+    data = q.development_jobs(s02, training,
+            dict(contexts={"test":dict(context="Different benchmark article")}, longest_full_reader_prompt=100),
+            "Article: {context}\nQuestion: {input}", Tokenizer())
+    q.validate_protocol(data)
+    writers = [job for job in data["jobs"] if job["kind"] == "writer"]
+    assert {job["format"] for job in writers} == {"prose", "json"}
+    assert "FORBIDDEN_OLD_NOTE" not in json.dumps(data)
+    assert data["jobs"][-1]["fit_only"] is True
+    assert set(data["questions"][0]) == {"id", "input", "context_key"}
 
 
 def test_partial_shard_can_resume_from_exact_bounded_memory(tmp_path):
@@ -150,14 +232,14 @@ def test_partial_shard_can_resume_from_exact_bounded_memory(tmp_path):
     resumed = FixtureModel()
     status = q.run_shard(data, tmp_path/"two", units_root=tmp_path/"units", loader=lambda _:resumed)
     assert status["complete"] and len(resumed.calls) == 20
-    first = json.loads(resumed.calls[0][0][1].content)
+    first = writer_payload(resumed.calls[0][0])
     assert "Alpha" in first["previous_memory"] and "Beta" in first["chunk"]
 
 
 def test_rejected_updates_and_verbatim_repairs_fall_back_without_exclusion(tmp_path):
     data, model = fixture_data(), FixtureModel(reject=True)
     status = q.run_shard(data, tmp_path/"run", units_root=tmp_path/"units", loader=lambda _:model)
-    assert status["complete"] and len(model.calls) == 12+15
+    assert status["complete"] and len(model.calls) == 18+15
     for path in (tmp_path/"units").glob("w-*/writes.jsonl"):
         write = json.loads(path.read_text())
         assert write["state"] == write["previous_state"]
@@ -173,14 +255,14 @@ def test_failure_preserves_original_error_raw_request_and_refuses_replay(tmp_pat
     failed = tmp_path/"units/w-first-prose-001"
     assert "model_request" in (failed/"events.jsonl").read_text()
     resumed = FixtureModel()
-    with pytest.raises((q.mp.AuditError, FileNotFoundError)):
+    with pytest.raises((q.io.AuditError, FileNotFoundError)):
         q.run_shard(data, tmp_path/"resume", units_root=tmp_path/"units", loader=lambda _:resumed)
     assert not resumed.calls
 
 
 def test_actual_wrong_gpu_rejected_before_weights(tmp_path, monkeypatch):
     from game_memory import transformers_model as tm
-    monkeypatch.setattr(q.tr, "runtime_and_cache", lambda *args:
+    monkeypatch.setattr(q.runtime, "runtime_and_cache", lambda *args:
                         ({"runtime":{"gpu":"NVIDIA A10G"}}, {"max_position_embeddings":32768}))
     def forbidden(*args):
         raise AssertionError("weights must not load")
@@ -196,12 +278,12 @@ def test_report_refuses_incomplete_and_detects_snapshot_tampering(tmp_path):
     summaries, writes, responses = q.audit_coverage(data, units, real=False)
     assert len(summaries)==21 and len(writes)==6 and len(responses)==21
     data["jobs"].append(dict(kind="reader", unit_id="missing"))
-    with pytest.raises(q.mp.AuditError, match="coverage"):
+    with pytest.raises(q.io.AuditError, match="coverage"):
         q.audit_coverage(data, units, real=False)
     data["jobs"].pop()
     target = units/"w-first-prose-000/summary.json"
     target.write_text(target.read_text().replace("Alpha", "forged"))
-    with pytest.raises(q.mp.AuditError):
+    with pytest.raises(q.io.AuditError):
         q.audit_coverage(data, units, real=False)
 
 
@@ -218,8 +300,8 @@ def test_unknown_allocation_blocks_new_reservation(tmp_path):
     from game_memory import longbench_qasper_modal as modal
     prior, next_packet = tmp_path/"prior", tmp_path/"next"
     prior.mkdir(); next_packet.mkdir()
-    q.tr.save(prior/"budget-reservation.json", dict(development=True, reserved_seconds=7200))
-    q.tr.save(next_packet/"plan.json", dict(reservation_seconds=7200))
+    q.io.save(prior/"budget-reservation.json", dict(development=True, reserved_seconds=7200, study_manifest_sha256="study"))
+    q.io.save(next_packet/"plan.json", dict(reservation_seconds=7200, study_manifest_sha256="study", resource_limits=dict(total_gpu_seconds=172800, development_gpu_seconds=10800)))
     with pytest.raises(RuntimeError, match="unknown"):
         modal.reserve_budget(tmp_path, next_packet, development=False)
     assert not (next_packet/"budget-reservation.json").exists()
@@ -274,17 +356,17 @@ def test_local_dns_failure_reobserves_saved_call_before_any_shutdown(tmp_path,mo
     call=Call()
     fake=SimpleNamespace(exception=SimpleNamespace(ConnectionError=ConnectionLost),
         FunctionCall=SimpleNamespace(from_id=lambda identity:call))
-    q.tr.save(tmp_path/'plan.json',dict(phase='preflight',startup_seconds=600,execution_seconds=600))
-    q.tr.save(tmp_path/'call-reference.json',dict(call_id='existing-only'))
-    monkeypatch.setattr(transport.tr,'sdk',lambda plan:fake)
+    q.io.save(tmp_path/'plan.json',dict(phase='preflight',startup_seconds=600,execution_seconds=600))
+    q.io.save(tmp_path/'call-reference.json',dict(call_id='existing-only'))
+    monkeypatch.setattr(transport.runtime,'sdk',lambda plan:fake)
     monkeypatch.setattr(transport.time,'sleep',lambda seconds:events.append('backoff'))
     monkeypatch.setattr(transport,'collect',lambda packet:events.append('collect') or tmp_path/'download')
     monkeypatch.setattr(transport,'shutdown_verified',lambda packet:events.append('shutdown'))
     assert transport.wait_collect_stop(tmp_path)==tmp_path/'download'
     assert events==['get','backoff','get','shutdown','collect']
-    record=q.tr.read(next(tmp_path.glob('connection-observation-*/error.json')))
+    record=q.io.read(next(tmp_path.glob('connection-observation-*/error.json')))
     assert record['remote_outcome']=='unknown' and record['inference_resubmitted'] is False
-    assert q.tr.read(tmp_path/'call-outcome.json')['result']['delegated_calls']==16
+    assert q.io.read(tmp_path/'call-outcome.json')['result']['delegated_calls']==16
 
 
 def test_observer_interruption_preserves_remote_call_without_shutdown(tmp_path,monkeypatch):
@@ -296,15 +378,15 @@ def test_observer_interruption_preserves_remote_call_without_shutdown(tmp_path,m
             calls.append('get');raise KeyboardInterrupt('observer only')
     fake=NS(exception=NS(ConnectionError=ConnectionError),
         FunctionCall=NS(from_id=lambda identity:Call()))
-    q.tr.save(tmp_path/'plan.json',dict(phase='continued',startup_seconds=600,execution_seconds=6480))
-    q.tr.save(tmp_path/'call-reference.json',dict(call_id='retained-call'))
-    monkeypatch.setattr(transport.tr,'sdk',lambda plan:fake)
+    q.io.save(tmp_path/'plan.json',dict(phase='continued',startup_seconds=600,execution_seconds=6480))
+    q.io.save(tmp_path/'call-reference.json',dict(call_id='retained-call'))
+    monkeypatch.setattr(transport.runtime,'sdk',lambda plan:fake)
     monkeypatch.setattr(transport,'collect',lambda packet:calls.append('collect'))
     monkeypatch.setattr(transport,'shutdown_verified',lambda packet:calls.append('shutdown'))
     with pytest.raises(KeyboardInterrupt,match='observer only'):
         transport.wait_collect_stop(tmp_path)
     assert calls==['get']
-    record=q.tr.read(next(tmp_path.glob('observer-interrupted-*/error.json')))
+    record=q.io.read(next(tmp_path.glob('observer-interrupted-*/error.json')))
     assert record['call_id']=='retained-call' and record['remote_call_retained']
     assert record['remote_outcome']=='unknown' and not record['inference_resubmitted']
 
@@ -317,15 +399,15 @@ def test_remote_failure_receipt_is_collected_after_stop_and_original_error_survi
     class Call:
         def get(self,timeout):raise failure
     fake=NS(exception=NS(ConnectionError=ConnectionError),FunctionCall=NS(from_id=lambda identity:Call()))
-    q.tr.save(tmp_path/'plan.json',dict(phase='continued',startup_seconds=600,execution_seconds=6480))
-    q.tr.save(tmp_path/'call-reference.json',dict(call_id='failed-call'))
-    monkeypatch.setattr(transport.tr,'sdk',lambda plan:fake)
+    q.io.save(tmp_path/'plan.json',dict(phase='continued',startup_seconds=600,execution_seconds=6480))
+    q.io.save(tmp_path/'call-reference.json',dict(call_id='failed-call'))
+    monkeypatch.setattr(transport.runtime,'sdk',lambda plan:fake)
     def stop(packet):
         calls.append('stop')
         if cleanup_failure=='shutdown':raise OSError('secondary stop observation failure')
-        q.tr.save(tmp_path/'worker-outcome.json',dict(error='remote original error'))
+        q.io.save(tmp_path/'worker-outcome.json',dict(error='remote original error'))
     def collect(packet):
-        assert q.tr.read(tmp_path/'worker-outcome.json')['error']=='remote original error'
+        assert q.io.read(tmp_path/'worker-outcome.json')['error']=='remote original error'
         calls.append('collect');raise FileNotFoundError('secondary missing receipt')
     monkeypatch.setattr(transport,'shutdown_verified',stop)
     monkeypatch.setattr(transport,'collect',collect)

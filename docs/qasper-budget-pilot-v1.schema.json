@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qasper-v2-budget-pilot-v2/schemas-v2",
+  "description": "Frozen main-pilot contracts. Technical fit-only jobs have separately validated, unscored fields.",
+  "$defs": {
+    "settings": {
+      "const": {
+        "version": "qasper-v2-budget-pilot-v2",
+        "budgets": [
+          2048,
+          4096,
+          8192
+        ],
+        "source_chunk_tokens": 2048,
+        "writer_output_tokens": 10240,
+        "reader_output_tokens": 128,
+        "context_tokens": 65536,
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "gpu": "NVIDIA A10",
+        "dtype": "float16",
+        "seed": 0,
+        "do_sample": false,
+        "num_beams": 1,
+        "batch_size": 1,
+        "writer_prompt": "paper-notebook-writer-v2",
+        "reader_prompt": "longbench-qasper-memory-a10-v2/upstream-reader-v2",
+        "renderer": "paper-memory-title-abstract-paragraph-v1",
+        "bootstrap_resamples": 10000,
+        "bootstrap_seed": 0,
+        "eligibility_policy": "original-single-span-body-v2",
+        "questions_per_article": 2,
+        "question_selection": "earliest-latest-both-halves-v2"
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "input",
+        "answers",
+        "evidence",
+        "answer_set",
+        "normalized_question"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "paragraph_index",
+            "start",
+            "end",
+            "answer_start",
+            "token_position",
+            "chunk_indices"
+          ]
+        },
+        "answer_set": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "normalized_question": {
+          "type": "string"
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "renderer",
+        "selection_seed",
+        "eligible_pool",
+        "exclusions",
+        "selected_ids",
+        "shortage",
+        "overlap_checks",
+        "questions_per_article",
+        "question_selection"
+      ],
+      "properties": {
+        "renderer": {
+          "const": "paper-memory-title-abstract-paragraph-v1"
+        },
+        "selection_seed": {
+          "const": 0
+        },
+        "selected_ids": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "shortage": {
+          "const": {}
+        },
+        "eligible_pool": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "article_id",
+              "title",
+              "context",
+              "source_sha256",
+              "source_tokens",
+              "chunks",
+              "stratum",
+              "questions",
+              "eligible_questions",
+              "rejected_questions"
+            ],
+            "properties": {
+              "questions": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/question"
+                }
+              },
+              "stratum": {
+                "enum": [
+                  "2049-4096",
+                  "4097-8192",
+                  "8193-12288"
+                ]
+              },
+              "chunks": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "questions_per_article": {
+          "const": 2
+        },
+        "question_selection": {
+          "const": "earliest-latest-both-halves-v2"
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "required": [
+        "kind",
+        "context_key",
+        "article_id",
+        "parent_sweep",
+        "unit_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "writer",
+            "reader"
+          ]
+        },
+        "context_key": {
+          "type": "string"
+        },
+        "article_id": {
+          "type": "string"
+        },
+        "parent_sweep": {
+          "type": "string",
+          "pattern": "^qasper-v2-budget-pilot-v2/"
+        },
+        "unit_id": {
+          "type": "string"
+        },
+        "budget": {
+          "enum": [
+            2048,
+            4096,
+            8192
+          ]
+        },
+        "format": {
+          "enum": [
+            "prose",
+            "json"
+          ]
+        },
+        "condition": {
+          "enum": [
+            "prose",
+            "json",
+            "recent_text",
+            "full_article",
+            "no_context"
+          ]
+        },
+        "chunk_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "writer"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "format",
+              "budget",
+              "chunk_index"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "condition"
+                  ]
+                },
+                {
+                  "required": [
+                    "question_index"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reader"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "condition",
+              "question_index"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "format"
+                  ]
+                },
+                {
+                  "required": [
+                    "chunk_index"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "condition"
+            ],
+            "properties": {
+              "condition": {
+                "enum": [
+                  "full_article",
+                  "no_context"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "budget"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "budget"
+            ]
+          }
+        }
+      ]
+    },
+    "inference": {
+      "type": "object",
+      "required": [
+        "version",
+        "settings",
+        "namespace",
+        "training_sha256",
+        "contexts",
+        "questions",
+        "jobs",
+        "template",
+        "tokenizer_files"
+      ],
+      "properties": {
+        "version": {
+          "const": "qasper-v2-budget-pilot-v2"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/job"
+          }
+        },
+        "contexts": {
+          "type": "object",
+          "minProperties": 8,
+          "maxProperties": 8
+        }
+      }
+    },
+    "cost_event": {
+      "type": "object",
+      "required": [
+        "event",
+        "sequence",
+        "parent_identity",
+        "identity",
+        "observed_utc"
+      ],
+      "properties": {
+        "event": {
+          "enum": [
+            "reserve",
+            "settle"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

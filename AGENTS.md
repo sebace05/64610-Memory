@@ -1,6 +1,10 @@
 # Development guidelines
 
-Current checkpoint: [v31-preserving minimal core](docs/minimal-core.md), with full_history/prose/structured memory. New real inference requires separate authorization. Preserve historical checkpoints and evidence; inspect complete gameplay before further memory comparisons.
+The current checkpoint uses [LongBench Qasper with checked v4 writers and the v2 reader](README.md).
+Only this evaluation and its dependencies remain in the active Python/test tree.
+New real inference requires separate authorization. Preserve historical checkpoints,
+raw traces, failures, accounting, and the verified pre-cleanup source archive.
+Inspect complete notebook chains before interpreting further memory comparisons.
 
 Apply the minimal-change approach described by [Ponytail](https://github.com/dietrichgebert/ponytail): read the real workflow, reuse existing code, and add only what the task needs.
 
