@@ -1,5 +1,9 @@
 # Evidence for the Modal handoff
 
+The [QASPER v4 notebook handoff](qasper-v4-notebooks/README.md) contains the
+final prose and JSON notebooks and every intermediate update, with source-chunk
+offsets, QA join keys and the original evaluation cohorts.
+
 **November 27 LongBench Qasper baseline and 4,096-token continuation:**
 read [`docs/longbench-qasper-4096-handoff.md`](../docs/longbench-qasper-4096-handoff.md)
 for the teammate's fresh-account setup, fixed next-study settings, resource
