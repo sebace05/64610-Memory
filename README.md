@@ -9,6 +9,25 @@ The stock model is `Qwen/Qwen3-4B-Instruct-2507`, pinned to
 seed 0 and verified NVIDIA A10 hardware.
 [Results, qualitative examples, figure and execution flow](docs/qasper-checked-writer-results-2026-12-01.md)
 
+A separate [reader LoRA and evidence-gate pilot](docs/qasper-reader-finetune-v1.md)
+compares stock Qwen, passage-only LoRA, and passage-plus-notebook LoRA on the
+local RTX 5070 Ti. On 20 fresh QASPER development papers, the mixed reader
+abstained on only 7/20 missing prose notes and 8/20 missing JSON notes. It
+failed the prespecified gate, so reader feedback is not qualified to train the
+writer. The v4 writer chains, reviewed gate pairs, raw predictions, and the
+failed stock report assembly with its audited recovery are retained.
+
+A [writer-first LoRA pilot](docs/qasper-writer-finetune-v1.md) tested
+source-checked writer corrections on the local GPU and audited complete
+held-out notebook chains. This small adapter did not improve the checked
+fact retention and lost one stock JSON fact. A subsequent exploratory
+[reader retraining pilot on its final notes](docs/qasper-reader-new-writer-v2.md)
+tests whether more checked no-answer examples improve the reader; it does
+not qualify the writer adapter or reader feedback for writer training.
+The [matched 512/1,024/2,048-token retraining test](docs/qasper-budget-retrained-v1.md)
+trains separate writer and reader adapters for the two shorter note limits
+and compares all three limits with stock writer plus stock reader.
+
 The released v4 study is `longbench-qasper-release-checked-v4`. Its root Modal
 entry point is `.venv/bin/python -m game_memory.qasper_release_v4 run PREPARED_DIRECTORY`.
 The `prepare` action freezes the source, data and settings. The `report` action
