@@ -28,6 +28,47 @@ The [matched 512/1,024/2,048-token retraining test](docs/qasper-budget-retrained
 trains separate writer and reader adapters for the two shorter note limits
 and compares all three limits with stock writer plus stock reader.
 
+The reader fine-tuning pipeline now has a GPU regression checkpoint. A LoRA
+adapter trained on 20 reviewed rows and reproduced every generated token on
+32 inputs after reload. The row audit and held-out errors identify which
+matched notebook examples the larger reader pilot needs.
+[Reader training verification, audited rows and adapter](docs/qasper-reader-finetuning-verification-2026-12-03.md)
+
+The [writer preference pilot workflow](docs/qasper-writer-preference-workflow.md)
+defines the offline checks, subagent assignments and stopping rules for deciding
+whether to collect same-prompt writer edits for fine-tuning.
+
+On 24 additional papers (78 questions), the fixed reader scored 45.2% grounded
+QA with a question-blind source-copy writer, 39.8% with current v4 prose and
+46.7% with the most recent 2,048 source tokens. Copy notes retained sufficient
+evidence for 49 of 62 answerable questions, and the reader answered 25 of those
+correctly. The comparison supports a reader-training pilot while retaining v4
+and recent text as baselines.
+[Full source-copy diagnosis](docs/qasper-source-copy-results-2026-12-02.md) ·
+[Three-page research brief](output/pdf/qasper-source-copy-results.pdf)
+
+Showing the writer every question for its paper improved token F1 by 8.01 points on
+40 development papers and changed it by −1.02 points on 12 fresh papers. In a
+second masked review of 33 incomplete notes, inserting a missing source statement
+yielded 28 correct answers. A matched unrelated insertion yielded zero.
+[All-questions diagnosis and recommendations](docs/qasper-all-questions-results-2026-12-02.md) ·
+[Three-page presentation brief](output/pdf/qasper-notebook-diagnosis.pdf)
+
+Showing the writer one of two questions per paper raised F1 on that question from
+26.64 to 34.39 and lowered F1 on the other from 23.29 to 17.84. On the original
+blind notebooks, 33 source-answerable cases had incomplete evidence and the reader
+missed another 30 despite sufficient evidence. Counts include both notebook formats.
+[Question-aware evaluation and tuning recommendation](docs/qasper-question-aware-writer-2026-12-02.md)
+
+On 40 QASPER training papers, removing “compact” from the writer prompt scored
+23.51 notebook QA F1 against 24.96 for v4. All 13 measured v4 phrase losses
+fit back into their rewritten notes with at least 1,114 tokens still free.
+The guarded writer preserved prior entries but captured fewer new answer phrases.
+[Writer reliability pilot](docs/qasper-writer-reliability-2026-12-02.md)
+
+On the identical v4 notes, stock Qwen scored 24.96 F1 and a QASPER-fine-tuned
+LED scored 10.09. [Reader comparison](docs/qasper-finetuned-reader-results-2026-12-02.md)
+
 The released v4 study is `longbench-qasper-release-checked-v4`. Its root Modal
 entry point is `.venv/bin/python -m game_memory.qasper_release_v4 run PREPARED_DIRECTORY`.
 The `prepare` action freezes the source, data and settings. The `report` action

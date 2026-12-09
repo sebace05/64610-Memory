@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 16.938516914000047,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1908.11546",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.11546-json-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1,
+   "d1cce24241f6d913983004ba2a5bcb1aef6095ed1b8bf594caead825ac6d5e82": 350
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"act_unit\":\"takes (c_t, a_{t-1}, s_{t-1}) and k; uses GRU with continue's hidden state; predicts act via softmax\",\"acts_slots\":{\"act_set_size\":\"A\",\"act_slot_pairs\":\"C\",\"slot_set_size\":\"B\"},\"architecture\":\"encoder-decoder with GRU encoder and gCAS decoder\",\"code\":\"available at https URL\",\"continue_unit\":\"takes previous tuple and KB vector k; uses GRU to produce hidden state; predicts continue via softmax\",\"data_stats\":{\"dialogues_per_domain\":{\"movie\":\"X\",\"restaurant\":\"Z\",\"taxi\":\"Y\"},\"turns_with_multiple_acts\":\"23%\"},\"dataset\":\"MSR (movie, taxi, restaurant)\",\"evaluation_metrics\":{\"task_completion\":[\"Entity F1 (agent requests vs user informs)\",\"Success F1 (agent provides vs user requests)\"],\"turn_level\":[\"precision\",\"recall\",\"F1 for acts and frames\"]},\"gCAS_cell\":\"three sequentially connected gated units: continue, act, slots\",\"input\":\"current-turn dialogue state (encoded via GRU)\",\"loss\":\"sum of losses from continue, act, and slots units\",\"model\":\"gCAS\",\"output\":\"sequence of tuples (continue, act, slots)\",\"performance\":\"gCAS outperforms baseline classifiers and sequence generation models\",\"purpose\":\"predict multiple actions per turn in task-oriented dialogues\",\"slots_unit\":\"takes (c_t, a_t, s_{t-1}) and k; uses GRU with act's hidden state; predicts slots via sigmoid\",\"tuple_definition\":\"(continue, act, slots) where continue \u2208 {continue, stop, pad}, act is an act type (e.g., inform, request), slots is a subset of slot names\"}",
+ "stored_tokens": 350
+}

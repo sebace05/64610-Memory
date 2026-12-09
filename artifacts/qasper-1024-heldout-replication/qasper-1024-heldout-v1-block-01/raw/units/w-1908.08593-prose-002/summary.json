@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 18.962310888000047,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1908.08593",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.08593-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "d5ec3a739c539326272e71287f1ab81cd4ed37b4deabe36512be4d8e15849fcb",
+ "recounts": {
+  "counts": {
+   "d5ec3a739c539326272e71287f1ab81cd4ed37b4deabe36512be4d8e15849fcb": 649,
+   "faeee8e6a34d3079c30c7afafcf3009a9934c07be3caf606760c0ee038417332": 465
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- BERT\u2019s self-attention relies on limited, repeating patterns:  \n  - **Vertical**: primarily to [CLS]/[SEP]; not linked to linguistic features (e.g., nouns, negation)  \n  - **Diagonal**: reflects pre-training; hard to distinguish from syntax due to English dependency structure  \n  - **Heterogeneous**: rare; no evidence links it to meaningful semantic roles or frame semantics  \n\n- Vertical attention is driven by [CLS]/[SEP], not linguistic features:  \n  - [SEP] weights higher in SST-2 (single sentence)  \n  - Earlier layers attend to [CLS], later layers to [SEP]  \n  - Negation/noun attention is negligible vs. [CLS]/[SEP]  \n\n- Diagonal patterns arise from language modeling pre-training, not task-specific reasoning  \n- Verb-subject and noun-pronoun relations are not reliably detected due to syntactic proximity and pre-training bias  \n\n- Disabling heads (set attention to 1/L per token):  \n  - Some heads improve performance (avg. gain: 0.1% to 1.2%)  \n  - Disabling entire layers improves results (e.g., first layer in RTE: +3.2%)  \n  - Effects vary: +3.2% on RTE, \u20130.2% on QNLI/MNLI  \n  - No drop in accuracy when disabling heads; some gain across tasks  \n\n- No evidence that frame-semantic relations (e.g., buyer/seller) improve performance:  \n  - 2 out of 144 heads showing attention to core frame elements do not affect accuracy  \n  - Fine-tuned models rely on sentence-level comparison (e.g., word-by-word alignment)  \n\n- STS-B and RTE models use same pair of heads (layer 4 head 1, layer 2 head 12) for sentence comparison  \n- No clear conceptual interpretation for heads in other tasks  \n\n- Key conclusion:  \n  - BERT is overparametrized; redundant attention patterns exist  \n  - Attention patterns are task-agnostic and repeat across tasks  \n  - Model pruning and sub-architecture optimization are promising directions  \n  - Future work: study self-attention in other languages to separate linguistic vs. heuristic patterns",
+ "stored_tokens": 465
+}

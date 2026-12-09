@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 25.766611348000083,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.07822",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.07822-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5b733da9ef336ea9e60a8680d04434d01d2a4b589534a70721ca455c16e2252d",
+ "recounts": {
+  "counts": {
+   "33d80e98b7f69df49072bd5ceff238ad3358539e8a06bdd9ae5ab54a762ff548": 610,
+   "5b733da9ef336ea9e60a8680d04434d01d2a4b589534a70721ca455c16e2252d": 575
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Causality mining extracts implicit and explicit cause-effect relations from web text, crucial for domains like healthcare and physics.  \n- Existing methods: (1) co-occurrence with world knowledge (e.g., WordNet, VerbNet), (2) syntax-based connective detection (e.g., \"because\").  \n- Limitations:  \n  - Rely on formal texts; fail with ambiguous or connective-free expressions.  \n  - Co-occurrence fails due to ambiguous connectives (e.g., \"consequently\" in both causal/non-causal contexts).  \n  - Manual features (POS, dependency) are labor-intensive and miss linguistic diversity.  \n- Implicit causality is common: ~26% of PDTB relationships are implicit; AltLexes (open-class markers) express causality without explicit connectives.  \n- AltLex dataset: 1144 causal, 7647 non-causal AltLexes; 144 overlap (12.6% of causal, 1.8% of non-causal).  \n- Examples of implicit causality:  \n  - \"The flood made many houses collapse\" (ambiguous verb)  \n  - \"They have made l4 self-driving car with the idea of a new neural network\" (partial prepositional phrase)  \n- Proposed solution: Multi-level Causality Detection Network (MCDN)  \n  - Word level: Stacked Transformer blocks with word, position, and segment embeddings; uses scaled multi-head self-attention for long-range dependency capture.  \n  - Segment level: Splits sentence into before (BL), at (L), after (AL) AltLex; uses Self Causal Relation Network (SCRN) to infer causality via pairwise segment interactions.  \n  - SCRN evaluates: (1) semantic relation between B-AltLex and AltLex-A, (2) cause-effect between B-A or A-B.  \n- MCDN is end-to-end, requires no manual feature engineering, avoids toolkit errors.  \n- Key contributions:  \n  1. First to apply Relation Network (SCRN) in causality detection.  \n  2. Detects both implicit and explicit causality without relying on world knowledge.  \n  3. Outperforms state-of-the-art models on AltLex dataset.  \n- MCDN surpasses prior work (e.g., CA-MCNN) due to superior multi-head self-attention and SCRN\u2019s relational reasoning.  \n- SCRN enables multi-step reasoning (e.g., A \u2192 B \u2192 C), unlike original RNs limited to single-step inference.  \n- MCDN is the first to apply RNs to relation extraction, marking a novel architectural step.  \n- Input: Single sentence; no parallel corpus or sentence-pair input.  \n- Output: Sentence-level prediction $\\hat{y}$ for causal/non-causal label.  \n- MCDN handles ambiguity and implicit expressions via abstraction and relational reasoning.",
+ "stored_tokens": 610
+}

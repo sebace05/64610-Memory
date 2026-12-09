@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 18.47638847600001,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1908.08593",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.08593-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "00d22aa819960999035f69b3e6defa2211bfb74e6a5ee8e07422a716dcecaf13": 448,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- BERT, a bidirectional Transformer encoder, dominates NLP tasks (e.g., SQuAD, GLUE) via pre-training on language modeling and fine-tuning.  \n- Self-attention is key to BERT\u2019s performance, enabling context-aware token interactions.  \n- A limited set of self-attention patterns repeats across BERT heads:  \n  - **Vertical**: attention to [CLS] and [SEP] tokens  \n  - **Diagonal**: attention to immediate previous/following tokens  \n  - **Vertical+Diagonal**: combination of above  \n- These patterns are consistent across heads and tasks, indicating model overparametrization.  \n- Despite repetition, head-specific attention patterns vary in task impact.  \n- Manual disabling of certain heads improves performance by up to **3.2%** on GLUE tasks.  \n- BERT\u2019s self-attention captures linguistic features: POS (nouns, verbs, pronouns), syntactic roles (subject, object), semantic relations, and negation.  \n- Fine-tuned BERT models use a subset of GLUE tasks: MRPC, STS-B, SST-2, QQP, RTE, QNL, MNLI.  \n- CoLa and Winograd Schema Challenge excluded due to small size or methodological issues.  \n- Pre-trained BERT used: bert-base-uncased (12-layer, 768-hidden, 12-heads, 110M params) \u2014 smaller, more interpretable.  \n- Self-attention maps (L\u00d7L arrays) are extracted per layer and head to analyze token interactions.  \n- Middle layers of Transformers show higher transferability to probing tasks than top layers.  \n- Overparametrization is supported by prior work: smaller BERT outperforms larger versions on syntax tasks; simple BiLSTM without attention matches or beats attention-based models.  \n- Dynamic convolutional models outperform self-attention baselines, suggesting attention may be unnecessary.  \n- Key insight: BERT\u2019s performance is not due to diverse attention mechanisms but to repeated, limited patterns.  \n- Disabling redundant heads reduces complexity and improves results \u2014 a counterintuitive but effective pruning strategy.",
+ "stored_tokens": 448
+}

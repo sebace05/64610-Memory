@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 71.497836815,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1607.06025",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1607.06025-prose-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "4a0b12412b099934f24f7d50e47d504a88ce847c7664edf08829ff2bb7a2b849",
+ "recounts": {
+  "counts": {
+   "4a0b12412b099934f24f7d50e47d504a88ce847c7664edf08829ff2bb7a2b849": 776,
+   "b89057321fd09a48aa165a04194f07121e5b5ff87bd8e8eeed05c95af4d03916": 783,
+   "e046b7be48d05001afd716a969a878aea52a072c1b8f93983626034a5681931d": 1061
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- NLI determines logical relation between premise and hypothesis (entailment, contradiction, neutral).  \n- SNLI: 549,367 human-written premise-hypothesis pairs; used to train generative models.  \n- Generative models create diverse, grammatical, semantically coherent, accurate, non-trivial hypotheses from premise + label.  \n- Generated hypotheses must match label, avoid triviality, and be comprehensible.  \n- Evaluation: classifier accuracy on generated data; best performance when filtered and merged with original.  \n- EmbedDecoder with per-example embedding generates diverse, accurate hypotheses; 2.7% lower accuracy than original.  \n- Higher latent dimensions increase diversity but cause semantic errors and reduce comprehensibility.  \n- Entailment has smaller hypothesis space; high dimensions generate more creative but less accurate entailments.  \n- Filtering by label probability improves accuracy; high thresholds remove non-trivial examples, reducing accuracy.  \n- Low-dimensional models produce trivial, premise-similar hypotheses; high-dimensional models generate diverse but flawed ones.  \n- ROUGE, BLEU, METEOR correlate negatively with classifier accuracy; poorly reflect quality.  \n- Log-likelihood increases with dimensionality but reflects confidence, not quality.  \n- Discriminative model detects original-vs-generated similarity; higher error rate = more similar distributions.  \n- Discriminative error rate positively correlates with classifier accuracy.  \n- Filtering by discriminative model or log-likelihood yields similar performance; beam size = 1.  \n- Quality dataset requires accurate, non-trivial, comprehensible examples.  \n- AttEmbedDecoder (with attention) achieves best accuracy (2.7% lower than original); best generated dataset.  \n- Generated and original datasets share only ~1% identical examples; generated hypotheses slightly shorter.  \n- Merging generated and original data doubles size; accuracy reaches 82.0% (0.8% better than original); lowest average loss.  \n- Hypotheses are mostly grammatical; occasional errors (e.g., \u201can phone\u201d); some show advanced grammar (e.g., plural use).  \n- High creativity leads to semantic errors: improbable (e.g., \u201cgirls watching TV in park\u201d), impossible (e.g., \u201cchild waiting for wife\u201d), nonsensical (e.g., \u201ctwo women with grassy beach has no tennis equipment\u201d).  \n- Models generate non-trivial hypotheses not in premise (e.g., \u201cpeople playing instruments\u201d, \u201cband was silent\u201d).  \n- Attention improves performance over base models.  \n- Beam size = 1; generation runtime scales with beam size.  \n- All models: 150 hidden dim, 8 latent dim (AttEmbedDecoder), Adam, 20 epochs; data padded to 25/15 tokens.  \n- Implementation: http://github.com/jstarc/nli_generation (Keras/Theano).  \n- Best model: AttEmbedDecoder; merging with original achieves 82.0% accuracy.  \n- Many generated hypotheses violate label but would be good under a different label (e.g., entailment instead of contradiction).  \n- Generated hypotheses are ambiguous and harder to classify (e.g., \u201ctrying to get the ball\u201d = entailment or contradiction).  \n- Human evaluators find generated hypotheses harder to distinguish; errors or lack of sophistication reveal differences.  \n- Discriminative model outperforms human in distinguishing original vs. generated; relies on distribution learning.  \n- Human may overestimate distinguishability; true non-distinguishable cases may be higher.  \n- Standard metrics (ROUGE, METEOR) fail to indicate classifier quality.  \n- Generated data requires filtering due to label inaccuracies.  \n- Future work: integrate classifier into generative model; use discriminative model to improve distribution similarity; use active learning to identify and correct high-impact errors.",
+ "stored_tokens": 783
+}

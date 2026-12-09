@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 22.62046938200001,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1911.11744",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.11744-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b7c6fc011cb07c98dcdde3d2c9a212115791339644a175877e4c4f40f21388b0",
+ "recounts": {
+  "counts": {
+   "49f49257d7763fc5bc0da80b280b4a3e1087587cd89efd5adf62e3afe737f9a7": 572,
+   "b7c6fc011cb07c98dcdde3d2c9a212115791339644a175877e4c4f40f21388b0": 433
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Proposes end-to-end imitation learning integrating natural language, vision, and motion to generate adaptable robot policies.  \n- Solves semantic grounding by directly mapping visual features to language in a differentiable, end-to-end framework.  \n- Learns a high-level policy that takes verbal instructions and visual input to generate control parameters for a low-level DMP controller.  \n- Policy generalizes across environmental changes (position, object appearance, context) via semantic-visual-motor relationships.  \n- Training uses 20,000 demonstrated 7-DOF trajectories (6 joints + gripper) and 180,000 generated natural language sentences.  \n- Language data derived from human-subject study on sentence templates and feature synonyms (color, shape, size).  \n- Input: task description (sentence) and image; output: DMP parameters $\\Theta \\in \\mathbb{R}^{o \\times b}$ (weights) and $\\in \\mathbb{R}^o$ (goal position).  \n- Task embedding formed by concatenating language and image embeddings; processed via three conv blocks (two standard, one residual).  \n- Semantic network: tokenization \u2192 GloVe embeddings \u2192 CNNs with varying filter sizes \u2192 max-pooling \u2192 concatenation \u2192 perceptron for word relationship detection.  \n- DMP parameters generated via MLPs $f_G()$, $f_H()$ with learned weights and biases, applied to task embedding.  \n- Model leverages DMPs for stable, well-understood motion behavior while enabling future extensions.  \n- Empirically validated in simulated binning task with 20 distinct objects (size, shape, color combinations).  \n- Bins have edge lengths: small (12.5 cm), large (17.5 cm).  \n- Task success: 97.6% using color, 96.0% using shape, 79.0% using shape alone.  \n- Shape-only failure attributed to low image resolution limiting shape discrimination.  \n- Target error <5 cm when target is correctly identified.  \n- Stochastic forward passes provide uncertainty estimates: valid targets (e.g., red bowl) show small goal distribution; invalid (e.g., green) show large spread.  \n- Model returns both predicted goal and validity estimate, enabling task feasibility assessment.  \n- High generalization across object positions, sentence variations, and environmental changes.  \n- Modular architecture supports transfer learning: semantic network across tasks, policy translation network across robots (sim-to-real).  \n- Enables probabilistic interpretability: understands how language and vision influence motion decisions.  \n- Example: robot identifies \"blue bowl\" by combining visual detection and language semantics.  \n- Requires minimal human feature engineering; end-to-end, differentiable, and scalable.",
+ "stored_tokens": 572
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 22.38784069899998,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1705.00108",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1705.00108-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "582931d33137765f10c20f1d9388ac9f1eb1b2d15c65d10b3a639f8fbe18b2cf": 496,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Pre-trained word embeddings improve NLP tasks by capturing semantic and syntactic information.  \n- State-of-the-art sequence tagging models use bidirectional RNNs to generate context-sensitive representations by leveraging both past and future word contexts.  \n- Standard models initialize token embeddings with pre-trained embeddings but train RNN parameters solely on labeled data.  \n- Proposed method: use bidirectional language model (LM) embeddings\u2014pre-trained on unlabeled text\u2014to provide context-sensitive representations without requiring additional labeled data.  \n- LM embeddings capture semantic and syntactic roles of words in context due to their training on predicting future words.  \n- In CoNLL 2003 NER task: adding LM embeddings improves F1 from 90.87% to 91.93% (a >1% absolute gain), surpassing prior state-of-the-art.  \n- In CoNLL 2000 Chunking task: achieves new state-of-the-art F1 of 96.37%.  \n- Using both forward and backward LM embeddings outperforms forward-only LM embeddings.  \n- Domain-specific LM pre-training is not necessary: a news-domain LM applied to scientific papers yields strong results.  \n- TagLM system workflow: (1) pre-train word embeddings and bidirectional LMs on large unlabeled corpora; (2) extract word and LM embeddings for each token; (3) use embeddings in supervised sequence tagging model.  \n- Baseline model: hierarchical neural tagging model with character CNN/RNN and token embeddings (initialized from pre-trained word embeddings, fine-tuned during training).  \n- Bidirectional RNN layers (GRU or LSTM) generate context-sensitive representations by combining forward and backward hidden states.  \n- Final RNN output is passed through a dense layer to predict tag scores; CRF layer models tag dependencies (e.g., BIOES constraints) via joint decoding.  \n- Forward LM: predicts next token given current context; backward LM: predicts previous token given future context.  \n- Bidirectional LM embeddings: concatenate forward and backward LM outputs (independent, no shared parameters).  \n- TagLM integrates LM embeddings by concatenating them with output of first RNN layer (best-performing configuration).  \n- Alternative approaches (non-linear mapping, attention) were not explored due to promising results from simple concatenation.  \n- LM embeddings enhance performance without needing additional labeled data or task-specific gazetteers.",
+ "stored_tokens": 496
+}

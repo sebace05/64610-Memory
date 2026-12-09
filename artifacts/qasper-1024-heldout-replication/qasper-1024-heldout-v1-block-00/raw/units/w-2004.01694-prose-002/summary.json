@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.504267688000027,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "2004.01694",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2004.01694-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "be781b1c4c6c9071cd999b001720fe66ae93bb48ce8276967a556178c0bf8a7e",
+ "recounts": {
+  "counts": {
+   "be781b1c4c6c9071cd999b001720fe66ae93bb48ce8276967a556178c0bf8a7e": 669,
+   "c16e280c17223640d89b2b6b6aa23bcadb8f4cf9e7117578d9a394a0aba90678": 730
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Machine translation (MT) quality has improved, but human-machine parity claims based on current evaluation practices are unreliable.  \n- Human evaluation remains gold standard, but flaws in design\u2014especially rater choice, context, and reference quality\u2014bias results.  \n- **Rater choice**:  \n  - Non-expert raters (e.g., NLP researchers) accept MT outputs more readily, give higher fluency/adequacy scores, and show lower inter-annotator agreement (\u03ba = 0.13 vs. 0.254 for experts).  \n  - Expert raters (native Chinese/English) detect subtle errors and show stronger agreement.  \n  - Poor performance on spam items led to exclusion of one rater\u2019s document-level fluency ratings; an additional rater was recruited to re-rate.  \n- **Linguistic context**:  \n  - Sentence-level evaluation misses context-dependent errors (e.g., named entity consistency, coherence).  \n  - Document-level evaluation reveals errors invisible in isolation (e.g., MT uses two versions of \u201c2016\u76c2\u5170\u6587\u5316\u8282\u201d vs. human\u2019s single consistent reference).  \n  - Adequacy: No significant preference for MT\u2081 over H_A at sentence level (p = .244); significant preference for H_A at document level (p < .05).  \n  - Fluency: Raters prefer H_A over MT\u2081 at both sentence (p < .01) and document level (p < .001); context reduces MT\u2081\u2019s fluency advantage (31.7% \u2192 22.0%).  \n- **Reference translations**:  \n  - Quality matters: non-native speakers (in source or target language) introduce errors in domain-specific or low-motivation contexts.  \n  - Post-editing MT outputs can retain artifacts, undermining perceived quality.  \n  - H_A (professional, native speaker, native check) is significantly more adequate than H_B (aggressively edited, fluent but less accurate).  \n  - H_B shows no adequacy advantage over MT\u2081; H_A is preferred in adequacy, with no fluency difference.  \n- **Error categorization**:  \n  - 150 sentences analyzed; added \"Context\" category for errors only visible in full text (e.g., coreference, register).  \n  - Human and MT errors differ qualitatively: humans make fewer context-dependent errors.  \n- **Evaluation method**:  \n  - Two-tailed Sign Test: null hypothesis = no preference for MT\u2081 or H_A.  \n  - Successes (x) = ratings favoring H_A; trials (n) = all ratings minus ties; ties added half to x, full to n\u2014no impact on significance.  \n- **Data**:  \n  - WMT 2017 Chinese\u2013English test set (41 news articles, 299 sentences).  \n  - Raters: 5 total (2 experts, 3 non-experts).  \n  - All data publicly available.  \n- **Key conclusion**:  \n  - Document-level context and expert raters are essential to detect real errors.  \n  - High-quality, domain-appropriate, vetted references (not re-translated or post-edited) are critical.  \n  - Human translations outperform MT in adequacy and coherence, especially with full context.  \n  - Current practices (sentence-level, non-expert raters, low-quality references) misrepresent human-machine parity.  \n  - Evaluation protocols must evolve to match NMT capabilities.",
+ "stored_tokens": 730
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 25.5025282040001,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.04042",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.04042-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "ced8dca0dd920ee515578625e74fa2dc88caad62ce78bbddb58aee2be18e34d9",
+ "recounts": {
+  "counts": {
+   "bfb32623afa3ddc888357e8e39ba76d2b3b87c533b394c3353c4e4895009edce": 622,
+   "ced8dca0dd920ee515578625e74fa2dc88caad62ce78bbddb58aee2be18e34d9": 390
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Tag recommendation system combines editor tags and Amazon search terms to bridge vocabulary gap between editors and readers.  \n- Editor tags: 48,705 e-books (13 publishers); includes ISBN, title, description, author, BISAC codes.  \n- Amazon search terms: 21,243 e-books (Nov 2017\u2013Oct 2018); includes ISBN, title, description, search queries.  \n- Overlap between editor-tagged and search-logged e-books: only 497 (small overlap).  \n- Review keywords (evaluation data): 2,896 e-books (Kiwi, Rowohlt, Fischer, Droemer); 33,663 distinct keywords; avg. 30 per e-book.  \n- Review keywords reflect both content and reader vocabulary, serving as balanced benchmark.  \n- Hybrid approach combines editor tags and search terms with equal weight via round-robin strategy.  \n- Popularity-based: recommends most frequent tags; filtered by author or BISAC when available.  \n- Similarity-based: uses title/description and Doc2Vec embeddings to compute semantic similarity.  \n- Cross-source algorithm: favors tags used in multiple similar e-books; improves tag relevancy.  \n- Final tag relevancy: weighted by similarity score and number of e-books recommending the tag.  \n- Hybrid approaches: combine multiple algorithms; tags favored if recommended by >1 algorithm.  \n- Popularity-based hybrid: combines best 3 popularity methods (no context, author, BISAC).  \n- Similarity-based hybrid: combines best 2 similarity methods (title, description).  \n- Full hybrid: combines 3 popularity + 2 similarity methods.  \n- Best-performing hybrid: combines best popularity + best similarity method.  \n- Evaluation metrics: accuracy (nDCG), semantic similarity, diversity.  \n- Accuracy: measured via nDCG; considers tag relevance and position in list.  \n- Semantic similarity: uses Doc2Vec embeddings to compute cosine similarity between recommended and review keywords.  \n- Diversity: average dissimilarity between all pairs of recommended tags; computed via cosine similarity of latent vectors.  \n- Findings: hybrid and search-term-only outperform in semantic similarity and diversity; search-term-only performs poorly in accuracy.  \n- Editor tags lack reader vocabulary; search terms capture reader intent (30% contain title fragments).  \n- Data sources are complementary: editor tags provide content context; search terms reflect user intent.  \n- No collaborative filtering used due to lack of personalized tag data.  \n- Similarity-based methods use TF-IDF to find top-k similar e-books, then extract tags from those e-books.  \n- Popularity-based accuracy improves with author or BISAC context; best with author-based tags.  \n- Description-based similarity outperforms title-based due to richer text content.  \n- Amazon search terms yield low accuracy in tag recommendations.  \n- Beyond-accuracy metrics (semantic similarity, diversity) reveal performance gaps in exact-match accuracy.",
+ "stored_tokens": 622
+}

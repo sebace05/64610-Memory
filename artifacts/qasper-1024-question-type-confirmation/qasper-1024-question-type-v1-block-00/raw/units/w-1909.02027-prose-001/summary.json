@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 36.942603932999646,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1909.02027",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.02027-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "54b4e89c3ede9f141667ae35137653743a78362883c3f70a1a003cc2686f586e",
+ "recounts": {
+  "counts": {
+   "54b4e89c3ede9f141667ae35137653743a78362883c3f70a1a003cc2686f586e": 513,
+   "a984793aed6b5cd00970d2eea4144e7c2c12674d80e03c4da88996bc0bb61f74": 937
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- New dataset: 23,700 queries (22,500 in-scope, 1,200 out-of-scope); 150 intents across 10 domains.  \n- Out-of-scope queries critical: misclassification leads to wrong actions or poor UX; users often ask beyond system capabilities.  \n- In-scope queries collected via scoping and rephrase/scenario crowdsourcing; 100 train, 20 val, 30 test per intent.  \n- Out-of-scope queries from: (1) worker mistakes (mislabeled), (2) Quora/Wikipedia prompts targeting real-world topics.  \n- Only ~69% of prompts yield valid out-of-scope examples; manual curation needed to avoid mislabeling.  \n- OOS training: 100 train, 100 val, 1,000 test; OOS+ variant adds 250 OOS training examples (vs. 100).  \n- Data preprocessed: downcased, punctuation removed, duplicates removed.  \n- Bias reduction: queries from same worker grouped into one split; OOS split by prompt.  \n- Dataset variants:  \n  - Small: 50 train per intent  \n  - Imbalanced: 25, 50, 75, or 100 train per intent  \n  - OOS+: 250 OOS training examples  \n- Evaluated models: SVM, MLP (USE), FastText (n-gram), CNN (GloVe), BERT (fine-tuned).  \n- Platforms: DialogFlow, Rasa NLU (with spacy-sklearn).  \n- BERT achieves >96% in-scope accuracy even under data limits or imbalance.  \n- All models struggle with out-of-scope detection: best recall is 66% even with 250 OOS training examples.  \n- Key finding: models excel at known intents but fail to detect out-of-scope queries, especially with scarce data.  \n- Dataset enables realistic, rigorous evaluation of intent classification in production dialog systems.  \n- Data available at: https://github.com/clinc/oos-eval  \n\n**Out-of-scope prediction methods:**  \n- oos-train: train 151st intent on OOS data; requires curated OOS set; tailored to system.  \n- oos-threshold: use probability threshold; generalizable to any model; threshold chosen for max validation score.  \n- oos-binary: two-stage: first classify in-/out-of-scope, then assign intent if in-scope.  \n\n**Evaluation metrics:**  \n- Accuracy over 150 intents  \n- Recall on out-of-scope queries (primary metric: avoid false positives)  \n\n**Key results:**  \n- BERT best for in-scope; MLP second.  \n- Out-of-scope recall low across all methods; improves with smaller in-scope data (Small/Imbalanced) due to higher OOS relative proportion.  \n- OOS+ (250 OOS training) improves out-of-scope recall significantly but still lags behind in-scope accuracy.  \n- oos-threshold: in-scope accuracy comparable to oos-train; out-of-scope recall higher on Full dataset; erratic for FastText and Rasa.  \n- oos-binary: in-scope accuracy drops with undersampling; out-of-scope recall improves over oos-train (on Full) but not OOS+; augmentation (14,750 Wikipedia samples) helps both in-scope and OOS performance.  \n\n**Prior work comparison:**  \n- Snips and BIBREF10: similar in-scope style; Snips has few intents, high per-intent volume; BIBREF10 has many intents, uneven per-intent volume.  \n- BIBREF11: constrained data, few intents\u2014different challenge.  \n- TREC: labels describe response type (e.g., distance), not action intents; no commands or out-of-scope.  \n- DSTC: chatbot-style queries, focused on state tracking; mostly in-scope.  \n- No prior dataset offers feasible out-of-scope evaluation.  \n\n**Conclusion:**  \nAll models struggle with out-of-scope detection despite more OOS training. OOS data is expensive and hard to generate. Dataset enables robust evaluation of real-world intent classification.  \nAll datasets available at: https://github.com/clinc/oos-eval",
+ "stored_tokens": 937
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 12.298870408000028,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1607.06025",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1607.06025-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "dd4cf4e9799882ccd225be34817a851556d60b96787cc1557da1f63fbb9d8eef",
+ "recounts": {
+  "counts": {
+   "dd4cf4e9799882ccd225be34817a851556d60b96787cc1557da1f63fbb9d8eef": 132,
+   "e929aee8633825d65143f6665be3e17f26843a2e731bcc693ed19d57ca3ad885": 286
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"architecture\":\"decoder with per-example embedding or attention-based variant\",\"base_architecture\":\"RNN-based (LSTM and mLSTM)\",\"best_dataset\":\"original + generated\",\"best_result\":\"2.7% lower than original\",\"classification_model\":\"uses mLSTM to predict label from premise and hypothesis\",\"contribution\":[\"new generative model\",\"automatic dataset generation\",\"new evaluation metric\"],\"dataset\":\"SNLI\",\"evaluation\":\"task-based (classifier accuracy) instead of ROUGE/METEOR\",\"generative_model\":\"generates hypotheses from premise and label using latent embedding per example\",\"goal\":\"generate diverse, accurate, non-trivial hypotheses\",\"input\":\"premise and label\",\"insight\":\"ROUGE/METEOR don't predict classification accuracy; task-based evaluation is more reliable\",\"key_innovation\":\"per-example latent embedding enables diverse, non-trivial hypothesis generation\",\"latent_variable\":\"used to represent mapping between premise, label, and hypothesis\",\"mLSTM\":\"attention-based LSTM that aligns premise and hypothesis tokens\",\"metric\":\"classifier accuracy on original test set\",\"model\":\"EmbedDecoder (with AttEmbedDecoder variant)\",\"output\":\"hypothesis\",\"quality\":[\"comprehensible\",\"accurate\",\"non-trivial\"],\"size\":\"over 500k examples\",\"task\":\"NLI dataset generation\",\"training_input\":\"premise, label, latent vector, previous hypothesis words\",\"vocabulary_size\":\"large, handled via two-level hierarchical softmax\"}",
+ "stored_tokens": 286
+}

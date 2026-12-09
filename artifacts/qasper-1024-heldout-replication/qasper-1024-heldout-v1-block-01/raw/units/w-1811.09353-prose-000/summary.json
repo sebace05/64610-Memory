@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 19.723992370999895,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1811.09353",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1811.09353-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "9e5a0ce7ca3a14389015adf75a6203c96cbcbba827fcf982487e13ebfd66b113": 476,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Segmental Neural Language Model (SNLM) discovers word-like units from unsegmented character sequences, unifying word discovery, sentence formation, and visual grounding.  \n- Model generates text as a sequence of segments: each segment is either generated character-by-character via LSTM or sampled as a multi-character unit from lexical memory.  \n- Segmentation decisions and generation mechanisms are latent; model uses conditional semi-Markov assumption: internal generation is non-Markovian, but segment decisions are conditionally independent of past segmentations.  \n- This enables exact marginal likelihood computation via dynamic programming, allowing efficient inference over exponential segmentation possibilities.  \n- Lexical memory stores key-value pairs (vector key, string value) from training data; vector representations are initialized randomly and learned during training.  \n- Regularizer penalizes expected segment length (powered) to prevent overfitting\u2014segment length is not differentiable, but its expectation is, and computed efficiently during forward pass.  \n- Model outperforms character LSTM models in language modeling and matches nonparametric Bayesian models in word discovery.  \n- Segmentations align closely with human intuitions about word boundaries, competitive with state-of-the-art, even in Chinese (where word boundaries aren\u2019t orthographic).  \n- Hyperparameter tuning based on validation likelihood yields better segmentations than tuning based on likelihood alone.  \n- Both lexicon and regularizer are essential: removing either harms performance, especially in word segmentation.  \n- Model conditions on visual context to ground word meanings in non-linguistic modalities, improving language modeling performance.  \n- SNLM improves language modeling by leveraging segmentation information without observing segment boundaries.  \n- Segments are at least 2 characters long, up to a maximum length (hyperparameter), and only those observed \u22652 times in training are included.  \n- Mixture proportion determines when to use character generation vs. lexical memory; defined as a function of history representation.  \n- End-of-sequence symbol never generated at start; end-of-word symbol used in character generation.  \n- Model uses LSTM encoder to represent character history; separate LSTM for character generation with distinct parameters.  \n- Lexical memory generation assigns zero probability to most strings, but character model can generate any string in the vocabulary.  \n- SNLM bridges gap between language modeling and word segmentation, offering a multimodal foundation for language acquisition.",
+ "stored_tokens": 476
+}

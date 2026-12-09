@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 32.656511047000095,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1811.01734",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1811.01734-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "accbdad7f5f5cff7c28835b5a739f1b18fc3b77b5ce91a529adda06100ae352d",
+ "recounts": {
+  "counts": {
+   "2b30df2f0cad29dcd483a3f834c7d841e19e1f030ec5e4d23c5b43860254cf8f": 825,
+   "accbdad7f5f5cff7c28835b5a739f1b18fc3b77b5ce91a529adda06100ae352d": 388
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- String kernels measure string similarity via character n-grams, achieving state-of-the-art results in text classification (native language ID, authorship, sentiment, dialect identification).  \n- Effective across languages: English, Arabic, Chinese, Norwegian; robust in cross-domain settings without domain adaptation.  \n- Ionescu et al. (2019): +10% accuracy in cross-corpus native language ID; won Arabic Dialect Identification Shared Task with 10% improvement over second-best method (training/test from different distributions).  \n- Gim\u00e9nez-P\u00e9rez et al. (2020): state-of-the-art in polarity classification without target domain knowledge.  \n- Transductive string kernels: build full kernel matrix (train + test), normalize by diagonal, transform to RBF kernel.  \n- Each test sample\u2019s feature vector captures similarity to all training and test samples, enabling domain adaptation.  \n- Final classifier uses linear kernel via RBF matrix transpose; trained on augmented data including test samples.  \n- Two-stage learning: (1) compute domain-adapted kernel matrix; (2) train classifier on augmented set.  \n- Input: labeled training set, unlabeled test set, kernel function, number of test samples to add, binary classifier.  \n- Output: predicted labels for test samples.  \n- No labeled test data used; performance gains from exploiting unlabeled test samples.  \n- Framework improves cross-domain accuracy by leveraging test data distribution for kernel adaptation.  \n- Transductive approach enables domain-invariant performance without explicit domain adaptation.  \n- String kernels remain robust across domain shifts due to character-level similarity.  \n- Algorithm uses one-versus-all (OVA) scheme: trains classifiers to distinguish each class from others.  \n- For each test sample, computes score via kernel matrix \u00d7 dual weights vector; scores sorted by confidence.  \n- Top *k* test samples (by score) added to training set in second iteration to refine classifier.  \n- Added samples are confident predictions, minimizing noisy inclusion; learn domain-specific patterns.  \n- Ground-truth test labels never used; approach works with unlabeled target data.  \n- Suitable for real-world scenarios where unlabeled target data is abundant (e.g., web data).  \n- Polarity classification dataset: Multi-Domain Sentiment Dataset (v2), 4 domains (Books, DVDs, Electronics, Kitchen), 1000 positive/negative reviews per domain.  \n- Binary labels: >3 stars \u2192 positive, <3 stars \u2192 negative.  \n- Baselines: SST, KE-Meta, SFA, CORAL, TR-TrAdaBoost; string kernels (presence bits, intersection) used with n-grams 5\u20138.  \n- Evaluation: same as Gim\u00e9nez-P\u00e9rez et al. (2020); kernel ridge regression (regularization set to \u03b1) used; same kernels and n-gram range.  \n- Multi-source setting: train on all domains except target; test on one domain.  \n- Single-source setting: train on one domain, test on three others.  \n- In multi-source setting: transductive kernels outperform original kernels; improvements statistically significant (McNemar\u2019s test, p < 0.05) across all domains.  \n- On Books domain: transductive presence bits kernel improves by 5.1% over best baseline (intersection kernel).  \n- In single-source setting: transductive kernels improve accuracy in all cases; best gains when source=Books, target=Kitchen (+10.2%).  \n- Improvements >10% in 4 cases (E\u2192B, E\u2192D, B\u2192K, D\u2192K).  \n- Transductive classifier consistently outperforms all baselines: surpasses SFA (all but K\u2192D), beats CORAL and TR-TrAdaBoost in all cases.  \n- All improvements statistically significant (McNemar\u2019s test, p < 0.05).  \n- Method is simple, effective, and formally described in Algorithm 3.",
+ "stored_tokens": 825
+}

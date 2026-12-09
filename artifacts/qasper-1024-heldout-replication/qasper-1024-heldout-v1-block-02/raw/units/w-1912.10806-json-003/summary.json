@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 34.21093492399996,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1912.10806",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1912.10806-json-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b01ea0434438f9044ad84349e1e8daa270093199ade2a98bac200eba9a0948ef",
+ "recounts": {
+  "counts": {
+   "2f541318b46bd5e0cb06a541cfad7e5e791b0eec69e76308b06761dc4b55eb41": 883,
+   "b01ea0434438f9044ad84349e1e8daa270093199ade2a98bac200eba9a0948ef": 648
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"data_preprocessing\":[\"removes stocks with missing data\",\"uses 85% training, 15% testing split\",\"applies min-max normalization to stock prices\",\"leaves compound scores unnormalized (range -1 to 1)\"],\"dataset\":\"S&P 500 stocks with 451 component stocks and 306,242 financial news articles (CNBC, Reuters, WSJ, Fortune) from Dec 2017 to Jun 2018\",\"dp_mechanism\":\"adds Gaussian noise to news compound scores based on variance using \u03bb\u00b7var(S_i) with \u03bb as weighting factor\",\"input_data\":[\"historical stock prices (adjust close)\",\"sentiment compound scores from 4 financial news sources (CNBC, Reuters, WSJ, Fortune)\"],\"key_components\":[\"LSTM with memory cells and three gates (input, forget, output)\",\"VADER sentiment analysis\",\"differential privacy (DP) mechanism\"],\"loss_function\":\"mean square error (MSE) between predicted and actual stock prices\",\"methodology\":\"uses rolling window of 10 days to predict next day's stock price; combines ARMA, sentiment analysis, and DP to improve accuracy and resilience\",\"model\":\"DP-LSTM with 6 layers: 3 LSTM layers, 2 dropout layers (rate 0.2), and a dense layer\",\"noise_addition\":\"Gaussian noise added per news source with variance \u03bb\u00b7var(S_i); four noise variants per stock created and combined into training data\",\"normalization\":\"min-max normalization for stock prices; de-normalization applied at prediction end\",\"performance_comparison\":\"DP-LSTM outperforms vanilla LSTM with news and without news; prediction results closely match S&P 500 index trend; DP-LSTM shows superior accuracy and robustness\",\"performance_improvements\":{\"MPA_improvement\":\"0.32% increase\",\"MSE_improvement\":\"up to 65.79% reduction\"},\"prediction_process\":\"rolling window shifts; 92 training sets (each 10-day input, 1-day output), 9 testing sets\",\"privacy_property\":\"outcomes are independent of any single individual's data; robust to false or fake news\",\"purpose\":\"short-term stock price prediction using financial news\",\"references\":[\"Lecuyer et al. (2018) on certified robustness to adversarial examples with DP\",\"Hafezi et al. (2015) on bat-neural network for DAX prediction\",\"Chang et al. (2008) on piecewise linear method for trading points\",\"Gers et al. (2002) on LSTM timing precision\",\"Qin et al. (2017) on dual-stage attention for time series\",\"Malhotra et al. (2015) on LSTM for anomaly detection\",\"Sak et al. (2014) on LSTM for acoustic modeling\",\"Kingma & Ba (2014) on Adam optimizer\",\"Box et al. (2015) on time series forecasting\",\"Pang & Lee (2008) on opinion mining and sentiment analysis\",\"Cambria (2016) on affective computing and sentiment analysis\",\"Dwork & Lei (2009) on differential privacy and robust statistics\",\"Li et al. (2019) on adaptive deep reinforcement for portfolio allocation\"],\"robustness\":\"enhanced by DP to resist bias from non-objective or fake news\",\"sentiment_analysis_tool\":\"VADER (rule-based, lexicon-driven)\",\"sentiment_arma_model\":\"extends ARMA with sentiment scores weighted by \u03b1 and \u03bb\",\"sentiment_trend\":\"compound scores fluctuate between -0.3 and 0.15, indicating neutral to slightly negative overall sentiment\",\"training_details\":\"trained on 451 separate stock runs; average of 451 trials; ADAM optimizer used; MSE loss function; each LSTM layer uses MSE\",\"training_window_size\":\"10 days (predicts next trading day)\",\"use_case\":\"value investing via short-term prediction using real-time financial news\",\"vader_features\":[\"lexicon-based\",\"social media attuned\",\"positive, negative, neutral scores\",\"Compound score between -1 and +1\",\"wordclouds for positive/negative words\"]}",
+ "stored_tokens": 883
+}

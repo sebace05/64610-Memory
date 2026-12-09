@@ -21,6 +21,7 @@ from . import evaluation_io as io
 from . import model_runtime as runtime
 from . import paper_memory as paper
 from . import checked_paper_memory as checked_paper
+from . import qasper_question_aware
 from .components import MemoryContext, Message
 
 VERSION = "longbench-qasper-memory-a10-v3"
@@ -57,13 +58,28 @@ class ExecutionLimits:
 
 def initial_state(data, job):
     fmt = job.get("format", job.get("condition"))
+    if data.get("stage") == "frozen_writer_replay" and job["kind"] == "writer":
+        return data["contexts"][job["context_key"]]["previous"]
     if job.get("fit_only") and data.get("stage") == "technical" and fmt in paper.WRITERS:
         return data["contexts"][job["context_key"]]["initial_notes"][fmt]
-    return writer_for(data, fmt).empty() if fmt in paper.WRITERS else ""
+    return writer_for(data, fmt, job.get("context_key")).empty() if fmt in paper.WRITERS else ""
 
 
-def writer_for(data, format):
-    return paper.writer_for(format, data["settings"]["writer_prompt"])
+def writer_for(data, format, context_key=None):
+    version = data["settings"]["writer_prompt"]
+    if version == "paper-notebook-source-copy-v1":
+        from .qasper_source_copy import SourceCopyWriter
+        if format != "prose":
+            raise ValueError("source-copy v1 stores prose statements")
+        return SourceCopyWriter()
+    if version == qasper_question_aware.ALL_VERSION:
+        return qasper_question_aware.all_questions_writer(format, data["contexts"][context_key]["writer_questions"])
+    if version == qasper_question_aware.VERSION:
+        return qasper_question_aware.writer_for(format, data["contexts"][context_key]["writer_question"])
+    if version.startswith("paper-notebook-retention-"):
+        from . import qasper_writer_retention
+        return qasper_writer_retention.writer_for(format, version)
+    return paper.writer_for(format, version)
 
 
 def default_limits():
@@ -526,7 +542,7 @@ def audit_unit(directory, job, data, predecessor, *, count=None, tok=None, real=
                 or io._jsonl(directory/"writes.jsonl")):
             raise io.AuditError("reader routing/input/output differs")
         return summary
-    writer = writer_for(data, job["format"])
+    writer = writer_for(data, job["format"], job["context_key"])
     chunk = data["contexts"][job["context_key"]]["chunks"][job["chunk_index"]]
     messages = writer._messages(predecessor, chunk, budget)
     recounts = summary["recounts"]
@@ -537,6 +553,14 @@ def audit_unit(directory, job, data, predecessor, *, count=None, tok=None, real=
         return recorded
     if stored_count(predecessor) > budget:
         raise io.AuditError("predecessor over allowance")
+    if getattr(writer, "uses_edits", False):
+        from .qasper_writer_retention import replay_guard
+        result = replay_guard(writer, predecessor, chunk, budget, requests, responses, stored_count)
+        expected_write = dict(previous_state=predecessor, state=result.memory, update_events=list(result.events))
+        if (io._jsonl(directory/"writes.jsonl") != [expected_write] or summary["state"] != result.memory
+                or summary["stored_tokens"] != stored_count(result.memory) or summary["stored_tokens"] > budget):
+            raise io.AuditError("guarded merge/overflow/fallback replay differs")
+        return summary
     events, accepted, state = [], False, predecessor
     checked = "tool_version" in writer.metadata
     maximum_calls = writer.metadata["max_repairs"] + 1
@@ -654,22 +678,30 @@ def _run_shard(data, output, *, commit, loader, deadline, clock, units_root, lim
                 summary = dict(job=job, manifest_sha256=data["manifest_sha256"],
                     predecessor_sha256=text_sha(previous), model=model.metadata)
                 if job["kind"] == "writer":
-                    writer = writer_for(data, job["format"])
+                    writer = writer_for(data, job["format"], job["context_key"])
                     chunk = data["contexts"][job["context_key"]]["chunks"][job["chunk_index"]]
                     result = writer.update(previous, chunk, MemoryContext(budget), unit.logged)
                     io._write_line(unit.files["writes.jsonl"], dict(previous_state=previous,
                         state=result.memory, update_events=list(result.events)))
-                    texts = [previous, result.memory]
-                    for response in io._jsonl(directory/"events.jsonl"):
-                        if response["event"] == "model_response":
-                            if "tool_version" in writer.metadata:
-                                candidate = writer.check_call(response["text"], budget, model.count_tokens).state
-                            else:
-                                candidate, _ = io._candidate(job["format"], response["text"])
-                            if candidate is not None:
-                                texts.append(candidate)
+                    if getattr(writer, "uses_edits", False):
+                        # Count the exact merged text, including drafts that triggered compression.
+                        counts = {item["text_sha256"]:item["count"] for item in unit.counter.counts}
+                        for text in (previous, result.memory):
+                            counts[text_sha(text)] = model.count_tokens(text)
+                        recounts = dict(evidence="serving_tokenizer_during_merge", counts=counts)
+                    else:
+                        texts = [previous, result.memory]
+                        for response in io._jsonl(directory/"events.jsonl"):
+                            if response["event"] == "model_response":
+                                if "tool_version" in writer.metadata:
+                                    candidate = writer.check_call(response["text"], budget, model.count_tokens).state
+                                else:
+                                    candidate, _ = io._candidate(job["format"], response["text"])
+                                if candidate is not None:
+                                    texts.append(candidate)
+                        recounts = paper._recounts(model.model, texts)
                     summary.update(state=result.memory, stored_tokens=model.count_tokens(result.memory),
-                        recounts=paper._recounts(model.model, texts))
+                        recounts=recounts)
                 else:
                     result = unit.logged.generate(_reader_job(job, data, previous),
                         purpose=job.get("fit_purpose", "reader") if data.get("stage") == "technical" else "reader")

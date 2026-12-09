@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 30.754227874000208,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.08593",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.08593-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "a0ed362785a73fe59ea42c707a635749cdaaadf0a369de6aae48305fe4a7c715",
+ "recounts": {
+  "counts": {
+   "a0ed362785a73fe59ea42c707a635749cdaaadf0a369de6aae48305fe4a7c715": 381,
+   "cd7814822d66d34f03d8674ccb8ee88f073fe6ad12e9d2cfa3c96bb174a5b0be": 761
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"attention_patterns\":\"Five types: vertical (to [CLS],[SEP]), diagonal (to adjacent tokens), vertical+diagonal, heterogeneous (highly variable, task-dependent), and mixture-based. Heterogeneous accounts for 32%\u201361% of heads across tasks (MRPC to QQP), representing potential interpretable linguistic features. Vertical and diagonal patterns are stable and common; heterogeneous patterns vary by input and task.\",\"attention_to_features\":\"Fine-tuning increases attention to specific linguistic features (nouns, verbs, pronouns, subjects, objects, negation); vertical stripes appear in heads linked to these features; feature importance varies by task; pre-trained BERT shows baseline attention to such features.\",\"excluded_tasks\":[\"CoLa\",\"Winograd Schema Challenge\"],\"exclusion_reasons\":\"CoLa has low human performance (66.4%) and methodological issues; Winograd Challenge has small dataset.\",\"fine_tuning_effect\":\"Last two layers show largest changes in attention after fine-tuning; earlier layers capture low-level, general linguistic features; fine-tuned BERT outperforms pre-trained by 35.9 average points; random initialization performs worse than pre-trained BERT on STS-B and QNLI, confirming pre-training value.\",\"heterogeneous_attention\":\"Heterogeneous attention is task-dependent, with upper bound ranging from 32% (MRPC) to 61% (QQP); represents potential for capturing non-adjacent, non-separator structural information beyond basic patterns.\",\"key_findings\":\"Middle layers are more transferable; last two layers develop task-specific features after fine-tuning; pre-trained BERT contains useful linguistic knowledge; some heads prioritize semantic role relations (e.g., 'buyer', 'seller') in FrameNet-annotated sentences; vertical stripes indicate attention to nouns, verbs, pronouns, subjects, objects, and negation; fine-tuning enhances attention to task-relevant linguistic features.\",\"methodology\":\"Self-attention maps extracted from pre-trained and fine-tuned BERT models; analyzed for POS, syntax, negation, semantic relations, and syntactic/semantic frame links; 400 samples manually annotated into five classes; CNN classifier (8 layers, ReLU) achieved 86% F1; attention weights computed per head for frame-semantic links; cosine similarity used to compare pre-trained vs. fine-tuned attention; aggregated attention scores per feature (nouns, verbs, etc.) normalized by sequence length.\",\"model_used\":\"bert-base-uncased (12-layer, 768-hidden, 12-heads, 110M parameters)\",\"overparametrization\":\"Limited, repeatable attention patterns suggest redundancy; heterogeneous patterns indicate some heads capture unique, interpretable linguistic features.\",\"performance_impact\":\"Different heads use repeated patterns but vary in task-specific performance; fine-tuning shifts attention to task-relevant features.\",\"pruning_effect\":\"Manual head disabling improves performance by up to 3.2% compared to fine-tuned BERT.\",\"related_work\":\"BERT captures subject-verb agreement, rich linguistic info in intermediate layers, outperforms RNNs/CNNs; simpler models or dynamic convolutions can match self-attention; pre-trained models transfer knowledge effectively (e.g., ImageNet, medical NLI).\",\"relation_specific_heads\":\"2 out of 144 heads show high attention to FrameNet-annotated semantic roles (e.g., 'he' in 'He was becoming agitated'); these heads prioritize core frame elements in sentences; attention patterns align with frame semantics (e.g., emotion-directed frames).\",\"tasks_used\":[\"MRPC\",\"STS-B\",\"SST-2\",\"QQP\",\"RTE\",\"QNLI\",\"MNLI\"]}",
+ "stored_tokens": 761
+}

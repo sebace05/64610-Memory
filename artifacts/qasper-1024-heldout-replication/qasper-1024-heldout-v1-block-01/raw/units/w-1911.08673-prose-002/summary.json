@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 75.23994603699998,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1911.08673",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.08673-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "cb8d36416dbc59da46546903ca52d8c0109502d39409697a77cd5f2f3f968693",
+ "recounts": {
+  "counts": {
+   "8934bc58dab73faaf2a72d4d18282e856de98452c994634fe0d83fe0fc7dfc84": 851,
+   "cb8d36416dbc59da46546903ca52d8c0109502d39409697a77cd5f2f3f968693": 606,
+   "e96d49cd0f6cbed6ff92baf172e0e73140108fdad0e6454aeb1e4c226410b044": 1100
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- **Global Greedy Parser**: Graph-based arc scoring + transition-based inference; faster training, better long-distance dependencies.  \n- **Non-Projective Inference**: Avoids $O(n^3)$ by splitting decisions: (1) sort pending list by parsing order score (descending), (2) attach node with highest arc score from first position.  \n- **Time Complexity**: $O(n^2)$ decoding; faster than $O(n^3)$ projective or higher-order graph models. Outperforms STACKPTR (2n\u22121 steps, attention per step) due to fewer steps and no attention.  \n- **Parsing Order**: Sorts pending nodes; $O(n \\log n)$ sorting, $O(n)$ iteration; overall $O(n^2)$. Scores range $[0, 1, ..., 32]$.  \n- **Encoder**: BiLSTM-CNN with char, word, POS, ELMo/BERT; outputs head, dependent, order via separate MLPs (ReLU).  \n- **Scorer**:  \n  - Biaffine: scores head-dependent pairs; parameters $\\mathbf{W}_{arc}, \\mathbf{U}_{arc}, \\mathbf{V}_{arc}, \\mathbf{b}_{arc}$.  \n  - Parsing order: MLP with $\\mathbf{W}_{order}, \\mathbf{b}_{order}$; higher scores = higher priority.  \n- **One-shot Scoring**: Evaluates all arc candidates at once; global feature learning, no error propagation.  \n- **Decoding**: Deterministic, greedy, linear-time; uses pending list; parsing order prevents blocking errors.  \n- **Training**: One-shot scoring; maximizes $P_\\theta(y|x)$ with bottom-up tree structure.  \n- **Loss**: Sum of $\\mathcal{L}^{arc}$, $\\mathcal{L}^{rel}$, $\\mathcal{L}^{order}$ (multi-class layer scores).  \n- **Benefits**: Faster training, linear decoding, reduced error propagation.  \n- **Experiments**: PTB, CTB, CoNLL-2008/X, UD (12 languages); UAS/LAS; punctuation ignored.  \n- **English/Chinese**: Projective; PTB: sections 2\u201321 (train), 22 (dev), 23 (test); CTB: standard split, Penn2Malt.  \n- **Other Languages**: Non-projective; CoNLL-X: 13 treebanks; UD: 12 languages (bg, ca, cs, nl, en, fr, de, it, no, ro, ru, es); standard splits, universal POS.  \n- **Embeddings**: English: GloVe; others: fastText (157 languages); BERT features for CoNLL-X/UD.  \n- **Hyperparams**: Char: 8D, CNN: window 3, 50 filters; BiLSTM: 3 stacked, 512 units; dropout: 0.33; MLPs: arc (512), rel/order (128); ReLU.  \n- **Training**: Adam ($\\beta_1=\\beta_2=0.9$), LR 0.001, decay 0.75, clip 5.0, embedding dropout 0.33.  \n- **Results**:  \n  - Beats easy-first (HT-LSTM) on PTB/CTB; competitive with state-of-the-art (UAS).  \n  - Outperforms or matches BIAF/STACKPTR; faster training/decoding.  \n  - With ELMo/BERT: better performance.  \n  - MST variant: slight gain over greedy; confirms parsing order helps.  \n  - CoNLL: best UAS/LAS (except Japanese, due to Roman phonetic treebank).  \n  - UD: state-of-the-art in all languages; >1.0% higher UAS than STACKPTR, >0.3% over BIAF.",
+ "stored_tokens": 851
+}

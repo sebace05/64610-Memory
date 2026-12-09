@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 15.444012374000067,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1803.07771",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1803.07771-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "147db57ae58c30bb6aca026701cdb10b40e150e45f55aa7f8048275d3c61d0e2": 374,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Sentiment analysis classifies text into negative, neutral, or positive polarity; applied at sentence, paragraph, or document levels.  \n- Existing methods: lexicon-based (rule-based), machine learning (e.g., BOW, POS), and deep learning (e.g., CNN, LSTM).  \n- Labeling challenges: subjective, mixed sentiment, high error rates (>10% in public Chinese datasets).  \n- Two-stage labeling strategy:  \n  - Stage 1: Pure sentiment texts labeled by single annotators.  \n  - Stage 2: Mixed sentiment texts labeled by multiple annotators to reduce subjectivity.  \n- Proposed method: two-level LSTM network for dual-level feature representation using two labeled datasets.  \n- Lexicon embedding used to explicitly incorporate lexical cues (polar/privative words) into LSTM, unlike implicit integration in prior work.  \n- $\\rho$-hot encoding replaces one-hot encoding to better capture lexical cues and improve representation.  \n- Three Chinese sentiment datasets compiled using the labeling strategy and methodology.  \n- Experiments show superior performance over state-of-the-art methods.  \n- Lexicon-based methods (e.g., Senti-HowNet for Chinese) use word dictionaries and rules; limited in handling implicit sentiment.  \n- LSTM is dominant in deep learning-based sentiment analysis; binary-directional LSTM with attention improves performance.  \n- Qiao et al. and Shin et al. integrate lexicon cues into LSTM, but this work explicitly embeds them in the network structure.  \n- Key innovation: explicit, structured use of lexical cues in LSTM via lexicon embedding.  \n- Method addresses limitations of deep learning (lack of lexical features) and lexicon-based methods (poor generalization).  \n- Focus: sentence and paragraph-level sentiment classification.  \n- Aspect-level sentiment analysis is distinct and not addressed here.",
+ "stored_tokens": 374
+}

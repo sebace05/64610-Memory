@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 20.46494242699987,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1912.10806",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1912.10806-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "be57ef655160483be942de7ea8392d6fb00c8c17703136e85800ce871f1490c0",
+ "recounts": {
+  "counts": {
+   "4c83b83f4ea0d22b85d0abc773c9cab704543f3f415f4959a6be018bc8dc827c": 492,
+   "be57ef655160483be942de7ea8392d6fb00c8c17703136e85800ce871f1490c0": 271
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"data_preprocessing\":[\"removes stocks with missing data\",\"uses 85% training, 15% testing split\",\"applies min-max normalization to stock prices\",\"leaves compound scores unnormalized (range -1 to 1)\"],\"dataset\":\"S&P 500 stocks with 451 component stocks and 306,242 financial news articles (CNBC, Reuters, WSJ, Fortune) from Dec 2017 to Jun 2018\",\"dp_mechanism\":\"adds Gaussian noise to news compound scores based on variance to ensure differential privacy\",\"input_data\":[\"historical stock prices (adjust close)\",\"sentiment compound scores from 4 financial news sources (CNBC, Reuters, WSJ, Fortune)\"],\"key_components\":[\"LSTM with memory cells and three gates (input, forget, output)\",\"VADER sentiment analysis\",\"differential privacy (DP) mechanism\"],\"loss_function\":\"minimizes prediction error over T time slots using past observations and future predictions\",\"methodology\":\"uses rolling window of 10 days to predict next day's stock price; combines ARMA, sentiment analysis, and DP to improve accuracy and resilience\",\"model\":\"DP-LSTM\",\"noise_addition\":\"Gaussian noise added to compound scores per news source based on variance\",\"normalization\":\"min-max normalization for stock prices; de-normalization applied at prediction end\",\"performance_improvements\":{\"MPA_improvement\":\"0.32% increase\",\"MSE_improvement\":\"up to 65.79% reduction\"},\"prediction_process\":\"rolling window shifts; 92 training sets (each 10-day input, 1-day output), 9 testing sets\",\"privacy_property\":\"outcomes are independent of any single individual's data; robust to false or fake news\",\"purpose\":\"short-term stock price prediction using financial news\",\"robustness\":\"enhanced by DP to resist bias from non-objective or fake news\",\"sentiment_analysis_tool\":\"VADER\",\"sentiment_arma_model\":\"extends ARMA with sentiment scores weighted by \u03b1 and \u03bb\",\"training_window_size\":\"10 days (predicts next trading day)\",\"use_case\":\"value investing via short-term prediction using real-time financial news\",\"vader_features\":[\"lexicon-based\",\"social media attuned\",\"positive, negative, neutral scores\",\"Compound score between -1 and +1\",\"wordclouds for positive/negative words\"]}",
+ "stored_tokens": 492
+}

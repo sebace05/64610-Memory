@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 33.285261386,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1809.01060",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1809.01060-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "eca246dd7fe4ef8335400f3a87c0b8b34de4851b907737cd1dc53edfaaf72552",
+ "recounts": {
+  "counts": {
+   "cd16862c0b287adb2417cb1a20f41282d7b4a38471170ae5754fe17d07426f3e": 817,
+   "eca246dd7fe4ef8335400f3a87c0b8b34de4851b907737cd1dc53edfaaf72552": 436
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Metaphor aptness = how well a metaphor captures key features of a concept.  \n- Can be judged without context (e.g., \"screaming like a banshee\" > \"like a turtle\"), but most require context.  \n- \"Heart of stone\" is apt for cruelty, inappropriate for kindness.  \n- MPAT task: judges whether a metaphorical sentence is a good paraphrase of a literal one.  \n- BIBREF3 dataset: 800 metaphor-literal pairs rated 1\u20134 on aptness; grouped in sets of five (1 ref, 4 candidates).  \n- Average aptness in BIBREF3: 4.0 (high).  \n- Contextualization: 200 pairs embedded in short document contexts (pre/post-sentence), hand-created, neutral, natural, copyright-safe.  \n- Balanced sub-corpus: 44 (1), 51 (2), 43 (3), 62 (4) rating classes.  \n- AMT experiment: 20 annotators per pair (14 after rogue filtering); pilot on 10 out-of-context pairs showed mean ratings matching BIBREF3 (Pearson >0.9).  \n- In-context vs. out-of-context mean ratings: Pearson correlation = 0.81 \u2014 matches BIBREF5\u2019s result for acceptability.  \n- Context flattens aptness ratings:  \n  - 71.1% of high-apt (4) out-of-context pairs drop to 3 in context.  \n  - Only 5% of low-apt (1) pairs rise to 4; 68.2% of 1s go to 2.  \n  - 3.9% of 2s drop to 1; only 10% of 3s drop to 2.  \n- Middle ratings (2\u20133) stable: 9.8% of 2s \u2192 3s, 10% of 3s \u2192 2s.  \n- Context shifts focus: out-of-context \u2192 narrow semantic comparison; in-context \u2192 broader discourse coherence.  \n- Compression effect: low ratings rise, high ratings fall \u2014 mirrors BIBREF5\u2019s finding for sentence acceptability.  \n- DNN model (from BIBREF3) uses:  \n  - Two parallel Atrous CNNs + LSTM RNNs \u2192 feed to two fully connected layers.  \n  - Preloaded with Word2vec embeddings.  \n  - CNN captures long-range syntactic/semantic patterns; LSTM handles sequential structure.  \n  - Output: 0\u20131 score \u2192 binary (0/1) via 0.5 threshold.  \n- Model trained on BIBREF3 (out-of-context) or in-context data; tested on in-context pairs.  \n- Binary classification: works well in both training regimes (in-context or out-of-context).  \n- Gradient ratings: poor when trained on in-context data; improves slightly when trained on out-of-context data.  \n- Best performance: train on out-of-context, test on in-context \u2192 F-score 0.72 (slightly below BIBREF3\u2019s 0.74), Pearson 0.3.  \n- Model struggles with gradient predictions due to compression reducing rating separability.  \n- Binary classification succeeds because it polarizes data.  \n- Best configuration: train on out-of-context, test on in-context \u2014 highest correlation, practical for real-world use.  \n- Compression effect: context reduces interpretive ambiguity, leading to more moderate, centered judgments.  \n- Analogous to BIBREF5: context shifts focus from syntactic form to discourse coherence.  \n- Human and DNN judgments both show compression \u2014 human ratings center, DNN outputs reduce variance.  \n- Contextual embedding reduces extreme ratings, increases consistency.  \n- Future work: explore why context shifts focus from semantic precision to discourse coherence in metaphor assessment.",
+ "stored_tokens": 817
+}

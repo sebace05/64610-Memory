@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 36.631956788000025,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1701.00185",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1701.00185-json-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b22bff9dba450ddf1af4cebc0c942719a7d1453af7f594956ac4d3bc9e0c162d",
+ "recounts": {
+  "counts": {
+   "8ba9072f797a5af3b74a909d22eaffc2ec7aca5e92b83ef4099dff9b5339b2b4": 902,
+   "b22bff9dba450ddf1af4cebc0c942719a7d1453af7f594956ac4d3bc9e0c162d": 722
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"availability\":\"Datasets and software publicly available online\",\"clustering\":\"K-means on deep semantic features from CNN\",\"comparison\":\"Outperforms K-means (TF-IDF), Skip-thought, RecNN, Para2vec, AE, LSA, LE, LPI, and bidirectional RNNs on three short text datasets\",\"conclusion\":\"STC^2 is effective for short text clustering without labels or complex preprocessing; flexible to integrate traditional DR methods; achieves significant performance gains across datasets; future work: better selection and integration of semantic features\",\"datasets\":[\"SearchSnippets (8 domains)\",\"StackOverflow (20k titles, 20 tags)\",\"Biomedical (20k paper titles, 20 MeSH, max 53 chars)\"],\"development_set\":\"10% random subset per dataset\",\"dimensionality_reduction\":[\"AE: weighted avg word embeddings\",\"LSA: SVD (dim 10\u2013200)\",\"LE: spectral (dim 10\u2013200)\",\"LPI: Riemannian manifold (dim 10\u2013200)\"],\"evaluation\":\"ACC and NMI used; ACC = fraction of correct label assignments; NMI = normalized mutual information (0\u20131)\",\"framework\":\"STC^2: Self-Taught CNN for short text clustering\",\"hyperparameters\":{\"batch_size\":200,\"conv_layers\":2,\"deep_feature_dim\":480,\"embedding_dim\":48,\"feature_maps\":[12,8],\"filter_width\":3,\"graph_neighbors\":15,\"kmeans_trials\":100,\"learning_rate\":0.01,\"max_pool_size\":5},\"innovations\":[\"self-taught learning via binary codes\",\"semantic feature impact study\",\"new dataset and deeper analysis\",\"unsupervised DR to guide CNN\"],\"key_features\":[\"non-biased CNN features\",\"avoids word order bias\",\"uses pseudo-labels from binary codes\",\"supports unsupervised DR\",\"dropout (50%), gradient clipping (norm >40)\"],\"methodology\":\"CNN with 1D convolutions and dynamic max pooling; binary codes from thresholded median vectors; fitted via logistic; final clustering via K-means\",\"model_advantages\":[\"captures local features\",\"better semantic similarity\",\"efficient via binary compression\",\"long-range features via dynamic pooling\",\"stable via dropout and clipping\"],\"preprocessing\":[\"SearchSnippets: none\",\"StackOverflow: none (symbols, caps preserved)\",\"Biomedical: remove symbols, lowercase\"],\"pretrained_vectors\":[\"Word2vec (Google News, 48-dim)\",\"SearchSnippets: Wikipedia\",\"StackOverflow: full corpus\",\"Biomedical: 2014 titles/abstracts\"],\"problem\":\"Short texts are sparse; TF-IDF and BoW fail due to shallow features and word order bias\",\"purpose\":\"Unsupervised short text clustering with deep, non-biased semantic representation\",\"related_work\":[\"Wikipedia/ontology enrichment\",\"deep learning (DAE, Word2vec, RNN)\",\"Skip-thought (unsupervised encoder)\",\"ReNet (supervised, no gain)\"],\"results_analysis\":\"STC-LE and STC-LPI best; RecNN (Top) poor due to biased top-node; AE and LSA limited due to similar input and pseudo-supervision; LE and LPI provide distinct semantic features, leading to larger gains; bi-LSTM/bi-GRU strong but still behind STC-CNN; performance boost from pseudo-supervision using semantically distinct features; t-SNE visualization shows STC-AE, STC-LSA, STC-LE, STC-LPI have clearer semantic topic separation than baseline methods; LE performs unusually well on SearchSnippets but not on others; TF-IDF improves K-means more than TF, but TF outperforms TF-IDF in Average Embedding; pre-trained embeddings help avoid TF-IDF dependency; t-SNE reveals visual differences in semantic clustering that differ from ACC/NMI metrics\",\"solution\":\"Use DR to generate binary codes; feed embeddings to CNN; fit codes during training; cluster via K-means\",\"training\":\"Mini-batch; Adagrad; dropout (50%); gradient clipping (norm >40)\",\"visualization\":\"t-SNE used to visualize 2D embeddings; shows clearer semantic topic separation in STC methods vs. baselines; highlights discrepancies between t-SNE and ACC/NMI results\"}",
+ "stored_tokens": 902
+}

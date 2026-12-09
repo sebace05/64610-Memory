@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 32.323807158000136,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1908.02402",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.02402-json-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "0dedeca1b19037d1abb48ab7a2093b94cf5a50fb2264471e5055e4ce5d057470",
+ "recounts": {
+  "counts": {
+   "0dedeca1b19037d1abb48ab7a2093b94cf5a50fb2264471e5055e4ce5d057470": 197,
+   "7b7c119c0053863a317ad156e2ac2e19677637cd077d4b019b58c5d0ec27494c": 291
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"advantages\":[\"explicit slot value assignment\",\"flexibility to new domains and out-of-vocabulary words\",\"avoids invalid belief states\",\"handles overlapping slots without errors\"],\"architecture\":\"End-to-end sequence-to-sequence with structured and flexible state tracking\",\"code\":\"https://github.com/uber-research/FSDM\",\"key_components\":[\"Requestable Slot Binary Classifier: uses attention to compute context, GRU with embedding, sigmoid output; loss is binary cross-entropy\",\"Response Slot Binary Classifier: attends to requestable and informable slots, GRU with context, embedding, and KB query vector, sigmoid output; loss is binary cross-entropy\",\"Knowledge Base Query: filters entities using informable slot values, returns one-hot vector $d_t$ indicating match count (0\u20133 or \u22654)\",\"Agent Response Decoder: uses copy-augmented mechanism with copy probability 1 for informable values, equals classifier output for requestable/response slots, 0 otherwise; generates de-lexicalized response by substituting slots with KB values\"],\"limitations_of_previous_approaches\":[\"modular systems suffer from error propagation and annotation cost\",\"fully structured models are rigid to KB changes\",\"free-form models produce invalid states and impose artificial slot order\"],\"model\":\"Flexibly-Structured Dialogue Model (FSDM)\",\"performance\":\"state-of-the-art on Cambridge Restaurant and Stanford in-car assistant datasets\",\"scalability\":\"scalable to real-world scenarios with dynamic KBs and changing domains\"}",
+ "stored_tokens": 291
+}

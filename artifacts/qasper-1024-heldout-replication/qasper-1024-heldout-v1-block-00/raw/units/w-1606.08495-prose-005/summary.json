@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 75.77588175,
+ "job": {
+  "chunk_index": 5,
+  "context_key": "1606.08495",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1606.08495-prose-005"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "6971d92ede832b6ec8a02f289a21af9381dfa6e7456115c6c5beaca1e8f90ee2",
+ "recounts": {
+  "counts": {
+   "6971d92ede832b6ec8a02f289a21af9381dfa6e7456115c6c5beaca1e8f90ee2": 984,
+   "abda2240d2c55f476bc97181e395579a03ccc91cae4e1d2e5bb3a06a9ff31a84": 884,
+   "d4addc4812af20d8f2ba0fd2468a15b018071cf028fbc28790e66de951439064": 1119
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Word2vec trains dense vectors via skipgram with negative sampling, maximizing context log-likelihood.  \n- Trained with minibatch SGD on massive corpora (e.g., 50B+ words).  \n- Traditional systems limited to single machines or distributed setups with high memory/network costs.  \n- Distributed systems store vectors in node memory\u2014unsuitable for vocabularies >200M.  \n- Conventional PS systems: clients fetch vectors, compute gradients, send updates \u2192 massive network traffic (~1300 Gbit/sec for 50B-word training).  \n- Proposed system: distributed word2vec with **column-wise** vector partitioning (vs. word-wise).  \n- **No vector or gradient transmission** across network\u2014updates computed entirely on server side.  \n- Dot products and linear combinations computed **server-side**, distributed across column partitions.  \n- Reduces network bandwidth by orders of magnitude; supports vocabularies up to 200M+.  \n- Enables frequent retraining with sub-week latency, improving ad relevance and monetization.  \n- Prior system trained on ~45M words; proposed system scales by several fold, enabling broader query coverage.  \n- 800M generalized words occur \u22655 times\u2014strong potential for scaling beyond 200M.  \n- Query, ad, and hyperlink vectors trained on billions of user sessions; shared vector space enables semantic matching via cosine similarity.  \n- Hyperlinks propagate relevance between queries and ads, improving match quality.  \n- >90% of 120M queries occur \u22655 times\u2014sufficient frequency for stable training.  \n- Maintains vector quality comparable to single-machine training; drastically reduces network traffic and latency.  \n- Deployed in Yahoo Gemini Ad Platform since late 2015.  \n- Outperforms prior PS approaches in training throughput and scalability.  \n\n**Architecture**:  \n- Negative examples generated server-side using client-supplied seed broadcasted to all shards.  \n- Each shard stores D/10 components of input and output vectors (for 10 shards, D = vector dimension).  \n- Vocabulary scales up to 10\u00d7 relative to single-machine training.  \n- Vectors initialized as in BIBREF0; clients read corpus partitions and perform minibatch SGD.  \n- Corpus partitioned into disjoint minibatches (sentence, word index) pairs.  \n- Gradient zero for words not in input, output, or negative examples.  \n- Gradient computed per word group; dot products and linear combinations evaluated server-side.  \n\n**RPCs**:  \n- **dotprod**: Client broadcasts word indices; shards compute partial dot products (input, output, negative) and return results.  \n- **adjust**: Client broadcasts gradient coefficients; shards compute partial vector updates using same seed.  \n- All shards use identical seeds \u2192 same negative examples across shards.  \n- Shards multithreaded; each thread handles RPCs from all client threads.  \n\n**Synchronization**:  \n- No locking between shards or client threads.  \n- Only RPC broadcast ensures all shards process same word indices.  \n- Clients wait for all dotprod responses before proceeding.  \n- Approximations like HOGWILD\u2014vector state may change between dotprod and adjust.  \n- Trained vector quality remains comparable to single-machine results.  \n\n**Improvements**:  \n- Vectors updated only at end of adjust \u2192 references use initial state.  \n- Interleaved minibatches spread input words across corpus and sentences \u2192 enables intra-sentence learning.  \n\n**Bandwidth**:  \n- Per dotprod: shards transfer partial dot products (input/context/negative).  \n- Total bytes per word \u221d shards \u00d7 (context + negative examples).  \n- Adjust transfers same data as dotprod (2\u00d7 vector updates per dot product).  \n- Bandwidth scales linearly with shards, not vocabulary size.  \n\n**Execution Flow**:  \n- Launch PS, initialize vectors.  \n- Executors process unprocessed partitions in parallel.  \n- When non-empty, launch client connected to a shard.  \n- Client selects seed, broadcasts word indices.  \n- Shards compute partial dot products in parallel, return results.  \n- Client aggregates, computes gradient coefficients.  \n- Broadcasts coefficients; shards compute partial vector updates via .adjust().  \n- System uses grid-based word2vec algorithm.",
+ "stored_tokens": 884
+}

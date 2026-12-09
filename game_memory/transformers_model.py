@@ -123,6 +123,11 @@ class TransformersModel:
 
 
     def generate(self, messages: Sequence[Message], *, purpose: str) -> Generation:
+        response, _ = self.generate_with_ids(messages, purpose=purpose)
+        return response
+
+    def generate_with_ids(self, messages: Sequence[Message], *, purpose: str) -> tuple[Generation, list[int]]:
+        """Expose exact continuation tokens for a saved-adapter round trip using normal decoding."""
         import torch
         from transformers import GenerationConfig
 
@@ -167,5 +172,6 @@ class TransformersModel:
             "peak_cuda_allocated_bytes": (torch.cuda.max_memory_allocated()
                                           if self.config.device == "cuda" else None),
         }
-        return Generation(self._tokenizer.decode(generated, skip_special_tokens=True),
-                          input_tokens, len(generated), elapsed, details)
+        response = Generation(self._tokenizer.decode(generated, skip_special_tokens=True),
+                              input_tokens, len(generated), elapsed, details)
+        return response, generated

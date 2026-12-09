@@ -1,0 +1,58 @@
+{
+ "end_to_end_seconds": 124.29501259,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1607.06025",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1607.06025-json-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "cc73d79557a27e69612332f41571c9b6e0d26f2467dab115d5a447df6d31e081",
+ "recounts": {
+  "counts": {
+   "1d9f67a29861f6854ee6870d858a554e12dc006eed874879f6cfd0416e0b8110": 1011,
+   "6c351cdc118d0211d04b9656255b057defa248c335b24a3ba3ad9858123453bd": 1175,
+   "b969817f14d49a23c6d708eae247a2380c60a1aaa44e722dd3d9c1c87e3ded17": 1032,
+   "cc73d79557a27e69612332f41571c9b6e0d26f2467dab115d5a447df6d31e081": 939
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"accuracy_comparison\":\"best model achieves 2.7% lower accuracy than original; merged dataset achieves highest accuracy\",\"architecture\":\"decoder with per-example embedding or attention-based variant\",\"attention_model\":\"AttEmbedDecoder outperforms others; attention improves accuracy and diversity\",\"base_architecture\":\"RNN-based (LSTM and mLSTM)\",\"beam_size\":\"set to 1 for speed; lower size enables faster generation\",\"best_dataset\":\"original + generated\",\"best_model\":\"AttEmbedDecoder; 2.7% lower accuracy than original, 82.0% classifier accuracy on merged dataset\",\"best_result\":\"2.7% lower than original\",\"classification_model\":\"uses mLSTM to predict label from premise and hypothesis\",\"classifier_accuracy\":\"improves with filtering; drops at high thresholds due to over-filtering\",\"common_sense\":\"models lack common sense; generate improbable events; e.g., 'child waiting for wife'\",\"compliance_issue\":\"many hypotheses misalign with label; often entailment instead of contradiction; ambiguous; e.g., 'A kid hitting a baseball' and 'The baseball player is trying to get the ball' can be entailment or contradiction\",\"contribution\":[\"new generative model\",\"automatic dataset generation\",\"new evaluation metric\"],\"dataset\":\"SNLI\",\"dataset_generation\":\"train on original data; generate hypotheses from premise and label; replace originals; train classifier on generated data\",\"discriminative_error\":\"higher error = better similarity to original; low dim \u2192 trivial, high dim \u2192 grammatical/semantic errors\",\"discriminative_model\":\"LSTM + FC layer; trained to distinguish original vs generated; higher error = better similarity\",\"discriminative_model_performance\":\"model outperforms human in distinguishing original vs generated; relies on learned distributions; may miss subtle differences\",\"diversity\":\"higher latent dim \u2192 more creative, diverse hypotheses, higher ROUGE-L/METEOR\",\"error_analysis\":\"generated hypotheses often misalign with label; contain ambiguous or conflicting interpretations; some are semantically or grammatically flawed\",\"evaluation\":\"task-based (classifier accuracy) instead of ROUGE/METEOR\",\"experiment_details\":\"SNLI (549k); exclude '-' labels, long premises/hypotheses (>25/15 words); pad to 25/15 tokens; 50d GloVe; Adam; 20 epochs; beam size = 1; hidden dim = 150; balanced by label\",\"filtering\":\"filter by OrigClass threshold; higher threshold removes trivial examples but risks losing accuracy\",\"future_work\":[\"incorporate classifier into generative model\",\"use discriminative model to guide generation\",\"use active learning to identify and correct incorrect examples\",\"allow human users to validate or correct generated examples\"],\"generation_step\":\"decoder generates one word at a time; hypothesis input updated; ends at null or max length\",\"generative_model\":\"generates hypotheses from premise and label using per-example latent embedding\",\"goal\":\"generate diverse, accurate, non-trivial hypotheses\",\"human_evaluation\":\"human evaluators find generated hypotheses harder to distinguish from original; recognize grammatical/semantic errors or lack of sophistication; model outperforms human\",\"implementation\":\"available at http://github.com/jstarc/nli_generation (Keras, Theano)\",\"input\":\"premise and label\",\"insight\":\"ROUGE/METEOR don't predict classification accuracy; task-based evaluation is more reliable\",\"key_innovation\":\"per-example latent embedding enables diverse, non-trivial hypothesis generation\",\"latent_dim_effect\":\"higher dimensionality increases diversity but reduces entailment accuracy\",\"latent_space\":\"VarEncoderDecoder uses continuous latent variable as soft elliptical regions; sampled via reparametrization trick\",\"latent_variable\":\"represents mapping between premise, label, and hypothesis\",\"log_likelihood\":\"increases with dimensionality; reflects model confidence\",\"mLSTM\":\"attention-based LSTM that aligns premise and hypothesis tokens\",\"merged_dataset\":\"original + generated; doubles examples; 82.0% accuracy, 0.8% better than original\",\"metric\":\"classifier accuracy on original test set\",\"model\":\"EmbedDecoder (with AttEmbedDecoder variant)\",\"non_trivial_hypotheses\":\"e.g., 'People are playing instruments', 'The band was entirely silent', 'The girl is playing at the concert'\",\"output\":\"hypothesis\",\"qualitative\":\"mostly grammatically sound; occasional errors in articles/possessives; some advanced grammar; repetition and ungrammatical phrases; semantic/imaginary events; some non-trivial hypotheses generated\",\"quality\":[\"comprehensible\",\"accurate\",\"non-trivial\"],\"size\":\"over 500k examples\",\"task\":\"NLI dataset generation\",\"training_input\":\"premise, label, latent vector, previous hypothesis words\",\"training_step\":\"last output word set to null; premise via initial cell state\",\"triviality\":\"low latent dim \u2192 more trivial, lower premise-hypothesis distance, lower discriminative error\",\"vocabulary_size\":\"large, handled via two-level hierarchical softmax\"}",
+ "stored_tokens": 1011
+}

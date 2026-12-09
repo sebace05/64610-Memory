@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 27.292158691999987,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1701.00185",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1701.00185-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "8f5399d216117628f780d10090489c6af6c717f4b09b30c677b6f75afa9761a1",
+ "recounts": {
+  "counts": {
+   "8f5399d216117628f780d10090489c6af6c717f4b09b30c677b6f75afa9761a1": 520,
+   "e71145bc702d1f1b04e03274aa1ac7dd7b9688f3ad9d752a64853e353b1eddf4": 678
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Short text clustering suffers from data sparsity (rare words), making TF-IDF ineffective.  \n- Existing methods use Wikipedia/ontologies for context expansion but require NLP expertise and produce high-dimensional features.  \n- Dimensionality reduction (LSA, LE, LPI) reduces sparsity and preserves semantic structure, though often ignores word order.  \n- Shallow models (BoW, Dirichlet) fail to capture semantic similarity.  \n- Word embeddings (Word2vec, GloVe) capture semantic/syntactic patterns; Skip-thought and continuous Skip-gram enable unsupervised sentence encoding.  \n- RNNs (e.g., ReNet) sweep features in multiple directions (top-bottom, left-right) but are biased, computationally heavy, and supervised.  \n- CNNs are non-biased, efficient, and effective at capturing local features; outperform RNNs in sentence modeling and relation classification.  \n- **STC\u00b2 (Self-Taught Convolutional Network for Short Text Clustering)**: unsupervised, self-taught CNN framework for short text clustering.  \n- STC\u00b2 pipeline:  \n  1. Raw text \u2192 embedded into compact binary codes via unsupervised dimensionality reduction (e.g., LPI, LSA, LE).  \n  2. Word embeddings \u2192 fed into CNN to learn deep, non-biased text representations.  \n  3. CNN output trained to reconstruct pre-trained binary codes (self-taught learning).  \n  4. Final representations clustered via K-means.  \n- Key innovation: Uses pseudo-labels (binary codes) to guide CNN training, enabling unsupervised, bias-free learning.  \n- Flexible framework integrates multiple semantic features (e.g., TF-IDF, Wikipedia, ontologies).  \n- Outperforms TF-IDF, LSA, BoW, Dirichlet models on three public datasets, including a new biomedical dataset.  \n- Experimental analysis evaluates impact of semantic features on clustering performance.  \n- Framework is reproducible; datasets and code publicly available.  \n- STC\u00b2 generalizes prior work by:  \n  - Supporting multiple semantic features.  \n  - Including biomedical dataset.  \n  - Detailed analysis of feature influence.  \n- STC\u00b2 is efficient, effective, and generalizable for unsupervised short text clustering.  \n- CNN components:  \n  - Wide 1D convolution: applies to sentence matrix rows to extract local features.  \n  - Folding: sums adjacent rows to halve representation size; no parameters added.  \n  - Dynamic max pooling: adaptively selects pooling size to extract long-range features.  \n- Unsupervised dimensionality reduction methods:  \n  - Average Embedding (AE): weighted average of word embeddings (TF/TF-IDF weights).  \n  - LSA: SVD-based matrix factorization; top singular vectors form low-dim embedding.  \n  - LE: uses graph Laplacian eigenvectors to preserve text manifold structure; uses heat kernel for sparse similarity.  \n  - LPI: extends LE to unseen texts via Riemannian manifold approximation; finds optimal linear approximations to eigenfunctions.  \n- STC\u00b2 leverages unsupervised dimensionality reduction to guide CNN training, enabling robust, scalable, and semantic-aware clustering.",
+ "stored_tokens": 678
+}

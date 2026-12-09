@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 21.05137503000003,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1701.00185",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1701.00185-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "8f5399d216117628f780d10090489c6af6c717f4b09b30c677b6f75afa9761a1": 520,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Short text clustering faces data sparsity due to rare word occurrences (e.g., words appearing once per text), making TF-IDF ineffective.  \n- Existing methods expand context via Wikipedia or ontologies (e.g., Banerjee et al., Fodeh et al.), but require NLP expertise and produce high-dimensional representations.  \n- Dimensionality reduction techniques (e.g., LSA, LE, LPI) help reduce sparsity but often ignore word order and semantic structure.  \n- Shallow models like Dirichlet multinomial mixture (Yin & Wang) or BoW-based approaches fail to capture semantic similarities.  \n- Word embeddings (e.g., Word2vec, GloVe, Para2vec) improve representation by capturing semantic and syntactic patterns.  \n- RNNs and RecNNs capture context but suffer from bias (later words dominate) and high computational cost.  \n- CNNs are non-biased and effective at capturing local features; they outperform RNNs in many NLP tasks (e.g., sentence modeling, relation classification).  \n- Proposed framework: **STC\u00b2 (Self-Taught Convolutional Network for Short Text Clustering)**.  \n- STC\u00b2 pipeline:  \n  1. Raw text \u2192 embedded into compact binary codes via unsupervised dimensionality reduction (e.g., LPI).  \n  2. Word embeddings \u2192 fed into CNN to learn deep, non-biased text representations.  \n  3. CNN output units are trained to reconstruct the pre-trained binary codes (self-taught learning).  \n  4. Final representations clustered using K-means.  \n- Key innovation: Uses pseudo-labels (binary codes) to guide CNN training, enabling unsupervised learning without bias.  \n- STC\u00b2 is flexible and can integrate various semantic features (e.g., Wikipedia, ontologies).  \n- Outperforms existing methods (e.g., TF-IDF, LSA, BoW, Dirichlet models) on three public short text datasets, including a new biomedical dataset.  \n- Experimental analysis evaluates impact of different semantic features on clustering performance.  \n- Framework is reproducible; datasets and code publicly available.  \n- STC\u00b2 is a general self-taught CNN framework, extending prior conference work by:  \n  - Generalizing to multiple semantic features.  \n  - Including biomedical dataset.  \n  - Analyzing feature influence in detail.  \n- STC\u00b2 is unsupervised, efficient, and effective for short text clustering with strong semantic representation.",
+ "stored_tokens": 520
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 32.27825340300001,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1701.00185",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1701.00185-json-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "cceab3cc50c83f32e3ed526f53feda11227142293023a565a3c1eedcf31a8b6d",
+ "recounts": {
+  "counts": {
+   "cceab3cc50c83f32e3ed526f53feda11227142293023a565a3c1eedcf31a8b6d": 565,
+   "f11683012f543675caa2fcfd87e6a39536950e9cea05deb571d7d06b808487fc": 812
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"availability\":\"Datasets and software publicly available online\",\"clustering\":\"K-means applied on deep semantic representations from trained CNN\",\"comparison\":\"Outperforms K-means (TF-IDF), Skip-thought, RecNN, Para2vec, AE, LSA, LE, LPI, and bidirectional RNN (LSTM/GRU) on three public short text datasets; superior clustering accuracy in reduced latent space\",\"datasets\":[\"SearchSnippets (web search snippets from 8 domains)\",\"StackOverflow (20,000 titles from 20 tags, 2012 data)\",\"Biomedical (20,000 paper titles from 20 MeSH topics, max length 53)\"],\"development_set\":\"10% of data randomly selected for each dataset\",\"dimensionality_reduction\":[\"Average Embedding (AE): weighted average of word embeddings with TF/TF-IDF\",\"Latent Semantic Analysis (LSA): SVD-based reduced subspace (dim: 10\u2013200)\",\"Laplacian Eigenmaps (LE): spectral clustering (dim: 10\u2013200)\",\"Locality Preserving Indexing (LPI): Riemannian manifold projection (dim: 10\u2013200)\"],\"evaluation\":\"Superior clustering accuracy; enhanced semantic similarity in latent space; effective in unsupervised short text clustering\",\"framework\":\"STC^2: Self-Taught Convolutional Neural Network for Short Text Clustering\",\"innovations\":[\"self-taught learning via binary code fitting\",\"systematic study of semantic feature impact\",\"extension with new dataset and deeper analysis\",\"unsupervised dimensionality reduction to guide CNN learning\"],\"key_features\":[\"flexible integration of semantic features\",\"non-biased representation via CNN\",\"uses pseudo-labels from binary codes for self-taught learning\",\"avoids word order bias\",\"supports unsupervised dimensionality reduction via multiple methods\",\"uses dropout (50%) and gradient clipping (norm >40) for regularization\"],\"methodology\":\"CNN processes raw text via word embeddings and 1D convolutions, dynamic max pooling; deep features are binary-coded via thresholding (median vector); binary codes are fitted using logistic operations; final clustering via K-means on semantic representations\",\"model_advantages\":[\"CNN captures local features without word order bias\",\"better semantic similarity than shallow models\",\"efficient due to binary code compression\",\"dynamic max pooling enables long-range feature extraction\",\"gradient clipping and dropout improve stability\"],\"preprocessing\":[\"SearchSnippets: no preprocessing\",\"StackOverflow: no preprocessing (symbols, capital letters preserved)\",\"Biomedical: remove symbols, convert to lowercase\"],\"pretrained_vectors\":[\"Word2vec trained on Google News (48-dim, min_count=5)\",\"SearchSnippets: trained on Wikipedia dumps\",\"StackOverflow: trained on full corpus (titles + content)\",\"Biomedical: trained on 2014 paper titles and abstracts\"],\"problem\":\"Short texts suffer from sparsity; TF-IDF and BoW models fail due to shallow representation and word order bias\",\"purpose\":\"Unsupervised short text clustering with deep, non-biased semantic representation\",\"related_work\":[\"Wikipedia/ontology-based enrichment (Banerjee, Fodeh)\",\"dimensionality reduction (LSA, LE, LPI)\",\"deep learning (DAE, Word2vec, GloVe, Para2vec, RNN, LSTM, GRU)\",\"ReNet (RNN-based, supervised, no performance gain)\",\"Skip-thought (unsupervised sentence encoder)\",\"continuous Skip-gram and negative sampling for CNN\"],\"solution\":\"Embed raw text into compact binary codes via unsupervised dimensionality reduction; feed word embeddings into CNN to learn deep features; use CNN output to fit binary codes during training; apply K-means for final clustering\",\"training\":\"Mini-batch training with back-propagation; Adagrad optimization; dropout (50%) on penultimate layer; gradient clipping (norm >40) for stability\"}",
+ "stored_tokens": 812
+}

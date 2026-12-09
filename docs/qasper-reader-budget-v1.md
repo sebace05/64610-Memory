@@ -1,0 +1,63 @@
+# QASPER reader fine-tuning and notebook budget
+
+**Status: frozen for owner authorization.** The new reader has training data and a fixed two-epoch recipe. Its weights, GPU reload checks, and evaluation results will exist only after the authorized run. The primary comparison is how much the tuned reader’s prose-minus-JSON token F1 gap changes between 2,048 and 8,192 notebook tokens. Positive values favor a larger prose advantage as the budget increases. [Frozen plan](../artifacts/qasper-reader-budget-v1/plan/plan.json)
+
+## Cohorts and estimand
+
+The evaluation consists of 48 previously unused native QASPER training-split papers and all 171 of their questions. Every paper belongs to the evaluation fold for this experiment. There are 16 papers per source-length band (2,049–4,096, 4,097–8,192 and 8,193–12,288 pinned Qwen tokens). Source length exceeds the notebook budgets on 48, 32 and 16 papers, respectively. This measures potential constraint. The results report will give the actual stored lengths and fallbacks. Sampling deliberately gives long papers representation. Results apply to this cohort and length mix. The protected 397-paper final set remains closed. The previously prepared 24-paper writer pilot was excluded so it remains available for the later experiment. [Paper and question split](../artifacts/qasper-reader-budget-v1/plan/questions.json)
+
+For planning I selected **10 F1 points** as the smallest interaction worth designing this single-GPU study to detect. The eight-paper historical v2-writer/stock-reader pilot had a sample standard deviation of 24.67 points for the paired paper-level interaction. A two-sided 5% normal approximation with 80% power gives 48 independent, equally weighted papers. The actual primary analysis weights questions equally. The 48 papers have an effective sample size of 38.73 under a simple unequal-weight, equal-variance sensitivity calculation, moving the approximate detectable change to 11.11 points. These calculations depend on eight historical papers, two questions per historical paper, a different writer, and an untuned reader. They provide no precision guarantee for the new study. A five-point effect would require approximately 192 equally weighted papers under the same assumptions. [Historical contrasts and accounting](../artifacts/qasper-reader-budget-v1/analysis/historical-power.json)
+
+Fit one adapter to 20 reviewed rows from 10 papers. Hold out six rows from two further papers as training-pipeline validation. The 10 training pairs contain six prose pairs and four JSON pairs. Each pair shares a paper, question and format, with one supported answer and one insufficient context. This is a small adapter and a test of one recipe. The only supported binary “no” example is in validation. The preparation retains the rationale for quarantining two native labels that disagreed with the source. Review here was by Codex. The annotation choices have no independent human adjudication. The launch path checks native question IDs, source and normalized SCROLLS body identities across folds. [Training manifest](../artifacts/qasper-reader-budget-v1/training/batch/manifest.json)
+
+## Frozen execution and readout
+
+| Component | Setting |
+| --- | --- |
+| Model and tokenizer | Qwen/Qwen3-4B-Instruct-2507 at cdbee75f17c01a7cc42f958dc650907174af0554. FP16 stock base, pinned tokenizer files and chat template. NVIDIA A10. |
+| Writer | Stock v4 checked prose and JSON. Chunk size 2,048 for every arm. For each paper, generate six independent chains from the original source. Write a separate recent-source suffix at each budget. Every write, repair and fallback survives replay. |
+| Decoding | Greedy, seed 0, one beam. Common 10,240-token writer generation cap, 128-token answer cap, 65,536 context window. The larger common generation cap gives the 8,192-token arm room to use its allowance. Each stored state still has to pass the assigned budget. |
+| Training | AdamW, learning rate 0.0001, weight decay 0, LoRA rank 16 and alpha 32 on the four attention projections, dropout 0, one row per update, two epochs and 40 updates. Loss covers the answer plus its terminator. Pin the adapter by recipe and training manifest now and by weights/config hashes immediately after training. |
+| Verification | The training worker hashes frozen base parameters, checks training-only updates, reloads the adapter onto a fresh base and compares continuation token IDs and per-row loss. Both evaluation readers receive the identical final notebook or recent suffix, question, template and tokenizer. Raw evidence and all expected cells are checked locally before scoring. |
+| Primary statistic | Question-average alias-max English token F1 on a 0–100 scale. For each question, compute (prose − JSON) at 8,192 minus (prose − JSON) at 2,048 for the tuned reader. Resample entire paired papers within length stratum, 10,000 draws, seed 0. |
+| Secondary readout | All 18 cells, paired trained-minus-stock at each format and budget, the middle-budget contrasts, recent-text comparisons, tokens, fallbacks, generation time and end-to-end time. Apply the same estimates and uncertainty reporting to gains, losses and intervals containing zero. Secondary intervals are descriptive. |
+| Evidence review | Two papers per stratum and one question per paper selected by salted hash before scoring. Classify source answerability and inspect every intermediate notebook before viewing the reader answers. Seal the evidence judgments, then label masked reader responses. Report never captured, later lost, wrong despite sufficient final evidence, false abstentions and unsupported answers with explicit eligible denominators. Six questions support case diagnosis only. |
+
+## Authorization request
+
+Frozen plan SHA-256: `1a3662d9f9cc589b2ffbf5dab3d6731016fd83d1b5474f2f040de1a736b0aea6`. Proposed aggregate cap: **86,400 allocation seconds on one A10 at a time**, split into **1,800 seconds for training** and **84,600 seconds for evaluation**. Both phases include startup and shutdown allowances. There is one reservation per phase and no automatic resubmission after uncertain outcomes. A closed, verified training allocation and a passing reload receipt are prerequisites to evaluation.
+
+| Work | Planned generation calls | How the count is derived |
+| --- | ---: | --- |
+| Training verification | 78 | 26 rows × stock, trained and freshly reloaded reader |
+| Notebook generation | 1,044 before repairs | 174 source chunks × 2 formats × 3 budgets |
+| Paired question answering | 3,078 | 171 questions × 3 representations × 3 budgets × 2 readers |
+| Total | 4,200 before repairs | About 4,292 at the historical v4 release retry rate. With three attempts per update, the hard ceiling is 6,288. The 40 optimizer updates are additional training work. |
+
+The cap is a proposed spending limit. At historical 2,048-token v4 prose per-unit timings, the new evaluation scales to about 10.6 summed work hours before startup and shutdown. For comparison, scaling the older three-budget pilot’s 20,411 summed unit seconds by the new-to-old source chunk ratio gives roughly 30.8 hours, with a different writer and QA workload. Completion within 24 hours is uncertain. The public-packet preflight checks token envelopes rather than running model weights. Stop and report any timeout, placement failure, unresolved call, or cap exhaustion with the partial traces and accounting. Never score an incomplete matrix as a completed study.
+
+Offline verification regenerated the exact training batch, checked the evaluation packet and source snapshot, and exercised deliberate overlap, mismatched-input, over-budget, duplicate-cell and missing-cell failures. Both phases rejected a missing owner grant before creating a reservation. The largest conservative envelopes were 58,648 tokens for the writer including repairs and 25,417 for the reader including its answer. The full suite passed 320 tests and skipped seven optional PyTorch tests because the local environment lacked PyTorch. The check used the cached wheel matching the installed Transformers 4.57.6 and the pinned local tokenizer. [Tokenizer preflight](../artifacts/qasper-reader-budget-v1/runner/preflight.json)
+
+## Reconciliation and run sequence
+
+The starting HEAD was `d50415f3e3d6e5e275752a84698d6510fa851c79`. The [starting inventory](../artifacts/qasper-reader-budget-v1/starting-checkout.json) records all 59 pre-existing checkout changes, their SHA-256 digests, declared edit paths, and size/time metadata for existing ignored artifacts. [Archived checkout changes](../artifacts/qasper-reader-budget-v1/starting-changes.zip) plus the base commit reconstruct the starting source. The [execution-source snapshot](../artifacts/qasper-reader-budget-v1/plan/source.zip) accompanies the new plan. No dependency was added. The three earlier agents completed writer preference preparation, historical reward audit and a decision tally. They were reassigned to training, execution guardrails and reporting. Their writer artifacts and earlier reader smoke run remain separate.
+
+The scope check identified equal-size, sub-microsecond timestamp changes on 49 historical files after reading cloud-backed files. The coordinator reviewed these metadata changes and recorded the observed digests. The initial ignored-artifact inventory did not contain byte hashes for all 31,837 files, so it cannot independently prove their original contents. Further unexpected checkout or artifact changes require review. [Metadata review](../artifacts/qasper-reader-budget-v1/artifact-stat-review.json)
+
+From the repository root, `.venv/bin/python -m scripts.qasper_reader_budget_plan verify` verifies the freeze. `scripts.qasper_reader_budget_training verify` regenerates the training batch without GPU work. Invoke every module below with `.venv/bin/python -m`.
+
+After actual owner authorization, record the owner's instruction and approved total and phase bounds in the study root's `authority.json`, bound to the frozen plan digest. The coordinator runs `scripts.qasper_reader_budget_plan train` and `verify-training`, then `scripts.qasper_reader_budget_run run artifacts/qasper-reader-budget-v1/plan artifacts/qasper-reader-budget-v1/qasper-reader-budget-v1-training-r01/raw`. A repeated invocation reconciles the existing call. Once evaluation passes replay, use the [report module](../game_memory/qasper_reader_budget_report.py) in its `evidence`, `answers`, then `report` order, each with the plan and runner directory. Fresh reviewers receive only the masked packets and return quotes, rationales and source/answer judgments. The final command writes the Markdown results table, paired intervals, and representative cases alongside machine-readable metrics to a fresh output directory.
+
+### Verification when handing off this frozen version
+
+The training and evaluation receipts belong to different Modal apps. Before accepting the training charge, match the training run's `app-reference.json` app ID to its shutdown receipt, and check the stopped state, zero tasks, and reservation and stop times. The frozen training accounting function checks zero tasks without independently checking that app ID.
+
+Immediately before producing each review packet or final report, run the following from the repository root and require a successful exit. It replays the downloaded raw units and compares the answers and accounting with `evaluation.json`. The frozen report command checks matrix coverage and paired inputs but reads answer text from that summary. Keep the verified inputs stable between replay and reporting.
+
+```sh
+.venv/bin/python -m scripts.qasper_reader_budget_run verify artifacts/qasper-reader-budget-v1/plan
+```
+
+The [maintenance patch](../artifacts/qasper-reader-budget-v1/maintenance/qasper-cleanup.patch) automates these checks for the next freeze. Its [verification record](../artifacts/qasper-reader-budget-v1/maintenance/verification.json) identifies the required starting files and the tested result. Keep the current source available for v1 execution and replay. Apply the patch when preparing a successor run, before freezing its source hashes.
+
+A separate [repository cleanup patch](../artifacts/qasper-reader-budget-v1/maintenance/repo-cleanup.patch) covers notebook execution and replay, source-copy diagnostics, shard scheduling and recovery, and archive verification. It applies independently or alongside the reader patch. The [verification record](../artifacts/qasper-reader-budget-v1/maintenance/repo-cleanup-verification.json) lists the required source hashes, archived replays, full-suite results and review of one restored historical receipt timestamp.

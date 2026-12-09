@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.199769306000007,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1606.08495",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1606.08495-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "52389edafca27af10ea5a7ddb2f58562b54aae5ea05177a248005bf956a85651",
+ "recounts": {
+  "counts": {
+   "52389edafca27af10ea5a7ddb2f58562b54aae5ea05177a248005bf956a85651": 388,
+   "a26c40047f6718926f6a4cf5ba8993383a2990bdec3daff5b7117631acc78d5e": 609
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"challenges\":\"high memory demand (each word has two float arrays; memory = vocab_size \u00d7 4 \u00d7 2 \u00d7 10^9 bytes); massive training corpus size (30\u201390B words); long training times; staleness issues due to infrequent retraining\",\"deployment\":\"deployed in Yahoo Gemini Ad Platform since late 2015; retrained regularly on fresh user search data to maintain vector freshness\",\"distributed_training\":\"uses column-wise partitioning of word vectors among parameter server shards (vs. word-wise); no network transmission of vectors or gradients; server-side computation of dot products and linear combinations; reduces network bandwidth by orders of magnitude; avoids memory duplication across nodes; achieves high throughput with training latency under one week; outperforms conventional parameter server systems in bandwidth efficiency\",\"large_vocabularies\":\"vocabularies of 100M+ words (e.g., 200M queries in sponsored search); exceed memory capacity of single servers (e.g., 480GB RAM needed for 200M words); largest trained vocabulary reached ~45M words on special server; new system enables 5\u201310x larger vocabularies for broader query coverage\",\"network_bandwidth\":\"conventional parameter server systems require ~1300Gbits/sec for 50B-word training over 10 iterations (impractical for commodity clusters); new system reduces bandwidth needs to a feasible level while maintaining scalability and performance\",\"performance\":\"vector quality equivalent to non-distributed training; supports 120M+ queries with high occurrence (\u22655 times); 800M+ generalized words occur \u22655 times; improved query monetization via expanded vocabulary\",\"scaling_benefit\":\"increased fraction of query occurrences with larger vocabularies; supports broader reach in ad matching; scaling beyond 200M words is viable and beneficial\",\"solution\":\"distributed, parallel training system using commodity servers with reduced network traffic; implemented in Java/Scala on Apache Spark and Apache Slider via Hadoop YARN; uses parameter server shards with column-wise vector partitioning; eliminates network transmission of vectors or gradients; performs dot product and linear combination computations on server side\",\"training_corpus\":\"billions of user search sessions with queries, clicked ads (adid_), and clicked links (slc_); queries highlighted in bold; includes hyperlinks to propagate relevance between queries and ads\",\"use_case\":\"sponsored search advertising; trains vectors for queries, ads, and hyperlinks; uses cosine similarity to find semantically relevant broad match queries for ads\",\"word2vec\":\"algorithm for unsupervised training of dense word vectors from text corpora; captures semantic relationships via cosine similarity and vector arithmetic (e.g., vec(Madrid) - vec(Spain) + vec(France) \u2248 vec(Paris)); uses skipgram with random negative examples; objective is to maximize log likelihood over input/output word pairs; trained via minibatch stochastic gradient descent (SGD)\"}",
+ "stored_tokens": 609
+}

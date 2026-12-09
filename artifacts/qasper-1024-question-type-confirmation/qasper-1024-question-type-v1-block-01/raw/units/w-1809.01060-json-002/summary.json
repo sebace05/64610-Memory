@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 57.12789513600001,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1809.01060",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1809.01060-json-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "551fb4689da3e7d1a3a79935460228b21135580c6627c47cc8fe3d813579896b",
+ "recounts": {
+  "counts": {
+   "551fb4689da3e7d1a3a79935460228b21135580c6627c47cc8fe3d813579896b": 629,
+   "ad4bcd0a38a8716a5731daf25b9fc7b40fbb27e683ebe652d7c01ecd711d3058": 611
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"annotation_results\":{\"cognitive_support\":{\"aptness_and_context\":\"BIBREF10: no clear correlation between isolated and contextualized ratings; context increases aptness for low-rated pairs, decreases for high-rated\",\"corpus_limitations\":\"Hand-crafted examples; future work will use natural corpus-driven data\",\"emergent_features\":\"BIBREF13: aptness linked to emergent features not rated as relevant\",\"future_work\":[\"Expand corpora\",\"Test alternative DNNs\",\"Analyze metaphors prone to rating switches\",\"Understand compression effect\"],\"individual_differences\":\"BIBREF9: working memory affects interpretation depth; aptness correlates with interpretation count for high span, inversely for low span\",\"neurological_evidence\":\"BIBREF12\u201315: context improves interpretation; de-contextualized metaphors trigger distinct brain responses; INLINEFORM4 reflects actual processing\"},\"compression_pattern\":\"Clear centering at extremes; mirrored in BIBREF5 and DNN predictions\",\"context_creation\":\"Natural, neutral, concise; avoid bias or copyright\",\"context_design_goals\":[\"Natural for metaphor and literal sentences\",\"Neutral to avoid bias\",\"Concise while preserving meaning\"],\"context_effect\":\"Flattens ratings toward center; low scores increase, high scores decrease\",\"dataset_details\":{\"annotation_scale\":\"20 annotators per pair, 14 after filtering rogues\",\"pair_distribution\":{\"1\":44,\"2\":51,\"3\":43,\"4\":62},\"rating_scale\":\"1\u20134, 4 = highest aptness\",\"source\":\"BIBREF3\",\"structure\":\"Each pair has a metaphor and four literal paraphrase candidates\"},\"dnn_predictions\":\"Mirror human compression effect\",\"extreme_movement\":\"130 pairs rated higher in context (avg pre-context 0.48), 70 rated lower (avg pre-context 0.68); low out-of-context scores increase, high scores decrease\",\"mean_correlation\":\"0.81\",\"metaphor_aptness\":\"Degree to which a metaphor captures key features of a concept\",\"middle_stability\":\"9.8% of 2s become 3s, 10% of 3s become 2s\",\"model_architecture\":{\"encoder\":\"Two Atrous CNNs and LSTM RNNs with fully connected layers\",\"input\":\"Word2vec embeddings\",\"limitation\":\"Gradient predictions fail due to compressed ratings; binary classification more robust\",\"output\":\"0\u20131 score, thresholded at 0.5\",\"performance\":{\"best_setup\":\"Train on out-of-context, test on in-context; F-score 0.72\",\"binary\":\"Good\",\"gradient\":\"Poor in context\"},\"training\":\"Same as BIBREF3; trained on out-of-context or in-context data\"},\"provisional_explanation\":\"Context grounds literal paraphrases, reducing perceived oddity\",\"study_methods\":[\"AMT annotation of 200 pairs\",\"Pilot of 10 pairs for reproducibility\",\"Filter rogue annotators\"]}}",
+ "stored_tokens": 611
+}

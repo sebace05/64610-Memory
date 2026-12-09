@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 20.94508534800002,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1811.01734",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1811.01734-json-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "c844adfd311abdbf45b81a16193f578408cc24f1041421774b7e2f595eff62a7",
+ "recounts": {
+  "counts": {
+   "7ce28834b8175797fda5ef2009ab400fe491fa52944cbd324e1cdc7ff5ac0a43": 502,
+   "c844adfd311abdbf45b81a16193f578408cc24f1041421774b7e2f595eff62a7": 465
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"cross_domain_polarity_classification\":\"Evaluated on Multi-Domain Sentiment Dataset (Books, DVDs, Electronics, Kitchen), reviews are binary-labeled (positive: >3 stars, negative: <3 stars). Transductive string kernel classifiers outperform baselines (SST, KE-Meta, SFA, CORAL, TR-TrAdaBoost) in both multi-source and single-source settings. In multi-source, TKC improves accuracy by over 3% on all domains, with statistically significant gains (McNemar's test, p<0.05). In single-source, improvements exceed 4% in key cases (e.g., Books\u2192Kitchen), surpassing all state-of-the-art methods except one (K\u2192D where SFA performs better).\",\"domain_shift\":\"Performance drops when target domains lack labeled data due to distribution gaps between source and target domains. Transductive learning addresses this by leveraging unlabeled test data to adapt models without requiring target labels.\",\"performance_improvement\":\"String kernels (presence bits, intersection) achieve state-of-the-art in native language, authorship, dialect, and sentiment tasks. In cross-domain polarity classification, transductive kernel classifier (TKC) boosts accuracy significantly: in multi-source, gains exceed 3% across all domains; in single-source, gains exceed 4% in key cases (e.g., Books\u2192Kitchen), surpassing SFA and TR-TrAdaBoost. Improvements are statistically significant in all cases (p<0.05).\",\"string_kernels\":\"Methods measuring string similarity via character n-grams (5\u20138). Include presence bits and intersection kernels. Applied in authorship, language, dialect, and sentiment tasks. Robust to domain shifts and perform well without adaptation. Used in TKC with open-source code from Ionescu et al.\",\"transductive_learning\":\"Improves string kernel performance in cross-domain settings using unlabeled test data. First iteration trains OVA classifiers with dual weights (vector INLINEFORM2) and bias (INLINEFORM3). Test scores are computed via matrix multiplication (test kernel \u00d7 weights), then sorted by confidence. Top test samples are added to training for a second iteration, enhancing domain-specific learning. Ground-truth labels are never used. Uses Kernel Ridge Regression (regularization parameter INLINEFORM3). Applied in multi-source and single-source settings, with improvements consistently exceeding baseline performance and surpassing SFA and TR-TrAdaBoost in all cases except one (K\u2192D).\"}",
+ "stored_tokens": 502
+}

@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 76.13647454500006,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1908.02402",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.02402-prose-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "2556c53dcce2dda5fdfda424e9c62835cdd7f3288aaa00870e5e47301786abe4",
+ "recounts": {
+  "counts": {
+   "237710a7ac566626327798618662d0b1841de9c3708a70763479f3aa7340ed20": 1192,
+   "2556c53dcce2dda5fdfda424e9c62835cdd7f3288aaa00870e5e47301786abe4": 977,
+   "ce6b133ee13c980e6291a28fd91eb4b3b3c5c24b000f66d560cdffeb2425c900": 873
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- FSDM: end-to-end task-oriented dialogue model combining structured and free-form approaches  \n- Core components:  \n  - Input encoder: concatenates $A_{t-1}, B_{t-1}, U_t$; GRU produces $h^E_l$ as decoder initial state  \n  - Belief state $B_t = \\{I_t, R_t\\}$: $I_t$ = informable slots with values; $R_t$ = requestable slots (binary classifier)  \n  - Informable slot decoder: copy-augmented generation from $A_{t-1} \\cup B_{t-1} \\cup U_t$; loss: negative log-likelihood  \n  - Requestable slot classifier: GRU with attention; output $y^{k^R} = \\sigma(W_y^R \\cdot h^{k^R})$; loss: binary cross-entropy  \n  - KB query: filters KB using $I_t$; returns one-hot $d_t$ (5D: 0\u20133 or \u22654 records)  \n  - Response slot classifier: inputs $k^R$, $d_t$; attention; GRU; output $y^{k^S} = \\sigma(W_y^S \\cdot h^{k^S})$; loss: binary cross-entropy  \n  - Response decoder: copy prob $\\mathcal{P}^C = 1$ if $w \\in I_t$, $y^{k^R}$, or $y^{k^S}$; copy score $\\phi_c$ based on context; word gen via attention; final prob = copy blend; loss: negative log-likelihood  \n  - Full loss: $\\mathcal{L} = \\alpha^I \\mathcal{L}^I + \\alpha^R \\mathcal{L}^R + \\alpha^S \\mathcal{L}^S + \\alpha^A \\mathcal{L}^A$  \n- Hyperparams: GloVe 300d; unknown tokens: average + noise; dropout: 0.5 (CamRest), 0.2 (KVRET); hidden dim: 128 (CamRest), 256 (KVRET); loss weights: CamRest: 1.5,9,8,0.5; KVRET: 1,3,2,0.5  \n- Training: end-to-end; ground truth KB for $d_t$; generated $I_t$ at prediction  \n- Evaluated on: CamRest, KVRET  \n- Metrics: belief state F1, BLEU, EMR, SuccF\u2081  \n- Benchmarks: NDM, LIDM, KVRN, TSCP/RL (results not reproducible)  \n- Ablations: FSDM/St (no state tracking), FSDM/Res (no response slot decoder)  \n- Results: FSDM/Res > TSCP/RL in belief state; FSDM > FSDM/Res in task completion; outperforms baselines; BLEU on KVRET competitive; generalizes well on CamRest; flexible structure enables real-world use  \n- Code: https://github.com/uber-research/FSDM  \n- Advantages: avoids error propagation, prevents invalid states, handles OOV via copy, adapts to KB changes, retains generalization bias  \n- Overcomes limitations of modular, fully structured, free-form systems  \n- Response slot classifier improves generation by predicting which slots appear in response  \n\n[Error Analysis]  \n- TSCP: memorizes patterns; e.g., generates \u201cdate; party\u201d when only \u201cparty\u201d or \u201ctime\u201d requested  \n- FSDM: avoids pattern memorization; correct in such cases  \n- FSDM misses slots:  \n  - \u201cwhat part of town\u201d \u2192 not recognized as `area`  \n  - \u201clocation\u201d \u2192 not linked to `address`  \n- Root cause: fixed embeddings, single encoder  \n- Fix: separate encoders or fine-tune embeddings  \n\n[Conclusion]  \n- FSDM uses KB schema for inductive bias; competitive with state-of-the-art; practical for real-world use",
+ "stored_tokens": 873
+}

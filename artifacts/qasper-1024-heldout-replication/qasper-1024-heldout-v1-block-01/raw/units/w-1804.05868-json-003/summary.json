@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 35.45455545599998,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1804.05868",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1804.05868-json-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "bd55d9454f0b58889d2f57a3e5157a9a8c61fa3686594de735b3a62757f79dda",
+ "recounts": {
+  "counts": {
+   "b409db3fcad5440cbde0bfaf4f01f2cf307f19cfdc7eb538f99092e98b034a98": 924,
+   "bd55d9454f0b58889d2f57a3e5157a9a8c61fa3686594de735b3a62757f79dda": 839
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"code_switching\":\"mixing of grammatical units from two or more languages in a single utterance; typologically diverse structures (SOV/SVO, head-initial/head-final genitives) create syntactic forms absent in monolingual treebanks.\",\"data_source\":\"728 Facebook comments from ICON 2015; 1,448 manually annotated tweets from Indian users; evaluation set from bhat-EtAl:2017:EACLshort.\",\"hyperparameters\":\"64-dim word embeddings from 280M English, 40M Hindi; embeddings transformed to shared space via projection with ~63k lexicon entries; non-lexical units: random [-0.1, +0.1]; 32-dim character embeddings; 128/256/64 cells in tagger/parser/LID Bi-LSTMs; 64/128/256 MLP nodes; tanh activation; normalization: 512-cell Bi-LSTM; dropout: 30% (tagger/parser), 50% (LID); training: 100 epochs (all, early stop), 25 epochs (normalization, SGD, learning rate halved every 8 epochs, batch 128, gradient rescaling when norm >5); code: DyNet (LID, POS, parsing), Open-NMT (normalization); repos: https://github.com/irshadbhat/nsdp-cs, https://github.com/CodeMixedUniversalDependencies/UD_Hindi_English.\",\"language_identification\":\"Bi-LSTM with MLP output; uses English, back-transliterated Hindi, character Bi-LSTM, and flag embeddings (word length bins 0\u20133, 4\u20136, 7\u201310, 10+); state-of-the-art on CS test set.\",\"model_comparison\":\"neural stacking with knowledge transfer improves LAS by 1.5%; bilingual model performs worst on CS but near state-of-the-art on Hindi/English; CS-only slightly better; monolingual data provides missing syntactic structure; transfer of POS and parsing knowledge enables better joint learning and parse tree construction.\",\"normalization\":\"attention-based encoder-decoder; Hindi trained on 87,520 Libindic/Brahmi-Net + 175,668 noisy pairs; English uses synthetic noisy data via rules; inference: beam-search top 5, 3-step decoding (Hindi\u2192English via lexicon, Hindi decode with English forms, language tag selection); scores with trigram models; outperforms first-best and fragment-wise decoding.\",\"parsing_model\":\"neural stacking architecture based on zhang-weiss:2016:P16-1 and chen-zhang-liu:2016:EMNLP2016; enables knowledge transfer from bilingual models trained on Hindi and English UD treebanks; outperforms augmented parsing model by 1.5% LAS and first-best normalization by 3.8% LAS\",\"parsing_pipeline\":\"stack-propagation with shared Bi-LSTM tagger and parser; tagger updates on tagging and parsing losses; parser updates only on parsing loss; arc-eager transitions (Shift, Left-Arc, Right-Arc, Reduce); training by exploration handles ~2% non-projective arcs via head+path; trained on UD v2, converted from v1.4; neural stacking integrates monolingual knowledge via input augmentation and hidden representation transfer; losses back-propagated to all parameters; full network used for inference.\",\"performance_results\":\"neural stacking improves LAS by 1.5% over augmented model; 3-step decoding improves LAS by 3.8%; CS-only model slightly better than bilingual; monolingual data enhances parsing of mixed grammar structures; average LAS gain of ~5%; English results 3% better than CoNLL 2017 best; Hindi 0.5% worse; CS tagger achieves 90.53% accuracy, 2.5% better than bilingual tagger.\",\"research_contribution\":\"first Hindi-English CS treebank under UD with syntactic annotations for mixed grammar; extends bhat-EtAl:2017:EACLshort with 1,448 tweets; annotations follow UD v2; two expert annotators; data converted from v1.4 to v2; used for training, dev, and eval sets.\"}",
+ "stored_tokens": 924
+}

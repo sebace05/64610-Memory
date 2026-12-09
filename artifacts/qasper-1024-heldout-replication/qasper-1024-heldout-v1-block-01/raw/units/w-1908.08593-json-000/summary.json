@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 16.58855032099973,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1908.08593",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.08593-json-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1,
+   "a0ed362785a73fe59ea42c707a635749cdaaadf0a369de6aae48305fe4a7c715": 381
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"attention_patterns\":\"Five recurring attention patterns found across BERT heads: vertical (to [CLS] and [SEP]), diagonal (to adjacent tokens), vertical+diagonal (combination), and others.\",\"bert_success_factors\":\"BERT achieves state-of-the-art performance on NLP tasks like SQuAD and GLUE via bi-directional self-attention, replacing RNNs.\",\"excluded_tasks\":[\"CoLa\",\"Winograd Schema Challenge\"],\"exclusion_reasons\":\"CoLa has low human performance (66.4%) and methodological issues; Winograd Challenge has small dataset.\",\"key_findings\":\"Self-attention patterns are limited and repeatable; pruning specific heads improves performance; middle layers of Transformers are more transferable than higher layers; self-attention is not always necessary, as simpler models like BiLSTM can outperform it.\",\"methodology\":\"Self-attention maps extracted from pre-trained and fine-tuned BERT models analyzed for linguistic features like POS, syntax, negation, and semantic relations.\",\"model_used\":\"bert-base-uncased (12-layer, 768-hidden, 12-heads, 110M parameters)\",\"overparametrization\":\"BERT exhibits overparametrization: limited attention patterns repeat across heads, suggesting redundant complexity.\",\"performance_impact\":\"Different heads use the same attention patterns but vary in task-specific performance impact.\",\"pruning_effect\":\"Manually disabling certain attention heads improves performance by up to 3.2% compared to fine-tuned BERT.\",\"related_work\":\"Prior studies show BERT captures subject-verb agreement, rich linguistic info in intermediate layers, and outperforms RNNs/CNNs in semantic tasks; some suggest simpler models or dynamic convolutions can match or beat self-attention.\",\"tasks_used\":[\"MRPC\",\"STS-B\",\"SST-2\",\"QQP\",\"RTE\",\"QNLI\",\"MNLI\"]}",
+ "stored_tokens": 381
+}

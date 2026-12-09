@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 19.019510526999966,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "2003.12932",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2003.12932-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "b41a5673c704ef17f5c45d03a6d07ba2c0ad6efc53c9093f677a12ff9146253d": 473,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- BERT excels on benchmark datasets but degrades significantly with noisy, user-generated data.  \n- Noise types include spelling mistakes, typos, slang, emojis, hashtags, URLs, grammatical errors, and mixed languages.  \n- Key noise source: Out-of-Vocabulary (OOV) words\u2014words in test data not seen during training.  \n- BERT\u2019s wordPiece tokenizer limits handling of OOV words, leading to performance drops.  \n- Study focuses on spelling errors due to mobile typing (\"fat finger\" issues) in low-literacy user bases.  \n- Findings apply broadly to industrial NLP: sentiment analysis (e.g., social media), forum topic detection.  \n- Experiments use three datasets:  \n  - IMDB (sentiment classification, binary, F1-score metric)  \n  - SST-2 (semantic similarity, binary, F1-score)  \n  - STS-B (textual similarity, regression, Pearson-Spearman correlation)  \n- Noise introduced by randomly corrupting a fraction of words in original datasets: 5%, 10%, 15%, 20% noise levels (plus clean baseline).  \n- For each dataset, 5 versions tested (clean + 4 noisy variants).  \n- BERTBase (uncased) used with Hugging Face; fixed hyperparameters:  \n  - Learning rate: 4e-5  \n  - Optimizer: Adam (\u03b5=1e-8)  \n  - Training epochs: 10 and 50  \n- Performance degrades sharply with increasing noise:  \n  - IMDB: F1 score drops rapidly with noise; 50 epochs help slightly but not enough.  \n  - SST-2: F1 score declines steeply with noise.  \n  - STS-B: Pearson-Spearman correlation drops sharply with noise.  \n- BERT is fragile to real-world noise; even moderate spelling errors hurt accuracy.  \n- Robustness issues highlighted in prior work (e.g., TEXTFOOLER, adversarial attacks), but this study shows vulnerability to common user noise.  \n- Industrial deployment of BERT requires noise mitigation or preprocessing (e.g., spell correction, OOV handling).  \n- No OOV handling in BERT pipeline; no built-in resilience to user-generated text.",
+ "stored_tokens": 473
+}

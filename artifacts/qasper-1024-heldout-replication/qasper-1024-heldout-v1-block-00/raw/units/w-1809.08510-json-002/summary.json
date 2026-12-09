@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 37.83104322700001,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1809.08510",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1809.08510-json-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "7aae54c088ce511b4b01f83b60318985653c7aea753cb662a045b85a31d982c6",
+ "recounts": {
+  "counts": {
+   "7aae54c088ce511b4b01f83b60318985653c7aea753cb662a045b85a31d982c6": 736,
+   "b5f491d02bbe8695feb8eaf4e98001017ec39ca70987743e277edcd2c51e82ab": 964
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"ablation_study\":\"\u03bb=0 causes language separation in latent space; \u03bb>0 enforces uniform mixing; increasing \u03bb reduces test error but not generalization gap; \u03bb=0.1 optimal for balancing perplexity and W_1 distance; higher \u03bb improves W_1 but harms generalization.\",\"bilingual_generalization\":\"Fluent bilinguals transfer knowledge across languages, indicating shared core representations; UG-WGAN achieves zero-shot accuracy on sentiment and NLI tasks in new languages.\",\"core_hypothesis\":\"All languages share underlying principles (Universal Grammar) captured in a language-agnostic universal representation; statistical signals alone are insufficient for full grammar learning; some native-like faculty (poverty of stimulus) is implied.\",\"critic\":\"Stacked LSTM with linear sequence attention computes W_1 loss; batch normalization applied; \u03b1,\u03b2 indices correspond to language pairs in W_1 calculation.\",\"distribution_matching\":\"Enforces cross-lingual alignment via Wasserstein-1 distance (W_1) between universal representations; \u03bb controls strength; improves representation uniformity across languages.\",\"exploration_questions\":\"Is distribution matching necessary? Can grammar be learned under universal constraints? What commonalities are learned and are they useful?\",\"generalization_gap\":\"Performance drops when moving to new languages; increasing \u03bb reduces test error but not generalization gap; suggests current Lipschitz constraint (parameter clamping) may be suboptimal; gradient penalty could improve future models.\",\"generated_outputs\":\"UG-WGAN with \u03bb=0.1 makes minor gender and plural-singular errors in Spanish; English model shows no fundamental differences; implies existence of universal representations despite grammatical limitations.\",\"grammar_learnability\":\"Statistical information alone is insufficient to learn full grammar; models capture useful features but make gender and plural-singular errors in Spanish; suggests partial grammar learning is possible under universal constraints.\",\"hyperparameter_sweep\":\"\u03bb swept from 0 to 10; \u03bb=0.1 optimal for balancing perplexity and W_1; higher \u03bb improves W_1 but harms generalization; small \u03bb allows more representation flexibility.\",\"language_agnostic_representations\":\"Decouples language from problem-solving; enables zero-shot transfer to new languages; universal representation 'b' is shared across languages.\",\"language_independence\":\"Universal representation 'b' preserves core concepts despite syntactic differences; supports cross-lingual generalization.\",\"loss_function\":\"Optimizes joint log-likelihood and W_1 distribution matching loss with Lipschitz constraints via parameter clamping; \u03bb controls distribution matching strength.\",\"multi_language_training\":\"Trained 6 UG-WGAN models on English, Russian, Arabic, Chinese, German, Spanish, French; hidden size 1024, 16K BPE tokens; trained incrementally from 2 to 7 languages; results show growing efficiency and representational power with more languages.\",\"nli_task\":\"UG-WGAN trained on English and Russian; tested on Russian sNLI (translated) with Densely-Connected Recurrent and Co-Attentive Network; shows non-trivial generalization but with performance drop across languages.\",\"performance\":\"Models trained on one language achieve zero-shot accuracy on sentiment, NLI tasks in other languages; UG-WGAN outperforms translation-based baselines in low-data scenarios; perplexity worsens with increasing \u03bb.\",\"perplexity_trend\":\"Perplexity worsens with increasing \u03bb; gap between UG-WGAN with and without distribution matching diminishes as number of languages increases; UG-WGAN becomes more efficient with more languages.\",\"related_work\":\"Builds on ELMo, translation model latent features, and multilingual embeddings; combines universal and multilingual strengths.\",\"representation_factorization\":\"p_j(w_i | w_0,...,w_{i-1}) = e_j^{-1}(h(b, k_j)) where b is universal, k_j is language-specific, and h decodes universal to language-specific.\",\"sentiment_analysis\":\"Trained on English IMDB; tested on Chinese ChnSentiCorp and German SB-10K; uses bi-LSTM + logistic regression on fixed UG embeddings; outperforms translation-based baselines in zero-shot settings.\",\"training_approach\":\"Trains language models on monolingual data using LSTM and BPE; updates critic 10x per language model step; uses Wikipedia dumps with 16k BPE vocab; trains for 14 days on Titan X; \u03bb=0.1 found effective.\",\"ug_wgan\":\"Specific implementation of Universal Grammar as optimization problem: e_j uses LSTM + language embedding; u uses stacked LSTM; h combines u output and language PnP embedding; inverse e^{-1} approximated via LSTM \u00d7 embedding transpose; dropout and locked dropout used for regularization.\"}",
+ "stored_tokens": 964
+}

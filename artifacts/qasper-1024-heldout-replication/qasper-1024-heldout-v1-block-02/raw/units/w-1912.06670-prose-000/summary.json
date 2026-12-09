@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 26.086763883999993,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1912.06670",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1912.06670-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "8247c2bd6f0d3c0f56df4743aa1058835cd1e733da8721f345ffb682ffaa90eb": 649,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Common Voice is a massively-multilingual, open-source speech corpus for speech technology research, designed for Automatic Speech Recognition (ASR) and language identification.  \n- As of November 2019, 38 languages are actively collecting data; the most recent release includes 29 languages.  \n- Over 50,000 individuals have contributed, generating 2,500 hours of audio\u2014largest public-domain speech corpus by volume and language count.  \n- Data collection and validation are crowd-sourced: users record audio by reading sentences via web app or iPhone app.  \n- Validation uses a voting system: audio-transcript pairs require 2 up-votes (valid) or 2 down-votes (invalid) from up to 3 contributors.  \n- Only validated clips are included in training, development, and test sets. Unvalidated clips are labeled \"other\".  \n- Each speaker appears in only one dataset (train/test/dev) to prevent data leakage and ensure fair evaluation.  \n- Text repetitions are removed from datasets.  \n- Dataset splits follow statistical power analysis: test set size ensures 99% confidence with 1% margin of error relative to training set.  \n- Audio files are mono, 16-bit, 48kHz, in MPEG-3 format\u2014chosen for web compatibility and reliable playback across devices.  \n- Data is released as compressed directories with six TSV files (client_id, path, sentence, up_votes, down_votes, age, gender, accent) and a clips subdirectory.  \n- TSV columns include anonymized speaker ID, audio path, transcript, voting data, and optional demographic info (age, gender, accent).  \n- To add a new language: (1) translate the web interface via Pontoon (610 strings managed; community proposals reviewed by moderators), and (2) gather text prompts.  \n- For languages with >500k Wikipedia articles, initial prompts are extracted using language-specific rules.  \n- Additional sentences are collected via Sentence Collector with automatic checks (length, foreign script, numbers); each requires approval from 2 of 3 reviewers.  \n- Language is enabled once interface is translated and \u22655,000 sentences are added.  \n- ASR experiments use end-to-end transfer learning: copy English model layers, initialize new layers for target language, fine-tune via gradient descent.  \n- Results show average Character Error Rate improvement of 5.99 \u00b1 5.48 across 12 languages (German, French, Italian, Turkish, Catalan, Slovenian, Welsh, Irish, Breton, Tatar, Chuvash, Kabyle).  \n- These are the first published end-to-end ASR results for most of these languages.  \n- Dataset splits are ~80% train, 10% dev, 10% test, with speaker-level uniqueness to evaluate generalization.  \n- Common Voice is open, decentralized, and sustainable, offering a scalable alternative to prior corpora like VoxForge (community-driven, open license, no validation), Babel (high-quality but closed), and M-AILABS (no community aspect).",
+ "stored_tokens": 649
+}

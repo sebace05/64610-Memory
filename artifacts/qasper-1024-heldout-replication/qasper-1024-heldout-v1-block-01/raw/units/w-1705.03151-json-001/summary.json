@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 34.14309064700001,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1705.03151",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1705.03151-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "17f77581f85d89646f59d70c1aa755bde432982fd84ad35780af4250f870a7ef",
+ "recounts": {
+  "counts": {
+   "17f77581f85d89646f59d70c1aa755bde432982fd84ad35780af4250f870a7ef": 415,
+   "e1ac3b8aa5d86f6164dcc1e57badc1e078099f94f51f67baa23718407d0d28dc": 913
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"cues_levels\":\"Feature level: phone transitions and spectral properties; Token level: phones, syllables, words, or syntactic tags; Prosody level: stress, duration, tone patterns.\",\"deep_learning_solutions\":\"Frame-level LID using DNNs enables real-time decisions; early models used FFDNN, CNN, TDNN; RNNs with LSTM units better capture temporal dynamics and achieve higher performance with fewer parameters.\",\"dnn_extensions\":\"DNNs used to extract phonetic features for i-vector systems (e.g., Song et al.); DNN i-vector approaches use phone-discriminative FFDNN posteriors for Baum-Welch statistics (e.g., Ferrer et al.); RNNs produce posteriors (e.g., Tian et al.); all remain probabilistic and suffer from latency.\",\"fundamental_differences\":\"PTN uses frame-level phonetic features vs. unit-level phone sequences in token-based methods; PTN features integrate all phones, capturing richer phonetic detail; PTN uses RNN with continuous features, unlike n-gram LM in token-based approaches; PTN learns from fine-grained phone/word labels, enabling stronger feature extraction.\",\"key_advantages\":\"PTN achieves better performance in short utterances and noisy conditions; uses frame-level phonetic features for higher temporal resolution; represents phonetic information more detailed than unit-level token-based methods; trained with task-oriented criterion, not maximum likelihood; leverages phonetic temporal dynamics for language discrimination; more robust to noise and channel variations than acoustic-only models.\",\"language_identification_cues\":\"Languages differ across acoustic, phonemic, lexical, and prosodic levels. Key cues include phonemic inventory, word usage, prosody (duration, pitch, stress), and phonotactic patterns. Humans rely on these cues, especially lexical and phonotactic information, for accurate identification.\",\"latency_issue\":\"Traditional methods require long utterances and probabilistic models, leading to high latency; unsuitable for real-time applications like code-switching ASR.\",\"model_comparison\":\"PTN is a pure neural approach using phonetic features as input; differs from probabilistic DNN-i-vector systems that use DNNs as components; PTN is at bottom-right of Table 1; phonetically aware models use phonetic features as auxiliary input; PTN uses them as sole input; PTN offers deeper insight into phonetic temporal properties.\",\"motivation\":\"Phonetic features (phone sequences, posteriors, bottleneck features) improve LID accuracy in both PRLM and i-vector systems; phonetic properties are more invariant to noise and channels than acoustic features; PTN approach uses phonetic features as sole input to RNN LID; enhances performance by leveraging fine-grained phone/word labels for feature learning.\",\"performance_benefits\":\"Outperforms acoustic neural models and conventional i-vector methods, especially in short utterances and noisy environments; provides faster, more accurate LID with minimal latency.\",\"phonetic_temporal_model\":\"A phonetic temporal neural model (PTN LID) uses frame-level phonetic features from phone-discriminative DNNs as input; operates at frame level with rich, compacted phonetic information; outperforms acoustic neural models and i-vector methods on short utterances and in noisy conditions; tested on Babel and AP16-OLR databases.\",\"prosody_based_approaches\":\"Use duration, pitch, stress patterns; effective for read speech but struggle with spontaneous speech complexity.\",\"ptn_approach\":\"PTN LID replaces acoustic features with frame-level phonetic features from phone-discriminative DNNs; uses RNN as the core model; learns temporal phonetic patterns; outperforms acoustic RNN LID; simpler structure and better performance; rediscover value of phonetic temporal properties in language discrimination.\",\"token_based_approaches\":\"Convert speech to phone sequences, build n-gram language models (e.g., PRLM, PPRLM, multilingual phone sets); better capture temporal dynamics than feature-based methods.\",\"traditional_approaches\":\"Feature-based: use GMMs, HMMs, SVMs, i-vector models on raw acoustic features; rely on distributional statistics, not temporal dynamics.\",\"transfer_learning\":\"PTN uses phone/word labels (fine-grained) to train phonetic feature extraction; phone discrimination and LID are naturally correlated; this enables transfer learning where phone task supervision improves LID performance; raw acoustic features with language labels provide insufficient supervision.\"}",
+ "stored_tokens": 913
+}

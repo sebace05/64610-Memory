@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 26.392756138000095,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1903.04715",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1903.04715-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "116760fb4972a2e468a9e5080b65f9a97aad48fb7c2d814d7f43cce60f14b3d7",
+ "recounts": {
+  "counts": {
+   "116760fb4972a2e468a9e5080b65f9a97aad48fb7c2d814d7f43cce60f14b3d7": 384,
+   "f7d15df2a918b8aa7556215ac48c8543bdf0e71e8eb1abea5ba0e342f12f8463": 656
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"context_aware_translation\":\"Uses multi-level pairwise ranking loss to encourage models to exploit additional context without modifying architecture.\",\"context_effect\":\"Context is neutral by law of total probability; useful or harmful per token, sentence, or data level.\",\"context_estimation\":\"Approximates p(C|X) with p_data(C); uses random sampling of M contexts to estimate context-less scores via s(\u00b7|\u00b7) \u2248 log(1/M \u03a3_m p(\u00b7|\u00b7,C_m))\",\"context_types\":[\"document-level (other sentences)\",\"multi-modal (images)\"],\"core_idea\":\"Introduces context regularization via margin ranking loss to promote useful context use without forcing reliance.\",\"differentiation_from_previous_work\":\"Architecture-agnostic; unlike prior methods that alter structure or use discriminators, it focuses solely on learning context utilization.\",\"evaluation_method\":\"Compares performance with actual vs. random contexts; uses intrinsic metric \u0394_D to measure context sensitivity.\",\"future_work\":[\"Better p(C|X) estimation (e.g., using language models or retrieval engines)\",\"Efficient context-less score evaluation\",\"Evaluation on multi-modal translation and other tasks\"],\"harmful_context\":\"When p(y*_t|y_{<t}, X,C) < p(y*_t|y_{<t}, X)\",\"intrinsic_metric\":\"\u0394_D(\u03b8) = s(Y|X,C;\u03b8) - s(Y|X;\u03b8) > 0 indicates useful context; 0 implies context ignored\",\"key_advantage\":\"Applicable to any architecture; promotes context use without architectural changes.\",\"margin_values\":\"\u03b4_d, \u03b4_s, \u03b4_\u03c4 are margin thresholds for data, sentence, and token levels\",\"model_structure\":\"Shared 6-layer encoder for source X and context C; multi-head attention from x to c; gate merges outputs; standard decoder attends to merged x_c.\",\"ranking_loss_levels\":[\"token-level\",\"sentence-level\",\"data-level\"],\"regularization_term\":\"R(\u03b8;D) = \u03b1_d[ (\u03a3T_n)\u03b4_d - s^data(C,X) + s^data(X)]_+ + \u03b1_s \u03a3[T_n \u03b4_s - s^sent(Y_n|X_n,C_n) + s^sent(Y_n|X_n)]_+ + \u03b1_\u03c4 \u03a3\u03a3[\u03b4_\u03c4 - s^tok(y_t|y_{<t},X_n,C_n) + s^tok(y_t|y_{<t},X_n)]_+\",\"results\":\"Baseline with random context shows no improvement; model trained with regularization improves over baselines; BLEU gap is larger for sentences where context is deemed useful; model is sensitive to context and ignores incorrectly paired context.\",\"score_functions\":{\"data\":\"s^data = sum over sentences of s^sent\",\"sentence\":\"s^sent = sum log p(y*_t|y_{<t},\u00b7)\",\"token\":\"s^tok = log p(y*_t|\u00b7)\"},\"training_objective\":\"Maximize log-likelihood with regularization term R(\u03b8;D) that penalizes context irrelevance at multiple levels.\",\"useful_context\":\"When p(y*_t|y_{<t}, X,C) > p(y*_t|y_{<t}, X)\"}",
+ "stored_tokens": 656
+}

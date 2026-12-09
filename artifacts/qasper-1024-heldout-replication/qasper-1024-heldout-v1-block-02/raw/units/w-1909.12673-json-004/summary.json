@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 27.078643863000025,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1909.12673",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1909.12673-json-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "10e27ce6794079192c3742aa12c771e154d9f1f4a2d25e93069dd3b5720e79b5",
+ "recounts": {
+  "counts": {
+   "10e27ce6794079192c3742aa12c771e154d9f1f4a2d25e93069dd3b5720e79b5": 521,
+   "3258c7dabb6b57ce67ed881f43a5a59018d419bf1e642990ead312315547d6ad": 681
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"accuracy_metrics\":{\"extrapolation_accuracy\":\"mean relative error <5% on ImageNet and WikiText-103; extrapolation stable when configurations are far from target; poor results near initial random guess level\",\"fit_accuracy\":\"well-fitted across wide error ranges; fit adequacy visually confirmed via surface projections; error surface projections show strong similarity between actual and projected surfaces\"},\"data_scaling\":\"Preserves distribution via uniform subsampling; performance increases then saturates; power-law behavior; saturation tied to model size; overfitting observed in one dataset (fig:appBucf101) with no training error increase\",\"experimental_tasks\":[\"Image classification (ResNet, WRN)\",\"Language modeling (AWD-LSTM, Transformer-XL)\"],\"generalization_error_relation\":\"\u03b5(m,n) = c\u221e + a/n^\u03b1 + b/m^\u03b2 + transition term with pole at \u03b7; \u03b5 \u2192 \u03b5\u2080 as (m,n)\u21920; \u2192 c\u221e as (m,n)\u2192\u221e; transition from random-guess \u03b5\u2080 to power-law region controlled by \u03b7; \u03b5\u2080 = (N_classes\u22121)/N_classes for balanced data; a=1 by normalization; simplification of \u03b5\u2080 as identical for small models/data holds well for balanced datasets but fails for imbalanced ones (e.g., language modeling)\",\"hyperparameter_policy\":\"All hyperparameters held fixed; parameters \u03b1,\u03b2,b,c\u221e,\u03b7 estimated via least squares regression; fits repeated 100 times with random initializations; shaded bands show \u00b11 std across runs\",\"key_characteristics\":[\"Power-law error decrease with model and data size\",\"Smooth transition from random-guess to power-law region\",\"Saturation at intrinsic error levels\",\"Overfitting detected in specific cases; functional form helps avoid over-fitting regions\",\"Small parameter count (\u22646) vs. large number of configurations (42\u201349)\"],\"model_scaling\":\"Width, depth, and compound scaling show consistent error behavior; depth scaling matches width scaling in fit quality; compound scaling follows same functional form\",\"model_scaling_policies\":[\"Width scaling\",\"Depth scaling\",\"Compound scaling\"],\"novel_contributions\":[\"Proposed functional form with transition envelope for error landscape\",\"Empirical validation of fit quality across datasets\",\"Extrapolation from small to large scale with <5% mean error\",\"Direct parameterization of optimal (m,n) for efficiency\",\"Use of error surface projections to assess fit adequacy\",\"Functional form enables avoidance of over-fitting regions\"],\"practical_implications\":[\"Consistent model ranking across scales\",\"Efficient computation via FLOP optimization: solve m\u00b7n under c = 1/n^\u03b1 + b/m^\u03b2\",\"Principled trade-offs between model and data size\",\"Reduced need for training or search\",\"Extrapolation quality depends on signal from fitted points; requires at least two configurations per dimension and total parameters\",\"Avoid over-fitting by steering clear of (m,n) regions with rising error without training error increase\"],\"related_work_comparison\":\"Unlike prior work relying on large-scale search or small-data prediction, this work offers predictive, scalable, and constructive method for large-scale performance\",\"theoretical_gap\":\"Empirical results match power-law bounds; transition mechanism remains unexplained; functional form validated via fit and extrapolation; simplification of random-guess level fails in imbalanced settings\"}",
+ "stored_tokens": 681
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.65817059699998,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1908.07822",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.07822-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "5b733da9ef336ea9e60a8680d04434d01d2a4b589534a70721ca455c16e2252d": 575,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Causality mining from web text is critical for uncovering implicit relationships and enabling automated reasoning in domains like healthcare, industry, and physics.  \n- Existing methods fall into two categories: (1) co-occurrence + world knowledge (e.g., FrameNet, WordNet), (2) syntax-based connective detection (e.g., \"because\", \"since\").  \n- These methods fail on implicit causality due to: (a) reliance on formal, structured texts (books/newspapers), (b) lack of handling ambiguous or connective-free expressions.  \n- Example 1 (\"I got wet... came home with a fever\") shows implicit causality without connectives; Example 2 (\"Since computers... bugs are the result...\") shows explicit causality with connectives.  \n- Causality mining is typically split into: (1) causality detection (identifying causal relations), (2) cause-effect pair extraction. Detection is a prerequisite and must be robust.  \n- Limitations of prior work:  \n  - Handcrafted features (e.g., POS, dependency parsing) are labor-intensive and miss linguistic diversity.  \n  - Co-occurrence patterns fail with ambiguous connectives (e.g., \"consequently\" appears in both causal and non-causal contexts).  \n  - Tools introduce errors; world knowledge fails for out-of-vocabulary terms.  \n- Proposed solution: Multi-level Causality Detection Network (MCDN)  \n  - Word level: Uses stacked Transformer blocks with word, position, and segment embeddings to capture semantic features and long-distance dependencies.  \n  - Segment level: Splits sentence into three parts: before, at, and after AltLex. Introduces Self Causal Relation Network (SCRN) to infer causality via pairwise segment interactions.  \n  - SCRN evaluates: (1) semantic relation between \"B-AltLex\" and \"AltLex-A\", (2) cause-effect between \"B-A\" or \"A-B\".  \n  - Final output: Combined word-level and segment-level representations.  \n- MCDN is end-to-end, requires no manual feature engineering, and avoids toolkit errors.  \n- Key contributions:  \n  1. Introduces web text causality mining via detection-first approach, enabling diverse, low-noise data for downstream extraction.  \n  2. Proposes MCDN with SCRN for implicit and explicit causality detection.  \n  3. Demonstrates superior performance on AltLex dataset, outperforming state-of-the-art text classification models.  \n- Results show causality detection requires stronger reasoning than standard text classification, emphasizing the need for multi-level, relational reasoning.  \n- MCDN is the first to apply a Relation Network (SCRN) in causality detection, marking a novel architectural step.",
+ "stored_tokens": 575
+}

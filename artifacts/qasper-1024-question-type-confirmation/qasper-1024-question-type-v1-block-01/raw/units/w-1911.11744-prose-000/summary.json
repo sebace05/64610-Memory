@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 17.78852860500001,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1911.11744",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.11744-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "b7c6fc011cb07c98dcdde3d2c9a212115791339644a175877e4c4f40f21388b0": 433,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Proposes end-to-end imitation learning combining natural language, vision, and motion to generate adaptable robot policies.  \n- Addresses limitation of traditional imitation learning (e.g., DMPs, GMR) that ignores semantic and visual context, leading to poor generalization.  \n- Key innovation: learns a high-level policy that takes verbal instructions and visual input to generate control parameters for a lower-level controller (e.g., Dynamic Motor Primitives).  \n- Policy generalizes across environmental changes (position, object appearance, context) by leveraging semantic-visual-motor relationships.  \n- Training uses multimodal demonstrations: time-series robot states, actions, camera images, and natural language descriptions.  \n- Input to policy: task description (sentence) and image; output: control parameters for motion execution.  \n- Semantic network processes language via:  \n  - Tokenization and GloVe embeddings \u2192 sentence matrix $W \\in \\mathbb{R}^{l_s \\times l_w}$.  \n  - Multiple CNNs with varying filter sizes $n \\times l_w$ to capture $n$-grams.  \n  - Max-pooling over $n$-gram windows, concatenation, and perceptron to detect word relationships.  \n- Image and sentence embeddings are concatenated as a fourth channel to form task embedding.  \n- Task embedding is processed via three convolutional blocks: two standard convolutions, one residual convolution.  \n- Model enables end-user verbal control; robot interprets language and vision to adapt motion.  \n- Empirically validated in simulations with high task success across diverse conditions.  \n- Supports probabilistic interpretability\u2014allows understanding of how language and vision influence control decisions.  \n- Unlike prior work, directly links semantic task descriptions to low-level motion without pre-defined task taxonomies or motion primitives.  \n- Solves symbol grounding by mapping visual features to language instructions in a differentiable, end-to-end framework.  \n- Example: in binning task, robot learns to move toward \"blue bowl\" by combining visual detection and language semantics.  \n- Model is differentiable, end-to-end, and requires minimal human feature engineering.",
+ "stored_tokens": 433
+}

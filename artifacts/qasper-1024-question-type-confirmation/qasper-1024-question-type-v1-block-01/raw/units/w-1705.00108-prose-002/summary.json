@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 40.91638946499984,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1705.00108",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1705.00108-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f6495e010c48ad43a4af79afec3d0f50c04ec761d4963c41857cfc559cf110ea",
+ "recounts": {
+  "counts": {
+   "1eb4bcd4172556b89bdfa9c6df2c3f48d88735db69bc74148fecb1f67c1656c9": 998,
+   "f6495e010c48ad43a4af79afec3d0f50c04ec761d4963c41857cfc559cf110ea": 863
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Pre-trained word embeddings improve NLP tasks by capturing semantic and syntactic information.  \n- State-of-the-art sequence tagging models use bidirectional RNNs (GRU/LSTM) to generate context-sensitive representations via forward-backward hidden states.  \n- Standard models initialize token embeddings with pre-trained embeddings and train RNN parameters solely on labeled data.  \n- Proposed method: use bidirectional language model (LM) embeddings\u2014pre-trained on unlabeled text\u2014to provide context-sensitive representations without labeled data or task-specific gazetteers.  \n- LM embeddings capture semantic and syntactic roles via training on predicting future (forward) and past (backward) words.  \n- Bidirectional LM embeddings: concatenate forward and backward LM outputs (independent, no shared parameters).  \n- TagLM workflow: (1) pre-train word embeddings and bidirectional LMs on large unlabeled corpora; (2) extract embeddings; (3) use in supervised sequence tagging model.  \n- Final model: RNN output passed through dense layer to predict tag scores; CRF layer enforces tag dependencies (e.g., BIOES).  \n- In CoNLL 2003 NER: TagLM achieves 91.93% F1 (micro), statistically significant improvement (p < 0.05) over prior best (91.62%) using gazetteers.  \n- In CoNLL 2000 Chunking: TagLM achieves 96.37% F1, surpassing all prior results without labeled data or gazetteers by >1% absolute gain.  \n- LM embeddings provide average absolute gains: +1.06% in NER, +1.37% in Chunking.  \n- Adding backward LM embeddings consistently improves performance (0.22\u20130.27%).  \n- LM size matters: replacing forward LSTM-2048-512 with CNN-BIG-LSTM improves performance by 0.26\u20130.31%, comparable to backward LM gains.  \n- Domain-specific LM pre-training not needed: news-domain LM applied to scientific papers yields strong results.  \n- LM trained only on CoNLL 2003 data performs poorly (test perplexity: 104.2); adding its embeddings hurts performance\u2014LMs benefit from large-scale unlabeled data.  \n- Removing task-specific RNN and using only LM embeddings + CRF yields 88.17% F1\u2014confirms RNNs encode task-specific context not captured by LMs.  \n- TagLM outperforms prior transfer learning and gazetteer methods:  \n  - +0.06% (NER) from PTB/CoNLL 2000 transfer  \n  - +0.71% (NER) from gazetteers  \n  - 0.28\u20130.75% (Chunking) from PTB/CoNLL 2003 POS tags  \n- In small datasets (1% CoNLL 2003), TagLM improves F1 by 3.35% (67.66% \u2192 71.01%), outperforming prior transfer gains (3.97% cross-lingual, 6.28% PTB POS).  \n- Performance gains are robust across training set sizes\u2014improvements persist even with large labeled data.  \n- Best configuration: augment LM embeddings at output of second RNN layer\u2014captures interaction between task-specific and general context.  \n- TagLM achieves new state-of-the-art in CoNLL 2003 NER and CoNLL 2000 Chunking without labeled data or gazetteers.  \n- Simple concatenation outperforms non-linear mappings or attention\u2014no exploration of alternatives.  \n- All experiments use BIOES labeling and Senna word embeddings; text preprocessed (lowercase, digits \u2192 0).  \n- TagLM increases second RNN layer parameters due to higher input dimension; performance remains strong despite parameter increase.  \n- Experiment 1: no LM, increased RNN hidden dimension to match TagLM \u2192 performance drops 0.15% \u2192 increasing parameters alone does not help.  \n- Experiment 2: reduced RNN hidden dimension to match baseline (no LM) \u2192 test F1 increases slightly \u2192 extra parameters slightly hurt performance.  \n- LM trained on news articles applied to ScienceIE (scientific publications) improves entity extraction by 4.12% (49.93% \u2192 54.05%) on dev set; key component in winning submission.  \n- TagLM is robust across domains: performs well even when LM trained on news data and applied to scientific text.  \n- Method is simple, general, and effective in semi-supervised settings.",
+ "stored_tokens": 998
+}

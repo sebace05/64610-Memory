@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 19.815742083,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1607.06025",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1607.06025-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "0f820d45e02ce1e825aad0daf364d910e9fd8de914c3f63d72821a2c3aaa124d": 469,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Natural Language Inference (NLI) classifies the logical relation between a premise and hypothesis (entailment, contradiction, neutral).  \n- SNLI dataset contains over 500k human-written premise-hypothesis pairs with labels; used to train generative models.  \n- Proposed generative models create new hypothesis streams from premises and labels, preserving the label\u2019s logical relationship.  \n- Two model types: single-response generators (e.g., for translation, captioning) and autoencoders (generate diverse samples from data distribution).  \n- Generated hypotheses must be: grammatical, semantically coherent, accurate (match label), and non-trivial (not obvious to classify).  \n- ROUGE, BLEU, METEOR scores measure similarity to reference hypotheses but penalize diversity and do not correlate with classification accuracy.  \n- Proposed evaluation metric: accuracy of a classifier trained on generated data, tested on original test set.  \n- Best generative model: EmbedDecoder, a decoder-only network that learns a unique embedding per training example (mapping premise+label \u2192 hypothesis).  \n- EmbedDecoder generates diverse, accurate, and non-trivial hypotheses; classifier trained on its output achieves 2.7% lower accuracy than on original dataset.  \n- Combining generated and original datasets yields the highest classification accuracy.  \n- A good NLI dataset requires diverse, accurate, non-trivial, and comprehensible examples.  \n- Generated datasets are random samples from the learned distribution; model quality is measured by how closely generated dataset classifier accuracy matches original.  \n- Latent dimensionality affects performance; higher dimensions improve diversity but not necessarily accuracy.  \n- Non-trivial examples are essential for training robust NLI classifiers.  \n- Related work: prior NLI methods use rule-based or logical inference; SNLI spurred neural classification models (e.g., BIBREF4 achieves 85% accuracy).  \n- Similar generation approaches exist (e.g., BIBREF20 generates entailment chains), but this work focuses on full-label generation.  \n- NLG tasks include translation, summarization, dialogue, and image captioning; this work uses unstructured text + label as input.  \n- Key contribution: novel generative model (EmbedDecoder), automatic dataset construction, and new evaluation metric (classifier accuracy on generated data).",
+ "stored_tokens": 469
+}

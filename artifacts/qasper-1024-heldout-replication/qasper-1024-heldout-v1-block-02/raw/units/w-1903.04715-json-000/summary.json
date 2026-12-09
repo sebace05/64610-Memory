@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 17.36583415999985,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1903.04715",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1903.04715-json-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "116760fb4972a2e468a9e5080b65f9a97aad48fb7c2d814d7f43cce60f14b3d7": 384,
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"context_aware_translation\":\"A novel learning algorithm encourages neural machine translation models to use additional context (e.g., previous sentences, images) by applying multilevel pairwise ranking loss.\",\"context_effect\":\"Additional context is overall neutral by law of total probability, but can be useful or harmful depending on the token, sentence, or data level.\",\"context_types\":[\"document-level (other sentences)\",\"multi-modal (images)\"],\"core_idea\":\"Instead of modifying network architecture, the method focuses on learning to exploit context through explicit regularization.\",\"differentiation_from_previous_work\":\"Unlike prior methods that modify architecture or use discriminators, this approach is architecture-agnostic and focuses solely on learning to use context.\",\"evaluation_method\":\"Compare performance using actual vs. random contexts to show model sensitivity to context.\",\"harmful_context\":\"When context degrades translation: p(y*_t|y_{<t}, X,C) < p(y*_t|y_{<t}, X).\",\"key_advantage\":\"Can be applied to any larger-context translation system without architectural changes.\",\"model_structure\":\"Transformer-based system with encoder f^C for context and f^X for source sentence, combined to feed decoder g.\",\"ranking_loss_levels\":[\"token-level\",\"sentence-level\",\"batch-level\"],\"results\":\"Model trained with proposed algorithm is sensitive to context and shows small BLEU improvement over baseline.\",\"score_functions\":{\"data\":\"s^data = sum over sentences of s^sent\",\"sentence\":\"s^sent = sum log p(y*_t|y_{<t},\u00b7)\",\"token\":\"s^tok = log p(y*_t|\u00b7)\"},\"training_objective\":\"Maximize log-likelihood over triplets (X, Y, C) using standard maximum likelihood learning.\",\"useful_context\":\"When context improves translation probability: p(y*_t|y_{<t}, X,C) > p(y*_t|y_{<t}, X).\"}",
+ "stored_tokens": 384
+}

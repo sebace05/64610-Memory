@@ -1,0 +1,58 @@
+{
+ "end_to_end_seconds": 138.008299425,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1606.08495",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1606.08495-prose-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "6971d92ede832b6ec8a02f289a21af9381dfa6e7456115c6c5beaca1e8f90ee2",
+ "recounts": {
+  "counts": {
+   "278db269c01706e8c0eb0d49fcdf9957207b7a97b38c2424c4d317867d05d79f": 1387,
+   "64e7efe416b521abdaa6979d314b245e87c674fd0e84dc5a30caf3115b8a4500": 1086,
+   "6971d92ede832b6ec8a02f289a21af9381dfa6e7456115c6c5beaca1e8f90ee2": 984,
+   "713e071979838027e90e8e20a0be5a4cb678bc0baa49f28808ed3688bc857440": 1131
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Word2vec trains dense word vectors via skipgram with negative sampling, maximizing log-likelihood of context-word pairs.  \n- Optimized with minibatch SGD over massive corpora (e.g., 50B+ words).  \n- Traditional systems (e.g., original word2vec, Spark MLLib, Deeplearning4j) limited to single machines or distributed training with high memory/network costs.  \n- Distributed systems store all vectors in node memory\u2014unsuitable for vocabularies >200M.  \n- Conventional parameter server (PS) systems: clients fetch vectors, compute gradients, send updates \u2192 massive network traffic (~1300 Gbit/sec for 50B-word training, 10 iterations).  \n- Proposed system: distributed word2vec with **column-wise** vector partitioning (vs. word-wise).  \n- **No vector or gradient transmission** across network\u2014updates computed entirely on server side.  \n- Dot products and linear combinations computed **server-side**, distributed across column partitions.  \n- Reduces network bandwidth by orders of magnitude; supports vocabularies up to 200M+.  \n- Enables frequent retraining with sub-week latency, improving ad relevance and monetization.  \n- Prior system (BIBREF6) trained on ~45M words; proposed system scales by several fold, enabling broader query coverage.  \n- 800M generalized words occur \u22655 times\u2014strong potential for scaling beyond 200M.  \n- Query, ad, and hyperlink vectors trained on billions of user sessions; shared vector space enables semantic matching via cosine similarity.  \n- Hyperlinks propagate relevance between queries and ads, improving match quality.  \n- >90% of 120M queries occur \u22655 times\u2014sufficient frequency for stable training.  \n- Maintains vector quality comparable to non-distributed training; drastically reduces network traffic and latency.  \n- Deployed in Yahoo Gemini Ad Platform since late 2015.  \n- Outperforms prior PS approaches in training throughput and scalability for real-world sponsored search.  \n\n**Architecture**:  \n- Random negative examples generated server-side via broadcasting common random number generator seeds (client-supplied seed).  \n- Each PS shard stores a portion of every input (row) and output (row) vector\u2014**column-wise partitioning** of the word vector matrix.  \n- For a vector dimension D, 10 shards \u2192 each stores D/10 components of input and output vectors.  \n- Vocabulary size scales up by a factor of up to 10\u00d7 relative to single-machine training.  \n- Vectors initialized as in BIBREF0; clients read corpus partitions and perform minibatch SGD.  \n- Corpus partitioned into disjoint minibatches (sentence index, word index) pairs.  \n- Gradient is zero for words not in input, output, or negative examples.  \n- Gradient computed per word vector group; dot products and linear combinations evaluated server-side.  \n- Gradient update follows standard SGD rule with small learning rate.  \n\n**RPCs**:  \n- **dotprod**: Generates negative examples using client-supplied seed; returns partial dot products for input, output, and negative examples (only components stored on shard).  \n- **adjust**: Regenerates same negative examples using same seed; computes vector updates using received weights and partial vectors.  \n- Client aggregates dotprod results, applies sigmoid, computes weights, and passes to adjust with same seed.  \n- All shards use identical seeds \u2192 same negative examples across shards.  \n- Shards multithreaded; each thread handles RPCs from all client threads on a node.  \n\n**Synchronization**:  \n- No locking or synchronization between shards or client threads.  \n- Only RPC broadcast ensures all shards process same word indices.  \n- Clients wait for all dotprod responses before proceeding.  \n- Approximations similar to HOGWILD or Downpour SGD\u2014vector state may change between dotprod and adjust.  \n- Despite approximations, trained vector quality remains comparable to single-machine results.  \n\n**Improvements**:  \n- Word vectors updated only at end of adjust call \u2192 references use initial state.  \n- Interleaved minibatch formation ensures input words are spread across corpus and sentences \u2192 enables intra-sentence learning.  \n\n**Network Bandwidth**:  \n- Per dotprod call: each shard transfers partial dot products (input/context/negative examples).  \n- Total bytes per minibatch word: bounded by number of shards \u00d7 (context + negative examples) \u00d7 vector dimension.  \n- Normalized per trained word: bandwidth \u221d (number of shards) \u00d7 (context + negative examples).  \n- Adjust calls transfer same data as dotprod calls (2\u00d7 vector updates per dot product).  \n- Bandwidth scales linearly with number of shards, not vocabulary size.",
+ "stored_tokens": 984
+}

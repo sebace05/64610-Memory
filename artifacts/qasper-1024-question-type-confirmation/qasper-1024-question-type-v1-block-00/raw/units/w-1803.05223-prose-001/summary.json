@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 27.349400315000025,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1803.05223",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1803.05223-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5d1343371b81c76a991e69222d6cc24176c964905e340cc4362401fd931f4d3f",
+ "recounts": {
+  "counts": {
+   "5d1343371b81c76a991e69222d6cc24176c964905e340cc4362401fd931f4d3f": 366,
+   "82730e4c36007fc9f8d5ada7dd5790318511a5006101d74147cb3dc26ded468f": 691
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- MCScript dataset evaluates machine comprehension using script-based commonsense knowledge.  \n- Contains ~2,100 narrative texts, each paired with 15 questions \u2192 ~32,000 total questions.  \n- 13,939 questions in final dataset (after filtering); 3,827 require commonsense inference (27.4%).  \n- Questions categorized as:  \n  - *Text-based*: answer directly from text (10,160 of 14,074 answerable)  \n  - *Script-based*: require commonsense inference (3,914 of 14,074)  \n  - *Unfitting*: question makes no sense with text  \n  - *Unknown*: question makes sense but no answer exists  \n- Final dataset excludes 135 questions (\u22481%) due to invalid answers; 13% of questions had no majority vote \u2192 excluded.  \n- Answer collection: 5 annotators per question; final category via majority vote (3/5).  \n- For each question, 1 correct and 1 incorrect answer selected:  \n  - Correct answer: lowest lexical overlap with text (to avoid triviality)  \n  - Incorrect answer: most frequently mentioned among incorrect candidates  \n- Answers normalized: lowercase, punctuation/stop words removed, numbers converted via text2num.  \n- Near-identical answers merged (Levenshtein distance \u22643); \"most frequent\" answer selected.  \n- Fallback: if no majority, select answer with highest text overlap.  \n- Manual validation: ~11.5% of questions had answers replaced due to errors.  \n- Texts filtered: removed instructional ones; all spellchecked via aSpell.  \n- Protagonist references: \"they\" enforced manually; \"I\", \"you\", \"he\", \"she\", etc. replaced where needed.  \n- Invalid questions removed: suggestive or opinion-based (e.g., \"Should you ask...?\").  \n- Dataset split:  \n  - Training: 9,731 questions (1,470 texts)  \n  - Development: 1,411 questions (219 texts)  \n  - Test: 2,797 questions (430 texts)  \n  - 5 scenarios held out for test  \n- Avg. text length: 196 words; avg. question: 7.8 words; avg. answer: 3.6 words  \n- 6.7 questions per text on average  \n- 29% of questions are yes/no; 11% are temporal; details (what/who) second most common  \n- Question types identified via first words (heuristics); detailed analysis deferred  \n- Examples show spectrum of difficulty:  \n  - Literal answers (e.g., \"chicken is meat\")  \n  - Inference from text + commonsense (e.g., breakfast in morning)  \n  - Pure commonsense (e.g., borrowing books doesn\u2019t require payment)  \n- Basis for SemEval 2018 shared task on commonsense and script knowledge  \n- Designed to assess real-world comprehension via multiple-choice QA  \n- Workers: experienced US-based MTurk participants; $0.50 per text/question HIT; $0.60 per answer HIT",
+ "stored_tokens": 691
+}

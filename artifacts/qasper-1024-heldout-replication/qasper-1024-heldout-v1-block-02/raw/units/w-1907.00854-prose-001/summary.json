@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.692885421000028,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1907.00854",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1907.00854-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "2f28d9dd108dfb78b70b38753e1e73f256f0d2289ab77e253dd487fe29efb856",
+ "recounts": {
+  "counts": {
+   "2f28d9dd108dfb78b70b38753e1e73f256f0d2289ab77e253dd487fe29efb856": 440,
+   "abb5a92ae7cc8e368b066ef5d74df1a0a1170494f8fb4abcf23fcfc4fa3b2cf4": 745
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Katecheo: modular, portable QA system deployable on any Kubernetes cluster via REST API  \n- Four core modules: question identification, topic classification, knowledge base search, reading comprehension  \n- Targeted, not open-domain; supports domain-specific topics (e.g., food, entertainment)  \n- Uses pre-trained models and public KB articles (e.g., Stack Exchange)  \n- Fully open source (Apache 2); no code changes needed to add topics or domains  \n- System flow: input \u2192 question ID \u2192 topic classification \u2192 KB search \u2192 reading comprehension  \n\n- Question identification:  \n  - Rule-based: detects question marks and 5W1H words (who, what, where)  \n  - >90% accuracy; filters non-questions early  \n\n- Topic classification:  \n  - Uses pre-trained spaCy NER models per topic (no training needed)  \n  - Matches input question entities against topic-specific NER models  \n  - Conflict \u2192 system suspends processing \u2192 returns null answer  \n  - Users provide spaCy-compatible NER model ZIP files  \n  - Future: explore topic modeling (LDA, NMF) to reduce NER dependency  \n\n- Knowledge base search:  \n  - KB articles stored as JSON (title + body in Q&A format)  \n  - Current: FuzzyWuzzy + Levenshtein distance on titles  \n  - Future: adopt bigram hashing + TF-IDF (like BIBREF1)  \n  - Works well when titles are topical questions  \n\n- Reading comprehension:  \n  - Input: original question + matched KB article body  \n  - Current model: BiDAF (AllenNLP) with:  \n    - CNN character embeddings  \n    - GloVE pre-trained word embeddings  \n    - LSTM contextual embeddings  \n    - Attention flow layer  \n    - Bi-directional LSTMs  \n  - Future: support BERT, XLNet, or custom models  \n\n- Architecture:  \n  - All modules containerized with Docker, deployed as Kubernetes pods  \n  - Deployable on AWS, GCP, Azure, Digital Ocean, or on-prem (vanilla, OpenShift, CaaS)  \n  - REST API via Ambassador (Kubernetes-native gateway)  \n  - Seldon-core manages routing, API creation, and deployment  \n  - Modules linked in a DAG; single endpoint exposed  \n\n- Configuration:  \n  - User provides JSON config file with:  \n    - Topic name  \n    - NER model URL (spaCy-compatible, ZIP)  \n    - KB JSON file URL (must include titles and bodies)  \n  - Deploy script automates module deployment  \n\n- Example use:  \n  - Tested on Medical Sciences and Christianity topics  \n  - Medical NER: scispaCy en_ner_bc5cdr_md (disease/chemical focus)  \n  - Christianity NER: custom model trained on GotQuestions data  \n  - Some questions fail classification (e.g., Medical Sciences) due to NER model limitations  \n\n- Limitations:  \n  - KB must be in Q&A format with titles and bodies  \n  - Topic classification relies on spaCy NER models  \n  - NER models may miss general terminology (e.g., medical terms)  \n\n- Future work:  \n  - Improve KB search with TF-IDF/bigram hashing  \n  - Replace NER with topic modeling (LDA, NMF)  \n  - Support newer models (BERT, XLNet)  \n  - Expand to non-Q&A KB formats  \n\n- Source: https://github.com/cvdigitalai/katecheo  \n- Demo: https://youtu.be/g51t6eRX2Y8",
+ "stored_tokens": 745
+}

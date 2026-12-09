@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 34.46083203699993,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1908.02402",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.02402-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5a1d6e577733e8864918858dd744f5f337ea1335531b073f224ad93b2adef681",
+ "recounts": {
+  "counts": {
+   "4165dc05f3f64089ff80b65e76f58c4731bbab97e5a33de637da6bdebcdc37de": 915,
+   "5a1d6e577733e8864918858dd744f5f337ea1335531b073f224ad93b2adef681": 672
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- FSDM: end-to-end task-oriented dialogue model combining structured and free-form approaches  \n- Core components:  \n  - Input encoder: concatenates $A_{t-1}, B_{t-1}, U_t$; GRU produces $h^E_l$ as decoder initial state  \n  - Belief state $B_t = \\{I_t, R_t\\}$:  \n    - $I_t$: informable slots with values (slot-specific decoders)  \n    - $R_t$: requestable slots (binary classifier)  \n  - Informable slot decoder:  \n    - One GRU per slot, weight-tied; copy-augmented generation from $A_{t-1} \\cup B_{t-1} \\cup U_t$  \n    - Starts with slot name $y_0^{k^I}$; loss: average negative log-likelihood  \n  - Requestable slot classifier:  \n    - GRU with initial state $h^E_l$; context vector via attention: $c^{k^R} = \\text{Attn}(h^E_l, \\{h_i^E\\})$  \n    - Output: $y^{k^R} = \\sigma(W_y^R \\cdot h^{k^R})$  \n    - Loss: binary cross-entropy over slots: $\\mathcal{L}^R = -\\frac{1}{|K^R|} \\sum_{k^R} z^{k^R} \\log y^{k^R} + (1-z^{k^R}) \\log(1-y^{k^R})$  \n  - KB query: uses $I_t$ to filter KB records; returns one-hot $d_t$ (5D: 0\u20133 or \u22654 records)  \n  - Response slot classifier:  \n    - Inputs: $k^R$, $d_t$; outputs: response slots $k^S$  \n    - Context: $c^{k^S} = \\text{Attn}(h^{k^R}, \\{h_i^{k^I}\\} \\cup \\{h^{k^R}\\})$  \n    - GRU: $h^{k^S} = \\text{GRU}_S((c^{k^S} \\circ e^{k^S} \\circ d_t), h^{k^R})$  \n    - Output: $y^{k^S} = \\sigma(W_y^S \\cdot h^{k^S})$  \n    - Loss: same as requestable classifier  \n  - Response decoder:  \n    - Copy probability vector $\\mathcal{P}^C$:  \n      - $y^{k^R}$ if $w = k^R$  \n      - $y^{k^S}$ if $w = k^S$  \n      - 1 if $w \\in I_t$  \n      - 0 otherwise  \n    - Uses copy-augmented architecture; generates de-lexicalized response  \n    - Word generation:  \n      - $c^{A^E}_j$: attention to input encoder  \n      - $c^{A^B}_j$: attention to $I_t$, $R_t$, $S_t$  \n      - $h^A_j = \\text{GRU}_A((c^{A^E}_j \\circ c^{A^B}_j \\circ e^A_j \\circ d_t), h_{j-1}^A)$  \n      - $\\phi_g(y^A_j) = W_g^A \\cdot h^A_j$  \n    - Copy score $\\phi_c$ derived from $\\mathcal{P}^C$  \n- Belief state: structured informable slots, flexible requestable slots  \n- Advantages: avoids artificial dependencies, prevents invalid states, handles OOV via copy, adapts to KB changes, retains generalization bias  \n- Evaluated on: Cambridge Restaurant, Stanford in-car assistant  \n- Achieves state-of-the-art performance  \n- Code: https://github.com/uber-research/FSDM  \n- Overcomes limitations of modular (error propagation), fully structured (rigid), free-form (invalid states) systems  \n- Response slot classifier improves generation by predicting which slots appear in response  \n- Model jointly learns policy and generation from user input, prior belief, and response output",
+ "stored_tokens": 915
+}

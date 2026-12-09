@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 14.104535807000047,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1908.09137",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.09137-json-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1,
+   "f8ab9a5e8ba09727be97ddf37ff653091f22913749b7c53efb7dbe9db9bb348c": 299
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"aggregation\":\"Iterative attentive aggregation over neighbor nodes to update node representations\",\"application\":\"Can be integrated as a subsystem in end-to-end QA pipelines\",\"dataset\":\"HotpotQA\",\"graph_structure\":\"Each sentence and question node; edges added between: (1) sentences in same passage (dotted-black), (2) first sentence of each passage (dotted-red), (3) question to every passage's sentence (dotted-blue)\",\"input\":\"Question Q, set of passages P_n, each passage contains sentences S_i\",\"key_features\":[\"Propagates information across sentences via iterative attentive aggregation\",\"Skip-combine method to accumulate necessary information\",\"Enables reasoning beyond single-sentence inference\"],\"model\":\"Propagate-Selector (PS)\",\"node_representations\":\"ELMo embeddings for question and sentences, processed via RNN to produce node-level vectors\",\"novelty\":\"First GNN-based method to identify supporting sentences at sentence level in QA\",\"output\":\"Binary label Y_i indicating if sentence S_i contains essential information for answering Q\",\"performance\":\"Outperforms existing answer-selection models on HotpotQA; first to use GNN for supporting sentence detection\",\"purpose\":\"Detects supporting sentences in QA by modeling inter-sentence relationships via graph neural networks\",\"task\":\"Classify sentences as supporting (Y_i=1) or non-supporting (Y_i=0) for answering a question\",\"training\":\"Trained on tuples <Q, P_n, Y_i> without using answer A\"}",
+ "stored_tokens": 299
+}

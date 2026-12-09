@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 40.559344788999965,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "2004.02192",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-2004.02192-json-004"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "4bc2ef9a117030262ea2d1b043213a6f64dea2c3cf20cf884b54561bdd179627",
+ "recounts": {
+  "counts": {
+   "4bc2ef9a117030262ea2d1b043213a6f64dea2c3cf20cf884b54561bdd179627": 950,
+   "b37ff87b9cf13cca2d6863368506219aee31162674163f88a5b8a35b2edbb695": 1010
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"annotation_guidelines\":\"Aligned with OffensEval2019; tweets labeled offensive (vulgar + hate speech), vulgar (profanity), hate speech (race, religion, politics, sports), clean (humor, advice, self-offense); includes special tags for vulgar and hate speech\",\"annotation_quality\":\"Fleiss\u2019s Kappa = 0.92 on 100 tweets; high consistency\",\"classification\":\"SVM with RBF kernel (best precision); AdaBoost, Logistic regression tested with Mazajak; fastText with in-dataset embeddings; BERT fine-tuned with dense layer + softmax, minimizing binary cross-entropy; PyTorch (HuggingFace) implemented\",\"dataset\":\"10,000 Arabic tweets; 19% offensive (1,915); 225 vulgar, 506 hate speech, 8,085 clean; collected via 'yA...yA' pattern (April\u2013May 2019); dialect-agnostic, avoids topic/target bias; largest available Arabic offensive language dataset\",\"error_analysis\":\"False positives: glooting, quoting, idioms, sarcasm, mocking political figures; false negatives: mixture of offensiveness and admiration (e.g., \u064a\u0627 \u0643\u0644\u0628\u0648\u0628\u0629 \u2013 flirtatious puppy call), implicit offensiveness (e.g., \u0648\u062a\u0634\u0641\u064a \u062d\u0643\u0627\u0645 \u0642\u0637\u0631 \u0645\u0646 \u0627\u0644\u0645\u0631\u0636 \u2013 implying rulers are ill), dialectal ambiguity; BERT fails on dialectal cues due to MSA/Wikipedia training; Mazajak/SVM biased toward dialects, underperforms on MSA\",\"evaluation\":\"5-fold cross-validation; Mazajak/SVM achieved best precision; BERT underperformed due to out-of-domain training; SVM outperformed 7 other classifiers\",\"future_work\":\"Explore target-specific offensive language (context-dependent attacks); investigate cross-dialectal and cross-lingual learning for offensive language detection\",\"language_challenges\":\"MSA segmentation: ~99% accuracy; dialects: 91\u201395%; creative spellings require character-level models; BERT struggles with dialectal Arabic\",\"methodology\":\"Random sampling prevents topic/dialect bias; 'yA...yA' pattern used for collection; enables generalizable, representative dataset\",\"offensive_patterns\":\"Animal insults: \u0643\u0644\u0628, \u062d\u0645\u0627\u0631, \u0628\u0647\u064a\u0645; mental: \u063a\u0628\u064a, \u0639\u0628\u064a\u0637; birds: \u062f\u062c\u0627\u062c\u0629, \u0628\u0648\u0645\u0629, \u063a\u0631\u0627\u0628; insects: \u0630\u0628\u0627\u0628\u0629, \u0635\u0631\u0635\u0648\u0631, \u062d\u0634\u0631\u0629; objects: \u062c\u0632\u0645\u0629, \u0633\u0637\u0644; name alteration: \u0627\u0644\u062c\u0632\u064a\u0631\u0629\u2192\u0627\u0644\u062e\u0646\u0632\u064a\u0631\u0629, \u062e\u0644\u0641\u0627\u0646\u2192\u062e\u0631\u0641\u0627\u0646; societal: \u0628\u0648\u0627\u0628, \u062e\u0627\u062f\u0645, \u0628\u062f\u0648\u064a, \u0641\u0644\u0627\u062d; immoral: \u062d\u0642\u064a\u0631, \u062e\u0627\u064a\u0646, \u0645\u0646\u0627\u0641\u0642; sexual: \u062e\u0648\u0644, \u0648\u0633\u062e\u0629, \u0639\u0631\u0635; indirect: sarcasm, questions, 'no use talking to cattle'; wishing evil: \u0631\u0628\u0646\u0627 \u064a\u0627\u062e\u062f\u0643, \u0627\u0644\u0644\u0647 \u064a\u0644\u0639\u0646\u0643, \u0631\u0648\u062d \u0641\u064a \u062f\u0627\u0647\u064a\u0629; flirtatious: \u064a\u0627 \u0643\u0644\u0628\u0648\u0628\u0629\",\"preprocessing\":\"Tokenized with Farasa; removed URLs, numbers, mentions, retweets, hashtags; normalized alef variants, ta marbouta\u2192ha, alef maqsoura\u2192ya; split incorrectly attached words (e.g., \u064a\u0627\u0643\u0644\u0628\u2192\u064a\u0627 \u0643\u0644\u0628); limited letter repetition to max 2; removed tashkeel and kashida\",\"representations\":\"Lexical: NileULex polarity lexicon (3,279 MSA, 2,674 Egyptian terms; 4,256 negative, 1,697 positive); static: fastText (Egyptian, 300d), AraVec (66.9M tweets, 100d), Mazajak (250M tweets, 300d); deep: BERTbase-multilingual (12 Transformer blocks, 768 hidden size, 12 heads, trained on 104 languages); sentence embeddings: mean of token embeddings; character-level fastText trained on dataset (40d, 2\u201310 n-grams, 30 epochs, 0.5 lr)\",\"topic_distribution\":\"Sports and politics dominate offensive content\",\"user_demographics\":\"71% of vulgar tweets in Egyptian dialect; MSA absent in vulgar tweets; 36% offensive in EGY, 35% in GLF; 15% offensive in MSA; 21% hate speech in MSA; males dominate offensive content (86%); females: 14% overall, 6% vulgar, 9% hate speech\",\"valence_score\":\"V(I) = 2 * (tf_off/total_off) / (tf_off/total_off + tf_clean/total_clean) - 1; uses log frequency to amplify rare offensive words\"}",
+ "stored_tokens": 1010
+}

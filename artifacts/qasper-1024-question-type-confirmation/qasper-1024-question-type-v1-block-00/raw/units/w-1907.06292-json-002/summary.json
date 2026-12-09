@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 38.526938062,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1907.06292",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1907.06292-json-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "55ca71b616e77072f5fe27d8e7f5920517c35176d9b7e639fe91b45bb3dec997",
+ "recounts": {
+  "counts": {
+   "0bc6538b7ba899faa0a85e884593f7b9a4b4d487970346b059127a0472b03dfb": 974,
+   "55ca71b616e77072f5fe27d8e7f5920517c35176d9b7e639fe91b45bb3dec997": 675
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"access\":\"publicly available with download script and documentation\",\"answer_type\":\"abstractive (not extractive)\",\"authorship_and_oral_english\":\"questions on authorship and oral/tweet habits are manageable; simple reasoning (e.g., paraphrasing) suffices\",\"challenge\":\"informal, noisy, short, context-dependent; requires inference from multiple short sentences or expressions (e.g., 'Jay Sean feeling sad about Paul's death'); includes paraphrasing, authorship, oral English, user IDs, hashtags; requires common sense, co-reference, and social media-specific reasoning\",\"collection_method\":\"crawled from CNN and NBC archived news articles with embedded tweets; human workers labeled test/development questions and answers; 59 workers participated in human performance evaluation\",\"comparison\":\"differs from formal datasets (SQuAD, NewsQA, WikiMovies) due to informal, real-time, emotionally charged, user-centric content; only INLINEFORM0 shared vocabulary with SQuAD; includes heavy use of user accounts (@realdonaldtrump, @jdsutter) and hashtags (#cnnworldcup, #goldenglobes); answers not required to be exact substrings of passage\",\"conclusion\":\"TweetQA reveals distinct challenges of social media QA; requires comprehension of informality, hashtags, usernames, and authorship; highlights need for social media-specific tools and models\",\"data_stats\":{\"articles\":10898,\"qa_pairs\":13757,\"tweets\":17794},\"dataset\":\"TweetQA\",\"deep_semantics\":\"models struggle with questions requiring deep semantics and user ID/hashtag understanding; due to lack of training on social media-specific patterns; requires segmentation, disambiguation, and linking tools\",\"evaluation\":\"uses BLEU-1, Meteor, Rouge-L for generative evaluation; human performance measured using validation answers as generated and original answers as reference; baseline models include query matching, RNN-based generative, BiDAF (extractive), and BERT (fine-tuned); all baselines significantly underperform human performance\",\"filtering\":\"filtered tweets with <2 semantic arguments using CoNLL-2005 semantic role labeling; CNN: INLINEFORM0 filtered, NBC: INLINEFORM1 filtered; post-filtered for trivial/off-topic QA pairs; INLINEFORM0 of questions labeled unanswerable by workers; INLINEFORM2 answers semantically equivalent, INLINEFORM3 partially equivalent, INLINEFORM4 totally inconsistent\",\"generative_baseline\":\"outperforms BiDAF due to abstractive nature of dataset; better on paraphrasing and commonsense questions\",\"instructions\":[\"no yes-no questions\",\"questions \u22655 words\",\"no videos/images/links\",\"no background knowledge required\",\"answers in own words, brief, directly inferable\"],\"key_features\":[\"real-time event focus\",\"journalist-verified content\",\"emotional and contextual inference\",\"no background knowledge needed\",\"supports generation tasks via original news context\",\"free-form answers (not required to match passage substrings)\",\"requires understanding of authorship, oral English, user IDs, hashtags\",\"reasoning includes paraphrasing, common sense, co-reference, and social media-specific patterns\"],\"model_limitations\":\"BERT's gains mainly from paraphrasing and commonsense; lacks ability to handle user IDs, hashtags, or deep semantics; models not designed for social media patterns\",\"named_entities\":\"best performance on 'Who' and 'Where' questions; answers are short named entities; easy to learn due to limited options\",\"performance\":\"strong neural models (e.g., BERT, CNN/DailyMail, SQuAD) underperform on TweetQA; even fine-tuned BERT lags behind human performance; human performance exceeds all baselines including query matching and generative models\",\"post_filtering\":\"removed trivial or off-topic QA pairs; filtered INLINEFORM0 of pairs; human workers label questions as 'NA' if unanswerable; manual agreement check on 200 random samples from development set\",\"purpose\":\"first large-scale QA dataset for social media text\",\"reasoning_types\":[\"paraphrasing only (about 50% of questions, mostly event-based)\",\"common sense\",\"deep semantics\",\"sentence relations (co-reference resolution)\",\"authorship understanding\",\"oral/tweet-specific English\",\"user ID and hashtag interpretation\"],\"source\":\"tweets used by journalists in news articles\",\"upper_bound\":\"extractive upper bound defined by n-grams maximizing BLEU-1/METEOR/ROUGE-L; BERT significantly lags behind, indicating room for improvement; human performance slightly below upper bound, suggesting human workers also extract text as answers\",\"why_questions\":\"neural models perform poorly on 'Why' questions; longer, more complex answers; answers are abstractive and not direct spans; humans often copy tweet text, making matching baseline competitive\",\"workers\":492}",
+ "stored_tokens": 974
+}

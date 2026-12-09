@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 21.099079069000254,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1909.02027",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.02027-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "54b4e89c3ede9f141667ae35137653743a78362883c3f70a1a003cc2686f586e": 513,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- New dataset for intent classification includes 23,700 queries: 22,500 in-scope (150 intents across 10 domains), 1,200 out-of-scope.  \n- Out-of-scope queries are critical: users often ask things beyond system capabilities; misclassification leads to wrong actions or poor UX.  \n- Dataset collects in-scope queries via scoping and rephrase/scenario crowdsourcing tasks; 100 training, 20 validation, 30 test per intent.  \n- Out-of-scope queries collected via: (1) worker mistakes (queries mislabeled), (2) prompts from Quora/Wikipedia targeting real-world topics.  \n- Only ~69% of prompts for out-of-scope queries yielded valid out-of-scope examples; manual curation required to avoid mislabeling.  \n- 100 out-of-scope queries used for training, 100 for validation, 1,000 for testing.  \n- All queries: downcased, punctuation removed, duplicates removed.  \n- To reduce bias: queries from same worker grouped into one split (train/val/test); out-of-scope split by task prompt instead.  \n- Dataset variants:  \n  - Small: 50 training queries per intent  \n  - Imbalanced: 25, 50, 75, or 100 training queries per intent  \n  - OOS+: 250 out-of-scope training examples (vs. 100)  \n- Evaluated models:  \n  - SVM (bag-of-words)  \n  - MLP (USE embeddings)  \n  - FastText (n-gram embeddings)  \n  - CNN (GloVe-initialized non-static embeddings)  \n  - BERT (fine-tuned on data)  \n- Platforms tested: DialogFlow, Rasa NLU (with spacy-sklearn)  \n- BERT achieves >96% in-scope accuracy even under data limits or imbalance.  \n- All models struggle with out-of-scope detection: best recall is 66% even with 250 OOS training examples.  \n- Key finding: models perform well on known intents but fail to identify out-of-scope queries, especially when data is scarce.  \n- Dataset enables realistic, rigorous evaluation of intent classification in production dialog systems.  \n- Data available at: https://github.com/clinc/oos-eval",
+ "stored_tokens": 513
+}

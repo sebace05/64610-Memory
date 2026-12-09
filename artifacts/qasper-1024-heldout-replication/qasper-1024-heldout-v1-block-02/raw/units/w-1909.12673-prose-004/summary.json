@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 85.1671208009999,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1909.12673",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.12673-prose-004"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5d34ebfe5ecfd8ae84911730d25f83d0187b7ad210ab20bda2ac9f51916cd7f4",
+ "recounts": {
+  "counts": {
+   "5d34ebfe5ecfd8ae84911730d25f83d0187b7ad210ab20bda2ac9f51916cd7f4": 1015,
+   "742311c15d7bb2292afcb0e807249dfed34bfd60798de977449a83cffc419946": 1234,
+   "75ad54c0ed7b2f87b0b4dff0f14912f3d62b7ba7eb380998ceb81ab406db467f": 974
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Generalization error $\\epsilon(m,n)$: smooth, monotonic, non-increasing; functional form $\\epsilon(m,n) = c_\\infty + \\frac{1}{n^\\alpha} + \\frac{b}{m^\\beta}$, $b>0$, $\\alpha,\\beta \\ge 0$, $c_\\infty > 0$, $a=1$.  \n- Transition from $\\epsilon_0 = (N_{\\text{classes}}-1)/N_{\\text{classes}}$ to power-law via $\\tilde{\\epsilon} = \\frac{\\epsilon_0 \\eta}{\\eta - 1}$; $\\epsilon_\\infty = \\epsilon_0 c_\\infty \\eta^{-1}$.  \n- Fits vision (ResNet, WRN) and language (AWD-LSTM, Transformer-XL) with mean rel. error <2%, std <5%.  \n- Empirical fit: $\\mu <1\\%$, $\\sigma <5\\%$ across 42\u201349 configs; small parameter set ($||\\le 6$).  \n- Validated for width/depth scaling: fit errors <1.2% on CIFAR-10; consistent with EfficientNet.  \n- Extrapolation: $\\mu =4.5\\%$ (std=4.7%) on ImageNet, $\\mu =0.5\\%$ (std=1.7%) on WikiText-103; robust across subsets; degrades near $\\epsilon_0$.  \n- Enables: consistent small-scale ranking, efficient FLOPs trade-offs (minimize $m\\cdot n$ subject to $\\frac{1}{n^\\alpha} + \\frac{b}{m^\\beta} = c$), principled scaling without NAS.  \n- Avoids NAS: predicts large-scale performance from small-scale data.  \n- Outperforms prior work via predictive, scalable, direct model specification.  \n- Serves as empirical foundation for future theory.  \n- 3D error landscapes in log-log-log scale: power-law dependencies appear as straight lines; reveals large dynamic ranges.  \n- Measured points (blue) in log-log-log scale; best-fit surface interpolated and projected to $(m,\\epsilon)$, $(n,\\epsilon)$, $(m,n)$ planes; contour plots show behavior at fixed $m$ or $n$.  \n- Fit adequacy: assessed via actual vs. projected surface similarity; projections reveal fit quality.  \n- Over-fitting in UCF101: slight error rise with model size without training error rise; confirmed; functional form avoids such regions.  \n- Random-guess simplification works for balanced datasets; fails in imbalanced ones (e.g., language modeling); relaxation needed.  \n- Extrapolation: red points = estimated vs. actual at unseen large $m,n$; green = fitted; red = extrapolation error.  \n- Each fit repeated 100 times; shaded bands = \u00b11 std.  \n- Extrapolation quality depends on:  \n  - Distance from $\\epsilon_0$: poor results near plateau; meaningful signal only after transition.  \n  - Number of configs: at least two per dimension (model/data), and at least as many as parameters.  \n- Smallest $m,n$ omitted to ensure two points per dimension; closer sampling at small scale improves stability.  \n- When both conditions met, extrapolation stable; for $\\delta <5\\%$, sufficient to sample far from target.  \n- Future work: deeper analysis of $a,b,\\alpha,\\beta$, alternative envelopes, hyperparameter scaling policies.  \n- Conjecture: hyperparameter scaling policies exist and follow same form as model scaling.  \n- Framework assumes fixed hyperparameters; scaling policies not yet explored.  \n- Datasets: ImageNet, CIFAR-10/100, DTD, Aircraft, UCF101.  \n- Models: ResNet variants, Transformer-XL, AWD-LSTM; scaled via width, depth, or inner/hidden decimation.  \n- Training: SGD, momentum 0.9, weight decay 1e-4, LR 0.1; ImageNet: 90 epochs, LR drop at 30/60; others: 200 epochs, LR drop at 80/120/160.  \n- Language: PTB, WikiText-2, WikiText-103.  \n- Error estimation: least squares fit to $\\delta(m,n)$; uncertainty via 100 random drops, random init.  \n- Results: 3D error landscapes in appendix; visualizes surfaces across datasets.",
+ "stored_tokens": 974
+}

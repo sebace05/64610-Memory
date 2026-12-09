@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 20.61462400100004,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.07816",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.07816-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "626c9f37867b94bce5959d2a9c5531df5e6869f958de4e384c4d05acafe4b60d",
+ "recounts": {
+  "counts": {
+   "626c9f37867b94bce5959d2a9c5531df5e6869f958de4e384c4d05acafe4b60d": 419,
+   "f795499d5f9f7c38e322efdc4f2ba085910101c14c83afbe787e294df605de1d": 514
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Open-domain dialog systems use neural seq2seq models with attention for response generation.  \n- Proposed model extends HRAN with emotion tracking for multi-turn dialog systems.  \n- Hierarchical attention: two-level encoding\u2014word-level (bidirectional GRU) and utterance-level (unidirectional GRU).  \n- Word-level attention computes $\\alpha_{jk}^t$ via Bahdanau mechanism using decoder hidden state $\\mathbf{s}_{t-1}$ and word-level features.  \n- Utterance-level attention computes $\\beta_j^t$ using $\\mathbf{s}_{t-1}$ and utterance summaries, producing dialog context vector $\\mathbf{c}_t$.  \n- Emotion encoding: uses LIWC2015 to map utterances to 6-dimensional vectors (positive, negative, anxious, angry, sad, neutral).  \n- Each utterance\u2019s emotion vector is binary (1 if word matches category, 0 otherwise).  \n- Dense layer with sigmoid maps emotion indicators to continuous space, producing emotion vector $\\mathbf{a}_j$.  \n- Emotion flow modeled via unidirectional GRU from first to last utterance; final emotion context vector $\\mathbf{e}$ is last GRU state.  \n- Decoding: decoder GRU updates hidden state $\\mathbf{s}_t$ using previous word embedding $\\mathbf{w}_{y_{t-1}}$.  \n- Feature vector $\\mathbf{o}_t = [\\mathbf{s}_t; \\mathbf{e}]$ is concatenated with emotion context $\\mathbf{e}$ and passed to softmax for response generation.  \n- Cross-entropy loss used for training.  \n- No explicit emotion labels required\u2014emotions inferred from text via LIWC.  \n- Model learns emotional reciprocity (e.g., de-escalation) from data, avoiding hand-coded rules.  \n- Trained on two datasets: Cornell Movie Dialogs (83,097 dialogs, 304,713 utterances) and DailyDialog (13,118 dialogs).  \n- Outperforms HRAN and baseline seq2seq in perplexity and human evaluation of emotional appropriateness.  \n- Equal grammar performance across models.  \n- Human evaluation confirms better emotional alignment with real human interactions.  \n- First end-to-end, data-driven emotion-tracking mechanism in multi-turn dialog systems.  \n- Affective interactions (e.g., reassurance after anger) are naturally captured through learned emotional flow.",
+ "stored_tokens": 514
+}

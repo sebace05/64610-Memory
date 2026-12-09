@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 16.28398002499989,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1811.09353",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1811.09353-json-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1,
+   "ef9d38f30312688ff40201adedf684f7da355ed8f44ecf5ee0d4726f33298229": 352
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"evaluation\":[\"outperforms character LSTM models in language modeling\",\"segmentations align with human intuitions and match best existing models\",\"word segmentation improves language modeling, even in Chinese without orthographic boundaries\",\"both lexicon and regularizer are essential for good performance\"],\"generation_components\":[\"character-level LSTM model with end-of-word and end-of-sequence symbols\",\"lexical memory sampling of multi-character units\"],\"key_features\":[\"unifies word discovery, sentence formation, and visual grounding\",\"generates text as a sequence of segments: character-by-character or as multi-character units\",\"segmentation decisions and generation mechanisms are latent\"],\"lexical_memory\":\"stores key-value pairs (vector key, string value) from training data; vectors are initialized randomly and learned during training\",\"limitations\":\"current models still lag behind non-neural state-of-the-art in word discovery\",\"mixture_proportion\":\"determines probability of using character model vs. lexical memory; defined as a function of history representation\",\"model\":\"segmental neural language model (SNLM)\",\"purpose\":\"discovering and modeling word-like units from unsegmented character sequences\",\"regularizer\":\"penalizes expected powered segment length to prevent overfitting; differentiable expectation computed during forward pass\",\"segment_constraints\":\"segments must be at least length 2, up to a maximum length tuned via hyperparameters, and must appear at least a minimum number of times in training data\",\"segmentation_process\":\"uses conditional semi-Markov model to handle exponential segmentation possibilities; forgets previous segmentation decisions to enable dynamic programming inference\",\"total_probability\":\"mixture of character generation and lexical sampling, with probabilities computed via chain rule and conditional independence\",\"visual_context\":\"model can be conditioned on visual context to ground word meanings in non-linguistic modalities\"}",
+ "stored_tokens": 352
+}

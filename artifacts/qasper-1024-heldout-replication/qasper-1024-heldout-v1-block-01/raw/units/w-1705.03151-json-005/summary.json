@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 71.12784403199998,
+ "job": {
+  "chunk_index": 5,
+  "context_key": "1705.03151",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1705.03151-json-005"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "d4207114349f04222f5f3c36da640186cf9b8007004884563a35132ada5ac6a7",
+ "recounts": {
+  "counts": {
+   "565298af6aa2f42828b4f194a208c267dd313386ef4aef11e2a69354cbc8a90b": 1092,
+   "7822b087f9a06e4f092631348301a5da22ab5291bb99c6f872a4b26f7edeb809": 841,
+   "d4207114349f04222f5f3c36da640186cf9b8007004884563a35132ada5ac6a7": 675
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"baseline_systems\":\"i-vector: UBM 2048 Gaussians, dim 400; static features: 12 MFCCs + log energy + 1st/2nd deriv (39D); SVMs per language; RNN baselines: AG-RNN-LID, AG-RNN-MLT; trained with Kaldi WSJ s5 nnet3\",\"data_profile\":\"AP16-OLR has longer, cleaner utterances than Babel; RNN more robust in noise, less effective with clean data; Chinese DNN (CH-TDNN-ASR) better than WSJ-based due to more training data and linguistic similarity\",\"databases\":\"Babel: 7 languages, 8kHz, 16bit; test: 2k utterances/lng, avg 4.15s; train hrs: Assamese 75, Bengali 87, Cantonese 175, Georgian 64, Pashto 111, Tagalog 116, Turkish 107. AP16-OLR: 7 languages, 16kHz, 16bit; 24 speakers (12M/12F); ~300 reading utterances/speaker; test: 6 speakers/lng; quiet/noisy for Russian, Korean, Japanese; avg 4.74s; 12,939 test utterances; 18 train, 6 test\",\"duration_effect\":\"AP16-OLR utterances longer than Babel; PTN superior on short utterances (\u22643s); i-vector superior on long utterances (>3s)\",\"key_findings\":\"Phonetic features boost LID; TDNN effective for phonetic extraction; phonetic features as auxiliary improve RNN LID; multi-task training improves LID; phonetic info more useful than acoustic features; PTN avoids costly labeling; phonetic temporal dynamics enable robust LID in short/noisy utterances; phonetic features more noise- and channel-invariant; PTN outperforms phonetically aware in EER; phonetic features portable across languages; transfer learning enables LID on low-resource languages; performance gain from PTN mainly due to transfer learning; phonetic features sufficient to represent language distinctiveness; PTN outperforms acoustic RNN baseline on AP16-OLR; PTN better than phonetically aware RNN; Chinese DNN (CH-TDNN-ASR) outperforms WSJ-based DNN in AP16-OLR\",\"model_architecture\":\"Phonetic DNN: TDNN with 6 layers, p-norm to 256 units; outputs phonetic features; LID: LSTM-RNN with 2-frame window; PTN: replaces Fbanks with phonetic features; TDNN-LSTM: end-to-end training; Pre-trained TDNN-LSTM: initialized from AG-TDNN-MLT; 3-layer LSTM-RNN tested\",\"noise_robustness\":\"PTN more robust to noise; at SNR=10, outperforms i-vector in C_avg; degradation slower than i-vector under noise; explains performance inconsistency between databases\",\"performance_comparison\":\"PTN \u2265 best phonetically aware; PTN with AG-TDNN-MLT best on Babel; PTN matches or beats Ph+Fb; TDNN standalone fails to converge; 3-layer LSTM-RNN improves over 1-layer (7.70 vs 9.20 EER); PTN gain from transfer learning, not deep structure; PTN works on AP16-OLR with transfer-trained DNNs (WSJ or CH-TDNN-ASR); PTN outperforms i-vector on short utterances (<3s); i-vector outperforms PTN on long utterances (>3s); PTN more noise-robust than i-vector at high SNR (SNR=10); PTN better in C_avg at high noise\"}",
+ "stored_tokens": 841
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 25.118196806000014,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1911.08673",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.08673-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b96516c8968669f4374745ee43ac02ecdad0e806d99d62f0edecd8c671c04ec3",
+ "recounts": {
+  "counts": {
+   "b96516c8968669f4374745ee43ac02ecdad0e806d99d62f0edecd8c671c04ec3": 355,
+   "cb8d36416dbc59da46546903ca52d8c0109502d39409697a77cd5f2f3f968693": 606
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Dependency parsing identifies linguistic dependencies; key models: transition-based (greedy, slow training), graph-based (accurate, slow inference), easy-first (fast greedy, suboptimal).  \n- **Global Greedy Parser** combines graph-based arc scoring with transition-based linear inference for faster training and better long-distance dependencies.  \n- Uses **two core arc actions**: ATTACHLEFT (attaches next node to current), ATTACHRIGHT (attaches current to next); adds NP-ATTACHLEFT/NP-ATTACHRIGHT for non-projective parsing.  \n- Employs **parsing order scoring** to guide inference: assigns higher scores to easier attachment decisions, prioritizing bottom-layer nodes to prevent error propagation.  \n- **Encoder**: BiLSTM-CNN with character, word, POS, and ELMo/BERT embeddings; outputs three contextualized representations: head $h^{head}_i$, dependent $h^{dep}_i$, parsing order $h^{order}_i$, each via separate MLP with ReLU.  \n- **Scorer**: Two-part system:  \n  - *Biaffine scorer*: uses biaffine attention to score head-dependent pairs; parameters $\\mathbf{W}_{arc}, \\mathbf{U}_{arc}, \\mathbf{V}_{arc}, \\mathbf{b}_{arc}$; scores edge existence (0\u20131).  \n  - *Parsing order scorer*: assigns layer-level scores via MLP with $\\mathbf{W}_{order}, \\mathbf{b}_{order}$; higher scores = higher decoding priority; ensures bottom-up parsing.  \n- **One-shot scoring**: evaluates all arc candidates simultaneously; enables global feature learning at sentence level, avoids incremental error propagation.  \n- **Decoding**: deterministic, greedy, linear-time; uses \"pending\" list to manage unattached nodes; parsing order score prevents erroneous choices (e.g., selecting \"root\u2192come\" that blocks child attachment).  \n- **Training**: one-shot scoring avoids step-by-step backpropagation; trains to maximize $P_\\theta(y|x)$, factored by bottom-up tree structure.  \n- Loss function: sum of three components:  \n  - $\\mathcal{L}^{arc}$: negative log-likelihood of arc structure $y^{arc}_i$.  \n  - $\\mathcal{L}^{rel}$: negative log-likelihood of dependency label $y^{rel}_i$ given $y^{arc}$.  \n  - $\\mathcal{L}^{order}$: multi-class classification loss for layer-level parsing order (scores increase by 1 per layer).  \n- Benefits: faster training (parallelized), linear-time decoding, better long-distance dependencies, reduced error propagation.  \n- No backtracking; maintains efficiency and accuracy via greedy, stepwise parsing with parsing order guidance.  \n- At test time, ensures well-formed trees via greedy parsing; training uses full tree structure with highest-scoring head per node.",
+ "stored_tokens": 606
+}

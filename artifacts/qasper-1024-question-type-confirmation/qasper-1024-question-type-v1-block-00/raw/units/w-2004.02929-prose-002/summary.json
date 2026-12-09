@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 29.69523115899983,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "2004.02929",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2004.02929-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b4fced05798b651d7c260011e1abd544322f8e59bbc437020c9e694ef35cfff0",
+ "recounts": {
+  "counts": {
+   "370cd909e837e4d2e9f1b2045149dbb29665276d71eed059da4587386292f025": 741,
+   "b4fced05798b651d7c260011e1abd544322f8e59bbc437020c9e694ef35cfff0": 883
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Anglicisms: unadapted English lexical borrowings in Spanish; monolingual, single-word, emergent; differ from code-switching (multiword, bilingual, grammatically fluent).  \n- Unassimilated anglicisms: only these are annotated; excluded: adapted forms (e.g., f\u00fatbol), morphologically derived (e.g., hacktivista), non-English borrowings (e.g., premi\u00e8re).  \n- Detection relevance: critical for lexicography and NLP (NER, text classification).  \n- Annotation: based on Gomez 1997; emergent criterion: recent, unadapted, graphophonologically acceptable; excluded if in DLE or assimilated.  \n- Corpus: 21,570 European Spanish headlines (eldiario.es, Sept 2012\u2013Jan 2020); 16,553 main set (244,114 tokens); 1,176 anglicisms (1,109 headlines); sections: economy, tech, lifestyle, music, TV, opinion.  \n- Supplemental test: 5,017 headlines (Feb 2020, RSS); no overlap; all sections; more naturalistic; evaluates real-world generalization.  \n- Tagset: ENG (English borrowings), OTHER (non-English); dev/test: 40 ENG, 14 OTHER; supplemental: 35 OTHER.  \n- Baseline model: CRF with BIO encoding (2-token window); trained on annotated corpus; uses spaCy + pycrfsuite.  \n- Features: bias, token, uppercase, titlecase, character trigram, quotation, suffix (last 3 chars), POS, word shape, word embedding (from Table TABREF26).  \n- Hyperparameter tuning: grid search on dev set; best: c1=0.05, c2=0.01, scaling=0.5, embedding=cardellinoSBWCE (Spanish word2vec).  \n- Stopping criterion: delta = 1e-3 (selected via preliminary loss observation).  \n- Feature ablation: all features contribute; character trigram has largest impact; OTHER tag ignored during tuning and ablation due to scarcity (only 14 spans).  \n- Evaluation: span-level F1; only full matches counted; no partial credit; metrics split by ENG, OTHER, BORROWING (all borrowings).  \n- Results: precision > recall; F1 dev=89.60, test=87.82, supplemental=71.49; performance drops in supplemental due to time gap and broader language mix.  \n- OTHER tag: harms precision on dev/test (due to false anglicism labels); improves precision on supplemental (when non-English borrowings are correctly labeled as OTHER).  \n- Errors: false positives from English song/film titles (e.g., \"You want it darker\"); false negatives from first-position anglicisms (e.g., \"vamping\") due to capitalization assumed as named entities.  \n- Limitation: results not directly comparable to prior work due to span-level evaluation and no credit for Spanish tokens.  \n- Future work: assess OTHER tag, improve recall, evaluate features/models, expand test set for diverse anglicisms.  \n- Conclusion: first public corpus of emergent anglicisms in European Spanish; CRF baseline effective for extraction.  \n- Acknowledgements: Constantine Lignos for feedback.  \n- Language resource: lrec",
+ "stored_tokens": 741
+}

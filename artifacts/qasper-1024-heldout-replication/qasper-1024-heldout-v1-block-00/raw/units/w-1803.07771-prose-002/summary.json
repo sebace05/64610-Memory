@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.833973458999935,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1803.07771",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1803.07771-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "fa9e32191311df1d91931307136e23b5ec800478f029f2ea4a39d66a884d6cef",
+ "recounts": {
+  "counts": {
+   "78da62dad7619a2db2d831eb14857b9615696be475664c69ecc40416f211c1da": 615,
+   "fa9e32191311df1d91931307136e23b5ec800478f029f2ea4a39d66a884d6cef": 574
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Sentiment analysis classifies text into negative, neutral, or positive at sentence/paragraph level.  \n- Two-stage labeling: Stage 1 labels clauses by one annotator; Stage 2 labels full texts by five annotators, consensus used for final label.  \n- Mixed sentiment is subjective; multiple annotators on large sets are costly and error-prone.  \n- Proposed method: two-level LSTM with explicit lexical embedding via \u03c1-hot encoding.  \n- Five word types: positive (Pos), negative (Neg), privative (Pri), suppositive (Sup), interrogative (Int); others (Oth) for neutral-unrelated words (e.g., \"the\").  \n- \u03c1-hot encoding: combines one-hot with proportion parameter and base vector; improves vector length and magnitude balance.  \n- \u03c1-hot encoding addresses: large gap between one-hot and embeddings; short length in concatenated features.  \n- Lexicon embedding includes: key lexical words, POS tags, and conjunctions.  \n- POS types: noun, adjective, verb, pronoun, adverb, preposition, accessory, others (8 types); \u03c1-hot encoding applied.  \n- Conjunctions (e.g., \"but\", \"moreover\") are critical for sentiment focus; 169 conjunctions used; \u03c1-hot encoding with parameter 1.  \n- Attention layer uses embeddings of key lexical words and POS types to weigh input importance.  \n- Key innovation: structured, soft lexical embedding in LSTM via \u03c1-hot encoding, integrating POS and conjunctions.  \n- Compared to Shin et al.: uses soft \u03c1-hot encoding (vs. one-hot), extends vectors via meaningful embedding (vs. zero padding), includes POS and conjunctions (vs. only sentiment words).  \n- Method applied to Chinese user reviews in three domains: hotel, mobile phone, travel.  \n- Data: clauses from T1 (first-stage), sentences from T2 (second-stage); labeled via two-stage strategy.  \n- Labels: +1 (positive), 0.5 (neutral), 0 (negative); neutral defined as scores in (0, 0.6) \u222a (0.4, 1).  \n- Training: first-level LSTM trained on T1 clauses; second-level LSTM trained on T2 sentences using clause-level predictions.  \n- Input to second-level LSTM: clause-level sentiment scores, feature vectors, conjunction embeddings.  \n- Final output: dense vector for classification.  \n- Method generalizes to arbitrary languages; lexicon at word level; character embedding uses word-level lexicon.  \n- Performance: superior to prior lexicon- or deep-learning-only methods.  \n- Typical document: ~8% of sentences contain lexicon cues (e.g., polar/privative).  \n- Conditional and interrogative sentences are ambiguous and challenging.  \n- Algorithm: T1 and T2 training data, lexicon/POS/conjunction dictionaries, character/word embeddings \u2192 trained two-level LSTM.  \n- All data and labels available online.",
+ "stored_tokens": 615
+}

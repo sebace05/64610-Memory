@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 73.57409222299998,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1908.07816",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.07816-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f795499d5f9f7c38e322efdc4f2ba085910101c14c83afbe787e294df605de1d",
+ "recounts": {
+  "counts": {
+   "5b4936782d40d2d10c88d16f73854318100995c9d5e42dd9aef1dcf18988eb47": 828,
+   "862a2582f9fd4f75a1117a47160fa89d6dd0898d53d37ceaf761f693b8f0ddc2": 1056,
+   "f795499d5f9f7c38e322efdc4f2ba085910101c14c83afbe787e294df605de1d": 514
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Open-domain dialog systems use neural seq2seq with attention for response generation.  \n- Proposed model extends HRAN with emotion tracking for multi-turn dialogs.  \n- Hierarchical attention: word-level (bidirectional GRU) and utterance-level (unidirectional GRU).  \n- Word-level attention: $\\alpha_{jk}^t$ via Bahdanau using decoder state $\\mathbf{s}_{t-1}$ and word features.  \n- Utterance-level attention: $\\beta_j^t$ using $\\mathbf{s}_{t-1}$ and utterance summaries; produces context vector $\\mathbf{c}_t$.  \n- Emotion encoding: LIWC2015 maps utterances to 6 dimensions (positive, negative, anxious, angry, sad, neutral).  \n- Binary emotion indicators (1 if word matches category); sigmoid layer maps to continuous vector $\\mathbf{a}_j$.  \n- Emotion flow: unidirectional GRU from first to last utterance; final state $\\mathbf{e}$ is emotion context.  \n- Decoding: decoder GRU updates $\\mathbf{s}_t$ with $\\mathbf{w}_{y_{t-1}}$; feature vector $\\mathbf{o}_t = [\\mathbf{s}_t; \\mathbf{e}]$ passed to softmax.  \n- Cross-entropy loss; no explicit emotion labels\u2014emotions inferred from text.  \n- Model learns emotional reciprocity (e.g., de-escalation) from data; avoids hand-coded rules.  \n- Trained on Cornell Movie Dialogs (83k dialogs, 304k utterances) and DailyDialog (13k dialogs).  \n- Training: first on Cornell (larger, noisier), then fine-tuned on DailyDialog (smaller, more daily-based).  \n- Each dialog creates $M-1$ context-response pairs; $s_i = \\max(1,i-4)$; filter utterances >30 tokens.  \n- Reduce response pair frequency: >10 times (Cornell), >5 times (DailyDialog).  \n- Test set: 100 dialogs with four turns; selected from emotionally labeled DailyDialog.  \n- Human evaluation: 50 positive, 50 negative dialogs (14 from DailyDialog, 50 human-generated).  \n- 4 raters; evaluate on grammatical correctness, contextual coherence, emotional appropriateness (0\u20132).  \n- Perplexity: MEED lowest on all sets; significant improvement (p < 0.05).  \n- Human scores: MEED outperforms S2S and HRAN in contextual and emotional appropriateness; significant (p < 0.01).  \n- Grammatical correctness: all models high; high agreement.  \n- Contextual and emotional appropriateness: fair agreement; MEED better.  \n- Case study: MEED generates appropriate emotional content (e.g., \u201cfun\u201d, \u201ccongratulations\u201d, sympathy); HRAN fails (e.g., asks question in negative context).  \n- First end-to-end, data-driven emotion-tracking mechanism.  \n- Affective interactions (e.g., reassurance) naturally captured via learned emotion flow.  \n- Vocabulary: 20k frequent words + <unk>, <go>, <eos>.  \n- Embedding size: 256; initialized with word2vec (Cornell \u2192 DailyDialog).  \n- Hidden units: 256 (word-level), 128 (utterance-level); emotion output: 256.  \n- Optimizer: Adam (lr=0.001); stops when validation perplexity minimizes.  \n- Prediction: beam search (width=256).  \n- Evaluation: human judgment prioritized; BLEU poorly aligns with human perception.  \n- Fleiss\u2019 $\\kappa$ for contextual and emotional appropriateness; Finn\u2019s $r$ for grammar (due to high agreement).",
+ "stored_tokens": 828
+}

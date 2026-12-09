@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 48.64536412699999,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.09137",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.09137-json-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f8ab9a5e8ba09727be97ddf37ff653091f22913749b7c53efb7dbe9db9bb348c",
+ "recounts": {
+  "counts": {
+   "7a983c597747b76d7242af688188d4b93d52d955283dfcf26b4d93a57451a034": 572,
+   "f8ab9a5e8ba09727be97ddf37ff653091f22913749b7c53efb7dbe9db9bb348c": 299
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"aggregation\":\"Iterative attentive aggregation using attention weights $a_{vu}$ to compute $\\\\mathbf{A}_v$ as weighted sum of neighbors' representations $\\\\mathbf{N}_u$ with activation $\\\\sigma$ and learned $\\\\mathbf{W}$\",\"application\":\"Integrated into end-to-end QA pipelines\",\"comparison\":\"Outperforms CompAggr, IWAN, sCARNN, CompClip, CompClip-LM\",\"dataset\":\"HotpotQA\",\"graph_structure\":\"Nodes: question and sentences; edges: (1) sentences in same passage (dotted-black), (2) first sentence of each passage (dotted-red), (3) question to every passage's sentence (dotted-blue)\",\"hop_analysis\":\"Optimal at 4 hops; degrades beyond 4 due to vanishing gradients; attention weights in hop-4 correctly identify supporting sentences\",\"implementation\":\"Dropout 0.7, tanh activation, Adam with gradient clipping (norm=5), vocab size 138,156 (UNK for rare terms)\",\"input\":\"Question Q, set of passages $P_n$, each passage contains sentences $S_i$\",\"key_features\":[\"Propagates information across sentences via iterative attentive aggregation\",\"Skip-combine to dynamically update node representations\",\"Enables reasoning beyond single-sentence inference\",\"Attention weights $a_{qi}^{(k)}$ capture relevance between question and sentences in k-th hop\"],\"model\":\"Propagate-Selector (PS)\",\"node_representations\":\"Small ELMo (13.6M params, 256-dim) for question and sentences; GRU encoder (200 hidden units) with orthogonal weights\",\"novelty\":\"First GNN-based method to detect supporting sentences at sentence level in QA\",\"output\":\"Binary label $Y_i$ indicating if sentence $S_i$ supports answering Q\",\"performance\":\"Outperforms CompClip-LM (MAP: 0.696 \u2192 0.734); best at 4 hops; degrades beyond 4 hops\",\"purpose\":\"Detect supporting sentences by modeling inter-sentence relationships via GNNs\",\"task\":\"Classify sentences as supporting ($Y_i=1$) or non-supporting ($Y_i=0$) for answering a question\",\"training\":\"Trained on $<Q, P_n, Y_i>$ without answer A; uses rank loss (cross-entropy via feedforward network $g_\\\\theta$) and attention loss (per-hop relevance $a_{qi}^{(k)}$); combined with hyperparameter $\\\\alpha$\",\"variants\":[\"PS-rnn-elmo-s: small ELMo\",\"PS-rnn: GloVe instead of ELMo\",\"PS-avg: average pooling instead of RNN\"]}",
+ "stored_tokens": 572
+}

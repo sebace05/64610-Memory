@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 22.83649684000011,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1811.01734",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1811.01734-json-003"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "7ce28834b8175797fda5ef2009ab400fe491fa52944cbd324e1cdc7ff5ac0a43",
+ "recounts": {
+  "counts": {
+   "2160b8503d379c99a18aeafde30cc099974e3a480fa206795a746c1bad5875f6": 551,
+   "7ce28834b8175797fda5ef2009ab400fe491fa52944cbd324e1cdc7ff5ac0a43": 502
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"cross_domain_polarity_classification\":\"Evaluated on Multi-Domain Sentiment Dataset (Books, DVDs, Electronics, Kitchen), reviews are binary-labeled (positive: >3 stars, negative: <3 stars). Transductive string kernel classifiers (TKC) outperform all baselines (SST, KE-Meta, SFA, CORAL, TR-TrAdaBoost) in both multi-source and single-source settings. In multi-source, TKC improves accuracy by over 3% across all domains with statistically significant gains (p<0.05). In single-source, gains exceed 4% in key cases (e.g., Books\u2192Kitchen), surpassing SFA and TR-TrAdaBoost; only one case (K\u2192D) where SFA performs better. Framework achieves better accuracy than state-of-the-art methods (BIBREF1, BIBREF31, BIBREF11, BIBREF8, BIBREF10, BIBREF39) in cross-domain English polarity classification.\",\"domain_shift\":\"Performance degrades when target domains lack labeled data due to source-target distribution gaps. Transductive learning mitigates this by using unlabeled test data to adapt models without target labels.\",\"performance_improvement\":\"TKC achieves state-of-the-art accuracy in cross-domain sentiment tasks. Gains exceed 3% in multi-source and over 4% in key single-source cases (e.g., Books\u2192Kitchen), surpassing SFA and TR-TrAdaBoost. Improvements are statistically significant (p<0.05) across all cases. Framework delivers consistent gains without parameter tuning across settings.\",\"string_kernels\":\"Use character n-grams (5\u20138) to measure string similarity via presence bits and intersection kernels. Applied in authorship, language, dialect, and sentiment tasks. Robust to domain shifts and perform well without adaptation. Integrated into TKC with open-source code from Ionescu et al.\",\"transductive_learning\":\"Improves string kernel performance in cross-domain settings using unlabeled test data. First iteration trains OVA classifiers with dual weights (vector INLINEFORM2) and bias (INLINEFORM3), computes test scores via matrix multiplication (test kernel \u00d7 weights), sorts by confidence, and adds top samples to training for a second iteration. Ground-truth labels are never used. Uses Kernel Ridge Regression (regularization parameter INLINEFORM3). Applied in both multi-source and single-source settings, consistently outperforming baselines and surpassing SFA/TR-TrAdaBoost in all cases except one (K\u2192D). Framework is generalizable to any kernel method but was focused on string kernels in text classification. Future work includes combining with other kernels and classifiers for broader cross-domain tasks.\"}",
+ "stored_tokens": 551
+}

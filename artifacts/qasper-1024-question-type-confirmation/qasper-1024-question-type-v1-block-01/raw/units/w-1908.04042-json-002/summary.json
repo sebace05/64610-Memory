@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 61.60616000500022,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1908.04042",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.04042-json-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "1333587569a6d1c696700fb163566137a00a0ec2cb6e81353610c892f0fb7f61",
+ "recounts": {
+  "counts": {
+   "105c0103b0b34293e0c1dbf958300adb37fbd2003c1a496b25882abfdb248f62": 733,
+   "1333587569a6d1c696700fb163566137a00a0ec2cb6e81353610c892f0fb7f61": 593
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"accuracy_metric\":\"Normalized Discounted Cumulative Gain (nDCG) measures ranking accuracy; considers position and relevance of recommended tags; compares actual DCG to ideal DCG (iDCG) when all relevant tags are correctly ordered\",\"algorithm_types\":[\"popularity-based\",\"similarity-based (using content)\",\"hybrid\"],\"beyond_accuracy_findings\":\"Semantic similarity (Kendall's Tau) strongly correlates with accuracy (p<0.05); Amazon search term-based approaches have low accuracy but high semantic relevance; high diversity in similarity-based methods; combined data source offers best accuracy-diversity trade-off\",\"cross_source_tagging\":\"Extracts tags from top-k similar e-books (based on TF-IDF on title or description); combines tags that appear in multiple e-books; final relevancy weighted by similarity score and source frequency\",\"data_overlap\":\"Only 497 e-books have both editor tags and Amazon search terms; small overlap highlights complementary nature of data sources\",\"data_sources\":{\"amazon_search_terms\":\"21,243 e-books over 12 months (Nov 2017\u2013Oct 2018); includes ISBN, title, description, search queries\",\"editor_tags\":\"48,705 e-books from 13 publishers; includes ISBN, title, description, author, BISAC categories\",\"review_keywords\":\"33,663 distinct keywords from 2,896 e-books (publishers: Kiwi, Rowohlt, Fischer, Droemer); average 30 keywords per book; used for evaluation\"},\"diversity_metric\":\"Average dissimilarity between all pairs of recommended tags; computed using cosine similarity of Doc2Vec embeddings; lower dissimilarity indicates higher diversity\",\"evaluation_metrics\":[\"accuracy\",\"diversity\",\"semantic similarity\"],\"future_work\":[\"Test on scientific articles and BibSonomy data\",\"User study with domain experts\",\"Improve similarity models with novel embeddings\",\"Add tag explanations for editor transparency\",\"Enable semi-automatic categorization and reader discovery\",\"Support context-specific tagging decisions\"],\"hybrid_accuracy_findings\":\"Best hybrid accuracy from combining top popularity and top similarity approaches; popularity-based combinations outperform initial models; similarity-based hybrid fails to improve; lower-performing models reduce hybrid performance\",\"hybrid_approach\":\"Combines editor tags and Amazon search terms using cross-source algorithm; tags favored if used by multiple similar e-books; round-robin strategy applied to combine data sources; hybrid methods use best-performing approaches from popularity and similarity-based models\",\"key_limitation\":\"No personalized tags; collaborative filtering not implemented due to lack of user-level tag data\",\"performance_findings\":\"Hybrid approaches outperform in accuracy, diversity, and semantic similarity; popularity-based on editor tags performs better than on Amazon search terms; using author or BISAC context improves accuracy; similarity-based approaches using description text outperform those using title; combining both data sources improves overall quality; cross-source tagging favors tags from multiple sources\",\"popularity_based_context\":\"Best accuracy achieved with author-based context; suggests editors reuse tags across same-author books; BISAC context improves accuracy but limited by sparse data\",\"semantic_similarity\":\"Uses Doc2Vec embeddings trained on e-book content (title, description, tags, search terms) to compute cosine similarity between recommended and review keywords; captures semantic matches beyond exact word matches\",\"similarity_based_context\":\"Description-based similarity outperforms title-based; description contains more textual content; Amazon search terms yield low accuracy, suggesting need for beyond-accuracy metrics\",\"tag_recommendation_goal\":\"Improve e-book tag recommendations by aligning editor tags with user search vocabulary from Amazon\"}",
+ "stored_tokens": 733
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 35.61849843900018,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1909.05890",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1909.05890-json-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "bcfa159f53fae213023f05bf6b5e36c3d7a73fa5c0e4483c5616c5c5df23b6b3",
+ "recounts": {
+  "counts": {
+   "7b02c1bae035aac5e58d60040b52966d9dfe1a549bebdf25f8159ae26a29a2dd": 869,
+   "bcfa159f53fae213023f05bf6b5e36c3d7a73fa5c0e4483c5616c5c5df23b6b3": 357
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"alternative_method\":\"Decision tree classifier trained on bag-of-words with manual labels; minimum 4 samples per leaf to prevent overfitting; CART algorithm from scikit-learn\",\"attack_tweet_types\":[\"Direct complaints about service unavailability\",\"Random negative sentiment\",\"General inquiries unrelated to attacks\"],\"classifier\":\"CART trained on Bank of America tweets (09/19/2012) only; trained on bag-of-words; manual annotations; precision improves with caution\",\"contributions\":[\"Real-time event detection\",\"Impact scoring from tweet frequency\",\"Weakly-supervised model\",\"Generalization to new banks\"],\"dataset\":\"35,214 tweets from 5 DDoS attacks on U.S. banks (2012); includes Bank of America, Wells Fargo, PNC; collected 1 week pre-attack to attack day\",\"dox_attack_impact\":\"Measures attack scale using real-time Twitter data\",\"event_detection_assumption\":\"Assumes detected events are DoS attacks; limited without non-attack data\",\"future_work\":\"Quantify relation between SeverityLevel score and actual DDoS attack size\",\"generalization\":\"Model trained on Bank of America data applied to PNC and Wells Fargo attacks; $D_a$ = PNC/Wells Fargo attack days (590 tweets); $D_b$ = pre-Bank of America tweets (5229 tweets); shows model can generalize to new banks\",\"impact_score\":\"Formula: \u03b2\u00d7(N_attack/N_all) + (1\u2212\u03b2)\u00d7(N_attack/N_user); \u03b2 from 0 to 1; N_attack = attack tweets, N_all = total tweets, N_user = followers\",\"key_difference\":\"Uses full tweet text, not just hashtags; includes entity names and context\",\"lda_models\":\"Split tweets into attack-day ($D_a$) and pre-attack-day ($D_b$); build $M_a$ and $M_b$ with Gensim; trained on Bank of America attack only\",\"model_approach\":\"LDA on full tweets to detect topics; compares attack-day and pre-attack-day topics using symmetric Kullback-Leibler divergence\",\"precision_recall_results\":\"Precision peaks at low x (few tweets labeled); recall increases with more tweets labeled; trade-off graph shows balance between precision and recall\",\"precision_recall_tradeoff\":\"Higher precision with fewer labeled tweets; recall increases as model becomes bolder; trade-off shown in detection error graph\",\"preprocessing\":[\"Remove metadata\",\"Lowercase\",\"Remove stop words\",\"Discard entity names (e.g., Bank of America) as they dominate topics\"],\"related_work\":[\"TF-IDF methods\",\"Topic modeling (LDA, HDP)\",\"Deep learning (CNN, LSTM, FastText)\"],\"severity_definition\":\"Severity varies by service; proposed formula includes attack frequency and user base size\",\"severity_formula\":\"Severity = \u03b2\u00d7(N_attack/N_all) + (1\u2212\u03b2)\u00d7(N_attack/N_user)\",\"top_attack_topics\":\"4 types: (1) entity names (e.g., Bank of America), (2) cybersecurity terms (e.g., outage, hackers), (3) attack-specific terms (e.g., sacrilegious film), (4) unrelated words; high weights in first three types indicate attack relevance\",\"top_attack_tweets\":[\"jiwa mines and miner u.s. bancorp, pnc latest bank websites to face access issues: (reuters)\",\"u.s. bancorp, pnc latest bank websites to face access issues: (reuters)\",\"@pncvwallet nothing pnc sucks fat d ur lucky there's 3 pnc's around me or your bitchassness wouldnt have my money\",\"business us bancorp, pnc latest bank websites to face access issues - reuters news\",\"forex business u.s. bancorp, pnc latest bank websites to face access issues http://dlvr.it/2d9ths\"],\"topic_divergence\":\"Symmetric Kullback-Leibler divergence ranks attack topics by difference from pre-attack topics\",\"tweet_score\":\"Score = sum of (topic probability \u00d7 divergence); higher score = more likely attack\",\"twitter_user_base\":\"313 million monthly active users (Q2 2016)\",\"user_feedback_source\":\"Users report access issues on Twitter\"}",
+ "stored_tokens": 869
+}

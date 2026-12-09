@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 37.144205874000136,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1806.05513",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1806.05513-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "79bb557ee6e1fb57de28f2ead9ab04b72a378fca2dc001c6ff2c5f5d7f24fc32",
+ "recounts": {
+  "counts": {
+   "2b5d5abfbf8acee31fb14c6a1d3097317014d85b829b5df24a2a53f80b3c93c8": 948,
+   "79bb557ee6e1fb57de28f2ead9ab04b72a378fca2dc001c6ff2c5f5d7f24fc32": 882
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Humor detection in code-mixed social media content is challenging due to linguistic complexity, cultural context, and semantic ambiguity.  \n- Code-mixing: mixing English and Hindi words/phrases; includes foreign word insertion and transliteration (e.g., Devanagari to Latin script).  \n- Corpus: 3,543 English-Hindi code-mixed tweets (sports, politics, entertainment) collected via twitterscraper over two years.  \n- Data filtering: removed 4,161 all-English and 2,774 all-Hindi tweets; retained only code-mixed ones.  \n- Annotation: manually labeled as humorous (H) or non-humorous (N) by three fluent annotators over ~60 hours.  \n- Humor types: anecdotes, fantasy, irony, jokes, insults, self-deprecation; non-humorous: factual statements, dialogues without amusement.  \n- Token-level language tagging: each word tagged as En (English), Hi (Hindi transliterated), or Ot (others: URLs, hashtags, mentions, emojis, numbers, dates).  \n- Annotation guidelines:  \n  - Facts/news \u2192 non-humorous.  \n  - Hashtags in trending contexts (e.g., #WontGiveItBack post-ICC 2015) \u2192 humorous (observational humor).  \n  - Satirical poems/songs \u2192 humorous if satirical; otherwise not.  \n  - Context inferred from keywords if no hashtags.  \n  - Visuals with captions: if caption lacks humor, removed; combined humor \u2192 excluded.  \n- Inter-annotator agreement: Fleiss\u2019 Kappa = 0.821 (high agreement).  \n- Corpus balance: equal H/N tweets across domains (sports, politics, news) to avoid domain bias.  \n- Corpus unimodal: removed tweets with images/captions to ensure text-only, consistent input.  \n- Example humorous tweets:  \n  - \"Dhoni needs to say 'Trophy toh ghar par hi bhul aaye'\" \u2192 irony/fantasy  \n  - \"No roads no naukri, only hooliganism increasing #FailedCMNitish\" \u2192 satire  \n  - \"If someone lost in the morning return home in the evening then we must thank GPS technology\" \u2192 absurd logic/irony  \n  - \"She: My wrists are so beautiful, give me green green bangles\" \u2192 playful dialogue/insult  \n  - \"Pain in the heart will reduce...if number of poetries decreases on Twitter\" \u2192 irony  \n- Example non-humorous:  \n  - \"#SakshiMalik take a bow! Our account opened!\" \u2192 pride statement, factual  \n- Preprocessing:  \n  - Tokenization, lowercasing, punctuation removal.  \n  - Hashtags decomposed via camel case (e.g., #AadabArzHai \u2192 Aadab, Arz, Hai).  \n  - URLs/mentions converted to `url`, `mention`.  \n  - Spelling errors corrected: e.g., `dis` \u2192 `this`, `pese` \u2192 `paisa`, `h` \u2192 `hai`, `ad` \u2192 `add`.  \n- Features for classification:  \n  - Character-level: trigrams (n-grams) occurring >10 times.  \n  - Word-level: 3-word context windows, common idiomatic words, hashtag-derived words.  \n- Feature selection: Chi-square filter to reduce dimensionality.  \n- Classifiers tested: SVM (RBF kernel), random forest, extra tree, naive Bayes.  \n- Best performance: SVM (69.3%) and extra tree (67.8%) \u2192 SVM wins due to more observations than features.  \n- N-grams most effective; common words and hashtags follow; bag-of-words worst in SVM/RF/ET, better in Naive Bayes.  \n- Evaluation: 10-fold cross-validation on 3,543 tweets; mean accuracy across folds.  \n- Model trained using Scikit-learn with grid search for hyperparameter tuning.  \n- Dataset publicly available with annotation schema (tweet ID, word-level language tags, class).  \n- Future work:  \n  - Annotate with part-of-speech tags for better language detection.  \n  - Extend corpus to other domains.  \n  - Experiment with code-mixing involving more than two languages (e.g., Arabic, Greek, South Asian).  \n  - Compare performance of code-mixed training vs. merged monolingual (English + Hindi) training.",
+ "stored_tokens": 948
+}

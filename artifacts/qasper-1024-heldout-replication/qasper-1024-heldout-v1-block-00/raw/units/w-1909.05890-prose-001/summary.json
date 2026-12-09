@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.982435253000176,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1909.05890",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.05890-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "850ddcd0a5dea6ad9dbc8c1992dc2426a48d1f77823f547a49c022f4fe92e56a",
+ "recounts": {
+  "counts": {
+   "850ddcd0a5dea6ad9dbc8c1992dc2426a48d1f77823f547a49c022f4fe92e56a": 435,
+   "fcce4837154fc2f26acb6f30dc7f779d9e6365497058e9dba5183cfa317c1ed6": 751
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- DoS/DDoS attacks exhaust network/server resources (bandwidth, CPU, memory), disrupting access to services like banking, social media.  \n- Real-time impact assessment is critical due to rising attack frequency and scale.  \n- User feedback on social media (especially Twitter) reflects service outages and can indicate attack severity.  \n- Twitter has 313M monthly active users (Q2 2016), enabling broad detection and cross-domain coverage.  \n- Three types of tweets during attacks:  \n  - Direct attack reports (e.g., \"Can't sign into Bank of America after hackers\")  \n  - Non-attack complaints (e.g., \"Death to Bank of America!!!! RIP my Hello Kitty card\")  \n  - Neutral/related queries (e.g., \"Should I get a Bank of America account?\")  \n- Key challenge: isolate attack-relevant tweets from noise in real time.  \n- Proposed weakly-supervised NLP model:  \n  - Uses LDA to detect topics in time windows (attack day vs. prior week).  \n  - Compares topics using symmetric Kullback-Leibler divergence (SKL) to identify emerging topics.  \n  - Assigns a topic score based on SKL and tweet topic distribution.  \n- Model detects new events (e.g., DoS attacks) by identifying emerging topics.  \n- Impact score derived from frequency and volume of attack-related tweets.  \n- Achieves precision comparable to supervised methods without requiring annotated data.  \n- Limitation: assumes detected events are DoS attacks; may misclassify non-attack events.  \n- Precision can be improved by adding a supervised classifier (e.g., decision tree) trained on manually annotated attack tweets (at cost of recall).  \n- Dataset: annotated tweets collected during DoS attacks on banking and tech organizations (2012\u20132014).  \n- Contributions:  \n  - Real-time DoS event detection from Twitter using weakly-supervised NLP.  \n  - Impact scoring based on user complaint frequency.  \n  - Generalizable across industries.  \n- Related work:  \n  - Event detection via TF-IDF, topic modeling (LDA, hierarchical clustering), or deep learning (CNN, LSTM, FastText).  \n  - Most similar: prior work used LDA on hashtags only; this work applies LDA to full tweet text.  \n  - Others: wavelet clustering, online clustering, named entity recognition (NER), locality-sensitive hashing, graphical models, geo-location tracking.  \n- Preprocessing: remove metadata, lowercase, filter stop words.  \n- LDA models trained on two time windows: attack day ($D_a$) and prior week ($D_b$), yielding $M_a$ and $M_b$.  \n- Number of topics $N_t$ determined via formula involving $N_d$ (tweet count) and $\\alpha=10$.  \n- SKL divergence measures topic differences between $M_a$ and $M_b$; ranks topics by divergence.  \n- Attack topics ranked by SKL to $M_b$'s topics; top topics signal new events.  \n- Tweet score $S$ computed as sum over topics of $P_{i,j} \\times SKL_j$, where $P_{i,j}$ is topic probability in tweet $t_i$.  \n- Higher $S$ \u2192 higher likelihood of being attack-related.  \n- Optional decision tree classifier improves precision by filtering false positives; interpretable and lightweight.  \n- Model is weakly-supervised; requires no labeled data but assumes new events are cyber attacks.  \n- Future work: expand training data to reduce false positives, improve real-time response.",
+ "stored_tokens": 751
+}

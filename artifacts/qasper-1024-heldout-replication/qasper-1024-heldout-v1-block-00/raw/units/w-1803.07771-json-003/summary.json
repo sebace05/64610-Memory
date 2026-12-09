@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 66.585706469,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1803.07771",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1803.07771-json-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "8faefb76e16aed54f4a976f5e583012cb182e42d021ef2100c343b1b3917f4ff",
+ "recounts": {
+  "counts": {
+   "38702d66d05ec9d4d5bd922bf8da24121d19ded0a18a41f8829d43de314fdd7d": 671,
+   "4eefd188d960b4a72f84a8881879225fffd44fedc1ad6367582dd834f020e2d4": 1053,
+   "8faefb76e16aed54f4a976f5e583012cb182e42d021ef2100c343b1b3917f4ff": 752
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"challenges\":[\"Sentiment is subjective; labels vary by user.\",\"Mixed sentiment hard to label due to annotator fatigue.\",\"Label error in public Chinese datasets exceeds 10%.\",\"Privative and interrogative sentences are hard to classify.\",\"Large-scale annotation is costly and leads to inconsistent judgments.\"],\"comparison_to_previous_work\":\"Explicitly integrates lexicon embeddings; combines lexicon and word embeddings in a structured way; uses soft one-hot instead of hard one-hot; extends vector lengths; includes POS and conjunctions.\",\"data_sets\":3,\"domain_datasets\":[\"hotel\",\"mobile phone\",\"travel\"],\"embedding_effectiveness\":\"Character embedding > word embedding. \u03c1-hot encoding (\u03c1\u224811) improves accuracy; higher \u03c1 boosts performance then drops due to dimensionality curse.\",\"encoding_method\":\"\u03c1-hot encoding (soft one-hot) aligns scales and lengths, reduces value gaps. Applied to Pos, Neg, Pri, Sup, Int, and Oth. \u03c1 set to 10.\",\"experimental_comparison\":\"Baselines: BOW (TF-IDF + ridge), CNN (3-channel, char/word), LSTM (bi-LSTM, char/word). CNN-Lex integrates polar words (Shin et al.).\",\"final_model\":\"Two-level LSTM with lexicon embedding (\u03c1-hot, polar words, POS, conjunctions) achieves best performance across all datasets.\",\"label_mapping\":{\"+1\":\"positive\",\"0\":\"negative\",\"0.5\":\"neutral\"},\"labeling_strategy\":\"Two-stage: clauses labeled by one annotator; full sentences by five annotators, average scores used. [0.6,1] \u2192 positive, [0,0.4] \u2192 negative, others \u2192 neutral.\",\"learning_procedure\":\"Train first-level LSTM on T1 clauses; apply to T2 clauses to get scores and vectors; build clause embeddings with sentiment, POS, and conjunction features; train second-level LSTM on T2 sentences. Works with character or word embeddings.\",\"lexical_cues\":[\"polar words\",\"privative words\",\"interrogative sentences\",\"conjunctions\",\"POS types\"],\"lexicon_cue_impact\":\"Polar words improve performance; top 100% yield best accuracy.\",\"lexicon_embedding\":\"Blends one-hot with word embeddings via \u03c1-hot encoding. Includes 5 word types, POS types, and 169 conjunctions (e.g., 'but', 'moreover'). Used in attention layer.\",\"methodology\":\"Two-level bi-LSTM with attention: first level classifies clauses, second level fuses clause scores, POS, and conjunction embeddings for sentence-level classification.\",\"model\":\"Two-level LSTM with attention and lexicon embedding; first level processes clauses, second level integrates sentiment, POS, and conjunction features.\",\"note_on_lexical_cues\":\"Lexical cues critical for sentiment prediction; ambiguous types (e.g., interrogative) remain challenging.\",\"performance\":\"Outperforms state-of-the-art on hotel, mobile phone, travel datasets.\",\"sentiment_analysis\":\"Predicts polarity (positive, negative, neutral) for public opinion monitoring.\",\"two_level_lstm_performance\":\"Tl-LSTM-C outperforms all baselines. Tl-LSTM-W beats Bi-LSTM-W on travel and mobile. Mixed data (R+C) yields better results than raw data (R), showing benefit of two-stage labeling.\"}",
+ "stored_tokens": 671
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 25.911022736999712,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1908.08593",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1908.08593-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "00d22aa819960999035f69b3e6defa2211bfb74e6a5ee8e07422a716dcecaf13",
+ "recounts": {
+  "counts": {
+   "00d22aa819960999035f69b3e6defa2211bfb74e6a5ee8e07422a716dcecaf13": 448,
+   "d5ec3a739c539326272e71287f1ab81cd4ed37b4deabe36512be4d8e15849fcb": 649
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- BERT\u2019s self-attention relies on a limited set of repeating patterns:  \n  - **Vertical**: attention to [CLS] and [SEP] (critical for cross-sentence reasoning)  \n  - **Diagonal**: attention to immediate neighbors (from pre-training)  \n  - **Vertical+Diagonal**: combination of above  \n  - **Heterogeneous**: variable, input-dependent patterns; upper bound of 61% (QQP) to 32% (MRPC) of heads may capture meaningful, non-adjacent structure  \n\n- Heterogeneous patterns are not predictable or structured; they vary by input and task, but represent potential for interpretable linguistic features.  \n\n- Vertical attention (to [CLS]/[SEP]) enables cross-sentence reasoning; diagonal attention reflects language modeling pre-training.  \n- The diagonal pattern is most likely to capture interpretable linguistic features (e.g., POS, syntax, semantics).  \n\n- Manual annotation of ~400 attention maps (via human labeling) showed:  \n  - 30% of heads in \u201cVertical\u201d class  \n  - Convolutional classifier (8 layers, ReLU) achieved F1 = 0.86 on annotated data  \n  - Estimated proportion of \u201cHeterogeneous\u201d heads ranges from 32% (MRPC) to 61% (QQP) across tasks  \n\n- FrameNet-based experiment:  \n  - Examined semantic role relations (e.g., \u201cbuyer\u201d, \u201cseller\u201d) in frame semantics  \n  - Filtered to sentences \u226412 tokens, with frame elements \u22643 tokens  \n  - Excluded cases where linked elements were <2 tokens apart \u2192 473 sentences  \n  - For each, computed max attention weight over annotated semantic links  \n  - Averaged scores across examples \u2192 2 out of 144 heads show high attention to core frame elements (e.g., \u201che\u201d in \u201cHe was becoming agitated\u201d)  \n\n- Fine-tuning drastically improves performance (avg. +35.9 points on GLUE tasks)  \n- Last two layers show largest changes in attention patterns vs. pre-trained model  \n- Earlier layers capture low-level, general linguistic features; later layers encode task-specific features  \n- Pre-trained BERT outperforms random initialization on all tasks (e.g., STS-B, QNLI), proving it contains transferable linguistic knowledge  \n\n- Fine-tuning creates task-specific attention patterns:  \n  - Vertical stripes appear for specific features (nouns, verbs, pronouns, subjects, objects, negation)  \n  - Attention to these features is normalized by sequence length and maxed over multiple tokens  \n  - Feature maps are compared across layers and tasks to assess relevance  \n\n- Key insight: BERT\u2019s performance stems from repeated, limited attention patterns.  \n- Disabling redundant heads improves GLUE performance by up to 3.2% \u2014 pruning reduces complexity and enhances interpretability.  \n- Attention to linguistic features (POS, syntax, negation) is task-dependent and detectable via attention maps.  \n- Pre-trained BERT contains foundational linguistic knowledge; fine-tuning refines it for task-specific reasoning.",
+ "stored_tokens": 649
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.969263061999982,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "2001.08868",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-2001.08868-json-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "ecc3cce7a2d525a994bd3a7b787cce7db565b57d74700984321995702ac69096",
+ "recounts": {
+  "counts": {
+   "2d67b8d49cbc71a81cdd85a790b938413019609b2d3fea3dbc278afc50680d33": 627,
+   "ecc3cce7a2d525a994bd3a7b787cce7db565b57d74700984321995702ac69096": 412
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"action_space_challenge\":\"Combinatorially large: O(N^m) actions with N words and m-word sentences (e.g., 20K^7 \u2248 1.28e30).\",\"admissible_actions\":\"Defined as grammatically correct and context-appropriate sequences; restricted to game-provided sets (e.g., 'go north', 'take coin').\",\"existing_solutions\":\"Limited by small vocabularies, verb-object pairs, or restricted action sets; often rely on predefined admissible actions.\",\"experiments\":\"Benchmarked on CoinCollector (5 admissible commands) and CookingWorld (4,440 games, 222 levels, 18 verbs, 51 entities, 20K vocab).\",\"exploration_methods\":\"Novelty search, intrinsic motivation, curiosity-based rewards; episodic discovery bonus effective in small spaces but not scalable.\",\"generalization\":\"Policy trained on high-reward trajectories generalizes to unseen games; outperforms baselines in zero-shot settings; no prior interaction needed.\",\"go_explore_advantages\":\"Tracks under-explored states; uses simulator determinism to return to states; enables efficient exploration in sparse-reward environments.\",\"go_explore_phases\":\"Phase 1: Exploration via cell archive; each cell maps observations to discrete representation using summed word embeddings + cumulative reward, then binned. Cells updated with higher reward or shorter trajectories. Actions restricted to admissible actions for efficient search.\",\"ideal_solution\":\"Agent with full natural language action space, capable of zero-shot generalization to new games.\",\"observation_and_action\":\"Observation o_t is a token sequence; action a_t is a sequence of tokens; both are grounded in current game state.\",\"phase_1_components\":\"Cell embedding: sum of token embeddings + cumulative reward, compressed via binning; cell selection based on reward/trajectory length; random action sampling from admissible actions.\",\"phase_2_generalization\":\"Phase 2: Trains Seq2Seq policy using imitation learning on high-reward trajectories; no direct reward in loss; uses teacher forcing during training; greedy search at test time.\",\"proposed_method\":\"Go-Explore: Phase 1 explores via cell-based archive with reward-informed cell representation; Phase 2 trains Seq2Seq policy via imitation learning on extracted trajectories.\",\"reinforcement_learning_approaches\":\"Fixed-length actions (e.g., verb-object) with per-position Q-functions; single Q-function over all actions (exponential space); both lack language modeling.\",\"seq2seq_model\":\"Encoder LSTM processes observation tokens into hidden state; decoder generates action tokens sequentially using initial hidden state; parameters trained to minimize negative log-likelihood of action tokens.\",\"test_time_behavior\":\"Auto-regressive generation via greedy search; no reward signal used.\",\"text_based_game_model\":\"Formalized as POMDP (S, T, A, \u03a9, O, R): states, transitions, actions (token sequences), observations (text), observation probability, and reward.\",\"training_loss\":\"Sum of negative log-likelihoods of each action token in trajectory (teacher forcing).\"}",
+ "stored_tokens": 627
+}

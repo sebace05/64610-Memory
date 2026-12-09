@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 79.36855614799998,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "2001.08868",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-2001.08868-json-003"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "8a7434e88d7df8dfa60e6cccab5b447ce8ddde24f8d8691f395bb3b5d18846b1",
+ "recounts": {
+  "counts": {
+   "8a7434e88d7df8dfa60e6cccab5b447ce8ddde24f8d8691f395bb3b5d18846b1": 976,
+   "90be097628466f12366a411fc8da4c645590992d9494a55b2bafdef427039292": 1201,
+   "9cba0d5162b566c9b2bff7e5e0093ed33a5ec8817d7ad470a81cbd4e92c64061": 921
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"action_space_challenge\":\"O(N^m) actions (e.g., 20K^7 \u2248 1.28e30); combinatorially large.\",\"admissible_actions\":\"Used in exploration for reward signal and efficient search; restricted to game-provided actions (e.g., 'go north').\",\"baselines\":\"LSTM-DQN without admissible actions performs poorly; improves with them (+ADM); DRRN ranks actions effectively; all fail in joint and zero-shot settings.\",\"coin_collector_benchmark\":\"10 hard-level 30 games; Go-Explore finds optimal 30-step trajectories with ~50% fewer frames than DQN++/DRQN++ (avg 38\u201342 steps).\",\"cookingworld_results\":\"Single: Seq2Seq achieves highest score; 9.4% lower than phase 1 due to imperfect replication; performance drops in hard games. Joint: all models underperform; shuffled curriculum improves results. Zero-Shot: RL baselines fail; DRRN worse than Seq2Seq despite admissible actions; Seq2Seq solves ~50% of unseen games, especially in hardest cases.\",\"cookingworld_settings\":\"Single: one agent per game; Joint: one policy on all 4,440 games; Zero-Shot: train on subset, test on unseen games (stratified by difficulty).\",\"existing_solutions\":\"Limited by small vocabularies, verb-object pairs, or fixed action sets.\",\"experiments\":\"Tested on CoinCollector (hard-level 30, 10 games) and CookingWorld (4,440 games, 222 levels, 18 verbs, 51 entities, 20K vocab).\",\"exploration_methods\":\"Novelty search, intrinsic motivation, curiosity-based rewards; episodic bonus ineffective at scale.\",\"game_complexity_factors\":\"Recipe (1\u20133 ingredients), pickup (1\u20133), open doors, cook, cut, inventory limits, locations (1\u201312); hardest games require multiple skills and long sequences.\",\"generalization\":\"Policy generalizes to unseen games; outperforms baselines in zero-shot; no prior interaction needed.\",\"go_explore_advantages\":\"Tracks under-explored states; uses simulator determinism to return to states; efficient in sparse-reward environments.\",\"go_explore_phases\":\"Phase 1: cell archive with observation + reward embedding; cells updated by reward/trajectory length; actions from admissible set. Phase 2: Seq2Seq trained via imitation on high-reward trajectories; teacher forcing; greedy test time.\",\"grammar_rules\":\"go, look, examine, inventory, eat, open/close, take/drop, put/insert; cook X with Y \u2192 grilled X (BBQ), roasted X (oven)\",\"hyperparameters\":\"Max steps: 50; GloVe: 50 (CoinCollector), 100 (single CookingWorld), 300 (joint); LSTM hidden state: 300.\",\"ideal_solution\":\"Full natural language action space with zero-shot generalization.\",\"limitations\":\"State overlap causes policy confusion; joint setting fails due to similar observations with different actions. Admissible actions missing in Zork/Z-Machine; action space explodes. Zero-shot fails in hardest games requiring long sequences. Hand-tailored solutions (e.g., First TextWorld) use templates, limiting generalization.\",\"observation_and_action\":\"Observation and action are token sequences grounded in current game state.\",\"phase_1_components\":\"Cell embedding: sum of token embeddings + cumulative reward, binned; selection based on reward/trajectory length; random actions from admissible set.\",\"phase_2_generalization\":\"Trains Seq2Seq on high-reward trajectories; no direct reward; teacher forcing; greedy test time.\",\"proposed_method\":\"Go-Explore: Phase 1 explores via cell archive; Phase 2 trains Seq2Seq on extracted trajectories.\",\"reinforcement_learning_approaches\":\"Fixed-length actions or single Q-function over all actions; both lack language modeling.\",\"seq2seq_model\":\"Encoder LSTM processes observation; decoder generates actions sequentially; trained on negative log-likelihood of action tokens.\",\"test_time_behavior\":\"Greedy auto-regressive generation; no reward signal.\",\"text_based_game_model\":\"POMDP (S, T, A, \u03a9, O, R): states, transitions, actions, observations, observation probability, reward.\",\"training_loss\":\"Sum of negative log-likelihoods of action tokens in trajectory (teacher forcing).\"}",
+ "stored_tokens": 921
+}

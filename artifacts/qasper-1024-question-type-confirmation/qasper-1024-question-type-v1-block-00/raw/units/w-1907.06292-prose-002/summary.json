@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 37.97870560499996,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1907.06292",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1907.06292-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e9ee345a1325dcd9cc011ec553f0110b05c2a31e95a5673db2226cc120b4fd00",
+ "recounts": {
+  "counts": {
+   "e9ee345a1325dcd9cc011ec553f0110b05c2a31e95a5673db2226cc120b4fd00": 961,
+   "ed9f74e866a06e0d3fdd428f48c169034870981915721017b8c6a5d66cbae23c": 962
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- TWEETQA: large-scale, socially focused QA dataset from CNN/NBC news archives, not Twitter API; preserves context with full tweets (hashtags, emojis).  \n- Retains tweets with \u22652 semantic arguments (CoNLL-2005); ~INLINEFORM0 filtered from CNN, ~INLINEFORM1 from NBC.  \n- Crowdsourced QA pairs: 13,757 from 492 workers; each worker reads 3 tweets, writes 2 QA pairs per tweet; workers must be from US/UK/Canada with \u2265INLINEFORM0 acceptance.  \n- QA instructions: no yes/no, <5-word questions, background knowledge, videos/images/links; answers are abstractive, brief, directly inferable.  \n- Post-filtering removes invalid pairs (~INLINEFORM0 removed); final: 10,898 articles, 17,794 tweets, 13,757 QA pairs.  \n- Unlike SQuAD/WikiMovies, uses informal, noisy social media text with complex, context-dependent answers.  \n- Strong neural models (BERT, BiDAF, RNN) underperform; BERT lags significantly behind humans.  \n- Challenges: informal language, emotional tone, short sentences, implicit references (e.g., \u201cJay Sean feeling sad about Paul\u2019s death\u201d).  \n- Human performance: 59 workers answer test/development questions; allow \u201cNA\u201d for unanswerable; INLINEFORM0 labeled unanswerable (vs. INLINEFORM1 in SQuAD).  \n- Worker answers vary: INLINEFORM2 = semantically equivalent; INLINEFORM3 = partially equivalent; INLINEFORM4 = totally inconsistent.  \n- Evaluation: generative metrics (BLEU-1, Meteor, Rouge-L); human performance uses validation answers (generated), original as reference.  \n- Key differences from SQuAD:  \n  - Informal social media vs. formal Wikipedia  \n  - Shared vocabulary: only INLINEFORM0; stark lexical divergence  \n  - High frequency of user IDs (e.g., @realdonaldtrump) and hashtags (e.g., #cnnworldcup)  \n  - SQuAD rarely includes usernames or event hashtags  \n  - Answers are free-form; no exact substring match required  \n  - INLINEFORM1 QA pairs lack exact substring matches  \n\n- Analysis of 150 development questions:  \n  - ~50% require paraphrase (mostly event-based: who did what, when, where)  \n  - 3/4 of paraphrase questions are event-based, aligning with real-time event tracking  \n  - Others require common sense, co-reference resolution (shared with SQuAD)  \n  - Unique tweet-specific reasoning: authorship, oral/tweet English, user ID/hashtag interpretation  \n\n- Baselines:  \n  - Query matching: selects highest BLEU-1 span  \n  - RNN-based generative model: multi-perspective memory, attention, copy/coverage  \n  - BiDAF: extractive span prediction via bi-directional attention  \n  - BERT: fine-tuned (12 batch, 2 epochs, 3e-5 LR); best on SQuAD but underperforms  \n\n- Performance gap: all baselines (including BERT) underperform humans; confirms TweetQA is more challenging than formal QA.  \n\n- Extract-Upper bound: answers are n-grams maximizing BLEU-1/METEOR/ROUGE-L vs. groundtruth; BERT still lags significantly; human performance slightly worse than upper bound \u2192 indicates difficulty even for humans; workers often extract text as answers.  \n\n- Generative baseline outperforms BiDAF due to abstractive nature of dataset; workers use own words.  \n\n- Performance by question type (Table TABREF42):  \n  - Both baselines worse on deep semantics and user ID/hashtag questions \u2192 models lack social media-specific handling  \n  - Authorship and oral/tweet English understanding are manageable due to simple, paraphrase-heavy phrasing  \n  - BERT gains from paraphrasing (due to pretrained embedding space) and commonsense (consistent with SWAG performance)  \n\n- \u201cWho\u201d/\u201cWhere\u201d questions: best performance (named entities, short contexts); \u201cWhy\u201d questions: worst performance (longer answers, avg. 3.74 vs. 2.13); neural models worse than matching baseline; humans copy tweet spans, aiding matching baseline.  \n\n- Conclusion: TweetQA reveals distinctiveness of social media in QA: requires understanding of informality, hashtags, usernames, authorship. First step toward real-time knowledge extraction from social media.",
+ "stored_tokens": 962
+}

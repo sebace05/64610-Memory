@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 74.9670926849999,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "2003.01472",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2003.01472-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "fadbe0dcba8bc44427ef18a7c84e29d28788a1f561be7c0bf4efe9ba62d7557a",
+ "recounts": {
+  "counts": {
+   "480798faf111c09f62bae031ebabe9648eb8674dc3ab04b6f14eb61f9c0d5eb3": 834,
+   "be385f9e1ae25fa5f06a69d16fcd6d91355e0db9a1e845e355f2a337d0014fce": 1077,
+   "fadbe0dcba8bc44427ef18a7c84e29d28788a1f561be7c0bf4efe9ba62d7557a": 790
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Seshat is an open-source, web-based tool for managing and verifying speech annotation campaigns.  \n- Solves file mishandling, non-conformity, and annotation inconsistency in large-scale speech data.  \n- Built with Flask (back-end) and Angular TypeScript (front-end) via RESTful API; easy to deploy.  \n- Supports audio formats: WAV, FLAC, MP3.  \n- Core workflow: campaign manager creates campaign \u2192 assigns tasks \u2192 annotators use Praat locally \u2192 submit TextGrids.  \n- Annotation tasks: single or double (two annotators in parallel).  \n- Double-annotator mode: independent annotation \u2192 merging \u2192 comparison \u2192 \u03b3 measure computes inter-annotator agreement (accounts for segmentation, categorization, time alignment, hierarchy, sparsity).  \n- TextGrid Checking Scheme enforces tier naming, file structure, content at campaign creation.  \n- Seshat validates submitted TextGrids; provides error messages; allows re-submission.  \n- Campaign managers: create, assign, track tasks; view progress and intermediate files.  \n- Annotators: receive tasks, download audio with templates, annotate in Praat, upload files.  \n- Current version requires local Praat; future version will integrate web-based tools.  \n- Prioritizes usability for non-developers; avoids complex deployment.  \n- Unlike WebAnno or GATE, Seshat is speech-specific with format support and built-in quality checks.  \n- Competes with ELAN, Wavesurfer, Praat, Camomille, EMU-SDMS; offers better management, real-time tracking, automated validation.  \n- Quality control: conformity (format/naming) and consistency (\u03b3 measure).  \n- Double-annotator tasks support training new annotators.  \n- Ensures compliance with output conventions; enables automated validation.  \n- Back-end: Python 3.6 with Flask-Smorest; API documented in OpenAPI 3.0.2.  \n- Database: MongoDB with MongoEngine ORM; GridFS stores annotation files directly.  \n- Front-end: Angular TypeScript; stable, readable, community-supported.  \n- UX/UI: Material Design; focused on usability; clear guidance on protocol and error correction.  \n- Installation: one command via Docker; manual setup documented.  \n- Corpus import: drag files into `corpora/` or upload CSV (sensitive files can be off-server).  \n- Campaign creation: online form to select corpus, define tiers (default: no check or pre-defined).  \n- Scripting: RESTful API and CLI available; endpoints documented; CLI usable via Bash.  \n- Custom parsers: users define via Python extension (inspired by pyannote); require `check-annotation` and `distance` methods.  \n- \u03b3 measure: computes distance between units using positional difference; aligns tiers; sums distances across aligned units.  \n- Disorder \u03b4(a) is minimized over all alignments; \u03b3 = 1 \u2212 (\u03b4 / \u03b4\u2091); \u03b4\u2091 from random re-sampling of annotations.  \n- \u03b3 automatically computed by back-end; downloadable as CSV.  \n- Use cases: clinical interviews, daylong child-centered recordings.  \n- Clinical interviews: 152 HD patient interviews; 67 files annotated by 18 speech pathologists.  \n- Turn-taking: 3 tiers ('Patient', 'Non-Patient', 'Noise') with overlap; mean \u03b3 = 0.64.  \n- Utterance: one tier; mean \u03b3 = 0.61; wider range due to ambiguous boundaries.  \n- Child recordings: 20 one-minute files from Papua New Guinea; double-annotated by 2 students.  \n- Tasks: speech activity (1 class), ADS vs CDS (2 classes).  \n- Agreement lower than in clinical interviews due to noise and language barrier.  \n- Future work: automatic task assignment, diarization, complex workflows (e.g., tier dependencies).  \n- Funded by ANR, Facebook AI Research, Google, Microsoft Research, J.S. McDonnell Foundation.",
+ "stored_tokens": 834
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 38.933618658,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1911.12579",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.12579-prose-003"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "662b4473925339a7daab00c2c6633af9cdb479d5976d7e5069deef4a66c8c5ad",
+ "recounts": {
+  "counts": {
+   "2cc1c14d401789a7accc6ba47e67ae64c75e8ec18acf3324a45a771f63269388": 992,
+   "662b4473925339a7daab00c2c6633af9cdb479d5976d7e5069deef4a66c8c5ad": 795
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Sindhi is a morphologically rich, multiscript, multidialectal Indo-Aryan language with ~75M speakers; official in Sindh (Pakistan), recognized in India; spoken in Pakistan, India, and diaspora (US, Canada, UK, Africa).  \n- Lacks large unannotated corpora, limiting NLP development (e.g., embeddings, sentiment, MT).  \n- This paper presents a **61+ million word Sindhi corpus** from web sources (newspapers, Wikipedia, blogs, social media, books, tweets) via web scraping.  \n- Preprocessing: removes HTML, special chars, numbers, emails, URLs; replaces punctuation with space; normalizes to lowercase; filters English vocabulary; identifies Sindhi stop words (expert-curated).  \n- Stop words: 340 total; determined via frequency counting and linguistic expert analysis; filtered for GloVe; sub-sampled in CBoW/SG to avoid overfitting.  \n- Word embeddings trained using **GloVe, Skip-gram (SG), CBoW** on cleaned corpus; all use co-occurrence statistics and two-layer NN with linear hidden layer and softmax output.  \n- Sub-sampling: removes frequent words (e.g., \"the\", \"you\") with $p = \\sqrt{f / t}$ to improve rare word learning.  \n- Dynamic context window: closer neighbors weighted higher (e.g., \u00b1c tokens \u2192 weights: c/c, (c-1)/c, ..., 1/c); GloVe uses harmonic weighting, SG/CBoW use distance-based.  \n- Sub-word model: learns word structure via character n-grams (min=3 to max=6); word vector = sum of n-gram vectors; improves rare/infrequent word representations.  \n- Position-dependent weights: reweights context vectors to capture contextual meaning and avoid overfitting.  \n- Shifted Point-wise Mutual Information (SPPMI): uses sparse matrix with negative sampling (hyperparameter $k$) to improve similarity performance.  \n- Rare word deletion: removes low-frequency words before context window creation.  \n- Intrinsic evaluation: **cosine similarity** (nearest neighbors) and **WordSim-353 (translated to Sindhi)**; preferred due to lack of annotated data.  \n- Cosine similarity: measures angle between vectors via dot product: $\\cos(\\theta) = \\frac{\\vec{a} \\cdot \\vec{b}}{\\|\\vec{a}\\| \\|\\vec{b}\\|}$; scalar output; used to assess semantic similarity.  \n- WordSim-353: evaluates lexical similarity using 353 English noun pairs; scored by 13\u201316 human judges; translated to Sindhi using bilingual dictionary; evaluated via **Spearman correlation** ($r_s$) to measure monotonic relationships.  \n- Corpus statistics: 187.6M characters, 59 letters detected (52 in Sindhi alphabet + 7 modified uni-grams/honorifics); bi-grams most frequent (stop words), followed by 4-grams.  \n- Word frequencies: calculated as sum of occurrences of word $w$ in corpus $c$; high-frequency words (e.g., \"the\") are common; rare words have low frequency.  \n- Hyperparameter tuning critical; optimized for SG, CBoW, GloVe via extensive experiments.  \n- Key hyperparameters:  \n  - Epochs: 40 optimal (10, 20, 30, 40 tested)  \n  - Learning rate: 0.25 optimal (tested 0.05, 0.1, 0.25)  \n  - Dimensions: 300-D optimal (tested 100, 200, 300); 300-D best for intrinsic evaluation; lower dims faster but less accurate.  \n- GloVe outperforms SG/CBoW in intrinsic evaluation and downstream tasks.  \n- SG and CBoW produce high-quality, efficient embeddings; strong on rare words and phrases.  \n- NN-based morphemic-level embeddings surpass existing models in intrinsic evaluation.  \n- Visualization via **t-SNE (with PCA)** to reduce embeddings to 2D; PCA removes noise, retains key features.  \n- Corpus is large, diverse, and clean\u2014first systematic evaluation of Sindhi embeddings.  \n- Enables future NLP tasks (POS tagging, sentiment analysis, MT) without labeled data.  \n- Word embeddings foundational for unsupervised resource development (e.g., automatic WordNet).  \n- Zipf\u2019s law observed: frequency of letters/words ranked in descending order follows power-law distribution ($F_r \\propto r^{-a} \\cdot b$).",
+ "stored_tokens": 992
+}

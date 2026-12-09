@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.161894621999636,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1911.08673",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.08673-prose-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "8934bc58dab73faaf2a72d4d18282e856de98452c994634fe0d83fe0fc7dfc84",
+ "recounts": {
+  "counts": {
+   "8934bc58dab73faaf2a72d4d18282e856de98452c994634fe0d83fe0fc7dfc84": 851,
+   "95269d3aeecdd4d0390c51708d40816bcbdc92ddb15d0f102be92855a8fc6337": 739
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- **Global Greedy Parser**: Combines graph-based arc scoring (global features) with transition-based decoding (linear time); enables both projective and non-projective parsing.  \n- **Parsing Modes**:  \n  - Projective: 2 arc-building actions.  \n  - Non-projective: 4 arc-building actions (2 extra for non-projective arcs).  \n- **Time Complexity**:  \n  - Decoding: $O(n^2)$; fastest among BIAF, STACKPTR, and self.  \n  - Convergence: Matches BIAF; STACKPTR is significantly slower.  \n  - Decoding speed: Our model > BIAF > STACKPTR.  \n- **Speed Bottleneck**: STACKPTR\u2019s attention scoring dominates runtime; not negligible in decoding.  \n- **Inference**: Greedy, deterministic, linear-time; parsing order prevents blocking errors.  \n- **Training**: One-shot scoring; maximizes $P_\\theta(y|x)$ with bottom-up tree structure.  \n- **Scorer**:  \n  - Biaffine: $\\mathbf{W}_{arc}, \\mathbf{U}_{arc}, \\mathbf{V}_{arc}, \\mathbf{b}_{arc}$ for head-dependent pairs.  \n  - Parsing order: MLP with $\\mathbf{W}_{order}, \\mathbf{b}_{order}$; scores $[0,1,...,32]$, higher = higher priority.  \n- **One-shot Scoring**: Evaluates all arc candidates at once; global feature learning, no error propagation.  \n- **Benefits**: Better accuracy-efficiency tradeoff; faster training and decoding than BIAF/STACKPTR; reduced error propagation.  \n- **Experiments**:  \n  - 28 treebanks (PTB, CTB, CoNLL-X, UD); 27 show strong performance.  \n  - PTB/CTB: competitive with state-of-the-art (UAS).  \n  - CoNLL-X: best UAS/LAS (except Japanese, due to Roman phonetic treebank).  \n  - UD: state-of-the-art in all 12 languages; >1.0% UAS over STACKPTR, >0.3% over BIAF.  \n- **Languages**:  \n  - English/Chinese: projective (PTB, CTB).  \n  - Others: non-projective (CoNLL-X: 13 treebanks; UD: 12 languages: bg, ca, cs, nl, en, fr, de, it, no, ro, ru, es).  \n- **Embeddings**: English: GloVe; others: fastText (157 languages); BERT for CoNLL-X/UD.  \n- **Hyperparams**:  \n  - Char: 8D; CNN: window 3, 50 filters  \n  - BiLSTM: 3 stacked, 512 units  \n  - Dropout: 0.33; MLPs: arc (512), rel/order (128); ReLU  \n- **Training**: Adam ($\\beta_1=\\beta_2=0.9$), LR 0.001, decay 0.75, clip 5.0, embedding dropout 0.33.  \n- **Key Insight**: Parsing order improves accuracy; MST variant shows slight gain over greedy, confirming its benefit.  \n- **Runtime Analysis**: Our model outperforms STACKPTR in decoding speed due to no attention; attention cost dominates STACKPTR\u2019s runtime.",
+ "stored_tokens": 739
+}

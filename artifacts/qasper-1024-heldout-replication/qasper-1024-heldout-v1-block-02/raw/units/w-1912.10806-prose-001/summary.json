@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.615092516000004,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1912.10806",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1912.10806-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "001244d554aca7939c6b076743c14e66b084b7afb54cb8161f3816e514001b10",
+ "recounts": {
+  "counts": {
+   "001244d554aca7939c6b076743c14e66b084b7afb54cb8161f3816e514001b10": 367,
+   "08ed1ead94d216326358534652a515834d5b6e6a2cf5835447586e24dea42b5d": 622
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- DP-LSTM: Deep neural network for stock prediction using financial news, combining sentiment analysis and differential privacy (DP) to improve accuracy, robustness, and resistance to fake or biased news.  \n- Core components: LSTM with memory cells, three gates (input, forget, output), VADER sentiment analyzer, DP noise injection.  \n- LSTM gates:  \n  - Input gate: controls new input flow to memory cell; computes $i_t = \\sigma(W_i \\cdot [h_{t-1}, X_{t-i}] + b_i)$  \n  - Forget gate: controls memory retention; computes $f_t = \\sigma(W_f \\cdot [h_{t-1}, X_{t-i}] + b_f)$  \n  - Output gate: controls memory output; computes $o_t = \\sigma(W_o \\cdot [h_{t-1}, X_{t-i}] + b_o)$  \n- Input to LSTM: historical stock prices and sentiment scores from 4 financial news sources (CNBC, Reuters, WSJ, Fortune).  \n- Sentiment analysis via VADER: rule-based, lexicon-driven; outputs compound score from -1 (extreme negative) to +1 (extreme positive); sum of scores = 1.  \n- Data preprocessing:  \n  - Training data: 85% of 306,242 financial news articles (Dec 2017\u2013Jun 2018) from Webhose; 451 S&P 500 stocks with adjust close prices.  \n  - Missing data: removed; final dataset: 451 stocks \u00d7 121 trading days.  \n  - Rolling window: size 10 days; predicts next day\u2019s price; 92 training windows (each 10-day input, 1-day output), 9 testing windows.  \n- Normalization:  \n  - Stock prices normalized using min-max method to preserve patterns; de-normalized at prediction end.  \n  - Compound scores (range -1 to 1) not normalized due to uniform scale.  \n- DP mechanism: adds Gaussian noise to compound scores based on source variance; protects privacy and enhances robustness by making model resistant to false or extreme news.  \n- Key performance gains:  \n  - 0.32% improvement in mean MPA (Mean Prediction Accuracy) over baseline.  \n  - Up to 65.79% reduction in MSE for S&P 500 index prediction.  \n- Robustness: DP reduces bias from skewed or fake news; model remains accurate despite noisy or non-objective inputs.  \n- Training: uses historical stock prices and daily financial news; optimizes over T time slots (t = p+1 to p+T).  \n- Target application: short-term stock price prediction in dynamic, news-influenced markets with high noise and bias.  \n- News sources: CNBC (business day), Reuters (global), WSJ (breaking news), Fortune (business analysis).",
+ "stored_tokens": 622
+}

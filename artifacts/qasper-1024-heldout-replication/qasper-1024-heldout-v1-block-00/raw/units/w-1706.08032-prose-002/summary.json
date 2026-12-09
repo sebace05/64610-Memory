@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.63462567900001,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1706.08032",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1706.08032-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "4cb1d8aefe99b66ad885c0f4f1daa8094d71c53e196ea6708ae95228bb7b679e",
+ "recounts": {
+  "counts": {
+   "4cb1d8aefe99b66ad885c0f4f1daa8094d71c53e196ea6708ae95228bb7b679e": 634,
+   "b027b95d2e8342e2d7cb42028373dc4342bb8d9a9e70089fce64a8970bebf537": 729
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Proposed model: DeepCNN + Bi-LSTM for sentence-level sentiment classification on Twitter.  \n- DeepCNN with two wide convolution layers extracts character-level n-grams; max pooling produces global fixed-size feature vectors per word.  \n- Wide convolutions capture all character positions in a word; out-of-range inputs set to zero.  \n- Word-level embeddings = character-level embedding + pre-trained word embedding (200/300 dim).  \n- Each word\u2019s embedding = word-level vector + global character feature vector (length = filter size).  \n- Bi-LSTM processes sequence of word embeddings to capture sentence-level context and preserve word order.  \n- LSTM uses input/forget/output gates and cell state to regulate information flow; trained via full backpropagation.  \n- Semantic rules (5 from BIBREF11): identify main sentiment via polarizing conjunctions (e.g., \"but\", \"however\"); remove irrelevant sub-sentences.  \n- SR improves accuracy: model with SR outperforms model without SR; effective in filtering noise and focusing on main sentiment.  \n- Preprocessing: removes usernames, URLs, mentions, punctuation, accents; **retains emoticons** to improve generalization.  \n- Evaluated on three datasets:  \n  - STS: 1.6M tweets; 177 negative, 182 positive test tweets; 80K training, 16K dev.  \n  - Sanders: 10-fold CV; 10% dev set.  \n  - HCR: 10% dev set.  \n- Model parameters:  \n  - Filter window: 7 (6 filters), 5 (14 filters).  \n  - Dropout: 0.5; learning rate: 0.1; momentum: 0.9; mini-batch: 100 (STS), 4 (others).  \n  - Optimization: stochastic gradient descent with Adadelta.  \n- Embeddings: Word2Vec (300 dim) or TwitterGlove (200 dim); TwitterGlove outperforms GoogleW2V due to better Twitter-specific feature capture.  \n- Regularization: weight constraint on filter vectors.  \n- Performance:  \n  - STS: 86.63% accuracy (best reported; surpasses MaxEnt, NB, SVM, CharSCNN).  \n  - Sanders & HCR: outperforms ENS (NB, RF, SVM, LR) baseline.  \n- Key advantages:  \n  - DeepCNN captures full character-level n-grams and morphology; wide convolutions ensure positional coverage.  \n  - Bi-LSTM captures syntactic and semantic context; learns patterns beyond single n-grams.  \n  - Semantic rules filter noise, focus on main sentiment, and improve accuracy.  \n  - Retaining emoticons enhances generalization on emoticon-rich test sets.  \n  - Fusion of character and word embeddings enables detection of negation (e.g., \"not\") and intensifiers (e.g., \"too\", \"so\").  \n  - Model learns both individual n-grams and structural patterns, forming sentence-level significance.  \n- Philosophical alignment: CNN-LSTM enhanced by (1) wide convolutions, (2) SR integration, (3) fusion of character and word features.  \n- Character-level features and SR are critical for Twitter data; pre-trained embeddings act as universal feature extractors.  \n- DeepCNN enables higher-level word representation; combined with Bi-LSTM, achieves superior feature combination and classification.",
+ "stored_tokens": 729
+}

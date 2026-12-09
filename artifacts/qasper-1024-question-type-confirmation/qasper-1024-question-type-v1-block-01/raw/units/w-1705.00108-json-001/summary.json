@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.03528577599991,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1705.00108",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1705.00108-json-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f4dd22192f8845435bbe7828ce31eb48c073db458687dce8e70314a2f875e2a5",
+ "recounts": {
+  "counts": {
+   "dc6f56aa1730dab761cb5bd0225f79245dfd500c502551b09b863fdab724239b": 684,
+   "f4dd22192f8845435bbe7828ce31eb48c073db458687dce8e70314a2f875e2a5": 321
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"baseline_model\":\"Hierarchical neural tagging model with character CNN/RNN and token embeddings, followed by bidirectional RNN layers (GRU or LSTM), and a CRF layer for joint tag prediction.\",\"bidirectional_lm\":\"Forward and backward LMs trained independently; backward LM predicts previous token given future context; combined embeddings formed by concatenating forward and backward outputs.\",\"datasets_evaluated\":[\"CoNLL 2003 NER\",\"CoNLL 2000 Chunking\"],\"domain_specific_training\":\"Domain-specific pre-training not required; a news-domain LM performs well on scientific papers.\",\"integration_location\":\"Best performance achieved by augmenting output of second RNN layer, suggesting interaction between task-specific context and general language context enhances tagging accuracy\",\"integration_method\":\"LM embeddings concatenated with output of first bidirectional RNN layer; this simple concatenation outperforms non-linear mappings or attention mechanisms.\",\"key_advantage\":\"Leverages pre-trained LM embeddings to enhance context sensitivity, surpassing prior methods using joint learning or gazetteers.\",\"lm_embedding_use\":\"LM embeddings capture context-sensitive representations by modeling future and past word probabilities; used as input to sequence tagging models.\",\"main_contribution\":\"Demonstrates a semi-supervised approach using bidirectional LMs to improve sequence tagging performance without requiring additional labeled data.\",\"performance_improvements\":{\"CoNLL_2000_Chunking\":\"Achieves 96.37% F1, exceeding prior best (95.77%) by over 1% absolute gain; statistically significant at 95% confidence\",\"CoNLL_2003_NER\":\"F1 increases from 90.87% to 91.93% (1.06% absolute gain); statistically significant over previous best (91.62%) at 95% confidence\",\"backward_lm_benefit\":\"Adding backward LM embeddings consistently outperforms forward-only embeddings by 0.22\u20130.27%\",\"lm_absolute_improvement\":{\"Chunking\":\"1.37%\",\"NER\":\"1.06%\"},\"lm_size_effect\":\"Replacing forward LSTM-2048-512 with CNN-BIG-LSTM improves performance by 0.26\u20130.31%, comparable to adding backward LM\",\"lm_training_data_importance\":\"LM trained on full web-scale data outperforms one trained only on CoNLL 2003 data; smaller LM on limited data degrades performance\",\"relative_performance\":\"LM embedding gains exceed prior improvements from transfer learning (e.g., 0.06% in NER, 0.28\u20130.75% in Chunking) and gazetteers (0.71% in NER)\",\"rnn_necessity\":\"Removing task-specific RNN and using only LM embeddings and CRF results in 88.17% F1, much lower than baseline, confirming RNNs encode task-specific information not present in LM embeddings\",\"small_dataset_benefit\":\"With only 1% of CoNLL 2003 training data, TagLM improves performance by 3.35% (from 67.66% to 71.01%), significantly outperforming transfer learning gains from PTB POS or chunking when full data is available\"}}",
+ "stored_tokens": 684
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 37.93802399800006,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1903.04715",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1903.04715-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "498860eee3ce480b2ea95807b5ec3882d0b12af7095209adcf6a0451f9b27966",
+ "recounts": {
+  "counts": {
+   "498860eee3ce480b2ea95807b5ec3882d0b12af7095209adcf6a0451f9b27966": 512,
+   "9af28273477217b39cb0f52b8aa80f62781095b5c426a5102093d0352089fe91": 952
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Larger-context NMT models incorporate additional context $C$ (e.g., previous sentences, images) to improve translation accuracy.  \n- Context is encoded via encoder $f^C$, combined with source $X$, and used in decoder $g$ to generate target $Y$.  \n- Training maximizes log-likelihood over triplets $(X, Y, C)$: $\\mathcal{L}(\\theta) = \\frac{1}{N} \\sum_{n=1}^N \\sum_{t=1}^{T_n} \\log p(y_t^n|y_{<t}^n, X_n, C_n)$.  \n- Inference uses beam search to approximate $\\sum_{t=1}^T \\log p(y_t|y_{<t}, X, C)$.  \n- By law of total probability, context is neutral: $p(y_t|X) = \\mathbb{E}_{C|X}[p(y_t|X,C)]$.  \n- Context can be useful (increases correct token probability) or harmful (decreases it).  \n- Proposed regularization term (Eq. 5) encourages context usefulness at token, sentence, and data levels:  \n  - Token: $\\left[\\delta_\\tau - s^{\\text{tok}}(y_t|y_{<t}, X, C) + s^{\\text{tok}}(y_t|y_{<t}, X)\\right]_+$  \n  - Sentence: $\\left[T_n \\delta_s - s^{\\text{sent}}(Y_n|X, C) + s^{\\text{sent}}(Y_n|X)\\right]_+$  \n  - Data: $\\left[(\\sum T_n)\\delta_d - s^{\\text{data}}(\\mathcal{Y}|X,C) + s^{\\text{data}}(\\mathcal{Y}|X)\\right]_+$  \n- $\\alpha_d, \\alpha_s, \\alpha_\\tau$ are regularization strengths; $\\delta_d, \\delta_s, \\delta_\\tau$ are margins.  \n- Regularization gently biases model toward useful context without forcing reliance.  \n- Context is assumed independent of source: $p(C|X) = p(C)$; approximated by uniformly sampling $M$ random contexts $C^m$.  \n- Context-less scores estimated as: $s(\\cdot|\\cdot) \\approx \\log \\frac{1}{M} \\sum_{m=1}^M p(\\cdot|\\cdot, C_m)$.  \n- Intrinsic evaluation metric: $\\Delta^{\\mathcal{D}}(\\theta) = s(\\mathcal{Y}|X,C) - s(\\mathcal{Y}|X) > 0$ indicates useful context; 0 implies ignoring context.  \n- BLEU-based metric $\\Delta_{BLEU}^{\\mathcal{D}}(\\theta)$ is complementary to discourse-specific evaluations.  \n- Baseline models (no context or random context) show no improvement; translation quality degrades only marginally when incorrect context is used ($\\Delta_{BLEU}^{\\mathcal{D}^{test}} = 0.40$).  \n- Proposed method improves over baselines; $\\Delta_{BLEU}^{\\mathcal{D}^{test}}$ significantly > 0, confirming context sensitivity.  \n- Cumulative BLEU scores in Fig. 1 show large gap for sentences where model deems context beneficial, validating score-based ranking.  \n- Architecture-agnostic: works with any larger-context NMT (e.g., modified transformer).  \n- Shared 6-layer encoder: $x = \\text{TransformerEnc}_6(X)$, $c = \\text{TransformerEnc}_6(C)$.  \n- Multi-head attention: $q = x$, $k,v = c$; output merged via gate: $\\hat{x}_c = \\text{Attn}(q=x; k,v=c)$, $x_c = \\text{FF}(g \\cdot \\hat{x}_c + (1-g) \\cdot x)$.  \n- Decoder attends to $x_c$: $p_\\theta(y_t|y_{<t}, X, C) = \\text{TransformerDec}_6(y_{<t}, x_c)$.  \n- Key innovation: shifts focus from network design to learning strategy to improve context utilization.  \n- Future work: better $p(C|X)$ estimation (e.g., using language models or retrieval), efficient context-less scoring, and evaluation on multi-modal tasks.",
+ "stored_tokens": 952
+}

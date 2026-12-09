@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 20.226281563999997,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "2001.08868",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2001.08868-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "eefe63012fba12eeb3390aad899a6cc059d1f391303a56184e8d2aa734e68509",
+ "recounts": {
+  "counts": {
+   "eefe63012fba12eeb3390aad899a6cc059d1f391303a56184e8d2aa734e68509": 415,
+   "f5d3da046219ba3c10a75836cd96f4ca8137b03d1cc48d306b2a55e2ed35531d": 523
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Text-based games modeled as POMDPs: $(S, T, A, \\Omega, O, R)$, where $A$ is all token sequences, $O$ is observation (text), and $R$ is sparse reward.  \n- Observation $o_t$ and action $a_t$ are token sequences; admissible actions $\\mathcal{A}_t$ are grammatically valid and context-aware.  \n- Go-Explore: two-phase method for exploration and generalization in large, sparse-reward text games.  \n- **Phase 1: Exploration**  \n  - Builds archive of \"cells\": discrete representations of observations via embedding sum + cumulative reward, then binned.  \n  - Each cell stores trajectory (observation-action-reward sequence), length, and cumulative reward.  \n  - New cells added; existing cells updated if higher reward or shorter trajectory.  \n  - Actions restricted to $\\mathcal{A}_t$ (admissible actions) to accelerate discovery.  \n  - Trajectory $\\mathcal{T}_g$ found from selected cell via random exploration.  \n- **Phase 2: Generalization**  \n  - Trains Seq2Seq policy to imitate high-reward trajectories without using reward in loss.  \n  - Encoder LSTM processes observation tokens \u2192 hidden state $h_{|o_t|}^{enc}$.  \n  - Decoder LSTM generates action tokens $a_t^j$ using $W$ matrix (decoder hidden + context).  \n  - Training: minimizes negative log-likelihood via teacher forcing.  \n  - Test: auto-regressive generation via greedy search.  \n- Outperforms baselines in:  \n  - Speed of finding winning trajectories (CoinCollector).  \n  - Generalization to unseen games (4,440 CookingWorld problems).  \n- Generalization strength: policy works without action space restrictions or prior interaction.  \n- Key innovation: includes cumulative reward in cell representation \u2192 improves trajectory discovery speed.  \n- Admissible actions used in exploration to ensure feasibility and speed.  \n- CookingWorld: 4,440 games, 222 difficulty levels, 20 games per level; 18 verbs, 51 entities; 20K vocab.  \n- CoinCollector: 5 admissible commands (go N/E/S/W, take coin); +1 reward on coin collection.  \n- Method effective in sparse-reward, large-action-space environments due to state tracking and deterministic simulation.  \n- Generalizes across games without requiring prior interaction or action space constraints.",
+ "stored_tokens": 523
+}

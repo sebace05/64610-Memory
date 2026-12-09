@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 24.253023718999884,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1603.08594",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1603.08594-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b4f5fd20439122aeaebaca372d06aca6f8baf5f3acf4fb682171a3f23ec58ced",
+ "recounts": {
+  "counts": {
+   "912327515bdfebfc11a4597de58764dd2e7014c179a5aeba06dfe0f562435719": 610,
+   "b4f5fd20439122aeaebaca372d06aca6f8baf5f3acf4fb682171a3f23ec58ced": 444
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Prepositional Phrase (PP) attachment disambiguation is critical in NLP, especially for Machine Translation, where errors propagate to translation quality.  \n- English exhibits syntactic ambiguity in PP attachment (e.g., \"I washed the jeans with pockets\" can attach to \"jeans\" or \"washed\").  \n- Correct attachment depends on semantics: \"soap\" with \"washed\" implies it's an aid to the verb, not a noun.  \n- Hindi\u2019s case markers (e.g., *waali*, *se*) resolve PP attachment ambiguities, acting as semantic anchors.  \n- The paper proposes a Dual Decomposition (DD) algorithm using aligned English-Hindi parallel corpora to disambiguate English PP attachments.  \n- DD uses MSTParser models for both languages, initializing parse trees from trained models.  \n- The algorithm employs iterative Coordinate Descent: alternates between fixing one tree and optimizing the other under projected path constraints.  \n- Projection: an edge in one language maps to a path in the other, with score = sum of edge scores in the path.  \n- Agreement constraint: edges in English must project to paths in Hindi (and vice versa), respecting structural diversity.  \n- Project algorithm (Algorithm 2): given a source tree and sentence, predicts a target tree by maximizing agreement under path constraints.  \n- Path prediction pipeline: two classifiers in sequence: (1) path length (1\u20135) via 5 binary perceptrons using word and POS features; (2) path structure (length 2\u20135) via 4 structured perceptrons using same features.  \n- Hindi parser trained on 18,708 sentences from IIIT-Hyderabad Dependency Treebank; English parser on 28,188 Penn Treebank sentences.  \n- Classifiers trained on 1,500 sentences from ILCI English-Hindi Tourism corpus, POS-tagged with Stanford (English) and IIIT-Hyderabad (Hindi) taggers.  \n- Test set: 100 parallel sentences with manual annotation of PP-attachment ambiguities.  \n- Baseline: MSTParser-only English model; achieves 54% accuracy (54 correct attachments).  \n- DD algorithm achieves 64 correct attachments (10% improvement over baseline).  \n- Optimal performance at 30 iterations (best results in Figure FIGREF11).  \n- Accuracy improvement is specific to PP-attachment disambiguation; overall parsing performance does not surpass MSTParser.  \n- Limitations: gold standard data is scarce; word alignments from GIZA++ may introduce errors that cascade.  \n- Future work: test on larger datasets, broader domains (beyond tourism), other languages, and apply to wh-clause attachment.  \n- Potential application: use DD-disambiguated PP attachments to improve MT quality.  \n- DD approach is novel in enforcing cross-lingual parse agreement via dual decomposition and parallel data.",
+ "stored_tokens": 610
+}

@@ -1,0 +1,21 @@
+# QASPER reader pilot handoff
+
+Prepare a decision on whether to fund a matched-context reader pilot. Use the existing checkout, cached data and preserved traces. The 20-row LoRA run verified training and reload. Its seven training abstentions all came from abstracts. For the next pilot, the reader should have to distinguish sufficient from insufficient evidence within the same input format. [Checkpoint and proposed experiment](qasper-reader-finetuning-verification-2026-12-03.md)
+
+## Coordinator
+
+Read the repository guidance and start three subagents in parallel. Give each one its inputs, its own output path and its acceptance check from the table. Give the blind reviewer a fresh context with only the review instructions and blind cases. The other agents can read the checkpoint. Use one coordinator for assignments, integration and any future compute submission.
+
+Create one fresh pilot-preparation directory under `artifacts/`. Keep a short `STATUS.md` there. Record the objective, each task's owner, state, output path, last verified result and next action. Update it after each handoff so another session can resume. Keep each agent's outputs in its own subdirectory. Preserve existing work in the checkout, including uncommitted files. Before resuming an interrupted task, inspect its outputs and receipts.
+
+| Agent | First assignment | Acceptance check |
+| --- | --- | --- |
+| Data | Inventory eligible cached QASPER training papers and existing passage or notebook states. Use the existing split and leakage checks. Inspect the complete writer chain for each candidate notebook. Look for pairs for the same paper and question, in the same format and of comparable length, where one context supports the full answer and the other lacks a required fact. | Deliver candidate IDs, fold, context hashes and lengths, provenance, and evidence for inclusion or quarantine. Count distinct papers and pairs by fold and format. Identify coverage gaps that would require new notebook generation. Keep exploratory and smoke papers identified. |
+| Blind review | Start with the 47 cases in the [blind worksheet](../artifacts/qasper-reader-sft-v1/human-review/blind.jsonl). From the displayed context alone, record an answer, coverage judgment and supporting words or missing facts. Save first judgments before the coordinator opens the key for comparison. Use the same process for new candidate pairs when available. | Deliver one judgment per review ID with reviewer identity and any prior exposure. The coordinator reconciles the judgments with the key, samples agreements and queues ambiguous or disputed cases for human adjudication. Identify agent judgments as such. |
+| Evaluation | Draft the comparison between stock Qwen, a passage-trained adapter and a mixed-context adapter on identical frozen notebook inputs from unseen papers. Specify the training allowance for each arm and how comparable training exposure will be recorded. Reuse the [training implementation](../game_memory/qasper_reader_training.py) and identify smoke-specific assumptions that need changing for a larger pilot. | Deliver the paper split and exclusions, scoring denominators for grounded answers, false abstention and unsupported answers, paired paper-level uncertainty, and proposed numerical promotion and harm thresholds for approval before training. Reserve the 397-paper set for final evaluation. |
+
+## Completion and authority
+
+Continue through offline checks and recoverable failures without requesting routine decisions. If one task is blocked, record the reason and continue independent tasks. At the end, link the outputs, report how many matched pairs actually qualify, identify unresolved labels and give a measured compute estimate or the calibration needed to obtain one. A documented shortage is a valid result.
+
+The offline phase ends with one decision packet. Before any new Qwen generation or GPU training, obtain separate owner authorization naming the pilot, frozen settings, allowed jobs, aggregate compute cap and maximum attempts. Include notebook generation, training, evaluation and shutdown overhead in the estimate. After authorization, only the coordinator submits through the bounded runner, verifies receipts and shutdown, and stops at the cap or an unknown outcome. Quarantine disputed rows pending adjudication.

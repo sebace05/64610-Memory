@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 17.564741288999812,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1603.08594",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1603.08594-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "b4f5fd20439122aeaebaca372d06aca6f8baf5f3acf4fb682171a3f23ec58ced": 444,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Prepositional Phrase (PP) attachment disambiguation is critical in NLP, especially for Machine Translation, where incorrect attachments lead to translation errors.  \n- English is syntactically ambiguous in PP attachment (e.g., \"I washed the jeans with pockets\" can attach to \"jeans\" or \"washed\").  \n- Correct attachment depends on semantics: \"soap\" with \"washed\" implies it's an aid to the verb, not a noun.  \n- Hindi, being syntactically rich with case markers (e.g., *waali*, *se*), rarely has PP attachment ambiguities.  \n- The paper proposes a Dual Decomposition (DD) algorithm to disambiguate English PP attachments using parallel Hindi corpora.  \n- The approach uses aligned English-Hindi sentence pairs and trained MSTParser models for both languages.  \n- Initial parse trees are generated for both languages; DD enforces agreement between them under word alignments.  \n- Agreement means: an edge in English should project to a path in Hindi (and vice versa), respecting structural diversity.  \n- Projection: an English edge maps to a path in Hindi parse tree (sum of edge scores in the path).  \n- The problem is formulated as a maximization over parse trees with constraints on projected paths.  \n- The algorithm alternates: fix one tree, optimize the other under projected path constraints.  \n- Experiments on English-Hindi pair show 10% improvement over baseline (MSTParser-only English model).  \n- Related work includes: MaxEnt (Ratnaparkhi:94), unsupervised multilingual alignment (Schwartz:03), rule-based (Brill:94), WSD (Stetina:97, Agirre:08), and SVM classification (Olteanu:05).  \n- DD approach is novel in using dual decomposition to enforce cross-lingual parse agreement via alignments.  \n- Case markers in Hindi (e.g., *waali*, *se*) make PP attachment unambiguous, serving as a semantic anchor.  \n- The method leverages linguistic structure and parallel data to resolve syntactic ambiguity.",
+ "stored_tokens": 444
+}

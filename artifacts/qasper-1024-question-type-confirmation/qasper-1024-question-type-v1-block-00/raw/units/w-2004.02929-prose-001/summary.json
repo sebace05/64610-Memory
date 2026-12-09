@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 34.76150978900023,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "2004.02929",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2004.02929-prose-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "ccd87048e87d1bac8d3e324e08d7050b47aabd0f18251d14dbf0fad796316bc2",
+ "recounts": {
+  "counts": {
+   "b4fced05798b651d7c260011e1abd544322f8e59bbc437020c9e694ef35cfff0": 883,
+   "ccd87048e87d1bac8d3e324e08d7050b47aabd0f18251d14dbf0fad796316bc2": 583
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Anglicisms: unadapted lexical borrowings from English into Spanish; differ from code-switching by being monolingual, single-word, and assimilated over time.  \n- Unassimilated anglicisms: English words used in Spanish without adaptation (e.g., \"email\", \"blog\"); only these are annotated.  \n- Code-switching vs. borrowing: code-switching is multiword, grammatically fluent, bilingual; borrowing is single-word, monolingual, and eventually lexicalized.  \n- Detection relevance: critical for lexicography and NLP (e.g., NER, text classification).  \n- Manual annotation traditionally used; automatic methods: lexicon lookup, n-grams, pattern matching, ML models.  \n- Prior approaches:  \n  - German: maxent + n-grams/morphology (garley-hockenmaier-2012-beefmoves)  \n  - Norwegian: TiMBL, character trigrams, dictionary + regex (losnegaard2012data, andersen2012semi)  \n  - Italian: n-grams + lexicon lookup (furiassi2007retrieval)  \n  - Spanish: dictionary + capitalization, n-gram probability, pattern-matching in tweets (serigos2017using, serigos2017applying, moreno2018configuracion)  \n- Code-switching models (CRF, LSTM) fail for anglicism detection due to overestimation; borrowing is an extraction task (not sequence labeling).  \n- Corpus: 21,570 European Spanish newspaper headlines (eldiario.es, Sept 2012\u2013Jan 2020); 16,553 in main set (244,114 tokens); 1,109 headlines contain anglicisms, 1,176 total anglicisms (mostly single words).  \n- Sections included: economy, technology, lifestyle, music, TV, opinion (most likely to contain anglicisms).  \n- Annotation: only unadapted, emergent anglicisms; excludes adapted forms (e.g., f\u00fatbol, mitin), morphologically derived words (e.g., hacktivista), and non-English borrowings (e.g., premi\u00e8re, tempeh).  \n- Emergent criterion: words must be recent, unadapted, and graphophonologically acceptable; checked against Diccionario de la Lengua Espa\u00f1ola (dle) \u2013 if registered and assimilated, excluded.  \n- Old unadapted anglicisms (e.g., jazz, whisky): ignored if not recent, not perceived as new, no Spanish equivalent; adjudicated via pragmatic markedness (winter2012proposing).  \n- Annotation guidelines: based on gomez1997towards typology; only direct, unadapted, emerging borrowings.  \n- Tagset: ENG (English borrowings), OTHER (non-English borrowings); 40 ENG/14 OTHER in dev/test; 35 OTHER in supplemental test.  \n- Supplemental test set: 5,017 headlines from eldiario.es (Feb 2020, RSS); no overlap with main corpus; includes all sections; more naturalistic, less borrowing-dense; evaluates generalization to real-world news.  \n- Baseline model: CRF for sequence labeling (like NER); built with pycrfsuite and spaCy; uses multi-token BIO encoding (2-token window) to handle multiword expressions (e.g., \"best seller\").  \n- Features: bias, token, uppercase, titlecase, character trigram, quotation, word suffix (last 3 chars), POS tag, word shape, word embedding (from Table TABREF26).  \n- Training: CRF with gradient descent (L-BFGS); model trained on annotated corpus.  \n- Scope: first step toward automated anglicism extraction in Spanish newswire.  \n- General borrowing rate: 30% of Chilean neologisms are English; 80% of those are loanwords; French: ~1 new borrowing per 1,000 words.",
+ "stored_tokens": 883
+}

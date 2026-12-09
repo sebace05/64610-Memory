@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 15.960921921999898,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1805.00760",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1805.00760-json-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+ "recounts": {
+  "counts": {
+   "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a": 1,
+   "dffdc78e2d452a471e46b5a105287ed70a2767c3a2abf19344c9d5bf6854a123": 320
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"aspect_term_extraction\":\"Task of identifying phrases targeted by sentiment in reviews, requiring co-occurrence with opinion words (e.g., 'love' in 'I love the operating system').\",\"benefits\":[\"Reduces false positives in non-opinionated sentences\",\"Improves accuracy in multi-aspect sentences with coordinate structures\",\"Leverages both opinion context and sequential prediction history\"],\"datasets\":[\"Four benchmark datasets (specific names not provided)\"],\"key_components\":[\"Truncated History-Attention (THA)\",\"Selective Transformation Network (STN)\"],\"model_approach\":\"Framework using opinion summary and aspect detection history to improve accuracy.\",\"model_structure\":\"Two LSTMs: one for ATE, one for opinion detection; THA and STN build on these to generate history-aware and opinion-summarized features.\",\"opinion_summary\":\"Distilled from the whole sentence, conditioned on current token; enhances aspect prediction by highlighting relevant opinion words (e.g., 'upscale' for 'restaurant') and reduces false positives.\",\"performance\":\"Outperforms all state-of-the-art methods in experiments.\",\"prediction_process\":\"At each token, model generates opinion summary (conditioned on current token) and history-aware aspect representation (using recent predictions), then concatenates them for final aspect prediction.\",\"selective_transformation_network\":\"Transforms initial opinion representations using aspect context, applies attention to generate clean, noise-reduced opinion summary.\",\"truncated_history_attention\":\"Captures previous aspect predictions to enforce B-I-O tagging constraints and support multi-aspect coordination (e.g., guiding prediction of 'craftmanship' after 'product quality').\"}",
+ "stored_tokens": 320
+}

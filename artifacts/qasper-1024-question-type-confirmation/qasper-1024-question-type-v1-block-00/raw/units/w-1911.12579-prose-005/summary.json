@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 63.94713482700001,
+ "job": {
+  "chunk_index": 5,
+  "context_key": "1911.12579",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.12579-prose-005"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "ae99a360cd74d11c493f0d5eda556da98dfdc9ee0144af45f32a30120f185048",
+ "recounts": {
+  "counts": {
+   "2cc109f8c394744710ffda1f8ce4a1744dcd7b115812ebb5e90de74fffe32270": 1066,
+   "98d7715220697e8b4d7339b9de0090664b3c7b45b3bb18a819f116260764d230": 552,
+   "ae99a360cd74d11c493f0d5eda556da98dfdc9ee0144af45f32a30120f185048": 1023
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Sindhi: ~75M speakers; official in Sindh (Pakistan), recognized in India.  \n- 61M+ word corpus from web (newspapers, Wikipedia, blogs, social media, books, tweets); 187.6M characters; 59 letters (52 Sindhi + 7 modified); bi-grams most frequent; Zipf\u2019s law observed.  \n- Preprocessing: removes HTML, special chars, numbers, emails, URLs; replaces punctuation with space; lowercase; filters English; 340 expert-curated stop words.  \n- Embeddings: SG, CBoW, GloVe via co-occurrence and two-layer NN; sub-sampling $p = \\sqrt{f/t}$; rare word deletion; dynamic context (closer neighbors weighted).  \n- Sub-word: character n-grams (min=3, max=6); word vector = sum of n-gram vectors.  \n- Position-dependent weights; SPPMI with negative sampling ($k$).  \n- Hyperparameters: epochs=40, lr=0.25, dim=300, ws=7, neg=20, minw=4, minn=3, maxn=6.  \n- Intrinsic eval: cosine similarity, WordSim-353 (translated to Sindhi, 347 pairs).  \n- Word pair sim: SG (0.650), CBoW (0.632), GloVe (0.591), SdfastText (0.388).  \n- Country-capital: SG (0.663), CBoW (0.611), GloVe (0.576), SdfastText (0.391).  \n- WordSim-353: SG achieves 0.629 (best).  \n- Visualization: t-SNE + PCA (PPL=20, 5000 iter); similar words clustered closely; SG shows best cluster formation.  \n- SG outperforms CBoW and GloVe in all intrinsic tasks; CBoW close; GloVe lags in rare words.  \n- SdfastText: poor tokenization, limited vocab (small Wikipedia corpus), low performance.  \n- Key contributions: large corpus, stop word list, first intrinsic eval of Sindhi embeddings.  \n- Future: extrinsic eval (text classification), POS tagging, NER, BERT-based contextual embeddings, Sindhi WordNet.  \n- Corpus enables unsupervised NLP (POS, sentiment, MT) and foundational resource for low-resourced language processing.",
+ "stored_tokens": 552
+}

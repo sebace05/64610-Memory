@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 34.58442946100013,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1909.05890",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.05890-prose-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "fcce4837154fc2f26acb6f30dc7f779d9e6365497058e9dba5183cfa317c1ed6",
+ "recounts": {
+  "counts": {
+   "4fc645f943b8822d50a492dfba9252e8af404ad8ed8d671456f148ace34e5a69": 887,
+   "fcce4837154fc2f26acb6f30dc7f779d9e6365497058e9dba5183cfa317c1ed6": 751
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- DoS/DDoS attacks exhaust network/server resources, disrupting access to banking, social media.  \n- Real-time impact assessment critical due to rising attack frequency and scale.  \n- User feedback on Twitter reflects service outages and attack severity; 313M monthly active users (Q2 2016) enable broad detection.  \n- Three tweet types during attacks:  \n  - Direct attack reports (e.g., \"Can't sign into Bank of America after hackers\")  \n  - Non-attack complaints (e.g., \"Death to Bank of America!!!! RIP my Hello Kitty card\")  \n  - Neutral/related queries (e.g., \"Should I get a Bank of America account?\")  \n- Key challenge: isolate attack-relevant tweets from noise in real time.  \n- Weakly-supervised NLP model:  \n  - Uses LDA on full tweet text (vs. hashtags only) to detect topics in time windows ($D_a$: attack day, $D_b$: prior week).  \n  - Compares topics via symmetric Kullback-Leibler divergence (SKL); ranks topics by divergence.  \n  - Assigns tweet score $S = \\sum P_{i,j} \\times SKL_j$, where $P_{i,j}$ is topic probability. Higher $S$ \u2192 higher attack likelihood.  \n- Impact score formula:  \n  - $S_{\\text{severity}} = \\beta \\cdot \\frac{N_{\\text{attack}}}{N_{\\text{all}}} + (1-\\beta) \\cdot \\frac{N_{\\text{attack}}}{N_{\\text{user}}}$  \n  - $\\beta \\in [0,1]$ weights attack frequency vs. user base size; severity varies by service.  \n- Decision tree classifier (CART, scikit-learn) trained on manually annotated tweets (Bank of America, 09/19/2012); min leaf size = 4; prevents overfitting; trained only on training set.  \n- Model achieves precision comparable to supervised methods (96.44% baseline) without labeled data; assumes detected events are DoS attacks.  \n- Limitation: may misclassify non-attack events; false positives reduced by decision tree (improves precision at cost of recall).  \n- Dataset: 35,214 tweets from 5 DDoS attacks on U.S. banks (Bank of America, Wells Fargo, PNC, 2012\u20132012).  \n- Attack topics:  \n  - Top 4 topics show high weight on cybersecurity terms (e.g., \"outage\", \"hackers\", \"slowdown\") and attack-specific terms (e.g., \"sacrilegious\" due to film controversy).  \n  - Bottom 4 topics lack security-related words; low attack relevance.  \n  - Entity names (e.g., \"Bank of America\") dominate topics but are non-informative; safely filtered.  \n- Attack tweets:  \n  - $D_a$ (attack day): 1,180 tweets; $D_b$ (prior week): 7,979 tweets.  \n  - Only 50% of $D_a$ tweets are actual attack tweets.  \n  - Top 5 highest-score tweets involve U.S. Bancorp, PNC, and access issues (e.g., \"latest bank websites to face access issues\").  \n- Precision-recall trade-off:  \n  - Precision peaks at low $x$ (few labeled tweets); drops as $x$ increases.  \n  - Recall increases with more bold labeling.  \n  - Model achieves precision \u226596% with minimal tweets.  \n- Generalization:  \n  - Model trained on Bank of America data applied to PNC/Wells Fargo attacks.  \n  - $D_a$: 590 tweets (PNC/Wells Fargo); $D_b$: 5,229 tweets (pre-Bank of America).  \n  - Shows robust performance across banks; maintains high precision and recall.  \n- Future work:  \n  - Expand training data to reduce false positives.  \n  - Quantify severity score vs. actual attack size.  \n  - Improve real-time response and cross-service generalization.",
+ "stored_tokens": 887
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 30.726541136999998,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "2001.08868",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2001.08868-prose-002"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f5d3da046219ba3c10a75836cd96f4ca8137b03d1cc48d306b2a55e2ed35531d",
+ "recounts": {
+  "counts": {
+   "26df7ea82afb2fe157137e621ecb92bd2c4d52decf14fb81652f8b486cca17ae": 826,
+   "f5d3da046219ba3c10a75836cd96f4ca8137b03d1cc48d306b2a55e2ed35531d": 523
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Text-based games modeled as POMDPs: $(S, T, A, \\Omega, O, R)$; actions $a_t$ and observations $o_t$ are token sequences; admissible actions $\\mathcal{A}_t$ ensure grammatical and context-aware feasibility.  \n- **Go-Explore**: two-phase method for exploration and generalization in sparse-reward text games.  \n  - **Phase 1: Exploration**  \n    - Builds \"cells\" from room description $D$ (used as observation) via embedding sum + cumulative reward, then binned.  \n    - Each cell stores trajectory (o-a-r), length, cumulative reward; updated if higher reward or shorter trajectory.  \n    - Actions restricted to $\\mathcal{A}_t$ to accelerate discovery.  \n    - Trajectory $\\mathcal{T}_g$ found via random exploration from selected cell.  \n  - **Phase 2: Generalization**  \n    - Trains Seq2Seq policy to imitate high-reward trajectories without reward in loss.  \n    - Encoder LSTM \u2192 hidden state $h_{|o_t|}^{enc}$; decoder LSTM generates $a_t^j$ using $W$ matrix.  \n    - Training: minimizes negative log-likelihood via teacher forcing; test: greedy search.  \n- **Experiments**:  \n  - **CoinCollector**: 10 hard-level 30 games (\u226530 actions needed); benchmark for exploration power.  \n    - Baselines: DQN++, DRQN++ (with episodic bonus).  \n    - Go-Explore uses half the frames to reach optimal trajectory (30 steps) vs. DQN++ (38) and DRQN++ (42).  \n  - **CookingWorld**: 4,440 games, 222 levels, 20 per level; 18 verbs, 51 entities, 20K vocab.  \n    - Three settings:  \n      1) **Single**: train/test one agent per game \u2192 evaluates robustness.  \n      2) **Joint**: train/test single policy on all 4,440 games \u2192 tests multi-game learning.  \n      3) **Zero-Shot**: train on subset, test on unseen games \u2192 hardest, tests generalization.  \n    - Go-Explore achieves 19,530/19,882 total score (47,562 steps), wins in 4,279/4,440 games.  \n- **Key innovations**:  \n  - Cumulative reward in cell representation \u2192 improves exploration speed.  \n  - Admissible actions used in exploration \u2192 ensures feasibility and accelerates discovery.  \n  - Generalizes across games without prior interaction or action space constraints.  \n- **Baselines**:  \n  - **LSTM-DQN**: LSTM encodes observation \u2192 mean-pooled hidden state $h_{o^t}$; Q-values per word type (Verb, Adjective, Noun); uses special token `<s>` for missing words.  \n  - **LSTM-DQN+ADM**: same as LSTM-DQN but uses admissible actions in exploration.  \n  - **DRRN**: action scored via dot product of observation and action embeddings; action = sum of word embeddings.  \n- **Hyper-parameters**:  \n  - Max steps: 50.  \n  - Embeddings: GloVe (50d for CoinCollector, 100d for single, 300d for joint CookingWorld).  \n  - LSTM hidden state: 300 units.  \n- **Results**:  \n  - Go-Explore outperforms baselines in exploration speed (CoinCollector) and generalization (CookingWorld).  \n  - In CookingWorld, Go-Explore achieves near-maximum score and wins in >96% of games.  \n  - Policy generalizes across settings (single, joint, zero-shot) without prior interaction.",
+ "stored_tokens": 826
+}

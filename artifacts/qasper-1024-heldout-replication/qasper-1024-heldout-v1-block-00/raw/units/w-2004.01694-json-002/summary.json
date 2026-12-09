@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 29.099455746000103,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "2004.01694",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-2004.01694-json-002"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "c21ad72b91309d2e4ce3b0c40565469b425ec56c2750d9f86606f76d55e2a06c",
+ "recounts": {
+  "counts": {
+   "addd9d96c3f964950c05efbaaafbcbcf78e2f90482191d4e0c9754ee30e2a6b4": 757,
+   "c21ad72b91309d2e4ce3b0c40565469b425ec56c2750d9f86606f76d55e2a06c": 688
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"conclusion\":\"MT evaluation flaws persist despite improvements; document-level context and expert raters are critical for valid human-machine parity assessments.\",\"context_omission\":\"Sentence-level evaluation misses inter-sentential errors (e.g., inconsistent named entity references). Document-level context reveals coherence issues (e.g., mismatched cultural festival names) that are invisible in isolation.\",\"direct_assessment_issues\":\"Source-based direct assessment fails to reflect real-world translation workflows. Non-expert raters show bias, low agreement ($\\\\kappa =0.13$), and accept flawed translations, inflating MT scores.\",\"evaluation_methods\":\"Use relative ranking with full context (source + adjacent sentences or full documents) to detect true performance gaps. Sign tests show no preference for MT$_1$ in sentence-level adequacy ($p=.244$), but significant preference for human translation in document-level adequacy ($p<.05$). Fluency raters prefer human translation in both sentence ($p<.01$) and document ($p<.001$) evaluations.\",\"evaluation_protocol\":\"Raters see source text and adjacent sentences or full documents. Two raters excluded due to textual overlap; one excluded for poor spam item performance; replaced with additional rater. Data analyzed via two-tailed Sign Tests; ties adjusted by adding half to successes and total ties to trials without affecting significance.\",\"human_machine_parity\":\"MT systems do not achieve true parity. Document-level evaluation exposes errors in coherence, register, and coreference. Human translations (H$_A$) are consistently rated as more adequate and fluent than MT$_1$, especially when context is available.\",\"rater_impact\":\"Expert raters detect subtle errors (e.g., inconsistent named entities) and show higher agreement ($\\\\kappa =0.254$) than non-experts. Non-expert raters give inflated scores and show poor discrimination.\",\"recommendations\":[\"Use expert raters with professional translation experience\",\"Include full document-level context in evaluation\",\"Avoid source-based direct assessment; use vetted human references\",\"Use relative ranking with native context to detect true gaps\",\"Ensure raters are trained and validated for consistency\",\"Use spam items to detect superficial ratings\",\"Analyze error types by context (e.g., coreference, register) to identify qualitative differences\"],\"reference_translation_quality\":\"Reference translations must be high-quality, domain-appropriate, and produced by native speakers. Non-native translators (source or target) introduce errors. Post-editing MT output can leave artefacts, compromising quality. H$_A$ (native post-checked) is more adequate than H$_B$ (aggressively edited for fluency), which is less adequate but more fluent. H$_A$ is significantly more adequate than H$_B$, with no fluency difference.\",\"statistical_significance\":\"Results marked with * ($p\\\\le .05$), ** ($p\\\\le .01$), *** ($p\\\\le .001$). Document-level adequacy shows significant preference for human translation ($p<.05$); fluency shows strong preference for human translation ($p<.01$ and $p<.001$).\",\"study_details\":\"41 Chinese documents (299 sentences), 50 documents and 104 sentences evaluated. Two non-overlapping sets used. Raters see source, adjacent sentences, or full documents. Expert raters show greater discrimination and agreement. Document-level context reveals errors in coherence and coreference that are invisible in sentence-level evaluation. Error categorization includes a 'Context' category for errors only visible in full context (e.g., register, coreference), showing humans and machines make qualitatively different errors.\"}",
+ "stored_tokens": 757
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 19.195268362000206,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1603.09631",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1603.09631-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.9915466649999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "4b3aa5cf114139f9e740c8a389650e0f136a20b4c5b2a23724ef24f53c8c92da": 464,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Dataset: 1900 natural dialog conversations collected for interactive learning in open-domain dialog systems.  \n- Purpose: Enable evaluation and training of dialog systems to learn new facts from user input through interaction.  \n- Core problem: Open-domain dialog systems suffer from sparse, unstructured knowledge; traditional flat databases limit flexibility and scalability.  \n- Key advantage: Knowledge graphs (e.g., Freebase, Wikidata) offer flexible, scalable, and rich structured data.  \n- Interactive learning methods:  \n  - Request correct answers for misunderstood questions.  \n  - Ask for broader explanations to improve understanding.  \n  - Learn policies to answer similar questions without further interaction.  \n  - Use rephrasing to resolve word-level mismatches (common in information retrieval).  \n- Dialog simulation: Designed to simulate all possible dialog paths based on policy decisions (e.g., answer directly, request explanation, reroute to another user).  \n- Dialog structure (3-phase):  \n  1. **Paraphrasing**: User rephrases the original question to clarify intent.  \n  2. **Explanation**: User provides a broader, distinct explanation (rejected if too similar to original).  \n  3. **Answer**: User gives a full-sentence answer; evaluated via word overlap with original question to filter irrelevant responses.  \n- Data collection:  \n  - Crowdsourced via CrowdFlower (CF), using English-speaking workers only.  \n  - Tasks based on questions from the Simple Questions dataset.  \n  - Dialogs simulated through a chat interface with three-phase interaction.  \n- Annotation:  \n  - Correct answers from Simple Questions dataset (Freebase entity IDs).  \n  - Annotated by experts to classify: consistent answer, different entity, or no answer.  \n  - No crowdsourcing needed for annotation.  \n- Realistic flaws: Simulated user answers include errors (e.g., mistakes), reflecting real-world user behavior.  \n- Gap filled: First public dataset for interactive learning in dialog systems; no prior datasets exist for training policies via real-time user interaction.  \n- Policy development: Supports hybrid approaches (hand-crafted rules + machine learning), with potential for iterative improvement via user feedback.  \n- Evaluation: Metrics assess consistency of answers with known entities, explanation quality, and policy effectiveness.",
+ "stored_tokens": 464
+}

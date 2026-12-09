@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 17.22437708299981,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1909.05890",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1909.05890-prose-000"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "850ddcd0a5dea6ad9dbc8c1992dc2426a48d1f77823f547a49c022f4fe92e56a": 435,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- DoS/DDoS attacks exhaust network/server resources (bandwidth, CPU, memory), disrupting access to services like Twitter, Facebook, banking.  \n- Attack frequency and scale have increased; real-time impact assessment is critical.  \n- User feedback on social media (especially Twitter) reflects service outages and can indicate attack severity.  \n- Twitter has 313M monthly active users (Q2 2016), enabling broad detection and cross-domain coverage.  \n- Three types of tweets during attacks:  \n  - Direct attack reports (e.g., \"Can't sign into Bank of America after hackers\")  \n  - Non-attack complaints (e.g., \"Death to Bank of America!!!! RIP my Hello Kitty card\")  \n  - Neutral/related queries (e.g., \"Should I get a Bank of America account?\")  \n- Key challenge: isolate attack-relevant tweets from noise in real time.  \n- Proposed weakly-supervised NLP model:  \n  - Uses Latent Dirichlet Allocation (LDA) to detect topics in time windows.  \n  - Compares current and prior time window topics using symmetric Kullback-Leibler divergence (KL Divergence) to identify new topics.  \n  - Assigns a topic score based on divergence and tweet topic distribution.  \n- Model detects new events (e.g., DoS attacks) by identifying emerging topics.  \n- Impact score derived from frequency and volume of attack-related tweets.  \n- Model achieves precision comparable to supervised methods without requiring annotated data.  \n- Limitation: assumes detected events are DoS attacks; may misclassify non-attack events.  \n- Precision can be improved by adding a supervised classification layer trained on manually annotated attack tweets (at cost of recall).  \n- Dataset: annotated tweets collected during DoS attacks on banking and tech organizations.  \n- Contributions:  \n  - Real-time DoS event detection from Twitter using weakly-supervised NLP.  \n  - Impact scoring based on user complaint frequency.  \n  - Generalizable across industries.  \n- Future work: expand training data to reduce false positives, improve real-time response.",
+ "stored_tokens": 435
+}

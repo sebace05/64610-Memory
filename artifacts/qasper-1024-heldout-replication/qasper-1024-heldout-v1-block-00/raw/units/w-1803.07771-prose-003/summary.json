@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 75.31833130099994,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1803.07771",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1803.07771-prose-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "78da62dad7619a2db2d831eb14857b9615696be475664c69ecc40416f211c1da",
+ "recounts": {
+  "counts": {
+   "4e19eeaf23731c75b820806a16c6b9a000fc87e680c0e3d5bf607dceaae4d23d": 850,
+   "78da62dad7619a2db2d831eb14857b9615696be475664c69ecc40416f211c1da": 615,
+   "8d3f8f2d55877975718d686df6874eb1144d18ab566ba8d5f587f4531b88ce38": 1146
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Sentiment analysis classifies text into negative, neutral, or positive at sentence/paragraph level.  \n- Two-stage labeling: Stage 1 labels clauses; Stage 2 labels full texts via five annotators, consensus used.  \n- Mixed sentiment is subjective; annotator costs and errors are high.  \n- Proposed method: two-level LSTM with \u03c1-hot encoding for lexical embedding.  \n- Five word types: Pos, Neg, Pri, Sup, Int; Oth for neutral-unrelated words.  \n- \u03c1-hot encoding: proportion-based, with \u03c1 parameter; improves vector length and balance.  \n- Addresses one-hot\u2019s sparse vectors and magnitude imbalance.  \n- Embedding includes key words, POS tags, and conjunctions.  \n- POS types: 8 types; \u03c1-hot encoding applied.  \n- 169 conjunctions used; \u03c1=1 in encoding.  \n- Attention layer weights input via key words and POS.  \n- Key innovation: soft, structured lexical embedding via \u03c1-hot encoding, integrating POS and conjunctions.  \n- Outperforms Shin et al.: soft encoding, meaningful extensions, includes POS and conjunctions.  \n- Applied to Chinese reviews in hotel, mobile, travel domains.  \n- Data: T2 sentences (second-stage); T1 clauses (first-stage).  \n- Labels: +1 (positive), 0.5 (neutral), 0 (negative); neutral in (0,0.6) \u222a (0.4,1).  \n- Training: first-level LSTM on T1 clauses; second-level on T2 sentences with clause-level scores.  \n- Input to second-level: clause scores, feature vectors, conjunction embeddings.  \n- Output: dense classification vector.  \n- Generalizes to arbitrary languages; character embedding uses word-level lexicon.  \n- Performance exceeds prior lexicon- or deep-learning-only methods.  \n- ~8% of sentences contain lexicon cues (e.g., polar/privative).  \n- Conditional and interrogative sentences are ambiguous.  \n- Algorithm: T1/T2 data, lexicon/POS/conjunctions, embeddings \u2192 two-level LSTM.  \n- All data and labels available online.  \n- Five lexical types and 169 conjunctions manually constructed.  \n- Training set compiled per run; test data fixed for reproducibility.  \n- Baselines: BOW (TF-IDF + ridge), CNN (3-channel), LSTM (bi-LSTM with attention).  \n- CNN and LSTM on TensorFlow with default settings.  \n- Embedding dims: [100,150,200,250,300].  \n- \u03c1 parameter optimized; optimal \u03c1 \u224811.  \n- Three datasets; 1000 samples test; rest training.  \n- CNN variants: CNN-C (char), CNN-W (word), CNN-Lex-C/W (Shin et al. polar words).  \n- Bi-LSTM variants: Bi-LSTM-C, Bi-LSTM-W.  \n- Lex-rule: unsupervised rule-based; poor performance.  \n- BOW performs poorly; not used later.  \n- Two-level LSTM (Tl-LSTM) without lexicon outperforms all baselines.  \n- Tl-LSTM-C best on all corpora; Tl-LSTM-W beats Bi-LSTM-W on travel and mobile.  \n- Tl-LSTM on mixed data (R+C) outperforms Bi-LSTM; two-stage labeling helps.  \n- Character embedding > word embedding.  \n- Tl-LSTM with lexicon embedding outperforms without.  \n- \u03c1-hot encoding improves performance: \u03c1 values affect accuracy; \u03c1=1 gives lower accuracy.  \n- Optimal \u03c1 \u22480.4; higher \u03c1 increases dimensionality, risking overfitting.  \n- Performance peaks then drops with \u03c1.  \n- Polar word frequency improves accuracy (top 50% to 100%).  \n- \u03c1-hot encoding, POS, conjunctions, and polar words all enhance performance.  \n- Two-level structure and two-stage labeling are effective.",
+ "stored_tokens": 850
+}

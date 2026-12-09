@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.793838794000067,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1908.07816",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1908.07816-json-003"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.331709871,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "521be3b2e065213bf5ad033836fdd2973f23562fc99498624e1d671ba350545c",
+ "recounts": {
+  "counts": {
+   "521be3b2e065213bf5ad033836fdd2973f23562fc99498624e1d671ba350545c": 698,
+   "8cf934060287722e23161193655ba722b1b54c5fe832f12f8aa8101e1b3a2feb": 735
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"advantage_over_previous_work\":\"no hand-crafted emotion rules; data-driven, robust, learns emotional dynamics from real dialog data\",\"baseline_comparison\":\"outperforms S2S and HRAN in perplexity and human evaluations; MEED achieves lowest perplexity and highest emotional appropriateness\",\"context_handling\":\"uses hierarchical attention with word-level and utterance-level encoders; context limited to 6 turns, max utterance length 30\",\"datasets\":\"trained on Cornell Movie Dialogs (noisier, larger) and fine-tuned on DailyDialog (smaller, daily-based); test set: 100 four-turn dialogs; human eval: 50 positive, 50 negative from DailyDialog + human-generated negatives\",\"emotion_integration\":\"emotion vector concatenated with decoder hidden state at each step; extracted via LIWC, mapped to binary vector, embedded with sigmoid and dense layer\",\"emotion_processing\":\"LIWC extracts emotion categories (positive, negative, anxious, angry, sad, neutral); filters dialogs with >50% non-neutral labels for human eval\",\"emotional_reciprocity\":\"mimics human emotional reciprocity: e.g., responds with reassurance to anger, not matching negativity\",\"evaluation\":\"offline (perplexity) and online (human) evaluation; human scores on grammatical correctness, contextual coherence, emotional appropriateness (0\u20132 per criterion); high rater agreement; Fleiss' \u03ba and Finn's r used; Friedman test shows significant improvement (p<0.01)\",\"first_to\":\"apply emotion-tracking in multi-turn dialogs and design human-centered evaluation for emotional dialog quality\",\"future_work\":\"improve response diversity by extending mutual information objective to multi-turn settings; evaluate on larger datasets like OpenSubtitles\",\"goal\":\"learn and generate emotionally appropriate, human-like responses by capturing subtle emotional interactions in multi-turn conversations\",\"human_evaluation\":\"balanced positive-negative sentiment; 50 positive, 50 negative dialogs; raters evaluate fluency, context sensitivity, emotional appropriateness; MEED scores highest in emotional appropriateness and contextual coherence\",\"key_innovation\":\"adds emotion RNN to process emotional aspects of conversation history using LIWC-based emotion extraction\",\"limitations_of_previous_approaches\":\"existing models require emotion labels, use fixed rules, or only handle single-turn conversations\",\"metrics\":\"perplexity, human evaluation (grammatical correctness, contextual coherence, emotional appropriateness); human scores: 0\u20132; Fleiss' \u03ba for emotional and contextual coherence, Finn's r for grammatical correctness; Friedman test shows significant improvement (p<0.01)\",\"model\":\"multi-turn emotionally engaging dialog model with hierarchical attention and emotion RNN\",\"optimization\":\"Adam optimizer, initial learning rate 0.001; stop when validation perplexity is minimized\",\"parameters\":\"word embedding: 256; RNN hidden units: 256 (per RNN), 128 (utterance-level); emotion embedding output: 256\",\"prediction\":\"beam search with beam width 256\",\"theoretical_basis\":\"Media Equation Theory: humans treat computers as social entities, so socially intelligent chatbots are more believable and engaging\",\"training_setup\":\"train on Cornell, fine-tune on DailyDialog; create context-response pairs from dialogs with \u22646 turns; filter pairs with utterances >30 tokens or response frequency >10 (Cornell) or 5 (DailyDialog); test set: 100 four-turn dialogs\",\"vocabulary\":\"20,000 most frequent words from both datasets + <unk>, <go>, <eos>\"}",
+ "stored_tokens": 735
+}

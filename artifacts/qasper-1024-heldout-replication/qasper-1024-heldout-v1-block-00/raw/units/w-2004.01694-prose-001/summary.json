@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 26.03124741800002,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "2004.01694",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-2004.01694-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.052291744000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "9f5f1864da8f136e2a96263a83b975f61b25189f8238733b08079fee00f1b4bd",
+ "recounts": {
+  "counts": {
+   "9f5f1864da8f136e2a96263a83b975f61b25189f8238733b08079fee00f1b4bd": 423,
+   "be781b1c4c6c9071cd999b001720fe66ae93bb48ce8276967a556178c0bf8a7e": 669
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Machine translation (MT) quality has improved significantly, especially with neural models, raising questions about human-machine parity.  \n- Human evaluation remains the gold standard, but current best practices\u2014such as source-based direct assessment with non-expert raters\u2014may produce misleading results.  \n- Key flaws in current evaluation practices:  \n  - **Rater choice**: Non-expert crowd workers (e.g., students, NLP researchers) lack translation expertise and tend to accept MT outputs more readily, giving higher fluency/adequacy scores and minimal post-editing. Professional translators detect subtle errors and show greater inter-annotator agreement (\u03ba = 0.254 vs. 0.13 for non-experts).  \n  - **Linguistic context**: MT is typically evaluated sentence-by-sentence, ignoring inter-sentential context. This misses errors related to textual cohesion, coherence, and meaning. Human translators use full context; sentence-level evaluation limits nuance and accuracy.  \n  - **Reference translations**: Using low-quality or re-translated references (e.g., English\u2192Chinese\u2192English) biases results. High-quality, vetted human references (e.g., professional Chinese\u2192English translations from proz.com) are essential.  \n- Professional human translations contain significantly fewer errors than MT outputs when evaluated under proper conditions.  \n- Relative ranking (comparing systems) shows better inter-annotator agreement than direct assessment (absolute scores), but cannot quantify magnitude of differences.  \n- Direct assessment with source texts is common, but using bilingual raters improves reliability.  \n- WMT evaluation protocols have not kept pace with MT progress; updated standards are needed for strong NMT systems.  \n- Recommendations for valid human-machine parity assessment:  \n  1. Use professional, expert human raters (not crowd workers).  \n  2. Evaluate full documents with inter-sentential context to detect context-dependent errors.  \n  3. Use high-quality, vetted reference translations\u2014avoid re-translations or simplified texts.  \n- Experiments use WMT 2017 Chinese\u2013English test set (native Chinese documents).  \n- Reference translations: Professional human translations from proz.com (with native English post-check) and Google Translate (October 2017).  \n- Evaluation protocol:  \n  - Relative ranking of MT vs. human translation (H_A) using 299 sentences from 41 Chinese news articles.  \n  - Raters see original Chinese source, previous/next sentences (local context), and three translations.  \n  - TrueSkill method (1,000 iterations, \u03b1 = 0.05) used to derive scores.  \n- Raters: 5 total (2 experts: native Chinese/English; 3 non-experts: NLP researchers).  \n- Performance varies over time (learning/fatigue effects); future work should control for trial number.  \n- Document-level evaluation shows better quality judgments than sentence-level, especially for coherence and adequacy.  \n- Spam items (nonsensical translations) used for quality control; marking spam as better indicates poor attention.  \n- All data publicly available for validation.  \n- Human-machine parity claims based on current best practices are not reliable; evaluation design must be strengthened.",
+ "stored_tokens": 669
+}

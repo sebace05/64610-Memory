@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 30.532151741999996,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1804.05868",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1804.05868-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "3c1cf896d1c82e5068ac7f4e48159e81d3bee10e2b2d584507534db4b377c2b4",
+ "recounts": {
+  "counts": {
+   "2fa090c6948009324278f8c5f11a2c7bb7650fdafaa0ddebb7c6ce60c767a974": 770,
+   "3c1cf896d1c82e5068ac7f4e48159e81d3bee10e2b2d584507534db4b377c2b4": 447
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Code-switching (CS) mixes grammatical units from two or more languages in a single utterance, common in multilingual societies.  \n- Standard NLP corpora are monolingual and normative; CS data violates orthography, morphology, and syntax, causing poor model performance.  \n- Hindi-English CS introduces typological challenges: SOV/SVO, head-initial/head-final genitives, prepositional/postpositional phrases\u2014none present in pure Hindi or English treebanks.  \n- First Hindi-English CS treebank under Universal Dependencies (UD) is presented, with a dedicated parsing pipeline.  \n- Pipeline includes: language identification, normalization/back-transliteration, and dependency parsing.  \n- Language identification: Bi-LSTM + MLP with token, character, flag embeddings; trained on CS data + ICON 2015; achieves state-of-the-art on bhat-EtAl:2017:EACLshort test set.  \n- Normalization & back-transliteration: attention-based encoder-decoder (Luong model).  \n  - Hindi model: trained on 87,520 Libindic/Brahmi-Net + 175,668 noisy pairs (augmented).  \n  - English model: trained on 429,715 synthetic noisy forms (vowel elision, consonant interchange, cluster simplification).  \n- Normalization resolves OOV and syntactic ambiguity, improving parsing.  \n- Neural stacking parser outperforms augmented model by 1.5% LAS.  \n- Decoding with normalization improves parsing by 3.8% LAS over first-best.  \n- Decoding process uses 3-step context-aware strategy:  \n  1. Replace Hindi back-transliterations with English equivalents via bilingual lexicon.  \n  2. Decode Hindi version using top-5 normalizations of English words and their translations.  \n  3. Final selection uses language tags from language ID system.  \n- Uses beam search (b=5) to extract top-5 normalizations per word; scores sequences via trigram LM (KenLM) trained on monolingual Hindi/English data.  \n- Avoids fragment-wise decoding due to context loss; full sentence context preserved.  \n- Dataset: 1,448 manually annotated Hindi-English CS tweets from Twitter (crawled via Tweepy), filtered for \u226530% CS ratio.  \n- Annotation follows UD v2 guidelines; language tags per BIBREF22/23.  \n- Inter-annotator agreement: 96.20% POS, 95.94% UAS, 92.65% LAS for dependency parsing.  \n- Dev/test sets from bhat-EtAl:2017:EACLshort used for model tuning/evaluation; annotations converted from UD v1.4 to v2.  \n- Base parser: arc-eager transition system (Shift, Left-Arc, Right-Arc, Reduce); uses training-by-exploration to reduce error propagation.  \n- Handles non-projective arcs (~2%) via pseudo-projective transformations (nivre2005), using head+path scheme.  \n- Base model: stack-propagation architecture (zhang-weiss:2016:P16-1) with shared tagger and parser networks.  \n- Tagger: input = word + character Bi-LSTM embeddings; feature layer = two stacked Bi-LSTMs (one shared with parser); output = POS via softmax.  \n- Gradients computed jointly for tagging and parsing; tagger updated on both losses, parser only on parsing loss.  \n- Parsing improved by leveraging POS tags and monolingual parse trees via neural stacking.",
+ "stored_tokens": 770
+}

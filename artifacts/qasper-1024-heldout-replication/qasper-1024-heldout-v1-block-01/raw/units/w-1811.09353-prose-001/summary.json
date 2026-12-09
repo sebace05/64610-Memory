@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 31.46511508699996,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1811.09353",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1811.09353-prose-001"
+ },
+ "manifest_sha256": "2901b5120fa6a91fba6b399508865e2ab7ae95208bf6efad6e5888c8fa8b3894",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.719449763,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "9e5a0ce7ca3a14389015adf75a6203c96cbcbba827fcf982487e13ebfd66b113",
+ "recounts": {
+  "counts": {
+   "914250dc6d761c38f5d772e73f4b74df6c83e00ce0394775b2f1b11d0b4a023e": 795,
+   "9e5a0ce7ca3a14389015adf75a6203c96cbcbba827fcf982487e13ebfd66b113": 476
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Segmental Neural Language Model (SNLM) discovers word-like units from unsegmented character sequences, unifying word discovery, sentence formation, and visual grounding.  \n- Model generates text via segments: each segment is either generated character-by-character (LSTM) or sampled from lexical memory (multi-character units).  \n- Segmentation decisions are latent and conditionally independent of past segmentations under a conditional semi-Markov assumption.  \n- Marginal likelihood computed efficiently via dynamic programming using forward algorithm for semi-Markov models, enabling inference over exponential segmentation possibilities.  \n- Lexical memory stores key-value pairs (vector key, string value); vectors initialized randomly and learned during training. Only substrings appearing \u22652 times in training are stored.  \n- Expected segment length regularizer penalizes exponentiated segment length (hyperparameter-controlled), preventing overfitting by copying long continuations.  \n- Regularizer based on double exponential prior (effective in prior work); expectation is differentiable and computed efficiently via expectation semiring.  \n- Training objective: minimize penalized log likelihood of unsegmented training corpus.  \n- Model conditions on visual context to ground word meanings, improving language modeling.  \n- Segments are at least 2 characters long, up to a maximum length (hyperparameter), and only observed \u22652 times in training are included.  \n- Mixture proportion determines when to use character generation vs. lexical memory, based on history representation.  \n- End-of-sequence symbol never generated at start; end-of-word symbol used in character generation.  \n- Uses separate LSTM encoders for history representation and generation; distinct parameters.  \n- Lexical memory assigns zero probability to most strings; character model can generate any vocabulary string.  \n- SNLM bridges language modeling and word segmentation, offering multimodal foundation for language acquisition.  \n- Outperforms character LSTM in language modeling; matches nonparametric Bayesian models in word discovery.  \n- Segmentations align with human intuitions about word boundaries, competitive with state-of-the-art, even in Chinese (non-orthographic).  \n- Hyperparameter tuning based on validation likelihood yields better segmentations than tuning on likelihood alone.  \n- Both lexicon and regularizer are essential: removing either harms performance, especially in segmentation.  \n- Evaluated on English (Brent corpus, PTB) and Chinese (Beijing University Corpus, Penn Chinese Treebank v5.1).  \n- Brent corpus: orthographic (BR-text) and phonemic (BR-phono); training: 80%, validation: 10%, test: 10%. PTB used without spaces; cross-entropy not directly comparable.  \n- Chinese corpora: PKU and CTB; CTB has coarser segmentation (e.g., full names as single tokens).  \n- Ablation shows both lexicon and regularization are necessary for good segmentation.  \n- Model outperforms baseline (surprisal peak) and character LSTM in held-out perplexity.  \n- Competes with Bayesian models in segmentation performance; superior to deterministic baselines.  \n- Hyperparameters tuned on held-out likelihood (not segmentation quality) to ensure unsupervised training.  \n- Model configuration: 512-dim embeddings and LSTMs, uniform initialization (\u22121 to 1), zero initial states, 0.5 dropout (except recurrent).  \n- Memory size tuned via grid search: store substrings appearing \u22652 times; max segment length tuned on held-out likelihood.  \n- Learning: Adam optimizer, lr=0.01, divided by 4 if no dev improvement, gradient norm clipped at 1.0.  \n- Related work: SNLM shares motivation with option discovery in reinforcement learning; differs from prior subword models by producing orthographic-like units.  \n- Conclusion: SNLM shows structure discovery and predictive modeling are not mutually exclusive; discovered structures align with natural language patterns.",
+ "stored_tokens": 795
+}

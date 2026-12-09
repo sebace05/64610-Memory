@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 19.23742257999993,
+ "job": {
+  "chunk_index": 0,
+  "context_key": "1702.03856",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1702.03856-prose-000"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recounts": {
+  "counts": {
+   "aadd45b1c1b039eab48e4689cbda2d715cdab4b5e6ff7a96936ace0cd19ccf3c": 458,
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "- Speech-to-text translation without ASR or MT: system uses audio + text translations directly in low-resource settings.  \n- Targets scenarios like endangered language documentation and crisis response where writing systems are absent or literacy is limited.  \n- Uses unsupervised term discovery (UTD) to cluster repeated audio patterns, creating \"pseudotext\" (noisy transcription).  \n- Pseudotext paired with translations to train a bag-of-words MT model (IBM Model 1 with Dirichlet prior, learned via fast_align).  \n- System translates test audio by applying UTD to both training and test data, then returning highest-probability translation for each pseudoterm.  \n- Evaluates on CALLHOME Spanish\u2013English corpus (LDC2014T23): 104 calls, 11 hours of audio, 168k Spanish tokens, 160k English tokens.  \n- Training: 50 calls (pseudotext + translations), stopwords filtered using NLTK.  \n- Two train/test splits: call-level (90/10) and utterance-level (90/10). Utterance-level allows cross-speaker data in both sets.  \n- UTD via Zero Resource Toolkit (ZRTools) using DTW and graph clustering; produces pseudoterms from overlapping audio segments.  \n- UTD coverage is incomplete: not all audio is clustered; pseudotext misses many source words.  \n- Cross-speaker UTD is error-prone: matches across calls are less accurate than within-call or within-utterance matches.  \n- Average cluster purity: 34% \u2192 66% of clusters contain mismatched or incorrect patterns.  \n- Example error: \u201cqu\u00e9 tal vas con\u201d and \u201cte trabajo y\u201d incorrectly clustered, leading to flawed translation distributions.  \n- System successfully translates some content words despite low recall and high noise.  \n- No ASR or MT required; works on real, multi-speaker, noisy speech data.  \n- Limitations: low coverage, cross-speaker inaccuracies, no word order or language modeling assumptions.  \n- Future work: tune UTD parameters, improve cross-speaker clustering, expand to more languages.",
+ "stored_tokens": 458
+}

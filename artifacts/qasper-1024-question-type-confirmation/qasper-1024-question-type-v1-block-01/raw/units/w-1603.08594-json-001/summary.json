@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 28.841231530000186,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1603.08594",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1603.08594-json-001"
+ },
+ "manifest_sha256": "4f0b43541f573d199989ae48b13fe1fb498af26aa5ef48d1f114fcfb108a0f0a",
+ "model": {
+  "adapter_sha256": "1a5c7d85ca0478d58b0d64fd8282ef62b49e555a1c916de4b1d67a5db8e9bd53",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.538922005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "cc2e53e55910dd60f4affc79e715c021cfcee44d2c381ae1247a909c6e750e7b",
+ "recounts": {
+  "counts": {
+   "cc2e53e55910dd60f4affc79e715c021cfcee44d2c381ae1247a909c6e750e7b": 438,
+   "d67f99ceb605ff1249dd92309bbb07d46a7f17b6bf8741add8e97e8fba3e45d7": 736
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"agreement_constraint\":\"An edge in English projects to a path in Hindi parse tree (and vice versa); projection preserves syntactic structure\",\"algorithm_steps\":\"Use iterative Coordinate Descent algorithm; initialize English and Hindi parse trees from MSTParser models; repeat until convergence: project English tree given fixed Hindi tree, and vice versa\",\"ambiguity_resolution\":\"Semantics resolve ambiguity: soap is an aid to washing, so it attaches to the verb\",\"baseline\":\"MSTParser model for English\",\"correct_attachment_1\":\"pockets attaches to 'jeans'\",\"correct_attachment_2\":\"soap attaches to 'washed'\",\"example_sentence_1\":\"I washed the jeans with pockets\",\"example_sentence_2\":\"I washed the jeans with soap\",\"future_work\":\"Test on larger datasets and other domains; extend to other languages for English PP-attachment disambiguation; apply to wh-clause attachment; evaluate impact on machine translation quality\",\"hindi_case_markers\":\"waali (attached to noun), se (attached to verb)\",\"hindi_clarity\":\"Hindi case markers eliminate PP attachment ambiguity\",\"hindi_translation_1\":\"mn jb vAlF jF06ws DoyF\",\"hindi_translation_2\":\"mn sAbn s jF06ws DoyF\",\"iteration_optimization\":\"Best performance at 30 iterations; accuracy improves with iterations but plateaus\",\"key_innovation\":\"Formulates PP attachment as dual decomposition problem with cross-lingual parse tree agreement enforced via alignments\",\"limitations\":\"Relies on statistical POS taggers and GIZA++ for alignments (error-prone); system does not outperform MSTParser in overall parsing; lacks gold standard for broader evaluation\",\"method\":\"Dual Decomposition with Coordinate Descent; Project algorithm iteratively projects trees using word alignments\",\"motivation\":\"Critical for accurate machine translation; incorrect PP attachments lead to semantic errors\",\"performance\":\"10% improvement over baseline (MSTParser model trained for English); best accuracy at 30 iterations; 64 correct PP attachments vs baseline 54\",\"problem\":\"Prepositional Phrase (PP) attachment disambiguation in English\",\"project_algorithm\":\"Predicts target language tree given source tree and word alignments; uses two classifiers: one for path length (1\u20135), one for path structure (length 2\u20135); both trained on annotated data with features from aligned nodes and POS tags\",\"projection_definition\":\"Projected path is the set of edges in the target tree corresponding to an edge in the source tree\",\"related_work\":[\"Ratnaparkhi:94 - Max Entropy model\",\"Schwartz:03 - unsupervised multilingual alignment\",\"Brill:94 - rule-based transformation\",\"Stetina:97 - semantic dictionary and WSD\",\"Agirre/Medimi:07 - WSD-based strategies\",\"Olteanu:05 - SVM classification of verb/noun attachment\"],\"score_calculation\":\"Projected path score = sum of edge scores in the path\",\"testing_setup\":\"100 parallel sentences from Hindi-English Tourism corpus; manually annotated PP-attachment ambiguities; tested for iterations 10\u201360 in steps of 10; compared against gold standard for English PP attachments\",\"training_data\":\"Hindi parser trained on 18,708 sentences from IIIT-Hyderabad Hindi Dependency Treebank; English parser on 28,188 Penn Treebank sentences; classifiers trained on 1,500 sentences from ILCI English-Hindi Tourism corpus (POS-tagged with Stanford and IIIT-Hyderabad taggers)\"}",
+ "stored_tokens": 736
+}
