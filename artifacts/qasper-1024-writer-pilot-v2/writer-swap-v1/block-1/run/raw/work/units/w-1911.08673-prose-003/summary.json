@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 23.7676645680001,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1911.08673",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1911.08673-prose-003"
+ },
+ "manifest_sha256": "9d24aa3358bdd41ef1934c1c941ebe892954f23a566dffd018f0d4d22f634e4f",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.8342882540000005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "efe916c51bc0144a7681a30bdb792e265c3699a759ab7087ece05213a6eb35fd",
+ "recounts": {
+  "counts": {
+   "05a6eb37a800bb7216286b3319f97952242c17c00e110293e702422b9ce94d4b": 584,
+   "efe916c51bc0144a7681a30bdb792e265c3699a759ab7087ece05213a6eb35fd": 548
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper proposes a novel dependency parsing model that combines the global feature extraction of graph-based models with the linear time inference of transition-based models.\n[Method]\n- The global greedy parser uses two arc-building actions, left and right arcs, for projective parsing.\n- The parser can support non-projective parsing with two extra non-projective arc-building actions.\n- The parser uses a one-shot arc scoring scheme, similar to graph-based parsers, instead of stepwise local scoring in transition-based parsers.\n- The parser uses a parsing order scoring scheme to retain the decoding order in inference, achieving high accuracy.\n- The parser performs arc-attachment scoring, parsing order scoring, and decoding simultaneously in an incremental, deterministic fashion.\n- The parser uses a biaffine attention mechanism to score all possible head-dependent pairs.\n- The parser adds a separate contextualized representation layer with ReLU activation for head, dependent, and parsing order representations.\n- The parser defines a parsing order score that adds a layer score to the biaffine score to ensure bottom-up decoding priority.\n- The parser's training objective is to optimize the probability of the dependency tree given a sentence, factored according to a bottom-up tree structure.\n- The parser's overall training loss is the sum of three objectives: arc prediction, relation prediction, and parsing order prediction.\n[Results]\n- The proposed parser achieves good performance with faster training and decoding on multiple benchmark treebanks, including the Penn Treebank (PTB), the CoNLL-X treebanks, and the Universal Dependency Treebanks.\n- The parser's non-projective inference has a time complexity of $O(n^2)$, which is more efficient than 1st-order projective parsing with $O(n^3)$.\n- The parser's decoding time complexity is $O(n^2)$, which is equal to 1st-order non-projective graph-based parsing but more efficient than 1st-order projective parsing with $O(n^3)$.\n- The parser's decoding time complexity is $O(n^2)$, which is more efficient than the current state-of-the-art transition-based parser STACKPTR, which takes $2n-1$ steps for decoding and needs to compute the attention vector at each step.\n- The parser's parsing order score is set to a range of $[0, 1, ..., 32]$ when considering it as a classification problem over parse tree layers.\n- The parser's model achieves state-of-the-art results in all languages for both UAS and LAS on the UD treebanks, reporting more than 1.0% higher average UAS than STACKPTR and 0.3% higher than BIAF.\n- The proposed parser is the fastest in decoding, followed by BIAF, while STACKPTR is the slowest, due to the significant time cost of attention scoring in decoding.",
+ "stored_tokens": 584
+}

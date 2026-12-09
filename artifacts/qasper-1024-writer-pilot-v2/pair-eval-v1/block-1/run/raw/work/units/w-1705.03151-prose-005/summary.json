@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 117.49523260800001,
+ "job": {
+  "chunk_index": 5,
+  "context_key": "1705.03151",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1705.03151-prose-005"
+ },
+ "manifest_sha256": "b0faac777981234b8cf72b336081e974341f8b0dcbce385a8af22a43a5737ef0",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.184954018,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "24bb287e6b3bbd9059b1606a63aa023905253076149244ebf46c59c1c69865db",
+ "recounts": {
+  "counts": {
+   "24bb287e6b3bbd9059b1606a63aa023905253076149244ebf46c59c1c69865db": 896,
+   "6b28323663c2f01a28d033d1fb26b967bef6f003a36045b5d1571c09af0ecebc": 1039
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper presents a phonetic temporal neural model for language identification (LID) that uses phonetic features from a phone-discriminative DNN as input, rather than raw acoustic features.\n[Method]\n- The proposed model is an LSTM-RNN LID system that accepts phonetic features as input, which is similar to traditional phonetic LID methods but with richer phonetic knowledge at the frame level.\n- The model uses compacted information of all phones, which is richer than traditional phonetic LID methods.\n- The PTN approach uses a phone-discriminative model to produce frame-level phonetic features, which are then used as input to an RNN LID system.\n- The PTN approach is a pure neural approach that uses neural models as the basic framework, allowing for short-time language information to be learned by frame-level discriminative training.\n- The PTN approach utilizes a detailed phonetic representation (DNN phonetic feature) and a powerful temporal model (LSTM-RNN) to capture the phonetic temporal properties of a language with high temporal resolution.\n- The PTN approach uses three types of transfer learning to ensure that the phonetic feature is representative and robust.\n- The PTN approach is compared to other neural LID methods in Table 1, with the PTN approach being at the bottom-right of the table.\n[Results]\n- The temporal phonetic neural approach significantly outperforms existing acoustic neural models and the conventional i-vector approach on short utterances and in noisy conditions.\n- The model is effective on the Babel database and the AP16-OLR database.\n- The PTN approach is more robust against noise than the conventional acoustic RNN approach.\n- The experiments were conducted on two databases: the Babel database and the AP16-OLR database.\n- The Babel database contains speech data from seven languages: Assamese, Bengali, Cantonese, Georgian, Pashto, Tagalog, and Turkish.\n- The training data for the Babel database includes 75 hours of Assamese, 87 hours of Bengali, 175 hours of Cantonese, 64 hours of Georgian, 111 hours of Pashto, 116 hours of Tagalog, and 107 hours of Turkish.\n- The average duration of the test utterances in the Babel database is 4.15 seconds, ranging from 0.19 seconds to 30.85 seconds.\n- The AP16-OLR database contains seven languages: Mandarin, Cantonese, Indonesian, Japanese, Russian, Korean, and Vietnamese.\n- The AP16-OLR database has an average duration of 4.74 seconds for all test utterances, ranging from 1.08 seconds to 18.06 seconds.\n- The phonetic DNN used in the experiments is a TDNN structure with 6 time-delay layers and a p-norm layer that reduces the dimensionality of the activation from 2,048 to 256.\n- The LID model is based on the LSTM-RNN and uses 23-dimensional Fbanks as raw features with symmetric 2-frame and 4-frame windows for RNN and TDNN respectively.\n- The experiments were conducted using the Kaldi BIBREF43 framework with default configurations of the Kaldi WSJ s5 nnet3 recipe.\n- The phonetically aware system significantly outperforms the multi-task RNN LID (third row of the results in Table 2).\n- The phonetic DNN trained with Assamese and Georgian data (AG-TDNN-MLT) shows better performance than the one trained with the Switchboard dataset (SWB-TDNN-ASR).\n- The PTN systems perform as well as the best phonetically aware system in Table 3, and even better in terms of the utterance-level EER.\n- The phonetic feature is sufficient to represent the distinctiveness of each language.\n- The TDNN-LSTM model completely fails when used as a LID model.\n- The 3-layer LSTM-RNN LID system improves performance slightly compared to the one-layer LSTM baseline.\n- The PTN approach with the AG-TDNN-MLT phonetic DNN performs the best on the Babel database.",
+ "stored_tokens": 896
+}

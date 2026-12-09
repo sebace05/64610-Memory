@@ -1,0 +1,757 @@
+{
+ "accepted": [
+  {
+   "claim": "The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.",
+   "id": "c2:7857:8500:9",
+   "quote": "Our model outperforms each baseline on both BLEU and F1 metrics. In InCar dataset, Our model with Gumbel-Softmax has the highest BLEU compared with baselines, which which shows that our framework can generate more fluent response. Especially, our framework has achieved 2.5% improvement on navigate domain, 1.8% improvement on weather domain and 3.5% improvement on calendar domain on F1 metric. It indicates that the effectiveness of our KB-retriever module and our framework can retrieve more correct entity from KB. In CamRest dataset, the same trend of improvement has been witnessed, which further show the effectiveness of our framework.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8500,
+    "start": 7857
+   }
+  },
+  {
+   "claim": "Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.",
+   "id": "c0:5107:5260:6",
+   "quote": "Both the retrievers trained with distant-supervision and Gumbel-Softmax technique outperform the compared systems in the automatic and human evaluations.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 5260,
+    "start": 5107
+   }
+  },
+  {
+   "claim": "Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.",
+   "id": "c0:5261:5385:7",
+   "quote": "Analysis empirically verifies our assumption that more than 80% responses in the dataset can be supported by a single KB row",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 5385,
+    "start": 5261
+   }
+  },
+  {
+   "claim": "The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.",
+   "id": "c0:406:533:0",
+   "quote": "In this paper, we propose a novel framework which queries the KB in two steps to improve the consistency of generated entities.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 533,
+    "start": 406
+   }
+  },
+  {
+   "claim": "The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.",
+   "id": "c0:534:755:1",
+   "quote": "In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce a KB retrieval component which explicitly returns the most relevant KB row given a dialogue history.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 755,
+    "start": 534
+   }
+  },
+  {
+   "claim": "The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.",
+   "id": "c0:756:919:2",
+   "quote": "The retrieval result is further used to filter the irrelevant entities in a Seq2Seq response generation model to improve the consistency among the output entities.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 919,
+    "start": 756
+   }
+  },
+  {
+   "claim": "The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.",
+   "id": "c0:4046:4126:8",
+   "quote": "the KB-retriever uses a memory network BIBREF13 to select the most relevant row.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4126,
+    "start": 4046
+   }
+  },
+  {
+   "claim": "The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.",
+   "id": "c0:4398:4474:9",
+   "quote": "Finally, we adopt the copy mechanism to incorporate the retrieved KB entity.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4474,
+    "start": 4398
+   }
+  },
+  {
+   "claim": "The dialogue history is encoded using a neural bag-of-words (BoW) approach.",
+   "id": "c1:1938:2048:1",
+   "quote": "We encode the dialogue history by adopting the neural bag-of-words (BoW) followed the original paper BIBREF13.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2048,
+    "start": 1938
+   }
+  },
+  {
+   "claim": "Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.",
+   "id": "c1:2458:2773:2",
+   "quote": "In this section, we describe how to encode the KB row. Each KB cell is represented as the cell value $v$ embedding as $\\mathbf {c}_{j, k} = \\phi ^{\\text{value}}(v_{j, k})$, and the neural BoW is also used to represent a KB row $\\mathbf {r}_{j}$ as $\\mathbf {r}_{j} = \\sum _{k=1}^{|\\mathcal {C}|} \\mathbf {c}_{j,k}$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2773,
+    "start": 2458
+   }
+  },
+  {
+   "claim": "The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.",
+   "id": "c1:3092:3345:3",
+   "quote": "For a $n$-hop memory network, the model keeps a set of input matrices $\\lbrace R^{1}, R^{2}, ..., R^{n+1}\\rbrace $, where each $R^{i}$ is a stack of $|\\mathcal {R}|$ inputs $(\\mathbf {r}^{i}_1, \\mathbf {r}^{i}_2, ..., \\mathbf {r}^{i}_{|\\mathcal {R}|})$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3345,
+    "start": 3092
+   }
+  },
+  {
+   "claim": "The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.",
+   "id": "c1:4207:4397:4",
+   "quote": "After getting $\\mathbf {a}$, we represent the retrieval results as a 0-1 matrix $T \\in \\lbrace 0, 1\\rbrace ^{|\\mathcal {R}|\\times \\mathcal {|C|}}$, where each element in $T$ is calculated as",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4397,
+    "start": 4207
+   }
+  },
+  {
+   "claim": "The framework performs column attention to select the most probable KB column during decoding.",
+   "id": "c1:5007:5200:5",
+   "quote": "After getting the retrieved row result that indicates which KB row is the most relevant to the generation, we further perform column attention in decoding time to select the probable KB column.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5200,
+    "start": 5007
+   }
+  },
+  {
+   "claim": "The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.",
+   "id": "c1:5201:5446:6",
+   "quote": "For our KB column selection, following the eric:2017:SIGDial we use the decoder hidden state $(\\tilde{\\mathbf {h}}_{1}, \\tilde{\\mathbf {h}}_2, ...,\\tilde{\\mathbf {h}}_t)$ to compute an attention score with the embedding of column attribute name.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5446,
+    "start": 5201
+   }
+  },
+  {
+   "claim": "The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.",
+   "id": "c1:6052:6263:7",
+   "quote": "After the row selection and column selection, we can define the final retrieved KB entity score as the element-wise dot between the row retriever result and the column selection score, which can be calculated as",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6263,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.",
+   "id": "c2:80:292:1",
+   "quote": "Although it's difficult to obtain the annotated retrieval data for the KB-retriever, we can \u201cguess\u201d the most relevant KB row from the reference response, and then obtain the weakly labeled data for the retriever.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 292,
+    "start": 80
+   }
+  },
+  {
+   "claim": "The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.",
+   "id": "c2:1140:1257:2",
+   "quote": "We define the similarity of each row as the number of matched spans with the surface form of the entities in the row.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1257,
+    "start": 1140
+   }
+  },
+  {
+   "claim": "The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.",
+   "id": "c2:1949:2184:3",
+   "quote": "In addition to treating the row retrieval result as an input to the generation model, and training the kb-row-retriever independently, we can train it along with the training of the Seq2Seq dialogue generation in an end-to-end fashion.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 2184,
+    "start": 1949
+   }
+  },
+  {
+   "claim": "The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.",
+   "id": "c2:3248:3429:5",
+   "quote": "To make training with Gumbel-Softmax more stable, we first initialize the parameters by pre-training the KB-retriever with distant supervision and further fine-tuning our framework.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3429,
+    "start": 3248
+   }
+  },
+  {
+   "claim": "The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.",
+   "id": "c2:3499:3619:6",
+   "quote": "We choose the InCar Assistant dataset BIBREF6 including three distinct domains: navigation, weather and calendar domain.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 3619,
+    "start": 3499
+   }
+  },
+  {
+   "claim": "The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.",
+   "id": "c2:3921:4050:8",
+   "quote": "Our framework is trained separately in these three domains, using the same train/validation/test split sets as eric:2017:SIGDial.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 4050,
+    "start": 3921
+   }
+  },
+  {
+   "claim": "The model trained with Gumbel-Softmax outperforms the distant supervision method.",
+   "id": "c3:24:131:0",
+   "quote": "Besides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 131,
+    "start": 24
+   }
+  },
+  {
+   "claim": "The proportion of responses supported by a single KB row is 95% in the navigation domain, 90% in the CamRest dataset, and 80% in the weather domain.",
+   "id": "c3:828:932:1",
+   "quote": "The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 932,
+    "start": 828
+   }
+  },
+  {
+   "claim": "The proportion of responses supported by a single KB row in the weather domain is 99% if cases where the response cannot be supported by any KB row are considered as being supported by a single row.",
+   "id": "c3:1539:1654:2",
+   "quote": "If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1654,
+    "start": 1539
+   }
+  },
+  {
+   "claim": "Incorporating the retriever in the dialogue generation improves the consistency of the model.",
+   "id": "c3:2163:2238:3",
+   "quote": "incorporating retriever in the dialogue generation improves the consistency",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2238,
+    "start": 2163
+   }
+  },
+  {
+   "claim": "As the number of KB rows increases, the generation consistency decreases, indicating that irrelevant information harms dialogue generation consistency.",
+   "id": "c3:2764:2847:4",
+   "quote": "as the number of KB rows increase, we can see a decrease in generation consistency.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2847,
+    "start": 2764
+   }
+  },
+  {
+   "claim": "The KB entity probability for generating 200_Alester_Ave is highest in the $4^\\text{th}$ row and the $1^\\text{th}$ column, verifying the effectiveness of selecting the most relevant KB row and column.",
+   "id": "c3:3237:3477:5",
+   "quote": "the $4^\\text{th}$ row and the $1^\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3477,
+    "start": 3237
+   }
+  },
+  {
+   "claim": "The framework outperforms other baseline models on all metrics according to human evaluation, with the most significant improvement in correctness.",
+   "id": "c3:4052:4331:6",
+   "quote": "Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4331,
+    "start": 4052
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The model trained with Gumbel-Softmax outperforms the distant supervision method.",
+   "id": "c3:24:131:0",
+   "quote": "Besides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 131,
+    "start": 24
+   }
+  },
+  {
+   "claim": "The proportion of responses supported by a single KB row is 95% in the navigation domain, 90% in the CamRest dataset, and 80% in the weather domain.",
+   "id": "c3:828:932:1",
+   "quote": "The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 932,
+    "start": 828
+   }
+  },
+  {
+   "claim": "The proportion of responses supported by a single KB row in the weather domain is 99% if cases where the response cannot be supported by any KB row are considered as being supported by a single row.",
+   "id": "c3:1539:1654:2",
+   "quote": "If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1654,
+    "start": 1539
+   }
+  },
+  {
+   "claim": "Incorporating the retriever in the dialogue generation improves the consistency of the model.",
+   "id": "c3:2163:2238:3",
+   "quote": "incorporating retriever in the dialogue generation improves the consistency",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2238,
+    "start": 2163
+   }
+  },
+  {
+   "claim": "As the number of KB rows increases, the generation consistency decreases, indicating that irrelevant information harms dialogue generation consistency.",
+   "id": "c3:2764:2847:4",
+   "quote": "as the number of KB rows increase, we can see a decrease in generation consistency.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2847,
+    "start": 2764
+   }
+  },
+  {
+   "claim": "The KB entity probability for generating 200_Alester_Ave is highest in the $4^\\text{th}$ row and the $1^\\text{th}$ column, verifying the effectiveness of selecting the most relevant KB row and column.",
+   "id": "c3:3237:3477:5",
+   "quote": "the $4^\\text{th}$ row and the $1^\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3477,
+    "start": 3237
+   }
+  },
+  {
+   "claim": "The framework outperforms other baseline models on all metrics according to human evaluation, with the most significant improvement in correctness.",
+   "id": "c3:4052:4331:6",
+   "quote": "Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4331,
+    "start": 4052
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:5107:5260:6\", \"c0:5261:5385:7\", \"c0:406:533:0\", \"c0:534:755:1\", \"c0:756:919:2\", \"c0:4046:4126:8\", \"c0:4398:4474:9\", \"c1:1938:2048:1\", \"c1:2458:2773:2\", \"c1:3092:3345:3\", \"c1:4207:4397:4\", \"c1:5007:5200:5\", \"c1:5201:5446:6\", \"c1:6052:6263:7\", \"c2:80:292:1\", \"c2:1140:1257:2\", \"c2:1949:2184:3\", \"c2:3248:3429:5\", \"c2:3499:3619:6\", \"c2:3921:4050:8\", \"c2:7857:8500:9\"],\n  \"new\": [\n    {\"claim\": \"The model trained with Gumbel-Softmax outperforms the distant supervision method.\", \"section\": \"results\", \"quote\": \"Besides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method.\"},\n    {\"claim\": \"The proportion of responses supported by a single KB row is 95% in the navigation domain, 90% in the CamRest dataset, and 80% in the weather domain.\", \"section\": \"results\", \"quote\": \"The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain.\"},\n    {\"claim\": \"The proportion of responses supported by a single KB row in the weather domain is 99% if cases where the response cannot be supported by any KB row are considered as being supported by a single row.\", \"section\": \"results\", \"quote\": \"If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.\"},\n    {\"claim\": \"Incorporating the retriever in the dialogue generation improves the consistency of the model.\", \"section\": \"results\", \"quote\": \"Incorporating retriever in the dialogue generation improves the consistency.\"},\n    {\"claim\": \"As the number of KB rows increases, the generation consistency decreases, indicating that irrelevant information harms dialogue generation consistency.\", \"section\": \"results\", \"quote\": \"as the number of KB rows increase, we can see a decrease in generation consistency.\"},\n    {\"claim\": \"The KB entity probability for generating 200_Alester_Ave is highest in the $4^\\\\text{th}$ row and the $1^\\\\text{th}$ column, verifying the effectiveness of selecting the most relevant KB row and column.\", \"section\": \"results\", \"quote\": \"the $4^\\\\text{th}$ row and the $1^\\\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.\"},\n    {\"claim\": \"The framework outperforms other baseline models on all metrics according to human evaluation, with the most significant improvement in correctness.\", \"section\": \"results\", \"quote\": \"Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.\"}\n  ],\n  \"priority\": [\"c2:7857:8500:9\", \"c0:5107:5260:6\", \"c0:5261:5385:7\", \"c0:406:533:0\", \"c0:534:755:1\", \"c0:756:919:2\", \"c0:4046:4126:8\", \"c0:4398:4474:9\", \"c1:1938:2048:1\", \"c1:2458:2773:2\", \"c1:3092:3345:3\", \"c1:4207:4397:4\", \"c1:5007:5200:5\", \"c1:5201:5446:6\", \"c1:6052:6263:7\", \"c2:80:292:1\", \"c2:1140:1257:2\", \"c2:1949:2184:3\", \"c2:3248:3429:5\", \"c2:3499:3619:6\", \"c2:3921:4050:8\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\"]\n}",
+   "proposed": 28,
+   "rejections": [],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c1:7162:7915:9\", \"claim\": \"Two methods are proposed to train the KB-retriever without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\"}, {\"id\": \"c0:1025:1175:4\", \"claim\": \"Two methods are proposed to make the training of the KB-retriever feasible without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\"}, {\"id\": \"c0:5107:5260:6\", \"claim\": \"Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.\"}, {\"id\": \"c0:5261:5385:7\", \"claim\": \"Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.\"}, {\"id\": \"c0:406:533:0\", \"claim\": \"The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.\"}, {\"id\": \"c0:534:755:1\", \"claim\": \"The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.\"}, {\"id\": \"c0:756:919:2\", \"claim\": \"The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.\"}, {\"id\": \"c0:4046:4126:8\", \"claim\": \"The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.\"}, {\"id\": \"c0:4398:4474:9\", \"claim\": \"The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.\"}, {\"id\": \"c1:1938:2048:1\", \"claim\": \"The dialogue history is encoded using a neural bag-of-words (BoW) approach.\"}, {\"id\": \"c1:2458:2773:2\", \"claim\": \"Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.\"}, {\"id\": \"c1:3092:3345:3\", \"claim\": \"The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.\"}, {\"id\": \"c1:4207:4397:4\", \"claim\": \"The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.\"}, {\"id\": \"c1:5007:5200:5\", \"claim\": \"The framework performs column attention to select the most probable KB column during decoding.\"}, {\"id\": \"c1:5201:5446:6\", \"claim\": \"The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.\"}, {\"id\": \"c1:6052:6263:7\", \"claim\": \"The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.\"}, {\"id\": \"c2:80:292:1\", \"claim\": \"Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.\"}, {\"id\": \"c2:1140:1257:2\", \"claim\": \"The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.\"}, {\"id\": \"c2:1949:2184:3\", \"claim\": \"The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.\"}, {\"id\": \"c2:3248:3429:5\", \"claim\": \"The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.\"}, {\"id\": \"c2:3499:3619:6\", \"claim\": \"The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.\"}, {\"id\": \"c2:4051:4244:7\", \"claim\": \"The CamRest dataset is also used, with the datasets partitioned into training, validation, and testing sets in a 3:1:1 ratio.\"}, {\"id\": \"c2:3921:4050:8\", \"claim\": \"The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.\"}, {\"id\": \"c2:7857:8500:9\", \"claim\": \"The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.\"}], \"current_chunk\": \"[Paragraph 48; Results]\\nBesides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method. We attribute this to the fact that the KB-retriever and the Seq2Seq module are fine-tuned in an end-to-end fashion, which can refine the KB-retriever and further promote the dialogue generation.\\n\\n[Paragraph 49; Results ::: The proportion of responses that can be supported by a single KB row]\\nIn this section, we verify our assumption by examining the proportion of responses that can be supported by a single row.\\n\\n[Paragraph 50; Results ::: The proportion of responses that can be supported by a single KB row]\\nWe define a response being supported by the most relevant KB row as all the responded entities are included by that row. We study the proportion of these responses over the test set. The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain. This confirms our assumption that most responses can be supported by the relevant KB row. Correctly retrieving the supporting row should be beneficial.\\n\\n[Paragraph 51; Results ::: The proportion of responses that can be supported by a single KB row]\\nWe further study the weather domain to see the rest 20% exceptions. Instead of being supported by multiple rows, most of these exceptions cannot be supported by any KB row. For example, there is one case whose reference response is \u201cIt 's not rainy today\u201d, and the related KB entity is sunny. These cases provide challenges beyond the scope of this paper. If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.\\n\\n[Paragraph 52; Results ::: Generation Consistency]\\nIn this paper, we expect the consistent generation from our model. To verify this, we compute the consistency recall of the utterances that have multiple entities. An utterance is considered as consistent if it has multiple entities and these entities belong to the same row which we annotated with distant supervision.\\n\\n[Paragraph 53; Results ::: Generation Consistency]\\nThe consistency result is shown in Table TABREF37. From this table, we can see that incorporating retriever in the dialogue generation improves the consistency.\\n\\n[Paragraph 54; Results ::: Correlation between the number of KB rows and generation consistency]\\nTo further explore the correlation between the number of KB rows and generation consistency, we conduct experiments with distant manner to study the correlation between the number of KB rows and generation consistency.\\n\\n[Paragraph 55; Results ::: Correlation between the number of KB rows and generation consistency]\\nWe choose KBs with different number of rows on a scale from 1 to 5 for the generation. From Figure FIGREF32, as the number of KB rows increase, we can see a decrease in generation consistency. This indicates that irrelevant information would harm the dialogue generation consistency.\\n\\n[Paragraph 56; Results ::: Visualization]\\nTo gain more insights into how the our retriever module influences the whole KB score distribution, we visualized the KB entity probability at the decoding position where we generate the entity 200_Alester_Ave. From the example (Fig FIGREF38), we can see the $4^\\\\text{th}$ row and the $1^\\\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.\\n\\n[Paragraph 57; Results ::: Human Evaluation]\\nWe provide human evaluation on our framework and the compared models. These responses are based on distinct dialogue history. We hire several human experts and ask them to judge the quality of the responses according to correctness, fluency, and humanlikeness on a scale from 1 to 5. In each judgment, the expert is presented with the dialogue history, an output of a system with the name anonymized, and the gold response.\\n\\n[Paragraph 58; Results ::: Human Evaluation]\\nThe evaluation results are illustrated in Table TABREF37. Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.\\n\\n[Paragraph 59; Related Work]\\nSequence-to-sequence (Seq2Seq) models in text generation BIBREF0, BIBREF1, BIBREF2, BIBREF3, BIBREF4 has gained more popular and they are applied for the open-domain dialogs BIBREF24, BIBREF25 in the end-to-end training method. Recently, the Seq2Seq can be used for learning task oriented dialogs and how to query the structured KB is the remaining challenges.\\n\\n[Paragraph 60; Related Work]\\nProperly querying the KB has long been a challenge in the task-oriented dialogue system. In the pipeline system, the KB query is strongly correlated with the design of language understanding, state tracking, and policy management. Typically, after obtaining the dialogue state, the policy management module issues an API call accordingly to query the KB. With the development of neural network in natural language processing, efforts have been made to replacing the discrete and pre-defined dialogue state with the distributed representation BIBREF10, BIBREF11, BIBREF12, BIBREF26. In our framework, our retrieval result can be treated as a numeric representation of the API call return.\\n\\n[Paragraph 61; Related Work]\\nInstead of interacting with the KB via API calls, more and more recent works tried to incorporate KB query as a part of the model. The most popular way of modeling KB query is treating it as an attention network over the entire KB entities BIBREF6, BIBREF27, BIBREF8, BIBREF28, BIBREF29 and the return can be a fuzzy summation of the entity representations. madotto2018mem2seq's practice of modeling the KB query with memory network can also be considered as learning an attentive preference over these entities. wen2018sequence propose the implicit dialogue state representation to query the KB and achieve the promising performance. Different from their modes, we propose the KB-retriever to explicitly query the KB, and the query result is used to filter the irrelevant entities in the dialogue generation to improve the consistency among the output entities.\\n\\n[Paragraph 62; Conclusion]\\nIn this paper, we propose a novel framework to improve entities consistency by querying KB in two steps. In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce the KB retriever to return the most relevant KB row, which is used to filter the irrelevant KB entities and encourage consistent generation. In the second step, we further perform attention mechanism to select the most relevant KB column. Experimental results show the effectiveness of our method. Extensive analysis further confirms the observation and reveal the correlation between the success of KB query and the success of task-oriented dialogue generation.\\n\\n[Paragraph 63; Acknowledgments]\\nWe thank the anonymous reviewers for their helpful comments and suggestions. This work was supported by the National Natural Science Foundation of China (NSFC) via grant 61976072, 61632011 and 61772153.\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 55.38122735000002,
+    "input_tokens": 3175,
+    "output_tokens": 1249
+   }
+  }
+ ],
+ "chunk": "[Paragraph 48; Results]\nBesides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method. We attribute this to the fact that the KB-retriever and the Seq2Seq module are fine-tuned in an end-to-end fashion, which can refine the KB-retriever and further promote the dialogue generation.\n\n[Paragraph 49; Results ::: The proportion of responses that can be supported by a single KB row]\nIn this section, we verify our assumption by examining the proportion of responses that can be supported by a single row.\n\n[Paragraph 50; Results ::: The proportion of responses that can be supported by a single KB row]\nWe define a response being supported by the most relevant KB row as all the responded entities are included by that row. We study the proportion of these responses over the test set. The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain. This confirms our assumption that most responses can be supported by the relevant KB row. Correctly retrieving the supporting row should be beneficial.\n\n[Paragraph 51; Results ::: The proportion of responses that can be supported by a single KB row]\nWe further study the weather domain to see the rest 20% exceptions. Instead of being supported by multiple rows, most of these exceptions cannot be supported by any KB row. For example, there is one case whose reference response is \u201cIt 's not rainy today\u201d, and the related KB entity is sunny. These cases provide challenges beyond the scope of this paper. If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.\n\n[Paragraph 52; Results ::: Generation Consistency]\nIn this paper, we expect the consistent generation from our model. To verify this, we compute the consistency recall of the utterances that have multiple entities. An utterance is considered as consistent if it has multiple entities and these entities belong to the same row which we annotated with distant supervision.\n\n[Paragraph 53; Results ::: Generation Consistency]\nThe consistency result is shown in Table TABREF37. From this table, we can see that incorporating retriever in the dialogue generation improves the consistency.\n\n[Paragraph 54; Results ::: Correlation between the number of KB rows and generation consistency]\nTo further explore the correlation between the number of KB rows and generation consistency, we conduct experiments with distant manner to study the correlation between the number of KB rows and generation consistency.\n\n[Paragraph 55; Results ::: Correlation between the number of KB rows and generation consistency]\nWe choose KBs with different number of rows on a scale from 1 to 5 for the generation. From Figure FIGREF32, as the number of KB rows increase, we can see a decrease in generation consistency. This indicates that irrelevant information would harm the dialogue generation consistency.\n\n[Paragraph 56; Results ::: Visualization]\nTo gain more insights into how the our retriever module influences the whole KB score distribution, we visualized the KB entity probability at the decoding position where we generate the entity 200_Alester_Ave. From the example (Fig FIGREF38), we can see the $4^\\text{th}$ row and the $1^\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.\n\n[Paragraph 57; Results ::: Human Evaluation]\nWe provide human evaluation on our framework and the compared models. These responses are based on distinct dialogue history. We hire several human experts and ask them to judge the quality of the responses according to correctness, fluency, and humanlikeness on a scale from 1 to 5. In each judgment, the expert is presented with the dialogue history, an output of a system with the name anonymized, and the gold response.\n\n[Paragraph 58; Results ::: Human Evaluation]\nThe evaluation results are illustrated in Table TABREF37. Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.\n\n[Paragraph 59; Related Work]\nSequence-to-sequence (Seq2Seq) models in text generation BIBREF0, BIBREF1, BIBREF2, BIBREF3, BIBREF4 has gained more popular and they are applied for the open-domain dialogs BIBREF24, BIBREF25 in the end-to-end training method. Recently, the Seq2Seq can be used for learning task oriented dialogs and how to query the structured KB is the remaining challenges.\n\n[Paragraph 60; Related Work]\nProperly querying the KB has long been a challenge in the task-oriented dialogue system. In the pipeline system, the KB query is strongly correlated with the design of language understanding, state tracking, and policy management. Typically, after obtaining the dialogue state, the policy management module issues an API call accordingly to query the KB. With the development of neural network in natural language processing, efforts have been made to replacing the discrete and pre-defined dialogue state with the distributed representation BIBREF10, BIBREF11, BIBREF12, BIBREF26. In our framework, our retrieval result can be treated as a numeric representation of the API call return.\n\n[Paragraph 61; Related Work]\nInstead of interacting with the KB via API calls, more and more recent works tried to incorporate KB query as a part of the model. The most popular way of modeling KB query is treating it as an attention network over the entire KB entities BIBREF6, BIBREF27, BIBREF8, BIBREF28, BIBREF29 and the return can be a fuzzy summation of the entity representations. madotto2018mem2seq's practice of modeling the KB query with memory network can also be considered as learning an attentive preference over these entities. wen2018sequence propose the implicit dialogue state representation to query the KB and achieve the promising performance. Different from their modes, we propose the KB-retriever to explicitly query the KB, and the query result is used to filter the irrelevant entities in the dialogue generation to improve the consistency among the output entities.\n\n[Paragraph 62; Conclusion]\nIn this paper, we propose a novel framework to improve entities consistency by querying KB in two steps. In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce the KB retriever to return the most relevant KB row, which is used to filter the irrelevant KB entities and encourage consistent generation. In the second step, we further perform attention mechanism to select the most relevant KB column. Experimental results show the effectiveness of our method. Extensive analysis further confirms the observation and reveal the correlation between the success of KB query and the success of task-oriented dialogue generation.\n\n[Paragraph 63; Acknowledgments]\nWe thank the anonymous reviewers for their helpful comments and suggestions. This work was supported by the National Natural Science Foundation of China (NSFC) via grant 61976072, 61632011 and 61772153.",
+ "dropped": [
+  {
+   "fact": {
+    "claim": "Two methods are proposed to train the KB-retriever without labeled retrieval data: distant supervision and Gumbel-Softmax technique.",
+    "id": "c1:7162:7915:9",
+    "quote": "To tackle this problem, we propose two training methods for our KB-row-retriever. 1) In the first method, inspired by the recent success of distant supervision in information extraction BIBREF16, BIBREF17, BIBREF18, BIBREF19, we take advantage of the similarity between the surface string of KB entries and the reference response, and design a set of heuristics to extract training data for the KB-retriever. 2) In the second method, instead of training the KB-retriever as an independent component, we train it along with the training of the Seq2Seq dialogue generation. To make the retrieval process in Equation DISPLAY_FORM13 differentiable, we use Gumbel-Softmax BIBREF14 as an approximation of the $\\operatornamewithlimits{argmax}$ during training.",
+    "section": "method",
+    "span": {
+     "chunk_index": 1,
+     "end": 7915,
+     "start": 7162
+    }
+   },
+   "reason": "omitted_by_teacher"
+  },
+  {
+   "fact": {
+    "claim": "Two methods are proposed to make the training of the KB-retriever feasible without labeled retrieval data: distant supervision and Gumbel-Softmax technique.",
+    "id": "c0:1025:1175:4",
+    "quote": "Two methods are proposed to make the training feasible without labeled retrieval data, which include distant supervision and Gumbel-Softmax technique.",
+    "section": "method",
+    "span": {
+     "chunk_index": 0,
+     "end": 1175,
+     "start": 1025
+    }
+   },
+   "reason": "omitted_by_teacher"
+  },
+  {
+   "fact": {
+    "claim": "The CamRest dataset is also used, with the datasets partitioned into training, validation, and testing sets in a 3:1:1 ratio.",
+    "id": "c2:4051:4244:7",
+    "quote": "To justify the generalization of the proposed model, we also use another public CamRest dataset BIBREF11 and partition the datasets into training, validation and testing set in the ratio 3:1:1.",
+    "section": "data",
+    "span": {
+     "chunk_index": 2,
+     "end": 4244,
+     "start": 4051
+    }
+   },
+   "reason": "omitted_by_teacher"
+  }
+ ],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "Two methods are proposed to train the KB-retriever without labeled retrieval data: distant supervision and Gumbel-Softmax technique.",
+   "id": "c1:7162:7915:9",
+   "quote": "To tackle this problem, we propose two training methods for our KB-row-retriever. 1) In the first method, inspired by the recent success of distant supervision in information extraction BIBREF16, BIBREF17, BIBREF18, BIBREF19, we take advantage of the similarity between the surface string of KB entries and the reference response, and design a set of heuristics to extract training data for the KB-retriever. 2) In the second method, instead of training the KB-retriever as an independent component, we train it along with the training of the Seq2Seq dialogue generation. To make the retrieval process in Equation DISPLAY_FORM13 differentiable, we use Gumbel-Softmax BIBREF14 as an approximation of the $\\operatornamewithlimits{argmax}$ during training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 7915,
+    "start": 7162
+   }
+  },
+  {
+   "claim": "Two methods are proposed to make the training of the KB-retriever feasible without labeled retrieval data: distant supervision and Gumbel-Softmax technique.",
+   "id": "c0:1025:1175:4",
+   "quote": "Two methods are proposed to make the training feasible without labeled retrieval data, which include distant supervision and Gumbel-Softmax technique.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1175,
+    "start": 1025
+   }
+  },
+  {
+   "claim": "Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.",
+   "id": "c0:5107:5260:6",
+   "quote": "Both the retrievers trained with distant-supervision and Gumbel-Softmax technique outperform the compared systems in the automatic and human evaluations.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 5260,
+    "start": 5107
+   }
+  },
+  {
+   "claim": "Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.",
+   "id": "c0:5261:5385:7",
+   "quote": "Analysis empirically verifies our assumption that more than 80% responses in the dataset can be supported by a single KB row",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 5385,
+    "start": 5261
+   }
+  },
+  {
+   "claim": "The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.",
+   "id": "c0:406:533:0",
+   "quote": "In this paper, we propose a novel framework which queries the KB in two steps to improve the consistency of generated entities.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 533,
+    "start": 406
+   }
+  },
+  {
+   "claim": "The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.",
+   "id": "c0:534:755:1",
+   "quote": "In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce a KB retrieval component which explicitly returns the most relevant KB row given a dialogue history.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 755,
+    "start": 534
+   }
+  },
+  {
+   "claim": "The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.",
+   "id": "c0:756:919:2",
+   "quote": "The retrieval result is further used to filter the irrelevant entities in a Seq2Seq response generation model to improve the consistency among the output entities.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 919,
+    "start": 756
+   }
+  },
+  {
+   "claim": "The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.",
+   "id": "c0:4046:4126:8",
+   "quote": "the KB-retriever uses a memory network BIBREF13 to select the most relevant row.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4126,
+    "start": 4046
+   }
+  },
+  {
+   "claim": "The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.",
+   "id": "c0:4398:4474:9",
+   "quote": "Finally, we adopt the copy mechanism to incorporate the retrieved KB entity.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4474,
+    "start": 4398
+   }
+  },
+  {
+   "claim": "The dialogue history is encoded using a neural bag-of-words (BoW) approach.",
+   "id": "c1:1938:2048:1",
+   "quote": "We encode the dialogue history by adopting the neural bag-of-words (BoW) followed the original paper BIBREF13.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2048,
+    "start": 1938
+   }
+  },
+  {
+   "claim": "Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.",
+   "id": "c1:2458:2773:2",
+   "quote": "In this section, we describe how to encode the KB row. Each KB cell is represented as the cell value $v$ embedding as $\\mathbf {c}_{j, k} = \\phi ^{\\text{value}}(v_{j, k})$, and the neural BoW is also used to represent a KB row $\\mathbf {r}_{j}$ as $\\mathbf {r}_{j} = \\sum _{k=1}^{|\\mathcal {C}|} \\mathbf {c}_{j,k}$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2773,
+    "start": 2458
+   }
+  },
+  {
+   "claim": "The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.",
+   "id": "c1:3092:3345:3",
+   "quote": "For a $n$-hop memory network, the model keeps a set of input matrices $\\lbrace R^{1}, R^{2}, ..., R^{n+1}\\rbrace $, where each $R^{i}$ is a stack of $|\\mathcal {R}|$ inputs $(\\mathbf {r}^{i}_1, \\mathbf {r}^{i}_2, ..., \\mathbf {r}^{i}_{|\\mathcal {R}|})$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3345,
+    "start": 3092
+   }
+  },
+  {
+   "claim": "The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.",
+   "id": "c1:4207:4397:4",
+   "quote": "After getting $\\mathbf {a}$, we represent the retrieval results as a 0-1 matrix $T \\in \\lbrace 0, 1\\rbrace ^{|\\mathcal {R}|\\times \\mathcal {|C|}}$, where each element in $T$ is calculated as",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4397,
+    "start": 4207
+   }
+  },
+  {
+   "claim": "The framework performs column attention to select the most probable KB column during decoding.",
+   "id": "c1:5007:5200:5",
+   "quote": "After getting the retrieved row result that indicates which KB row is the most relevant to the generation, we further perform column attention in decoding time to select the probable KB column.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5200,
+    "start": 5007
+   }
+  },
+  {
+   "claim": "The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.",
+   "id": "c1:5201:5446:6",
+   "quote": "For our KB column selection, following the eric:2017:SIGDial we use the decoder hidden state $(\\tilde{\\mathbf {h}}_{1}, \\tilde{\\mathbf {h}}_2, ...,\\tilde{\\mathbf {h}}_t)$ to compute an attention score with the embedding of column attribute name.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5446,
+    "start": 5201
+   }
+  },
+  {
+   "claim": "The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.",
+   "id": "c1:6052:6263:7",
+   "quote": "After the row selection and column selection, we can define the final retrieved KB entity score as the element-wise dot between the row retriever result and the column selection score, which can be calculated as",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6263,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.",
+   "id": "c2:80:292:1",
+   "quote": "Although it's difficult to obtain the annotated retrieval data for the KB-retriever, we can \u201cguess\u201d the most relevant KB row from the reference response, and then obtain the weakly labeled data for the retriever.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 292,
+    "start": 80
+   }
+  },
+  {
+   "claim": "The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.",
+   "id": "c2:1140:1257:2",
+   "quote": "We define the similarity of each row as the number of matched spans with the surface form of the entities in the row.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1257,
+    "start": 1140
+   }
+  },
+  {
+   "claim": "The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.",
+   "id": "c2:1949:2184:3",
+   "quote": "In addition to treating the row retrieval result as an input to the generation model, and training the kb-row-retriever independently, we can train it along with the training of the Seq2Seq dialogue generation in an end-to-end fashion.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 2184,
+    "start": 1949
+   }
+  },
+  {
+   "claim": "The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.",
+   "id": "c2:3248:3429:5",
+   "quote": "To make training with Gumbel-Softmax more stable, we first initialize the parameters by pre-training the KB-retriever with distant supervision and further fine-tuning our framework.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3429,
+    "start": 3248
+   }
+  },
+  {
+   "claim": "The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.",
+   "id": "c2:3499:3619:6",
+   "quote": "We choose the InCar Assistant dataset BIBREF6 including three distinct domains: navigation, weather and calendar domain.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 3619,
+    "start": 3499
+   }
+  },
+  {
+   "claim": "The CamRest dataset is also used, with the datasets partitioned into training, validation, and testing sets in a 3:1:1 ratio.",
+   "id": "c2:4051:4244:7",
+   "quote": "To justify the generalization of the proposed model, we also use another public CamRest dataset BIBREF11 and partition the datasets into training, validation and testing set in the ratio 3:1:1.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 4244,
+    "start": 4051
+   }
+  },
+  {
+   "claim": "The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.",
+   "id": "c2:3921:4050:8",
+   "quote": "Our framework is trained separately in these three domains, using the same train/validation/test split sets as eric:2017:SIGDial.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 4050,
+    "start": 3921
+   }
+  },
+  {
+   "claim": "The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.",
+   "id": "c2:7857:8500:9",
+   "quote": "Our model outperforms each baseline on both BLEU and F1 metrics. In InCar dataset, Our model with Gumbel-Softmax has the highest BLEU compared with baselines, which which shows that our framework can generate more fluent response. Especially, our framework has achieved 2.5% improvement on navigate domain, 1.8% improvement on weather domain and 3.5% improvement on calendar domain on F1 metric. It indicates that the effectiveness of our KB-retriever module and our framework can retrieve more correct entity from KB. In CamRest dataset, the same trend of improvement has been witnessed, which further show the effectiveness of our framework.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8500,
+    "start": 7857
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:406:533:0",
+  "c2:3499:3619:6"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 48; Results]\nBesides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method. We attribute this to the fact that the KB-retriever and the Seq2Seq module are fine-tuned in an end-to-end fashion, which can refine the KB-retriever and further promote the dialogue generation.\n\n[Paragraph 49; Results ::: The proportion of responses that can be supported by a single KB row]\nIn this section, we verify our assumption by examining the proportion of responses that can be supported by a single row.\n\n[Paragraph 50; Results ::: The proportion of responses that can be supported by a single KB row]\nWe define a response being supported by the most relevant KB row as all the responded entities are included by that row. We study the proportion of these responses over the test set. The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain. This confirms our assumption that most responses can be supported by the relevant KB row. Correctly retrieving the supporting row should be beneficial.\n\n[Paragraph 51; Results ::: The proportion of responses that can be supported by a single KB row]\nWe further study the weather domain to see the rest 20% exceptions. Instead of being supported by multiple rows, most of these exceptions cannot be supported by any KB row. For example, there is one case whose reference response is \u201cIt 's not rainy today\u201d, and the related KB entity is sunny. These cases provide challenges beyond the scope of this paper. If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.\n\n[Paragraph 52; Results ::: Generation Consistency]\nIn this paper, we expect the consistent generation from our model. To verify this, we compute the consistency recall of the utterances that have multiple entities. An utterance is considered as consistent if it has multiple entities and these entities belong to the same row which we annotated with distant supervision.\n\n[Paragraph 53; Results ::: Generation Consistency]\nThe consistency result is shown in Table TABREF37. From this table, we can see that incorporating retriever in the dialogue generation improves the consistency.\n\n[Paragraph 54; Results ::: Correlation between the number of KB rows and generation consistency]\nTo further explore the correlation between the number of KB rows and generation consistency, we conduct experiments with distant manner to study the correlation between the number of KB rows and generation consistency.\n\n[Paragraph 55; Results ::: Correlation between the number of KB rows and generation consistency]\nWe choose KBs with different number of rows on a scale from 1 to 5 for the generation. From Figure FIGREF32, as the number of KB rows increase, we can see a decrease in generation consistency. This indicates that irrelevant information would harm the dialogue generation consistency.\n\n[Paragraph 56; Results ::: Visualization]\nTo gain more insights into how the our retriever module influences the whole KB score distribution, we visualized the KB entity probability at the decoding position where we generate the entity 200_Alester_Ave. From the example (Fig FIGREF38), we can see the $4^\\text{th}$ row and the $1^\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.\n\n[Paragraph 57; Results ::: Human Evaluation]\nWe provide human evaluation on our framework and the compared models. These responses are based on distinct dialogue history. We hire several human experts and ask them to judge the quality of the responses according to correctness, fluency, and humanlikeness on a scale from 1 to 5. In each judgment, the expert is presented with the dialogue history, an output of a system with the name anonymized, and the gold response.\n\n[Paragraph 58; Results ::: Human Evaluation]\nThe evaluation results are illustrated in Table TABREF37. Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.\n\n[Paragraph 59; Related Work]\nSequence-to-sequence (Seq2Seq) models in text generation BIBREF0, BIBREF1, BIBREF2, BIBREF3, BIBREF4 has gained more popular and they are applied for the open-domain dialogs BIBREF24, BIBREF25 in the end-to-end training method. Recently, the Seq2Seq can be used for learning task oriented dialogs and how to query the structured KB is the remaining challenges.\n\n[Paragraph 60; Related Work]\nProperly querying the KB has long been a challenge in the task-oriented dialogue system. In the pipeline system, the KB query is strongly correlated with the design of language understanding, state tracking, and policy management. Typically, after obtaining the dialogue state, the policy management module issues an API call accordingly to query the KB. With the development of neural network in natural language processing, efforts have been made to replacing the discrete and pre-defined dialogue state with the distributed representation BIBREF10, BIBREF11, BIBREF12, BIBREF26. In our framework, our retrieval result can be treated as a numeric representation of the API call return.\n\n[Paragraph 61; Related Work]\nInstead of interacting with the KB via API calls, more and more recent works tried to incorporate KB query as a part of the model. The most popular way of modeling KB query is treating it as an attention network over the entire KB entities BIBREF6, BIBREF27, BIBREF8, BIBREF28, BIBREF29 and the return can be a fuzzy summation of the entity representations. madotto2018mem2seq's practice of modeling the KB query with memory network can also be considered as learning an attentive preference over these entities. wen2018sequence propose the implicit dialogue state representation to query the KB and achieve the promising performance. Different from their modes, we propose the KB-retriever to explicitly query the KB, and the query result is used to filter the irrelevant entities in the dialogue generation to improve the consistency among the output entities.\n\n[Paragraph 62; Conclusion]\nIn this paper, we propose a novel framework to improve entities consistency by querying KB in two steps. In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce the KB retriever to return the most relevant KB row, which is used to filter the irrelevant KB entities and encourage consistent generation. In the second step, we further perform attention mechanism to select the most relevant KB column. Experimental results show the effectiveness of our method. Extensive analysis further confirms the observation and reveal the correlation between the success of KB query and the success of task-oriented dialogue generation.\n\n[Paragraph 63; Acknowledgments]\nWe thank the anonymous reviewers for their helpful comments and suggestions. This work was supported by the National Natural Science Foundation of China (NSFC) via grant 61976072, 61632011 and 61772153.",
+   "format": "prose",
+   "full_sequence_tokens": 3130,
+   "previous": "[Aim]\n- The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.\n[Data]\n- The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.\n- The CamRest dataset is also used, with the datasets partitioned into training, validation, and testing sets in a 3:1:1 ratio.\n- The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.\n[Method]\n- Two methods are proposed to train the KB-retriever without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\n- Two methods are proposed to make the training of the KB-retriever feasible without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\n- The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.\n- The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.\n- The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.\n- The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.\n- The dialogue history is encoded using a neural bag-of-words (BoW) approach.\n- Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.\n- The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.\n- The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.\n- The framework performs column attention to select the most probable KB column during decoding.\n- The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.\n- The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.\n- Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.\n- The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.\n- The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.\n- The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.\n[Results]\n- Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.\n- Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.\n- The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.",
+   "target": "[Aim]\n- The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.\n[Data]\n- The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.\n- The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.\n[Method]\n- The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.\n- The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.\n- The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.\n- The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.\n- The dialogue history is encoded using a neural bag-of-words (BoW) approach.\n- Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.\n- The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.\n- The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.\n- The framework performs column attention to select the most probable KB column during decoding.\n- The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.\n- The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.\n- Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.\n- The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.\n- The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.\n- The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.\n[Results]\n- The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.\n- Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.\n- Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.\n- The model trained with Gumbel-Softmax outperforms the distant supervision method.\n- The proportion of responses supported by a single KB row is 95% in the navigation domain, 90% in the CamRest dataset, and 80% in the weather domain.\n- The proportion of responses supported by a single KB row in the weather domain is 99% if cases where the response cannot be supported by any KB row are considered as being supported by a single row.\n- Incorporating the retriever in the dialogue generation improves the consistency of the model.\n- As the number of KB rows increases, the generation consistency decreases, indicating that irrelevant information harms dialogue generation consistency.\n- The KB entity probability for generating 200_Alester_Ave is highest in the $4^\\text{th}$ row and the $1^\\text{th}$ column, verifying the effectiveness of selecting the most relevant KB row and column.\n- The framework outperforms other baseline models on all metrics according to human evaluation, with the most significant improvement in correctness."
+  },
+  {
+   "chunk": "[Paragraph 48; Results]\nBesides, we observe that the model trained with Gumbel-Softmax outperforms with distant supervision method. We attribute this to the fact that the KB-retriever and the Seq2Seq module are fine-tuned in an end-to-end fashion, which can refine the KB-retriever and further promote the dialogue generation.\n\n[Paragraph 49; Results ::: The proportion of responses that can be supported by a single KB row]\nIn this section, we verify our assumption by examining the proportion of responses that can be supported by a single row.\n\n[Paragraph 50; Results ::: The proportion of responses that can be supported by a single KB row]\nWe define a response being supported by the most relevant KB row as all the responded entities are included by that row. We study the proportion of these responses over the test set. The number is 95% for the navigation domain, 90% for the CamRest dataset and 80% for the weather domain. This confirms our assumption that most responses can be supported by the relevant KB row. Correctly retrieving the supporting row should be beneficial.\n\n[Paragraph 51; Results ::: The proportion of responses that can be supported by a single KB row]\nWe further study the weather domain to see the rest 20% exceptions. Instead of being supported by multiple rows, most of these exceptions cannot be supported by any KB row. For example, there is one case whose reference response is \u201cIt 's not rainy today\u201d, and the related KB entity is sunny. These cases provide challenges beyond the scope of this paper. If we consider this kind of cases as being supported by a single row, such proportion in the weather domain is 99%.\n\n[Paragraph 52; Results ::: Generation Consistency]\nIn this paper, we expect the consistent generation from our model. To verify this, we compute the consistency recall of the utterances that have multiple entities. An utterance is considered as consistent if it has multiple entities and these entities belong to the same row which we annotated with distant supervision.\n\n[Paragraph 53; Results ::: Generation Consistency]\nThe consistency result is shown in Table TABREF37. From this table, we can see that incorporating retriever in the dialogue generation improves the consistency.\n\n[Paragraph 54; Results ::: Correlation between the number of KB rows and generation consistency]\nTo further explore the correlation between the number of KB rows and generation consistency, we conduct experiments with distant manner to study the correlation between the number of KB rows and generation consistency.\n\n[Paragraph 55; Results ::: Correlation between the number of KB rows and generation consistency]\nWe choose KBs with different number of rows on a scale from 1 to 5 for the generation. From Figure FIGREF32, as the number of KB rows increase, we can see a decrease in generation consistency. This indicates that irrelevant information would harm the dialogue generation consistency.\n\n[Paragraph 56; Results ::: Visualization]\nTo gain more insights into how the our retriever module influences the whole KB score distribution, we visualized the KB entity probability at the decoding position where we generate the entity 200_Alester_Ave. From the example (Fig FIGREF38), we can see the $4^\\text{th}$ row and the $1^\\text{th}$ column has the highest probabilities for generating 200_Alester_Ave, which verify the effectiveness of firstly selecting the most relevant KB row and further selecting the most relevant KB column.\n\n[Paragraph 57; Results ::: Human Evaluation]\nWe provide human evaluation on our framework and the compared models. These responses are based on distinct dialogue history. We hire several human experts and ask them to judge the quality of the responses according to correctness, fluency, and humanlikeness on a scale from 1 to 5. In each judgment, the expert is presented with the dialogue history, an output of a system with the name anonymized, and the gold response.\n\n[Paragraph 58; Results ::: Human Evaluation]\nThe evaluation results are illustrated in Table TABREF37. Our framework outperforms other baseline models on all metrics according to Table TABREF37. The most significant improvement is from correctness, indicating that our model can retrieve accurate entity from KB and generate more informative information that the users want to know.\n\n[Paragraph 59; Related Work]\nSequence-to-sequence (Seq2Seq) models in text generation BIBREF0, BIBREF1, BIBREF2, BIBREF3, BIBREF4 has gained more popular and they are applied for the open-domain dialogs BIBREF24, BIBREF25 in the end-to-end training method. Recently, the Seq2Seq can be used for learning task oriented dialogs and how to query the structured KB is the remaining challenges.\n\n[Paragraph 60; Related Work]\nProperly querying the KB has long been a challenge in the task-oriented dialogue system. In the pipeline system, the KB query is strongly correlated with the design of language understanding, state tracking, and policy management. Typically, after obtaining the dialogue state, the policy management module issues an API call accordingly to query the KB. With the development of neural network in natural language processing, efforts have been made to replacing the discrete and pre-defined dialogue state with the distributed representation BIBREF10, BIBREF11, BIBREF12, BIBREF26. In our framework, our retrieval result can be treated as a numeric representation of the API call return.\n\n[Paragraph 61; Related Work]\nInstead of interacting with the KB via API calls, more and more recent works tried to incorporate KB query as a part of the model. The most popular way of modeling KB query is treating it as an attention network over the entire KB entities BIBREF6, BIBREF27, BIBREF8, BIBREF28, BIBREF29 and the return can be a fuzzy summation of the entity representations. madotto2018mem2seq's practice of modeling the KB query with memory network can also be considered as learning an attentive preference over these entities. wen2018sequence propose the implicit dialogue state representation to query the KB and achieve the promising performance. Different from their modes, we propose the KB-retriever to explicitly query the KB, and the query result is used to filter the irrelevant entities in the dialogue generation to improve the consistency among the output entities.\n\n[Paragraph 62; Conclusion]\nIn this paper, we propose a novel framework to improve entities consistency by querying KB in two steps. In the first step, inspired by the observation that a response can usually be supported by a single KB row, we introduce the KB retriever to return the most relevant KB row, which is used to filter the irrelevant KB entities and encourage consistent generation. In the second step, we further perform attention mechanism to select the most relevant KB column. Experimental results show the effectiveness of our method. Extensive analysis further confirms the observation and reveal the correlation between the success of KB query and the success of task-oriented dialogue generation.\n\n[Paragraph 63; Acknowledgments]\nWe thank the anonymous reviewers for their helpful comments and suggestions. This work was supported by the National Natural Science Foundation of China (NSFC) via grant 61976072, 61632011 and 61772153.",
+   "format": "json",
+   "full_sequence_tokens": 3124,
+   "previous": "{\"aim\":[\"The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.\"],\"data\":[\"The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.\",\"The CamRest dataset is also used, with the datasets partitioned into training, validation, and testing sets in a 3:1:1 ratio.\",\"The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.\"],\"method\":[\"Two methods are proposed to train the KB-retriever without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\",\"Two methods are proposed to make the training of the KB-retriever feasible without labeled retrieval data: distant supervision and Gumbel-Softmax technique.\",\"The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.\",\"The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.\",\"The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.\",\"The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.\",\"The dialogue history is encoded using a neural bag-of-words (BoW) approach.\",\"Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.\",\"The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.\",\"The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.\",\"The framework performs column attention to select the most probable KB column during decoding.\",\"The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.\",\"The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.\",\"Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.\",\"The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.\",\"The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.\",\"The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.\"],\"results\":[\"Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.\",\"Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.\",\"The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.\"]}",
+   "target": "{\"aim\":[\"The paper proposes a novel framework for end-to-end task-oriented dialogue systems that improves entity consistency by querying the knowledge base in two steps.\"],\"data\":[\"The InCar Assistant dataset is used, which includes three domains: navigation, weather, and calendar.\",\"The framework is trained separately in the three domains of the InCar Assistant dataset using the same train/validation/test split sets as eric:2017:SIGDial.\"],\"method\":[\"The first step of the framework introduces a KB retrieval component that explicitly returns the most relevant KB row given a dialogue history.\",\"The retrieval result is used to filter irrelevant entities in a Seq2Seq response generation model to improve entity consistency.\",\"The framework uses a memory network-based retriever to select the most relevant KB row based on the dialogue history.\",\"The framework incorporates a copy mechanism to integrate retrieved KB entities into the response generation process.\",\"The dialogue history is encoded using a neural bag-of-words (BoW) approach.\",\"Each KB row is represented using a neural BoW approach by summing the embeddings of its cells.\",\"The memory network-based retriever uses a multi-hop architecture to select the most relevant KB row.\",\"The retrieval results are represented as a 0-1 matrix indicating the relevance of each KB entity to the response generation.\",\"The framework performs column attention to select the most probable KB column during decoding.\",\"The column attention mechanism uses the decoder hidden state and column attribute embeddings to compute attention scores.\",\"The final retrieved KB entity score is computed as the element-wise dot product between the row retriever result and the column selection score.\",\"Distant supervision involves guessing the most relevant KB row from the reference response to create weakly labeled data for the retriever.\",\"The similarity of each KB row is computed as the number of matched spans with the surface form of the entities in the row.\",\"The KB-retriever is trained in an end-to-end fashion using the Gumbel-Softmax technique to handle the discrete retrieval result.\",\"The KB-retriever is initialized with pre-training using distant supervision and then fine-tuned with the framework.\"],\"results\":[\"The framework outperforms existing models on both the InCar Assistant and CamRest datasets in terms of BLEU and F1 metrics.\",\"Both the retrievers trained with distant supervision and Gumbel-Softmax technique outperform compared systems in automatic and human evaluations.\",\"Empirical analysis verifies that more than 80% of responses in the dataset can be supported by a single KB row.\",\"The model trained with Gumbel-Softmax outperforms the distant supervision method.\",\"The proportion of responses supported by a single KB row is 95% in the navigation domain, 90% in the CamRest dataset, and 80% in the weather domain.\",\"The proportion of responses supported by a single KB row in the weather domain is 99% if cases where the response cannot be supported by any KB row are considered as being supported by a single row.\",\"Incorporating the retriever in the dialogue generation improves the consistency of the model.\",\"As the number of KB rows increases, the generation consistency decreases, indicating that irrelevant information harms dialogue generation consistency.\",\"The KB entity probability for generating 200_Alester_Ave is highest in the $4^\\\\text{th}$ row and the $1^\\\\text{th}$ column, verifying the effectiveness of selecting the most relevant KB row and column.\",\"The framework outperforms other baseline models on all metrics according to human evaluation, with the most significant improvement in correctness.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 716,
+  "prose": 739
+ },
+ "teacher_valid_claims": 28,
+ "trainable": true
+}

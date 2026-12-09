@@ -1,0 +1,431 @@
+{
+ "accepted": [
+  {
+   "claim": "The method projects word embeddings from a target language to a source language.",
+   "id": "c0:3316:3499:2",
+   "quote": "It projects word embeddings from a target language to a source language (e.g., English), so that a well-trained source-language RE model can be directly applied to the target language",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3499,
+    "start": 3316
+   }
+  },
+  {
+   "claim": "The approach does not require aligned parallel corpora or machine translation systems.",
+   "id": "c0:4221:4456:3",
+   "quote": "To the best of our knowledge, this is the first work that includes empirical studies for cross-lingual RE on several languages across a variety of language families, without using aligned parallel corpora or machine translation systems",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4456,
+    "start": 4221
+   }
+  },
+  {
+   "claim": "The source-language RE model achieves state-of-the-art performance without using language-specific resources.",
+   "id": "c0:3767:3871:4",
+   "quote": "The English RE model achieves the-state-of-the-art performance without using language-specific resources",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3871,
+    "start": 3767
+   }
+  },
+  {
+   "claim": "The method uses a deep neural network architecture for the source-language RE model.",
+   "id": "c0:3597:3765:6",
+   "quote": "We design a deep neural network architecture for the source-language (English) RE model that uses word embeddings and generic language-independent features as the input",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3765,
+    "start": 3597
+   }
+  },
+  {
+   "claim": "The approach involves building monolingual word embeddings for the source and target languages.",
+   "id": "c0:5131:5234:7",
+   "quote": "Build word embeddings for the source language and the target language separately using monolingual data",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5234,
+    "start": 5131
+   }
+  },
+  {
+   "claim": "The method learns a linear mapping between the target and source language embeddings.",
+   "id": "c0:5278:5426:8",
+   "quote": "Learn a linear mapping that projects the target-language word embeddings into the source-language embedding space using a small bilingual dictionary",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5426,
+    "start": 5278
+   }
+  },
+  {
+   "claim": "The approach applies the source-language RE model to the projected embeddings of the target-language sentence.",
+   "id": "c0:5642:5953:9",
+   "quote": "For a target-language sentence and any two entities in it, project the word embeddings of the words in the sentence to the source-language word embeddings using the linear mapping, and then apply the source-language RE model on the projected word embeddings to classify the relationship between the two entities",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5953,
+    "start": 5642
+   }
+  },
+  {
+   "claim": "The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.",
+   "id": "c1:596:812:0",
+   "quote": "We use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 812,
+    "start": 596
+   }
+  },
+  {
+   "claim": "The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.",
+   "id": "c1:1696:1933:1",
+   "quote": "We find a linear mapping (matrix) $\\mathbf {M}_{t\\rightarrow s}$ such that $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}_i$ approximates $\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1933,
+    "start": 1696
+   }
+  },
+  {
+   "claim": "The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.",
+   "id": "c1:2368:2694:2",
+   "quote": "To ensure that all the training instances in the dictionary $\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2694,
+    "start": 2368
+   }
+  },
+  {
+   "claim": "The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.",
+   "id": "c1:2834:3164:3",
+   "quote": "First, we normalize the source-language and target-language word embeddings to be unit vectors: $\\mathbf {x}^{\\prime }=\\frac{\\mathbf {x}}{||\\mathbf {x}||}$ for each source-language word embedding $\\mathbf {x}$, and $\\mathbf {y}^{\\prime }= \\frac{\\mathbf {y}}{||\\mathbf {y}||}$ for each target-language word embedding $\\mathbf {y}$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3164,
+    "start": 2834
+   }
+  },
+  {
+   "claim": "The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.",
+   "id": "c1:3304:3519:4",
+   "quote": "Next, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\mathbf {M}$ is an orthogonal matrix, i.e., $\\mathbf {M}^\\mathrm {T}\\mathbf {M} = \\mathbf {I}$ where $\\mathbf {I}$ denotes the identity matrix:",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3519,
+    "start": 3304
+   }
+  },
+  {
+   "claim": "The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).",
+   "id": "c1:3659:3752:5",
+   "quote": "$\\mathbf {M}^{O} _{t\\rightarrow s}$ can be computed using singular-value decomposition (SVD).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3752,
+    "start": 3659
+   }
+  },
+  {
+   "claim": "The method compares different mappings for cross-lingual RE model transfer in a dedicated section.",
+   "id": "c1:4928:5033:6",
+   "quote": "We compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5033,
+    "start": 4928
+   }
+  },
+  {
+   "claim": "The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.",
+   "id": "c1:6232:6748:8",
+   "quote": "For an English sentence with $n$ words $\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\mathbf {x}_t\\in \\mathbb {R}^{d \\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\mathbf {l}_m \\in \\mathbb {R}^{d_m \\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6748,
+    "start": 6232
+   }
+  },
+  {
+   "claim": "The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.",
+   "id": "c1:7137:7504:9",
+   "quote": "The first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 7504,
+    "start": 7137
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.",
+   "id": "c1:596:812:0",
+   "quote": "We use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 812,
+    "start": 596
+   }
+  },
+  {
+   "claim": "The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.",
+   "id": "c1:1696:1933:1",
+   "quote": "We find a linear mapping (matrix) $\\mathbf {M}_{t\\rightarrow s}$ such that $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}_i$ approximates $\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1933,
+    "start": 1696
+   }
+  },
+  {
+   "claim": "The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.",
+   "id": "c1:2368:2694:2",
+   "quote": "To ensure that all the training instances in the dictionary $\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2694,
+    "start": 2368
+   }
+  },
+  {
+   "claim": "The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.",
+   "id": "c1:2834:3164:3",
+   "quote": "First, we normalize the source-language and target-language word embeddings to be unit vectors: $\\mathbf {x}^{\\prime }=\\frac{\\mathbf {x}}{||\\mathbf {x}||}$ for each source-language word embedding $\\mathbf {x}$, and $\\mathbf {y}^{\\prime }= \\frac{\\mathbf {y}}{||\\mathbf {y}||}$ for each target-language word embedding $\\mathbf {y}$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3164,
+    "start": 2834
+   }
+  },
+  {
+   "claim": "The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.",
+   "id": "c1:3304:3519:4",
+   "quote": "Next, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\mathbf {M}$ is an orthogonal matrix, i.e., $\\mathbf {M}^\\mathrm {T}\\mathbf {M} = \\mathbf {I}$ where $\\mathbf {I}$ denotes the identity matrix:",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3519,
+    "start": 3304
+   }
+  },
+  {
+   "claim": "The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).",
+   "id": "c1:3659:3752:5",
+   "quote": "$\\mathbf {M}^{O} _{t\\rightarrow s}$ can be computed using singular-value decomposition (SVD).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3752,
+    "start": 3659
+   }
+  },
+  {
+   "claim": "The method compares different mappings for cross-lingual RE model transfer in a dedicated section.",
+   "id": "c1:4928:5033:6",
+   "quote": "We compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5033,
+    "start": 4928
+   }
+  },
+  {
+   "claim": "The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.",
+   "id": "c1:6232:6748:8",
+   "quote": "For an English sentence with $n$ words $\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\mathbf {x}_t\\in \\mathbb {R}^{d \\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\mathbf {l}_m \\in \\mathbb {R}^{d_m \\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6748,
+    "start": 6232
+   }
+  },
+  {
+   "claim": "The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.",
+   "id": "c1:7137:7504:9",
+   "quote": "The first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 7504,
+    "start": 7137
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:3316:3499:2\", \"c0:4221:4456:3\", \"c0:3767:3871:4\", \"c0:3597:3765:6\", \"c0:5131:5234:7\", \"c0:5278:5426:8\", \"c0:5642:5953:9\"],\n  \"new\": [\n    {\"claim\": \"The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.\", \"section\": \"data\", \"quote\": \"We use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.\"},\n    {\"claim\": \"The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.\", \"section\": \"method\", \"quote\": \"We find a linear mapping (matrix) $\\\\mathbf {M}_{t\\\\rightarrow s}$ such that $\\\\mathbf {M}_{t\\\\rightarrow s}\\\\mathbf {y}_i$ approximates $\\\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:\"},\n    {\"claim\": \"The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.\", \"section\": \"method\", \"quote\": \"To ensure that all the training instances in the dictionary $\\\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.\"},\n    {\"claim\": \"The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.\", \"section\": \"method\", \"quote\": \"First, we normalize the source-language and target-language word embeddings to be unit vectors: $\\\\mathbf {x}^{\\\\prime }=\\\\frac{\\\\mathbf {x}}{||\\\\mathbf {x}||}$ for each source-language word embedding $\\\\mathbf {x}$, and $\\\\mathbf {y}^{\\\\prime }= \\\\frac{\\\\mathbf {y}}{||\\\\mathbf {y}||}$ for each target-language word embedding $\\\\mathbf {y}$.\"},\n    {\"claim\": \"The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.\", \"section\": \"method\", \"quote\": \"Next, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\\\mathbf {M}$ is an orthogonal matrix, i.e., $\\\\mathbf {M}^\\\\mathrm {T}\\\\mathbf {M} = \\\\mathbf {I}$ where $\\\\mathbf {I}$ denotes the identity matrix:\"},\n    {\"claim\": \"The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).\", \"section\": \"method\", \"quote\": \"$\\\\mathbf {M}^{O} _{t\\\\rightarrow s}$ can be computed using singular-value decomposition (SVD).\"},\n    {\"claim\": \"The method compares different mappings for cross-lingual RE model transfer in a dedicated section.\", \"section\": \"results\", \"quote\": \"We compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.\"},\n    {\"claim\": \"The neural network RE model uses word embeddings as input and has four layers: embedding, context, summarization, and output layers.\", \"section\": \"method\", \"quote\": \"For any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.\"},\n    {\"claim\": \"The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.\", \"section\": \"method\", \"quote\": \"For an English sentence with $n$ words $\\\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\\\mathbf {x}_t\\\\in \\\\mathbb {R}^{d \\\\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\\\mathbf {l}_m \\\\in \\\\mathbb {R}^{d_m \\\\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.\"},\n    {\"claim\": \"The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.\", \"section\": \"method\", \"quote\": \"The first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.\"}\n  ],\n  \"priority\": [\"c0:3316:3499:2\", \"c0:4221:4456:3\", \"c0:3767:3871:4\", \"c0:3597:3765:6\", \"c0:5131:5234:7\", \"c0:5278:5426:8\", \"c0:5642:5953:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 17,
+   "rejections": [
+    {
+     "entry": "new:7",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The neural network RE model uses word embeddings as input and has four layers: embedding, context, summarization, and output layers.",
+      "quote": "For any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:7"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:3316:3499:2\", \"claim\": \"The method projects word embeddings from a target language to a source language.\"}, {\"id\": \"c0:4221:4456:3\", \"claim\": \"The approach does not require aligned parallel corpora or machine translation systems.\"}, {\"id\": \"c0:3767:3871:4\", \"claim\": \"The source-language RE model achieves state-of-the-art performance without using language-specific resources.\"}, {\"id\": \"c0:3597:3765:6\", \"claim\": \"The method uses a deep neural network architecture for the source-language RE model.\"}, {\"id\": \"c0:5131:5234:7\", \"claim\": \"The approach involves building monolingual word embeddings for the source and target languages.\"}, {\"id\": \"c0:5278:5426:8\", \"claim\": \"The method learns a linear mapping between the target and source language embeddings.\"}, {\"id\": \"c0:5642:5953:9\", \"claim\": \"The approach applies the source-language RE model to the projected embeddings of the target-language sentence.\"}], \"current_chunk\": \"[Paragraph 24; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\\nis the sum of the input vector representations of the context words.\\n\\n[Paragraph 25; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\\nIn our variant of the CBOW model, we use a separate input word matrix $\\\\tilde{\\\\mathbf {X}}_j$ for a context word at position $j, -c \\\\le j \\\\le c, j\\\\ne 0$. In addition, we employ weights that decay with the distances of the context words to the target word. Under these modifications, we have\\n\\n[Paragraph 26; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\\nWe use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.\\n\\n[Paragraph 27; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\\nBIBREF17 observed that word embeddings of different languages often have similar geometric arrangements, and suggested to learn a linear mapping between the vector spaces.\\n\\n[Paragraph 28; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\\nLet $\\\\mathcal {D}$ be a bilingual dictionary with aligned word pairs ($w_i, v_i)_{i=1,...,D}$ between a source language $s$ and a target language $t$, where $w_i$ is a source-language word and $v_i$ is the translation of $w_i$ in the target language. Let $\\\\mathbf {x}_i \\\\in \\\\mathbb {R}^{d \\\\times 1}$ be the word embedding of the source-language word $w_i$, $\\\\mathbf {y}_i \\\\in \\\\mathbb {R}^{d \\\\times 1}$ be the word embedding of the target-language word $v_i$.\\n\\n[Paragraph 29; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\\nWe find a linear mapping (matrix) $\\\\mathbf {M}_{t\\\\rightarrow s}$ such that $\\\\mathbf {M}_{t\\\\rightarrow s}\\\\mathbf {y}_i$ approximates $\\\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:\\n\\n[Paragraph 30; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\\nUsing $\\\\mathbf {M}_{t\\\\rightarrow s}$, for any target-language word $v$ with word embedding $\\\\mathbf {y}$, we can project it into the source-language embedding space as $\\\\mathbf {M}_{t\\\\rightarrow s}\\\\mathbf {y}$.\\n\\n[Paragraph 31; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\\nTo ensure that all the training instances in the dictionary $\\\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.\\n\\n[Paragraph 32; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\\nFirst, we normalize the source-language and target-language word embeddings to be unit vectors: $\\\\mathbf {x}^{\\\\prime }=\\\\frac{\\\\mathbf {x}}{||\\\\mathbf {x}||}$ for each source-language word embedding $\\\\mathbf {x}$, and $\\\\mathbf {y}^{\\\\prime }= \\\\frac{\\\\mathbf {y}}{||\\\\mathbf {y}||}$ for each target-language word embedding $\\\\mathbf {y}$.\\n\\n[Paragraph 33; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\\nNext, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\\\mathbf {M}$ is an orthogonal matrix, i.e., $\\\\mathbf {M}^\\\\mathrm {T}\\\\mathbf {M} = \\\\mathbf {I}$ where $\\\\mathbf {I}$ denotes the identity matrix:\\n\\n[Paragraph 34; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\\n$\\\\mathbf {M}^{O} _{t\\\\rightarrow s}$ can be computed using singular-value decomposition (SVD).\\n\\n[Paragraph 35; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\\nThe mapping learned in (DISPLAY_FORM14) or (DISPLAY_FORM16) requires a seed dictionary. To relax this requirement, BIBREF25 proposed a self-learning procedure that can be combined with a dictionary-based mapping technique. Starting with a small seed dictionary, the procedure iteratively 1) learns a mapping using the current dictionary; and 2) computes a new dictionary using the learned mapping.\\n\\n[Paragraph 36; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\\nBIBREF26 proposed an unsupervised method to learn the bilingual mapping without using a seed dictionary. The method first uses a heuristic to build an initial dictionary that aligns the vocabularies of two languages, and then applies a robust self-learning procedure to iteratively improve the mapping. Another unsupervised method based on adversarial training was proposed in BIBREF27.\\n\\n[Paragraph 37; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\\nWe compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.\\n\\n[Paragraph 38; Neural Network RE Models]\\nFor any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.\\n\\n[Paragraph 39; Neural Network RE Models]\\nOur neural network architecture has four layers. The first layer is the embedding layer which maps input words in a sentence to word embeddings. The second layer is a context layer which transforms the word embeddings to context-aware vector representations using a recurrent or convolutional neural network layer. The third layer is a summarization layer which summarizes the vectors in a sentence by grouping and pooling. The final layer is the output layer which returns the classification label for the relation type.\\n\\n[Paragraph 40; Neural Network RE Models ::: Embedding Layer]\\nFor an English sentence with $n$ words $\\\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\\\mathbf {x}_t\\\\in \\\\mathbb {R}^{d \\\\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\\\mathbf {l}_m \\\\in \\\\mathbb {R}^{d_m \\\\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.\\n\\n[Paragraph 41; Neural Network RE Models ::: Context Layer]\\nGiven the word embeddings $\\\\mathbf {x}_t$'s of the words in the sentence, the context layer tries to build a sentence-context-aware vector representation for each word. We consider two types of neural network layers that aim to achieve this.\\n\\n[Paragraph 42; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\\nThe first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.\\n\\n[Paragraph 43; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\\nWe pass the word embeddings $\\\\mathbf {x}_t$'s to a forward and a backward LSTM layer. A forward or backward LSTM layer consists of a set of recurrently connected blocks known as memory blocks. The memory block at the $t$-th word in the forward LSTM layer contains a memory cell $\\\\overrightarrow{\\\\mathbf {c}}_t$ and three gates: an input gate $\\\\overrightarrow{\\\\mathbf {i}}_t$, a forget gate $\\\\overrightarrow{\\\\mathbf {f}}_t$ and an output gate $\\\\overrightarrow{\\\\mathbf {o}}_t$ ($\\\\overrightarrow{\\\\cdot }$ indicates the forward direction), which are updated as follows:\\n\\n[Paragraph 44; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\\nwhere $\\\\sigma $ is the element-wise sigmoid function and $\\\\odot $ is the element-wise multiplication.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 62.739087319999726,
+    "input_tokens": 2824,
+    "output_tokens": 1430
+   }
+  }
+ ],
+ "chunk": "[Paragraph 24; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nis the sum of the input vector representations of the context words.\n\n[Paragraph 25; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nIn our variant of the CBOW model, we use a separate input word matrix $\\tilde{\\mathbf {X}}_j$ for a context word at position $j, -c \\le j \\le c, j\\ne 0$. In addition, we employ weights that decay with the distances of the context words to the target word. Under these modifications, we have\n\n[Paragraph 26; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nWe use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.\n\n[Paragraph 27; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nBIBREF17 observed that word embeddings of different languages often have similar geometric arrangements, and suggested to learn a linear mapping between the vector spaces.\n\n[Paragraph 28; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nLet $\\mathcal {D}$ be a bilingual dictionary with aligned word pairs ($w_i, v_i)_{i=1,...,D}$ between a source language $s$ and a target language $t$, where $w_i$ is a source-language word and $v_i$ is the translation of $w_i$ in the target language. Let $\\mathbf {x}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the source-language word $w_i$, $\\mathbf {y}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the target-language word $v_i$.\n\n[Paragraph 29; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nWe find a linear mapping (matrix) $\\mathbf {M}_{t\\rightarrow s}$ such that $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}_i$ approximates $\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:\n\n[Paragraph 30; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nUsing $\\mathbf {M}_{t\\rightarrow s}$, for any target-language word $v$ with word embedding $\\mathbf {y}$, we can project it into the source-language embedding space as $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}$.\n\n[Paragraph 31; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nTo ensure that all the training instances in the dictionary $\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.\n\n[Paragraph 32; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nFirst, we normalize the source-language and target-language word embeddings to be unit vectors: $\\mathbf {x}^{\\prime }=\\frac{\\mathbf {x}}{||\\mathbf {x}||}$ for each source-language word embedding $\\mathbf {x}$, and $\\mathbf {y}^{\\prime }= \\frac{\\mathbf {y}}{||\\mathbf {y}||}$ for each target-language word embedding $\\mathbf {y}$.\n\n[Paragraph 33; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nNext, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\mathbf {M}$ is an orthogonal matrix, i.e., $\\mathbf {M}^\\mathrm {T}\\mathbf {M} = \\mathbf {I}$ where $\\mathbf {I}$ denotes the identity matrix:\n\n[Paragraph 34; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\n$\\mathbf {M}^{O} _{t\\rightarrow s}$ can be computed using singular-value decomposition (SVD).\n\n[Paragraph 35; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nThe mapping learned in (DISPLAY_FORM14) or (DISPLAY_FORM16) requires a seed dictionary. To relax this requirement, BIBREF25 proposed a self-learning procedure that can be combined with a dictionary-based mapping technique. Starting with a small seed dictionary, the procedure iteratively 1) learns a mapping using the current dictionary; and 2) computes a new dictionary using the learned mapping.\n\n[Paragraph 36; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nBIBREF26 proposed an unsupervised method to learn the bilingual mapping without using a seed dictionary. The method first uses a heuristic to build an initial dictionary that aligns the vocabularies of two languages, and then applies a robust self-learning procedure to iteratively improve the mapping. Another unsupervised method based on adversarial training was proposed in BIBREF27.\n\n[Paragraph 37; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nWe compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.\n\n[Paragraph 38; Neural Network RE Models]\nFor any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.\n\n[Paragraph 39; Neural Network RE Models]\nOur neural network architecture has four layers. The first layer is the embedding layer which maps input words in a sentence to word embeddings. The second layer is a context layer which transforms the word embeddings to context-aware vector representations using a recurrent or convolutional neural network layer. The third layer is a summarization layer which summarizes the vectors in a sentence by grouping and pooling. The final layer is the output layer which returns the classification label for the relation type.\n\n[Paragraph 40; Neural Network RE Models ::: Embedding Layer]\nFor an English sentence with $n$ words $\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\mathbf {x}_t\\in \\mathbb {R}^{d \\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\mathbf {l}_m \\in \\mathbb {R}^{d_m \\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.\n\n[Paragraph 41; Neural Network RE Models ::: Context Layer]\nGiven the word embeddings $\\mathbf {x}_t$'s of the words in the sentence, the context layer tries to build a sentence-context-aware vector representation for each word. We consider two types of neural network layers that aim to achieve this.\n\n[Paragraph 42; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nThe first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.\n\n[Paragraph 43; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nWe pass the word embeddings $\\mathbf {x}_t$'s to a forward and a backward LSTM layer. A forward or backward LSTM layer consists of a set of recurrently connected blocks known as memory blocks. The memory block at the $t$-th word in the forward LSTM layer contains a memory cell $\\overrightarrow{\\mathbf {c}}_t$ and three gates: an input gate $\\overrightarrow{\\mathbf {i}}_t$, a forget gate $\\overrightarrow{\\mathbf {f}}_t$ and an output gate $\\overrightarrow{\\mathbf {o}}_t$ ($\\overrightarrow{\\cdot }$ indicates the forward direction), which are updated as follows:\n\n[Paragraph 44; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nwhere $\\sigma $ is the element-wise sigmoid function and $\\odot $ is the element-wise multiplication.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 1,
+ "prior": [
+  {
+   "claim": "The method projects word embeddings from a target language to a source language.",
+   "id": "c0:3316:3499:2",
+   "quote": "It projects word embeddings from a target language to a source language (e.g., English), so that a well-trained source-language RE model can be directly applied to the target language",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3499,
+    "start": 3316
+   }
+  },
+  {
+   "claim": "The approach does not require aligned parallel corpora or machine translation systems.",
+   "id": "c0:4221:4456:3",
+   "quote": "To the best of our knowledge, this is the first work that includes empirical studies for cross-lingual RE on several languages across a variety of language families, without using aligned parallel corpora or machine translation systems",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4456,
+    "start": 4221
+   }
+  },
+  {
+   "claim": "The source-language RE model achieves state-of-the-art performance without using language-specific resources.",
+   "id": "c0:3767:3871:4",
+   "quote": "The English RE model achieves the-state-of-the-art performance without using language-specific resources",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3871,
+    "start": 3767
+   }
+  },
+  {
+   "claim": "The method uses a deep neural network architecture for the source-language RE model.",
+   "id": "c0:3597:3765:6",
+   "quote": "We design a deep neural network architecture for the source-language (English) RE model that uses word embeddings and generic language-independent features as the input",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3765,
+    "start": 3597
+   }
+  },
+  {
+   "claim": "The approach involves building monolingual word embeddings for the source and target languages.",
+   "id": "c0:5131:5234:7",
+   "quote": "Build word embeddings for the source language and the target language separately using monolingual data",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5234,
+    "start": 5131
+   }
+  },
+  {
+   "claim": "The method learns a linear mapping between the target and source language embeddings.",
+   "id": "c0:5278:5426:8",
+   "quote": "Learn a linear mapping that projects the target-language word embeddings into the source-language embedding space using a small bilingual dictionary",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5426,
+    "start": 5278
+   }
+  },
+  {
+   "claim": "The approach applies the source-language RE model to the projected embeddings of the target-language sentence.",
+   "id": "c0:5642:5953:9",
+   "quote": "For a target-language sentence and any two entities in it, project the word embeddings of the words in the sentence to the source-language word embeddings using the linear mapping, and then apply the source-language RE model on the projected word embeddings to classify the relationship between the two entities",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5953,
+    "start": 5642
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c1:596:812:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 24; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nis the sum of the input vector representations of the context words.\n\n[Paragraph 25; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nIn our variant of the CBOW model, we use a separate input word matrix $\\tilde{\\mathbf {X}}_j$ for a context word at position $j, -c \\le j \\le c, j\\ne 0$. In addition, we employ weights that decay with the distances of the context words to the target word. Under these modifications, we have\n\n[Paragraph 26; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nWe use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.\n\n[Paragraph 27; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nBIBREF17 observed that word embeddings of different languages often have similar geometric arrangements, and suggested to learn a linear mapping between the vector spaces.\n\n[Paragraph 28; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nLet $\\mathcal {D}$ be a bilingual dictionary with aligned word pairs ($w_i, v_i)_{i=1,...,D}$ between a source language $s$ and a target language $t$, where $w_i$ is a source-language word and $v_i$ is the translation of $w_i$ in the target language. Let $\\mathbf {x}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the source-language word $w_i$, $\\mathbf {y}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the target-language word $v_i$.\n\n[Paragraph 29; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nWe find a linear mapping (matrix) $\\mathbf {M}_{t\\rightarrow s}$ such that $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}_i$ approximates $\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:\n\n[Paragraph 30; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nUsing $\\mathbf {M}_{t\\rightarrow s}$, for any target-language word $v$ with word embedding $\\mathbf {y}$, we can project it into the source-language embedding space as $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}$.\n\n[Paragraph 31; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nTo ensure that all the training instances in the dictionary $\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.\n\n[Paragraph 32; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nFirst, we normalize the source-language and target-language word embeddings to be unit vectors: $\\mathbf {x}^{\\prime }=\\frac{\\mathbf {x}}{||\\mathbf {x}||}$ for each source-language word embedding $\\mathbf {x}$, and $\\mathbf {y}^{\\prime }= \\frac{\\mathbf {y}}{||\\mathbf {y}||}$ for each target-language word embedding $\\mathbf {y}$.\n\n[Paragraph 33; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nNext, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\mathbf {M}$ is an orthogonal matrix, i.e., $\\mathbf {M}^\\mathrm {T}\\mathbf {M} = \\mathbf {I}$ where $\\mathbf {I}$ denotes the identity matrix:\n\n[Paragraph 34; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\n$\\mathbf {M}^{O} _{t\\rightarrow s}$ can be computed using singular-value decomposition (SVD).\n\n[Paragraph 35; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nThe mapping learned in (DISPLAY_FORM14) or (DISPLAY_FORM16) requires a seed dictionary. To relax this requirement, BIBREF25 proposed a self-learning procedure that can be combined with a dictionary-based mapping technique. Starting with a small seed dictionary, the procedure iteratively 1) learns a mapping using the current dictionary; and 2) computes a new dictionary using the learned mapping.\n\n[Paragraph 36; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nBIBREF26 proposed an unsupervised method to learn the bilingual mapping without using a seed dictionary. The method first uses a heuristic to build an initial dictionary that aligns the vocabularies of two languages, and then applies a robust self-learning procedure to iteratively improve the mapping. Another unsupervised method based on adversarial training was proposed in BIBREF27.\n\n[Paragraph 37; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nWe compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.\n\n[Paragraph 38; Neural Network RE Models]\nFor any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.\n\n[Paragraph 39; Neural Network RE Models]\nOur neural network architecture has four layers. The first layer is the embedding layer which maps input words in a sentence to word embeddings. The second layer is a context layer which transforms the word embeddings to context-aware vector representations using a recurrent or convolutional neural network layer. The third layer is a summarization layer which summarizes the vectors in a sentence by grouping and pooling. The final layer is the output layer which returns the classification label for the relation type.\n\n[Paragraph 40; Neural Network RE Models ::: Embedding Layer]\nFor an English sentence with $n$ words $\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\mathbf {x}_t\\in \\mathbb {R}^{d \\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\mathbf {l}_m \\in \\mathbb {R}^{d_m \\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.\n\n[Paragraph 41; Neural Network RE Models ::: Context Layer]\nGiven the word embeddings $\\mathbf {x}_t$'s of the words in the sentence, the context layer tries to build a sentence-context-aware vector representation for each word. We consider two types of neural network layers that aim to achieve this.\n\n[Paragraph 42; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nThe first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.\n\n[Paragraph 43; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nWe pass the word embeddings $\\mathbf {x}_t$'s to a forward and a backward LSTM layer. A forward or backward LSTM layer consists of a set of recurrently connected blocks known as memory blocks. The memory block at the $t$-th word in the forward LSTM layer contains a memory cell $\\overrightarrow{\\mathbf {c}}_t$ and three gates: an input gate $\\overrightarrow{\\mathbf {i}}_t$, a forget gate $\\overrightarrow{\\mathbf {f}}_t$ and an output gate $\\overrightarrow{\\mathbf {o}}_t$ ($\\overrightarrow{\\cdot }$ indicates the forward direction), which are updated as follows:\n\n[Paragraph 44; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nwhere $\\sigma $ is the element-wise sigmoid function and $\\odot $ is the element-wise multiplication.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 2695,
+   "previous": "[Method]\n- The method projects word embeddings from a target language to a source language.\n- The method uses a deep neural network architecture for the source-language RE model.\n- The approach involves building monolingual word embeddings for the source and target languages.\n- The method learns a linear mapping between the target and source language embeddings.\n- The approach applies the source-language RE model to the projected embeddings of the target-language sentence.\n[Results]\n- The approach does not require aligned parallel corpora or machine translation systems.\n- The source-language RE model achieves state-of-the-art performance without using language-specific resources.",
+   "target": "[Data]\n- The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.\n[Method]\n- The method projects word embeddings from a target language to a source language.\n- The method uses a deep neural network architecture for the source-language RE model.\n- The approach involves building monolingual word embeddings for the source and target languages.\n- The method learns a linear mapping between the target and source language embeddings.\n- The approach applies the source-language RE model to the projected embeddings of the target-language sentence.\n- The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.\n- The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.\n- The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.\n- The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.\n- The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).\n- The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.\n- The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.\n[Results]\n- The approach does not require aligned parallel corpora or machine translation systems.\n- The source-language RE model achieves state-of-the-art performance without using language-specific resources.\n- The method compares different mappings for cross-lingual RE model transfer in a dedicated section."
+  },
+  {
+   "chunk": "[Paragraph 24; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nis the sum of the input vector representations of the context words.\n\n[Paragraph 25; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nIn our variant of the CBOW model, we use a separate input word matrix $\\tilde{\\mathbf {X}}_j$ for a context word at position $j, -c \\le j \\le c, j\\ne 0$. In addition, we employ weights that decay with the distances of the context words to the target word. Under these modifications, we have\n\n[Paragraph 26; Cross-Lingual Word Embeddings ::: Monolingual Word Embeddings]\nWe use the variant to build monolingual word embeddings because experiments on named entity recognition and word similarity tasks showed this variant leads to small improvements over the standard CBOW model BIBREF21.\n\n[Paragraph 27; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nBIBREF17 observed that word embeddings of different languages often have similar geometric arrangements, and suggested to learn a linear mapping between the vector spaces.\n\n[Paragraph 28; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nLet $\\mathcal {D}$ be a bilingual dictionary with aligned word pairs ($w_i, v_i)_{i=1,...,D}$ between a source language $s$ and a target language $t$, where $w_i$ is a source-language word and $v_i$ is the translation of $w_i$ in the target language. Let $\\mathbf {x}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the source-language word $w_i$, $\\mathbf {y}_i \\in \\mathbb {R}^{d \\times 1}$ be the word embedding of the target-language word $v_i$.\n\n[Paragraph 29; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nWe find a linear mapping (matrix) $\\mathbf {M}_{t\\rightarrow s}$ such that $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}_i$ approximates $\\mathbf {x}_i$, by solving the following least squares problem using the dictionary as the training set:\n\n[Paragraph 30; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping]\nUsing $\\mathbf {M}_{t\\rightarrow s}$, for any target-language word $v$ with word embedding $\\mathbf {y}$, we can project it into the source-language embedding space as $\\mathbf {M}_{t\\rightarrow s}\\mathbf {y}$.\n\n[Paragraph 31; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nTo ensure that all the training instances in the dictionary $\\mathcal {D}$ contribute equally to the optimization objective in (DISPLAY_FORM14) and to preserve vector norms after projection, we have tried length normalization and orthogonal transformation for learning the bilingual mapping as in BIBREF22, BIBREF23, BIBREF24.\n\n[Paragraph 32; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nFirst, we normalize the source-language and target-language word embeddings to be unit vectors: $\\mathbf {x}^{\\prime }=\\frac{\\mathbf {x}}{||\\mathbf {x}||}$ for each source-language word embedding $\\mathbf {x}$, and $\\mathbf {y}^{\\prime }= \\frac{\\mathbf {y}}{||\\mathbf {y}||}$ for each target-language word embedding $\\mathbf {y}$.\n\n[Paragraph 33; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\nNext, we add an orthogonality constraint to (DISPLAY_FORM14) such that $\\mathbf {M}$ is an orthogonal matrix, i.e., $\\mathbf {M}^\\mathrm {T}\\mathbf {M} = \\mathbf {I}$ where $\\mathbf {I}$ denotes the identity matrix:\n\n[Paragraph 34; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Length Normalization and Orthogonal Transformation]\n$\\mathbf {M}^{O} _{t\\rightarrow s}$ can be computed using singular-value decomposition (SVD).\n\n[Paragraph 35; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nThe mapping learned in (DISPLAY_FORM14) or (DISPLAY_FORM16) requires a seed dictionary. To relax this requirement, BIBREF25 proposed a self-learning procedure that can be combined with a dictionary-based mapping technique. Starting with a small seed dictionary, the procedure iteratively 1) learns a mapping using the current dictionary; and 2) computes a new dictionary using the learned mapping.\n\n[Paragraph 36; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nBIBREF26 proposed an unsupervised method to learn the bilingual mapping without using a seed dictionary. The method first uses a heuristic to build an initial dictionary that aligns the vocabularies of two languages, and then applies a robust self-learning procedure to iteratively improve the mapping. Another unsupervised method based on adversarial training was proposed in BIBREF27.\n\n[Paragraph 37; Cross-Lingual Word Embeddings ::: Bilingual Word Embedding Mapping ::: Semi-Supervised and Unsupervised Mappings]\nWe compare the performance of different mappings for cross-lingual RE model transfer in Section SECREF45.\n\n[Paragraph 38; Neural Network RE Models]\nFor any two entities in a sentence, an RE model determines whether these two entities have a relationship, and if yes, classifies the relationship into one of the pre-defined relation types. We focus on neural network RE models since these models achieve the state-of-the-art performance for relation extraction. Most importantly, neural network RE models use word embeddings as the input, which are amenable to cross-lingual model transfer via cross-lingual word embeddings. In this paper, we use English as the source language.\n\n[Paragraph 39; Neural Network RE Models]\nOur neural network architecture has four layers. The first layer is the embedding layer which maps input words in a sentence to word embeddings. The second layer is a context layer which transforms the word embeddings to context-aware vector representations using a recurrent or convolutional neural network layer. The third layer is a summarization layer which summarizes the vectors in a sentence by grouping and pooling. The final layer is the output layer which returns the classification label for the relation type.\n\n[Paragraph 40; Neural Network RE Models ::: Embedding Layer]\nFor an English sentence with $n$ words $\\mathbf {s}=(w_1,w_2,...,w_n)$, the embedding layer maps each word $w_t$ to a real-valued vector (word embedding) $\\mathbf {x}_t\\in \\mathbb {R}^{d \\times 1}$ using the English word embedding model (Section SECREF9). In addition, for each entity $m$ in the sentence, the embedding layer maps its entity type to a real-valued vector (entity label embedding) $\\mathbf {l}_m \\in \\mathbb {R}^{d_m \\times 1}$ (initialized randomly). In our experiments we use $d=300$ and $d_m = 50$.\n\n[Paragraph 41; Neural Network RE Models ::: Context Layer]\nGiven the word embeddings $\\mathbf {x}_t$'s of the words in the sentence, the context layer tries to build a sentence-context-aware vector representation for each word. We consider two types of neural network layers that aim to achieve this.\n\n[Paragraph 42; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nThe first type of context layer is based on Long Short-Term Memory (LSTM) type recurrent neural networks BIBREF28, BIBREF29. Recurrent neural networks (RNNs) are a class of neural networks that operate on sequential data such as sequences of words. LSTM networks are a type of RNNs that have been invented to better capture long-range dependencies in sequential data.\n\n[Paragraph 43; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nWe pass the word embeddings $\\mathbf {x}_t$'s to a forward and a backward LSTM layer. A forward or backward LSTM layer consists of a set of recurrently connected blocks known as memory blocks. The memory block at the $t$-th word in the forward LSTM layer contains a memory cell $\\overrightarrow{\\mathbf {c}}_t$ and three gates: an input gate $\\overrightarrow{\\mathbf {i}}_t$, a forget gate $\\overrightarrow{\\mathbf {f}}_t$ and an output gate $\\overrightarrow{\\mathbf {o}}_t$ ($\\overrightarrow{\\cdot }$ indicates the forward direction), which are updated as follows:\n\n[Paragraph 44; Neural Network RE Models ::: Context Layer ::: Bi-LSTM Context Layer]\nwhere $\\sigma $ is the element-wise sigmoid function and $\\odot $ is the element-wise multiplication.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 2715,
+   "previous": "{\"method\":[\"The method projects word embeddings from a target language to a source language.\",\"The method uses a deep neural network architecture for the source-language RE model.\",\"The approach involves building monolingual word embeddings for the source and target languages.\",\"The method learns a linear mapping between the target and source language embeddings.\",\"The approach applies the source-language RE model to the projected embeddings of the target-language sentence.\"],\"results\":[\"The approach does not require aligned parallel corpora or machine translation systems.\",\"The source-language RE model achieves state-of-the-art performance without using language-specific resources.\"]}",
+   "target": "{\"data\":[\"The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.\"],\"method\":[\"The method projects word embeddings from a target language to a source language.\",\"The method uses a deep neural network architecture for the source-language RE model.\",\"The approach involves building monolingual word embeddings for the source and target languages.\",\"The method learns a linear mapping between the target and source language embeddings.\",\"The approach applies the source-language RE model to the projected embeddings of the target-language sentence.\",\"The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.\",\"The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.\",\"The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.\",\"The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.\",\"The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).\",\"The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.\",\"The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.\"],\"results\":[\"The approach does not require aligned parallel corpora or machine translation systems.\",\"The source-language RE model achieves state-of-the-art performance without using language-specific resources.\",\"The method compares different mappings for cross-lingual RE model transfer in a dedicated section.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 317,
+  "prose": 331
+ },
+ "teacher_valid_claims": 16,
+ "trainable": true
+}

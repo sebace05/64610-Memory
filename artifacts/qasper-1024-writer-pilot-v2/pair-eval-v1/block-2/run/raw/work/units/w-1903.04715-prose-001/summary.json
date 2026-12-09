@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 12.471427016000007,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1903.04715",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1903.04715-prose-001"
+ },
+ "manifest_sha256": "b0faac777981234b8cf72b336081e974341f8b0dcbce385a8af22a43a5737ef0",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.088636425000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5b90ab37698b538028ed003d471fc0032365a6f7648ea7cc18f910a2160aa517",
+ "recounts": {
+  "counts": {
+   "5b90ab37698b538028ed003d471fc0032365a6f7648ea7cc18f910a2160aa517": 197,
+   "c5c01a5e421fab958a69ac0c26930a43b9fdda22a5c7a0109ea2b3229135f7f8": 293
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper proposes a novel regularization term for encouraging a larger-context machine translation model to focus more on the additional context using a multi-level pair-wise ranking loss.\n[Method]\n- The proposed regularization term uses a multi-level pair-wise ranking loss to encourage the usefulness of the additional context at data-, sentence-, and token-levels.\n- The regularization term is designed to lightly bias the model to use the context in a useful way without forcing it to fully rely on the context.\n- The paper approximates the context-less scores by uniformly selecting $M$ training contexts at random from the data distribution.\n- The paper proposes an intrinsic evaluation metric based on the difference in translation quality between using additional context and no additional context.\n- The paper evaluates the proposed method on a larger-context transformer-based translation system for document-level translation.\n[Results]\n- The larger-context model trained with the proposed regularization term improves upon baselines trained without or with random additional context.\n- The model's translation quality only marginally degrades when incorrectly paired previous sentences are used, implying that the model largely ignores the previous sentence.\n- The proposed approach is effective in encouraging the model to focus on the additional context, as evidenced by a significantly larger evaluation metric $\\Delta_{BLEU}^{\\mathcal{D}^{test}}(\\theta)$.\n- The proposed approach is validated by the match between the score difference and the actual translation quality for sentences that benefit from the additional context.",
+ "stored_tokens": 293
+}

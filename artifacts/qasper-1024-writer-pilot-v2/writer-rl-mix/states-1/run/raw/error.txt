@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/opt/qasper-offset/writer_train.py", line 511, in _sealed
+    stage(plan)
+  File "/opt/qasper-offset/writer_rl.py", line 366, in stage
+    extra = drafts(model, tok, [x for x in prompts for _ in range(plan["k"])], sample=True, device=device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/writer_rl.py", line 123, in drafts
+    made = model.generate(input_ids=ids, attention_mask=mask, max_new_tokens=cap, eos_token_id=wt.EOS,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2566, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2844, in _sample
+    unfinished_sequences = unfinished_sequences & ~stopping_criteria(input_ids, scores)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/transformers/generation/stopping_criteria.py", line 502, in __call__
+    is_done = is_done | criteria(input_ids, scores, **kwargs)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/writer_rl.py", line 89, in __call__
+    for b, row in enumerate(input_ids[:, -span:].tolist()):
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_container_entrypoint.py", line 258, in _cancel_input_signal_handler
+    raise InputCancellation("Input was cancelled by user")
+modal.exception.InputCancellation: Input was cancelled by user

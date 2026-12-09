@@ -1,0 +1,57 @@
+{
+ "end_to_end_seconds": 1418.008373731,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1706.02027",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1706.02027-prose-003"
+ },
+ "manifest_sha256": "f68bd78d9fb1b74799ac7d23db9c7152382d774888e38f27f58a0e76999aa4b1",
+ "model": {
+  "adapter_sha256": "1961016b87e8ff5033c391faddd5617ff48ac2842c6c6e6a3dd2df056611c3e6",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.083441526,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "45a3ee91ab5380aaa1169d1d96b1a8ff82534ddb1c1347753221ff743ace7695",
+ "recounts": {
+  "counts": {
+   "1fb911397cd73f075e3829dd0eca619bb6588f3bc48cadbb5ba50a7fad041ce9": 10240,
+   "45a3ee91ab5380aaa1169d1d96b1a8ff82534ddb1c1347753221ff743ace7695": 964,
+   "5663b0e37347906e42693c68334248d609130a704c86dc503ed8366d8366a611": 10240
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper studies joint question answering (QA) and question generation (QG) as dual tasks.\n[Method]\n- The QA model is based on a recurrent neural network, while the QG model is based on sequence-to-sequence learning.\n- The training framework explicitly leverages the probabilistic correlation between QA and QG to guide the training process.\n- The QA model is parameterized by $\\theta_{qa}$, and the QG model is parameterized by $\\theta_{qg}$.\n- The training objective includes three parts: the QA specific objective, the QG specific objective, and a regularization term that reflects the duality of QA and QG.\n- The QA specific objective minimizes the loss function $l_{qa}(f_{qa}(a,q;\\theta_{qa}), label)$, where $label$ is 0 or 1 indicating whether $a$ is the correct answer of $q$.\n- The QG specific objective minimizes the loss function $l_{qg}(q, a) = -log P_{qg}(q|a;\\theta_{qg})$, where $a$ is the correct answer of $q$.\n- The regularization term is based on the constraint $P_a(a) P(q|a;\\theta_{qg}) = P_q(q)P(a|q;\\theta_{qa})$.\n- The framework includes a QA model, a QG model, and a regularization term that reflects the duality of QA and QG.\n- The QA model is implemented as a discriminative model based on recurrent neural networks, where both question and answer are represented as continuous vectors in a sequential way.\n- The QG model is implemented as a generative model based on sequence-to-sequence learning, which takes an answer sentence as input and generates a question sentence in an end-to-end fashion.\n- The framework is designed to exploit the duality of QA and QG by leveraging their probabilistic correlation as a regularization term.\n- The framework is designed to improve both QA and QG tasks by jointly training the models and explicitly leveraging their probabilistic correlation.\n- The framework is designed to improve the QA model by using the probabilistic correlation between QA and QG as a regularization term.\n- The framework is designed to improve the QG model by using the probabilistic correlation between QA and QG as a regularization term.\n- The QA model represents a question-answer pair as $v(q, a) = [v_q; v_a; v_q \\odot v_a ; e_{c(q,a)}]$, where $e_{c(q,a)}$ is the embedding of the word co-occurrence.\n- The QA model uses an additional embedding matrix $L_c \\in \\mathbb {R}^{d_c \\times |V_c|}$ to represent the word co-occurrence embedding.\n- The QA model uses a linear layer followed by a $v_a$4 layer to calculate the output scalar $v_a$2.\n- The QA model uses negative log-likelihood as the QA specific loss function.\n- The QA model implements a ranking based loss function $v_a$7, which assigns a higher score to correct QA pairs than randomly selected pairs.\n- The QA model uses log-likelihood as the QA loss function in the experiment.\n- The QG model is inspired by sequence-to-sequence learning in neural machine translation.\n- The QG model uses a bidirectional RNN based on GRU units as the encoder.\n- The QG model uses the concatenation of the last hidden vectors from both directions of the encoder as the output and initial hidden state of the decoder.\n- The QG model uses an attention-based architecture to generate question words.\n- The QG model calculates the attention state $c_t$ through weighted averaging of the encoder's hidden states.\n- The QG model uses the attention probability as the relevance score for each word from the answer sentence.\n- The QG model uses a post-processing step to replace \"unknown words\" with the most relevant word from the answer sentence.\n- The QG model uses a copying mechanism to adaptively determine whether generated words come from the target vocabulary or the answer sentence.\n- The QG model uses beam search to generate top-$K$ confident results during inference.\n- The QG model stops generating when it produces the end-of-sentence symbol $\\langle eos \\rangle$.\n[Results]\n- The improved QA model performs comparably with strong baseline approaches on all three datasets.\n- The framework improves both QA and QG tasks, as shown by empirical results.\n- The framework is evaluated on three datasets, and the improved QA model performs comparably with strong baseline approaches on all three datasets.",
+ "stored_tokens": 964
+}

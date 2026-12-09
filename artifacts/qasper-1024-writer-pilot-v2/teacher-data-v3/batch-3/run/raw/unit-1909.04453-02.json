@@ -1,0 +1,437 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.",
+   "id": "c0:1984:2111:0",
+   "quote": "this paper proposes decoupling content selection from the Enc-Dec framework to allow finer-grained control over the generation.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2111,
+    "start": 1984
+   }
+  },
+  {
+   "claim": "The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.",
+   "id": "c0:3246:3491:2",
+   "quote": "The performance/controllability trade-off can be effectively adjusted by adjusting a single hyperparameter in the training stage, which constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3491,
+    "start": 3246
+   }
+  },
+  {
+   "claim": "The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.",
+   "id": "c0:3058:3245:3",
+   "quote": "On both the data-to-text and headline generation task, we show our model outperforms others regarding content-level diversity and controllability while maintaining comparable performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3245,
+    "start": 3058
+   }
+  },
+  {
+   "claim": "The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.",
+   "id": "c0:2782:2938:5",
+   "quote": "The selector and generator are co-trained within the same objective, the generations are thus more faithful to the selected contents than Bottom-up methods.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 2938,
+    "start": 2782
+   }
+  },
+  {
+   "claim": "The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.",
+   "id": "c0:2939:3057:6",
+   "quote": "Our model is task-agnostic, end-to-end trainable and can be seamlessly inserted into any encoder-decoder architecture.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3057,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.",
+   "id": "c0:5305:5477:7",
+   "quote": "we define content selection as a sequence labeling task. Let INLINEFORM0 denote a sequence of binary selection masks. INLINEFORM1 if INLINEFORM2 is selected and 0 otherwise",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5477,
+    "start": 5305
+   }
+  },
+  {
+   "claim": "The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.",
+   "id": "c0:5595:5720:8",
+   "quote": "INLINEFORM6 is the bernoulli parameter, which we estimate using a two-layer feedforward network on top of the source encoder.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5720,
+    "start": 5595
+   }
+  },
+  {
+   "claim": "The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.",
+   "id": "c0:6027:6319:9",
+   "quote": "the selection is based on the token-level context-aware embeddings INLINEFORM10 and will maintain information from the surrounding contexts. It encourages the decoder to stay faithful to the original information instead of simply fabricating random sentences by connecting the selected tokens",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6319,
+    "start": 6027
+   }
+  },
+  {
+   "claim": "The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.",
+   "id": "c1:808:922:0",
+   "quote": "We propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 922,
+    "start": 808
+   }
+  },
+  {
+   "claim": "VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.",
+   "id": "c1:923:1045:1",
+   "quote": "Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1045,
+    "start": 923
+   }
+  },
+  {
+   "claim": "The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.",
+   "id": "c1:1412:1553:2",
+   "quote": "INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1553,
+    "start": 1412
+   }
+  },
+  {
+   "claim": "The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.",
+   "id": "c1:1970:2021:3",
+   "quote": "the KL divergence term can be computed analytically",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2021,
+    "start": 1970
+   }
+  },
+  {
+   "claim": "The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.",
+   "id": "c1:1668:1862:4",
+   "quote": "INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1862,
+    "start": 1668
+   }
+  },
+  {
+   "claim": "The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.",
+   "id": "c1:2596:2673:7",
+   "quote": "We estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2673,
+    "start": 2596
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.",
+   "id": "c1:5578:5638:9",
+   "quote": "Later we will show it leads to a trade-off with performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5638,
+    "start": 5578
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.",
+   "id": "c1:808:922:0",
+   "quote": "We propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 922,
+    "start": 808
+   }
+  },
+  {
+   "claim": "VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.",
+   "id": "c1:923:1045:1",
+   "quote": "Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1045,
+    "start": 923
+   }
+  },
+  {
+   "claim": "The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.",
+   "id": "c1:1412:1553:2",
+   "quote": "INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1553,
+    "start": 1412
+   }
+  },
+  {
+   "claim": "The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.",
+   "id": "c1:1970:2021:3",
+   "quote": "the KL divergence term can be computed analytically",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2021,
+    "start": 1970
+   }
+  },
+  {
+   "claim": "The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.",
+   "id": "c1:1668:1862:4",
+   "quote": "INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1862,
+    "start": 1668
+   }
+  },
+  {
+   "claim": "The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.",
+   "id": "c1:2596:2673:7",
+   "quote": "We estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2673,
+    "start": 2596
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.",
+   "id": "c1:5578:5638:9",
+   "quote": "Later we will show it leads to a trade-off with performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5638,
+    "start": 5578
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:1984:2111:0\", \"c0:3246:3491:2\", \"c0:3058:3245:3\", \"c0:2782:2938:5\", \"c0:2939:3057:6\", \"c0:5305:5477:7\", \"c0:5595:5720:8\", \"c0:6027:6319:9\"],\n  \"new\": [\n    {\"claim\": \"The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\", \"section\": \"method\", \"quote\": \"We propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction.\"},\n    {\"claim\": \"VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\", \"section\": \"method\", \"quote\": \"Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling.\"},\n    {\"claim\": \"The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\", \"section\": \"method\", \"quote\": \"INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution.\"},\n    {\"claim\": \"The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\", \"section\": \"method\", \"quote\": \"The KL divergence term can be computed analytically.\"},\n    {\"claim\": \"The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\", \"section\": \"method\", \"quote\": \"INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11.\"},\n    {\"claim\": \"The model adjusts the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) between the selector and generated text.\", \"section\": \"method\", \"quote\": \"we can adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13.\"},\n    {\"claim\": \"The model introduces a trade-off between performance and controllability by adjusting a single hyperparameter that constrains the CMI.\", \"section\": \"method\", \"quote\": \"we can change our objective into: DISPLAYFORM0 INLINEFORM0 is a fixed lagrangian multiplier.\"},\n    {\"claim\": \"The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\", \"section\": \"method\", \"quote\": \"We estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency.\"},\n    {\"claim\": \"The model addresses the issue of trivial solutions in content selection by introducing a penalty term to the selecting ratio during optimization.\", \"section\": \"method\", \"quote\": \"Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio.\"},\n    {\"claim\": \"The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\", \"section\": \"results\", \"quote\": \"Later we will show it leads to a trade-off with performance.\"}\n  ],\n  \"priority\": [\"c0:1984:2111:0\", \"c0:3246:3491:2\", \"c0:3058:3245:3\", \"c0:2782:2938:5\", \"c0:2939:3057:6\", \"c0:5305:5477:7\", \"c0:5595:5720:8\", \"c0:6027:6319:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 18,
+   "rejections": [
+    {
+     "entry": "new:5",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model adjusts the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) between the selector and generated text.",
+      "quote": "we can adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:6",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model introduces a trade-off between performance and controllability by adjusting a single hyperparameter that constrains the CMI.",
+      "quote": "we can change our objective into: DISPLAYFORM0 INLINEFORM0 is a fixed lagrangian multiplier.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:8",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model addresses the issue of trivial solutions in content selection by introducing a penalty term to the selecting ratio during optimization.",
+      "quote": "Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:5"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:6"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:8"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:1984:2111:0\", \"claim\": \"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\"}, {\"id\": \"c0:3246:3491:2\", \"claim\": \"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\"}, {\"id\": \"c0:3058:3245:3\", \"claim\": \"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\"}, {\"id\": \"c0:2782:2938:5\", \"claim\": \"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\"}, {\"id\": \"c0:2939:3057:6\", \"claim\": \"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\"}, {\"id\": \"c0:5305:5477:7\", \"claim\": \"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\"}, {\"id\": \"c0:5595:5720:8\", \"claim\": \"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\"}, {\"id\": \"c0:6027:6319:9\", \"claim\": \"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\"}], \"current_chunk\": \"[Paragraph 18; Reinforce-Select]\\nThe gradient to INLINEFORM0 is approximated with Monte-Carlo sampling by applying the REINFORCE algorithm BIBREF25 , BIBREF26 . To speed up convergence, we pre-train the selector by some distant supervision, which is a common practice in reinforcement learning. REINFORCE is unbiased but has a high variance. Many research have proposed sophisticated techniques for variance reduction BIBREF11 , BIBREF27 , BIBREF28 . In text generation, the high-variance problem is aggravated because there exists multiple valid selections. Accurately estimating the likelihood becomes difficult. Another issue is its tendency to avoid stochasticity BIBREF29 , which we will show in Sec SECREF27 that it results in low content-level diversity.\\n\\n[Paragraph 19; Variational Reinforce-Select]\\nWe propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction. Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling. The marginal likelihood is lower bounded by: DISPLAYFORM0 \\n\\n[Paragraph 20; Variational Reinforce-Select]\\nBy choosing a proper INLINEFORM0 , the bound will be improved and the variance can be largely reduced compared with REINFORCE. If INLINEFORM1 equals the posterior distribution INLINEFORM2 , the bound is tight and the variance would be zero BIBREF30 . We define INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution. INLINEFORM5 , INLINEFORM6 and INLINEFORM7 are simultaneously trained by minimizing the last tine of Eq. EQREF15 . INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11 (An example is given in Appendix SECREF9 ).\\n\\n[Paragraph 21; Variational Reinforce-Select]\\nIn Eq. EQREF15 , the KL divergence term can be computed analytically. As for the independence assumption, it can be summed over each individual INLINEFORM0 . The likelihood term is differentiable to INLINEFORM1 but not to INLINEFORM2 , we estimate the gradient to INLINEFORM3 in Eq EQREF15 by applying the REINFORCE estimator: DISPLAYFORM0 \\n\\n[Paragraph 22; Variational Reinforce-Select]\\n INLINEFORM0 is the control variate BIBREF25 . The optimal INLINEFORM1 would be BIBREF31 : DISPLAYFORM0 \\n\\n[Paragraph 23; Variational Reinforce-Select]\\nwhich we set as a soft-select approximation: DISPLAYFORM0 \\n\\n[Paragraph 24; Variational Reinforce-Select]\\nWe estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency. Though multiple-sample could potentially further tighten the bound and reduce the variance BIBREF32 , BIBREF33 , BIBREF34 , it brings significant computational overhead, especially in text generation tasks where the whole sentence needs to be decoded.\\n\\n[Paragraph 25; Degree of Controllability]\\nIn practice, when treating content selection as latent variables, the model tends to end up with a trivial solution of always selecting all source tokens BIBREF35 , BIBREF36 . This behavior is understandable since Eq. EQREF10 strictly masks unselected tokens. Wrongly unselecting one token will largely deteriorate the likelihood. Under the maximum likelihood (MLE) objective, this high risk pushes the selector to take a conservative strategy of always keeping all tokens, then the whole model degenerates to the standard Enc-Dec and the selection mask loses effects on the generation. Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 \\n\\n[Paragraph 26; Degree of Controllability]\\n INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio. This forces the selector to select the most important INLINEFORM4 tokens for each source input instead of keeping all of them.\\n\\n[Paragraph 27; Degree of Controllability]\\nIn our VRS model, we can easily adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13 . Specifically, we can change our objective into: DISPLAYFORM0 \\n\\n[Paragraph 28; Degree of Controllability]\\n INLINEFORM0 is a fixed lagrangian multiplier. Eq. EQREF21 can be proved equal to maximum likelihood with the constraint INLINEFORM1 given proper INLINEFORM2 BIBREF12 . A higher INLINEFORM3 indicates INLINEFORM4 has more influences to INLINEFORM5 (higher controllability) while always safely selecting all tokens will lead INLINEFORM6 . It is preferred over Eq. EQREF20 because (a) CMI directly considers the dependency between the selection and multiple-possible text while limiting the ratio aims at finding the single most salient parts for each source. (b) Unlike CMI, limiting the ratio is coarse. It considers only the total selected size and ignores its internal distribution.\\n\\n[Paragraph 29; Degree of Controllability]\\n[tb] Variational Reinforce-Select (VRS) Parameters: INLINEFORM0 INLINEFORM1 TRUE Sample X,Y from the corpus; Encode X into INLINEFORM2 ;\\n\\n[Paragraph 30; Degree of Controllability]\\n INLINEFORM0 Update INLINEFORM1 with distant supervision;\\n\\n[Paragraph 31; Degree of Controllability]\\nUpdate INLINEFORM0 by INLINEFORM1 Eq. EQREF15 ; Update INLINEFORM2 by INLINEFORM3 Eq. EQREF21 ; INLINEFORM4 FALSE if Eq. EQREF15 degrades convergence and INLINEFORM5 is False\\n\\n[Paragraph 32; Degree of Controllability]\\nIn practice, we can set INLINEFORM0 to adjust the degree of controllability we want. Later we will show it leads to a trade-off with performance. The final algorithm is detailed in Algorithm SECREF19 . To keep fairness, we trian RS and VRS with the same control variate and pre-training strategy.\\n\\n[Paragraph 33; Related Work]\\nMost content selection models train the selector with heuristic rules BIBREF39 , BIBREF20 , BIBREF16 , BIBREF6 , BIBREF40 , BIBREF41 , which fail to fully capture the relation between selection and generation. BIBREF7 , BIBREF8 , BIBREF42 , BIBREF20 \u201csoft-select\\\" word or sentence embeddings based on a gating function. The output score from the gate is a deterministic vector without any probabilistic variations, so controlling the selection to generate diverse text is impossible. Very few works explicitly define a bernoulli distribution for the selector, then train with the REINFORCE algorithm BIBREF24 , BIBREF9 , but the selection targets at a high recall regardless of the low precision, so the controllability over generated text is weak. BIBREF43 control the generation by manually concatenating entity embeddings, while our model is much more flexible by explicitly defining the selection probability over all source tokens. Our work is closely related with learning discrete representations with variational inference BIBREF44 , BIBREF45 , BIBREF46 , BIBREF33 , where we treat content selection as the latent representation. Limiting the KL-term is a common technique to deal with the \u201cposterior collapse\\\" problem BIBREF47 , BIBREF48 , BIBREF49 . We adopt a similar approach and use it to further control the selecting strategy.\\n\\n[Paragraph 34; Experiments]\\nFor the experiments, we focus on comparing (1) Bottom-up generation (Bo.Up.), (2) soft-select (SS), (3) Reinforce-select (RS) and (4) Variational-Reinforce-select (VRS) regarding their performance on content selection. SS and RS are trained with the selecting ratio constraint in Eq. EQREF20 . For the SS model, we further add a regularization term to encourage the maximum value of INLINEFORM0 to be close to 1 as in BIBREF7 . We first briefly introduce the tasks and important setup, then present the evaluation results.\\n\\n[Paragraph 35; Tasks and Setup]\\nWe test content-selection models on the headline and data-to-text generation task. Both tasks share the same framework with the only difference of source-side encoders.\\n\\n[Paragraph 36; Tasks and Setup]\\nHeadline Generation: We use English Gigaword preprocessed by BIBREF50 , which pairs first sentences of news articles with their headlines. We keep most settings same as in BIBREF8 , but use a vocabulary built by byte-pair-encoding BIBREF51 . We find it speeds up training with superior performance.\\n\\n[Paragraph 37; Tasks and Setup]\\nData-to-Text Generation: We use the Wikibio dataset BIBREF52 . The source is a Wikipedia infobox and the target is a one-sentence biography description. Most settings are the same as in BIBREF53 , but we use a bi-LSTM encoder for better performance.\\n\\n[Paragraph 38; Tasks and Setup]\\nHeuristically extracted content: This is used to train the selector for bottom up models and pre-train the RS and VRS model. For wikibio, we simply extract overlapped words between the source and target. In Gigaword, as the headline is more abstractive, we select the closest source word for each target word in the embedding space. Stop words and punctuations are prohibited from being selected.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 43.33426342100006,
+    "input_tokens": 2973,
+    "output_tokens": 979
+   }
+  }
+ ],
+ "chunk": "[Paragraph 18; Reinforce-Select]\nThe gradient to INLINEFORM0 is approximated with Monte-Carlo sampling by applying the REINFORCE algorithm BIBREF25 , BIBREF26 . To speed up convergence, we pre-train the selector by some distant supervision, which is a common practice in reinforcement learning. REINFORCE is unbiased but has a high variance. Many research have proposed sophisticated techniques for variance reduction BIBREF11 , BIBREF27 , BIBREF28 . In text generation, the high-variance problem is aggravated because there exists multiple valid selections. Accurately estimating the likelihood becomes difficult. Another issue is its tendency to avoid stochasticity BIBREF29 , which we will show in Sec SECREF27 that it results in low content-level diversity.\n\n[Paragraph 19; Variational Reinforce-Select]\nWe propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction. Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling. The marginal likelihood is lower bounded by: DISPLAYFORM0 \n\n[Paragraph 20; Variational Reinforce-Select]\nBy choosing a proper INLINEFORM0 , the bound will be improved and the variance can be largely reduced compared with REINFORCE. If INLINEFORM1 equals the posterior distribution INLINEFORM2 , the bound is tight and the variance would be zero BIBREF30 . We define INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution. INLINEFORM5 , INLINEFORM6 and INLINEFORM7 are simultaneously trained by minimizing the last tine of Eq. EQREF15 . INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11 (An example is given in Appendix SECREF9 ).\n\n[Paragraph 21; Variational Reinforce-Select]\nIn Eq. EQREF15 , the KL divergence term can be computed analytically. As for the independence assumption, it can be summed over each individual INLINEFORM0 . The likelihood term is differentiable to INLINEFORM1 but not to INLINEFORM2 , we estimate the gradient to INLINEFORM3 in Eq EQREF15 by applying the REINFORCE estimator: DISPLAYFORM0 \n\n[Paragraph 22; Variational Reinforce-Select]\n INLINEFORM0 is the control variate BIBREF25 . The optimal INLINEFORM1 would be BIBREF31 : DISPLAYFORM0 \n\n[Paragraph 23; Variational Reinforce-Select]\nwhich we set as a soft-select approximation: DISPLAYFORM0 \n\n[Paragraph 24; Variational Reinforce-Select]\nWe estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency. Though multiple-sample could potentially further tighten the bound and reduce the variance BIBREF32 , BIBREF33 , BIBREF34 , it brings significant computational overhead, especially in text generation tasks where the whole sentence needs to be decoded.\n\n[Paragraph 25; Degree of Controllability]\nIn practice, when treating content selection as latent variables, the model tends to end up with a trivial solution of always selecting all source tokens BIBREF35 , BIBREF36 . This behavior is understandable since Eq. EQREF10 strictly masks unselected tokens. Wrongly unselecting one token will largely deteriorate the likelihood. Under the maximum likelihood (MLE) objective, this high risk pushes the selector to take a conservative strategy of always keeping all tokens, then the whole model degenerates to the standard Enc-Dec and the selection mask loses effects on the generation. Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 \n\n[Paragraph 26; Degree of Controllability]\n INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio. This forces the selector to select the most important INLINEFORM4 tokens for each source input instead of keeping all of them.\n\n[Paragraph 27; Degree of Controllability]\nIn our VRS model, we can easily adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13 . Specifically, we can change our objective into: DISPLAYFORM0 \n\n[Paragraph 28; Degree of Controllability]\n INLINEFORM0 is a fixed lagrangian multiplier. Eq. EQREF21 can be proved equal to maximum likelihood with the constraint INLINEFORM1 given proper INLINEFORM2 BIBREF12 . A higher INLINEFORM3 indicates INLINEFORM4 has more influences to INLINEFORM5 (higher controllability) while always safely selecting all tokens will lead INLINEFORM6 . It is preferred over Eq. EQREF20 because (a) CMI directly considers the dependency between the selection and multiple-possible text while limiting the ratio aims at finding the single most salient parts for each source. (b) Unlike CMI, limiting the ratio is coarse. It considers only the total selected size and ignores its internal distribution.\n\n[Paragraph 29; Degree of Controllability]\n[tb] Variational Reinforce-Select (VRS) Parameters: INLINEFORM0 INLINEFORM1 TRUE Sample X,Y from the corpus; Encode X into INLINEFORM2 ;\n\n[Paragraph 30; Degree of Controllability]\n INLINEFORM0 Update INLINEFORM1 with distant supervision;\n\n[Paragraph 31; Degree of Controllability]\nUpdate INLINEFORM0 by INLINEFORM1 Eq. EQREF15 ; Update INLINEFORM2 by INLINEFORM3 Eq. EQREF21 ; INLINEFORM4 FALSE if Eq. EQREF15 degrades convergence and INLINEFORM5 is False\n\n[Paragraph 32; Degree of Controllability]\nIn practice, we can set INLINEFORM0 to adjust the degree of controllability we want. Later we will show it leads to a trade-off with performance. The final algorithm is detailed in Algorithm SECREF19 . To keep fairness, we trian RS and VRS with the same control variate and pre-training strategy.\n\n[Paragraph 33; Related Work]\nMost content selection models train the selector with heuristic rules BIBREF39 , BIBREF20 , BIBREF16 , BIBREF6 , BIBREF40 , BIBREF41 , which fail to fully capture the relation between selection and generation. BIBREF7 , BIBREF8 , BIBREF42 , BIBREF20 \u201csoft-select\" word or sentence embeddings based on a gating function. The output score from the gate is a deterministic vector without any probabilistic variations, so controlling the selection to generate diverse text is impossible. Very few works explicitly define a bernoulli distribution for the selector, then train with the REINFORCE algorithm BIBREF24 , BIBREF9 , but the selection targets at a high recall regardless of the low precision, so the controllability over generated text is weak. BIBREF43 control the generation by manually concatenating entity embeddings, while our model is much more flexible by explicitly defining the selection probability over all source tokens. Our work is closely related with learning discrete representations with variational inference BIBREF44 , BIBREF45 , BIBREF46 , BIBREF33 , where we treat content selection as the latent representation. Limiting the KL-term is a common technique to deal with the \u201cposterior collapse\" problem BIBREF47 , BIBREF48 , BIBREF49 . We adopt a similar approach and use it to further control the selecting strategy.\n\n[Paragraph 34; Experiments]\nFor the experiments, we focus on comparing (1) Bottom-up generation (Bo.Up.), (2) soft-select (SS), (3) Reinforce-select (RS) and (4) Variational-Reinforce-select (VRS) regarding their performance on content selection. SS and RS are trained with the selecting ratio constraint in Eq. EQREF20 . For the SS model, we further add a regularization term to encourage the maximum value of INLINEFORM0 to be close to 1 as in BIBREF7 . We first briefly introduce the tasks and important setup, then present the evaluation results.\n\n[Paragraph 35; Tasks and Setup]\nWe test content-selection models on the headline and data-to-text generation task. Both tasks share the same framework with the only difference of source-side encoders.\n\n[Paragraph 36; Tasks and Setup]\nHeadline Generation: We use English Gigaword preprocessed by BIBREF50 , which pairs first sentences of news articles with their headlines. We keep most settings same as in BIBREF8 , but use a vocabulary built by byte-pair-encoding BIBREF51 . We find it speeds up training with superior performance.\n\n[Paragraph 37; Tasks and Setup]\nData-to-Text Generation: We use the Wikibio dataset BIBREF52 . The source is a Wikipedia infobox and the target is a one-sentence biography description. Most settings are the same as in BIBREF53 , but we use a bi-LSTM encoder for better performance.\n\n[Paragraph 38; Tasks and Setup]\nHeuristically extracted content: This is used to train the selector for bottom up models and pre-train the RS and VRS model. For wikibio, we simply extract overlapped words between the source and target. In Gigaword, as the headline is more abstractive, we select the closest source word for each target word in the embedding space. Stop words and punctuations are prohibited from being selected.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 1,
+ "prior": [
+  {
+   "claim": "The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.",
+   "id": "c0:1984:2111:0",
+   "quote": "this paper proposes decoupling content selection from the Enc-Dec framework to allow finer-grained control over the generation.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2111,
+    "start": 1984
+   }
+  },
+  {
+   "claim": "The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.",
+   "id": "c0:3246:3491:2",
+   "quote": "The performance/controllability trade-off can be effectively adjusted by adjusting a single hyperparameter in the training stage, which constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3491,
+    "start": 3246
+   }
+  },
+  {
+   "claim": "The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.",
+   "id": "c0:3058:3245:3",
+   "quote": "On both the data-to-text and headline generation task, we show our model outperforms others regarding content-level diversity and controllability while maintaining comparable performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3245,
+    "start": 3058
+   }
+  },
+  {
+   "claim": "The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.",
+   "id": "c0:2782:2938:5",
+   "quote": "The selector and generator are co-trained within the same objective, the generations are thus more faithful to the selected contents than Bottom-up methods.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 2938,
+    "start": 2782
+   }
+  },
+  {
+   "claim": "The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.",
+   "id": "c0:2939:3057:6",
+   "quote": "Our model is task-agnostic, end-to-end trainable and can be seamlessly inserted into any encoder-decoder architecture.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3057,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.",
+   "id": "c0:5305:5477:7",
+   "quote": "we define content selection as a sequence labeling task. Let INLINEFORM0 denote a sequence of binary selection masks. INLINEFORM1 if INLINEFORM2 is selected and 0 otherwise",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5477,
+    "start": 5305
+   }
+  },
+  {
+   "claim": "The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.",
+   "id": "c0:5595:5720:8",
+   "quote": "INLINEFORM6 is the bernoulli parameter, which we estimate using a two-layer feedforward network on top of the source encoder.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5720,
+    "start": 5595
+   }
+  },
+  {
+   "claim": "The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.",
+   "id": "c0:6027:6319:9",
+   "quote": "the selection is based on the token-level context-aware embeddings INLINEFORM10 and will maintain information from the surrounding contexts. It encourages the decoder to stay faithful to the original information instead of simply fabricating random sentences by connecting the selected tokens",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6319,
+    "start": 6027
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:1984:2111:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 18; Reinforce-Select]\nThe gradient to INLINEFORM0 is approximated with Monte-Carlo sampling by applying the REINFORCE algorithm BIBREF25 , BIBREF26 . To speed up convergence, we pre-train the selector by some distant supervision, which is a common practice in reinforcement learning. REINFORCE is unbiased but has a high variance. Many research have proposed sophisticated techniques for variance reduction BIBREF11 , BIBREF27 , BIBREF28 . In text generation, the high-variance problem is aggravated because there exists multiple valid selections. Accurately estimating the likelihood becomes difficult. Another issue is its tendency to avoid stochasticity BIBREF29 , which we will show in Sec SECREF27 that it results in low content-level diversity.\n\n[Paragraph 19; Variational Reinforce-Select]\nWe propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction. Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling. The marginal likelihood is lower bounded by: DISPLAYFORM0 \n\n[Paragraph 20; Variational Reinforce-Select]\nBy choosing a proper INLINEFORM0 , the bound will be improved and the variance can be largely reduced compared with REINFORCE. If INLINEFORM1 equals the posterior distribution INLINEFORM2 , the bound is tight and the variance would be zero BIBREF30 . We define INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution. INLINEFORM5 , INLINEFORM6 and INLINEFORM7 are simultaneously trained by minimizing the last tine of Eq. EQREF15 . INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11 (An example is given in Appendix SECREF9 ).\n\n[Paragraph 21; Variational Reinforce-Select]\nIn Eq. EQREF15 , the KL divergence term can be computed analytically. As for the independence assumption, it can be summed over each individual INLINEFORM0 . The likelihood term is differentiable to INLINEFORM1 but not to INLINEFORM2 , we estimate the gradient to INLINEFORM3 in Eq EQREF15 by applying the REINFORCE estimator: DISPLAYFORM0 \n\n[Paragraph 22; Variational Reinforce-Select]\n INLINEFORM0 is the control variate BIBREF25 . The optimal INLINEFORM1 would be BIBREF31 : DISPLAYFORM0 \n\n[Paragraph 23; Variational Reinforce-Select]\nwhich we set as a soft-select approximation: DISPLAYFORM0 \n\n[Paragraph 24; Variational Reinforce-Select]\nWe estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency. Though multiple-sample could potentially further tighten the bound and reduce the variance BIBREF32 , BIBREF33 , BIBREF34 , it brings significant computational overhead, especially in text generation tasks where the whole sentence needs to be decoded.\n\n[Paragraph 25; Degree of Controllability]\nIn practice, when treating content selection as latent variables, the model tends to end up with a trivial solution of always selecting all source tokens BIBREF35 , BIBREF36 . This behavior is understandable since Eq. EQREF10 strictly masks unselected tokens. Wrongly unselecting one token will largely deteriorate the likelihood. Under the maximum likelihood (MLE) objective, this high risk pushes the selector to take a conservative strategy of always keeping all tokens, then the whole model degenerates to the standard Enc-Dec and the selection mask loses effects on the generation. Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 \n\n[Paragraph 26; Degree of Controllability]\n INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio. This forces the selector to select the most important INLINEFORM4 tokens for each source input instead of keeping all of them.\n\n[Paragraph 27; Degree of Controllability]\nIn our VRS model, we can easily adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13 . Specifically, we can change our objective into: DISPLAYFORM0 \n\n[Paragraph 28; Degree of Controllability]\n INLINEFORM0 is a fixed lagrangian multiplier. Eq. EQREF21 can be proved equal to maximum likelihood with the constraint INLINEFORM1 given proper INLINEFORM2 BIBREF12 . A higher INLINEFORM3 indicates INLINEFORM4 has more influences to INLINEFORM5 (higher controllability) while always safely selecting all tokens will lead INLINEFORM6 . It is preferred over Eq. EQREF20 because (a) CMI directly considers the dependency between the selection and multiple-possible text while limiting the ratio aims at finding the single most salient parts for each source. (b) Unlike CMI, limiting the ratio is coarse. It considers only the total selected size and ignores its internal distribution.\n\n[Paragraph 29; Degree of Controllability]\n[tb] Variational Reinforce-Select (VRS) Parameters: INLINEFORM0 INLINEFORM1 TRUE Sample X,Y from the corpus; Encode X into INLINEFORM2 ;\n\n[Paragraph 30; Degree of Controllability]\n INLINEFORM0 Update INLINEFORM1 with distant supervision;\n\n[Paragraph 31; Degree of Controllability]\nUpdate INLINEFORM0 by INLINEFORM1 Eq. EQREF15 ; Update INLINEFORM2 by INLINEFORM3 Eq. EQREF21 ; INLINEFORM4 FALSE if Eq. EQREF15 degrades convergence and INLINEFORM5 is False\n\n[Paragraph 32; Degree of Controllability]\nIn practice, we can set INLINEFORM0 to adjust the degree of controllability we want. Later we will show it leads to a trade-off with performance. The final algorithm is detailed in Algorithm SECREF19 . To keep fairness, we trian RS and VRS with the same control variate and pre-training strategy.\n\n[Paragraph 33; Related Work]\nMost content selection models train the selector with heuristic rules BIBREF39 , BIBREF20 , BIBREF16 , BIBREF6 , BIBREF40 , BIBREF41 , which fail to fully capture the relation between selection and generation. BIBREF7 , BIBREF8 , BIBREF42 , BIBREF20 \u201csoft-select\" word or sentence embeddings based on a gating function. The output score from the gate is a deterministic vector without any probabilistic variations, so controlling the selection to generate diverse text is impossible. Very few works explicitly define a bernoulli distribution for the selector, then train with the REINFORCE algorithm BIBREF24 , BIBREF9 , but the selection targets at a high recall regardless of the low precision, so the controllability over generated text is weak. BIBREF43 control the generation by manually concatenating entity embeddings, while our model is much more flexible by explicitly defining the selection probability over all source tokens. Our work is closely related with learning discrete representations with variational inference BIBREF44 , BIBREF45 , BIBREF46 , BIBREF33 , where we treat content selection as the latent representation. Limiting the KL-term is a common technique to deal with the \u201cposterior collapse\" problem BIBREF47 , BIBREF48 , BIBREF49 . We adopt a similar approach and use it to further control the selecting strategy.\n\n[Paragraph 34; Experiments]\nFor the experiments, we focus on comparing (1) Bottom-up generation (Bo.Up.), (2) soft-select (SS), (3) Reinforce-select (RS) and (4) Variational-Reinforce-select (VRS) regarding their performance on content selection. SS and RS are trained with the selecting ratio constraint in Eq. EQREF20 . For the SS model, we further add a regularization term to encourage the maximum value of INLINEFORM0 to be close to 1 as in BIBREF7 . We first briefly introduce the tasks and important setup, then present the evaluation results.\n\n[Paragraph 35; Tasks and Setup]\nWe test content-selection models on the headline and data-to-text generation task. Both tasks share the same framework with the only difference of source-side encoders.\n\n[Paragraph 36; Tasks and Setup]\nHeadline Generation: We use English Gigaword preprocessed by BIBREF50 , which pairs first sentences of news articles with their headlines. We keep most settings same as in BIBREF8 , but use a vocabulary built by byte-pair-encoding BIBREF51 . We find it speeds up training with superior performance.\n\n[Paragraph 37; Tasks and Setup]\nData-to-Text Generation: We use the Wikibio dataset BIBREF52 . The source is a Wikipedia infobox and the target is a one-sentence biography description. Most settings are the same as in BIBREF53 , but we use a bi-LSTM encoder for better performance.\n\n[Paragraph 38; Tasks and Setup]\nHeuristically extracted content: This is used to train the selector for bottom up models and pre-train the RS and VRS model. For wikibio, we simply extract overlapped words between the source and target. In Gigaword, as the headline is more abstractive, we select the closest source word for each target word in the embedding space. Stop words and punctuations are prohibited from being selected.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 2946,
+   "previous": "[Aim]\n- The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\n[Method]\n- The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\n- The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\n- The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\n- The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\n- The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\n[Results]\n- The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\n- The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.",
+   "target": "[Aim]\n- The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\n[Method]\n- The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\n- The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\n- The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\n- The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\n- The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\n- The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\n- VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\n- The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\n- The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\n- The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\n- The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\n[Results]\n- The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\n- The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\n- The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability."
+  },
+  {
+   "chunk": "[Paragraph 18; Reinforce-Select]\nThe gradient to INLINEFORM0 is approximated with Monte-Carlo sampling by applying the REINFORCE algorithm BIBREF25 , BIBREF26 . To speed up convergence, we pre-train the selector by some distant supervision, which is a common practice in reinforcement learning. REINFORCE is unbiased but has a high variance. Many research have proposed sophisticated techniques for variance reduction BIBREF11 , BIBREF27 , BIBREF28 . In text generation, the high-variance problem is aggravated because there exists multiple valid selections. Accurately estimating the likelihood becomes difficult. Another issue is its tendency to avoid stochasticity BIBREF29 , which we will show in Sec SECREF27 that it results in low content-level diversity.\n\n[Paragraph 19; Variational Reinforce-Select]\nWe propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction. Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling. The marginal likelihood is lower bounded by: DISPLAYFORM0 \n\n[Paragraph 20; Variational Reinforce-Select]\nBy choosing a proper INLINEFORM0 , the bound will be improved and the variance can be largely reduced compared with REINFORCE. If INLINEFORM1 equals the posterior distribution INLINEFORM2 , the bound is tight and the variance would be zero BIBREF30 . We define INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution. INLINEFORM5 , INLINEFORM6 and INLINEFORM7 are simultaneously trained by minimizing the last tine of Eq. EQREF15 . INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11 (An example is given in Appendix SECREF9 ).\n\n[Paragraph 21; Variational Reinforce-Select]\nIn Eq. EQREF15 , the KL divergence term can be computed analytically. As for the independence assumption, it can be summed over each individual INLINEFORM0 . The likelihood term is differentiable to INLINEFORM1 but not to INLINEFORM2 , we estimate the gradient to INLINEFORM3 in Eq EQREF15 by applying the REINFORCE estimator: DISPLAYFORM0 \n\n[Paragraph 22; Variational Reinforce-Select]\n INLINEFORM0 is the control variate BIBREF25 . The optimal INLINEFORM1 would be BIBREF31 : DISPLAYFORM0 \n\n[Paragraph 23; Variational Reinforce-Select]\nwhich we set as a soft-select approximation: DISPLAYFORM0 \n\n[Paragraph 24; Variational Reinforce-Select]\nWe estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency. Though multiple-sample could potentially further tighten the bound and reduce the variance BIBREF32 , BIBREF33 , BIBREF34 , it brings significant computational overhead, especially in text generation tasks where the whole sentence needs to be decoded.\n\n[Paragraph 25; Degree of Controllability]\nIn practice, when treating content selection as latent variables, the model tends to end up with a trivial solution of always selecting all source tokens BIBREF35 , BIBREF36 . This behavior is understandable since Eq. EQREF10 strictly masks unselected tokens. Wrongly unselecting one token will largely deteriorate the likelihood. Under the maximum likelihood (MLE) objective, this high risk pushes the selector to take a conservative strategy of always keeping all tokens, then the whole model degenerates to the standard Enc-Dec and the selection mask loses effects on the generation. Usually people apply a penalty term to the selecting ratio when optimizing the likelihood: DISPLAYFORM0 \n\n[Paragraph 26; Degree of Controllability]\n INLINEFORM0 is the MLE loss function, INLINEFORM1 is the mean of INLINEFORM2 and INLINEFORM3 is the target selecting ratio. This forces the selector to select the most important INLINEFORM4 tokens for each source input instead of keeping all of them.\n\n[Paragraph 27; Degree of Controllability]\nIn our VRS model, we can easily adjust the degree of controllability by limiting an upper bound of the conditional mutual information (CMI) INLINEFORM0 BIBREF13 . Specifically, we can change our objective into: DISPLAYFORM0 \n\n[Paragraph 28; Degree of Controllability]\n INLINEFORM0 is a fixed lagrangian multiplier. Eq. EQREF21 can be proved equal to maximum likelihood with the constraint INLINEFORM1 given proper INLINEFORM2 BIBREF12 . A higher INLINEFORM3 indicates INLINEFORM4 has more influences to INLINEFORM5 (higher controllability) while always safely selecting all tokens will lead INLINEFORM6 . It is preferred over Eq. EQREF20 because (a) CMI directly considers the dependency between the selection and multiple-possible text while limiting the ratio aims at finding the single most salient parts for each source. (b) Unlike CMI, limiting the ratio is coarse. It considers only the total selected size and ignores its internal distribution.\n\n[Paragraph 29; Degree of Controllability]\n[tb] Variational Reinforce-Select (VRS) Parameters: INLINEFORM0 INLINEFORM1 TRUE Sample X,Y from the corpus; Encode X into INLINEFORM2 ;\n\n[Paragraph 30; Degree of Controllability]\n INLINEFORM0 Update INLINEFORM1 with distant supervision;\n\n[Paragraph 31; Degree of Controllability]\nUpdate INLINEFORM0 by INLINEFORM1 Eq. EQREF15 ; Update INLINEFORM2 by INLINEFORM3 Eq. EQREF21 ; INLINEFORM4 FALSE if Eq. EQREF15 degrades convergence and INLINEFORM5 is False\n\n[Paragraph 32; Degree of Controllability]\nIn practice, we can set INLINEFORM0 to adjust the degree of controllability we want. Later we will show it leads to a trade-off with performance. The final algorithm is detailed in Algorithm SECREF19 . To keep fairness, we trian RS and VRS with the same control variate and pre-training strategy.\n\n[Paragraph 33; Related Work]\nMost content selection models train the selector with heuristic rules BIBREF39 , BIBREF20 , BIBREF16 , BIBREF6 , BIBREF40 , BIBREF41 , which fail to fully capture the relation between selection and generation. BIBREF7 , BIBREF8 , BIBREF42 , BIBREF20 \u201csoft-select\" word or sentence embeddings based on a gating function. The output score from the gate is a deterministic vector without any probabilistic variations, so controlling the selection to generate diverse text is impossible. Very few works explicitly define a bernoulli distribution for the selector, then train with the REINFORCE algorithm BIBREF24 , BIBREF9 , but the selection targets at a high recall regardless of the low precision, so the controllability over generated text is weak. BIBREF43 control the generation by manually concatenating entity embeddings, while our model is much more flexible by explicitly defining the selection probability over all source tokens. Our work is closely related with learning discrete representations with variational inference BIBREF44 , BIBREF45 , BIBREF46 , BIBREF33 , where we treat content selection as the latent representation. Limiting the KL-term is a common technique to deal with the \u201cposterior collapse\" problem BIBREF47 , BIBREF48 , BIBREF49 . We adopt a similar approach and use it to further control the selecting strategy.\n\n[Paragraph 34; Experiments]\nFor the experiments, we focus on comparing (1) Bottom-up generation (Bo.Up.), (2) soft-select (SS), (3) Reinforce-select (RS) and (4) Variational-Reinforce-select (VRS) regarding their performance on content selection. SS and RS are trained with the selecting ratio constraint in Eq. EQREF20 . For the SS model, we further add a regularization term to encourage the maximum value of INLINEFORM0 to be close to 1 as in BIBREF7 . We first briefly introduce the tasks and important setup, then present the evaluation results.\n\n[Paragraph 35; Tasks and Setup]\nWe test content-selection models on the headline and data-to-text generation task. Both tasks share the same framework with the only difference of source-side encoders.\n\n[Paragraph 36; Tasks and Setup]\nHeadline Generation: We use English Gigaword preprocessed by BIBREF50 , which pairs first sentences of news articles with their headlines. We keep most settings same as in BIBREF8 , but use a vocabulary built by byte-pair-encoding BIBREF51 . We find it speeds up training with superior performance.\n\n[Paragraph 37; Tasks and Setup]\nData-to-Text Generation: We use the Wikibio dataset BIBREF52 . The source is a Wikipedia infobox and the target is a one-sentence biography description. Most settings are the same as in BIBREF53 , but we use a bi-LSTM encoder for better performance.\n\n[Paragraph 38; Tasks and Setup]\nHeuristically extracted content: This is used to train the selector for bottom up models and pre-train the RS and VRS model. For wikibio, we simply extract overlapped words between the source and target. In Gigaword, as the headline is more abstractive, we select the closest source word for each target word in the embedding space. Stop words and punctuations are prohibited from being selected.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 2965,
+   "previous": "{\"aim\":[\"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\"],\"method\":[\"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\",\"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\",\"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\",\"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\",\"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\"],\"results\":[\"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\",\"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\"]}",
+   "target": "{\"aim\":[\"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\"],\"method\":[\"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\",\"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\",\"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\",\"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\",\"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\",\"The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\",\"VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\",\"The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\",\"The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\",\"The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\",\"The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\"],\"results\":[\"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\",\"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\",\"The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 403,
+  "prose": 417
+ },
+ "teacher_valid_claims": 15,
+ "trainable": true
+}

@@ -1,0 +1,75 @@
+{
+ "appended": [],
+ "attempt": 1,
+ "output": "{\n  \"retained\": [\"c0:4171:4306:0\", \"c0:508:815:5\", \"c0:1103:1252:6\", \"c0:4171:4306:7\", \"c0:5668:5843:8\", \"c0:5845:5974:4\", \"c0:2635:2828:9\", \"c2:88:221:0\", \"c2:390:502:1\", \"c2:1654:1841:2\", \"c2:2441:2545:3\", \"c2:6548:6773:5\", \"c2:5736:5840:6\", \"c2:6299:6495:7\", \"c2:6775:6883:8\", \"c2:5958:6133:9\", \"c0:4503:4722:2\"],\n  \"new\": [],\n  \"priority\": [\"c0:4171:4306:0\", \"c0:508:815:5\", \"c0:1103:1252:6\", \"c0:4171:4306:7\", \"c0:5668:5843:8\", \"c0:5845:5974:4\", \"c0:2635:2828:9\", \"c2:88:221:0\", \"c2:390:502:1\", \"c2:1654:1841:2\", \"c2:2441:2545:3\", \"c2:6548:6773:5\", \"c2:5736:5840:6\", \"c2:6299:6495:7\", \"c2:6775:6883:8\", \"c2:5958:6133:9\", \"c0:4503:4722:2\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+ "proposed": 17,
+ "rejections": [
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:0"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:1"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:2"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:3"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:4"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:5"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:6"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:7"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:8"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:9"
+  }
+ ],
+ "remapped": [],
+ "request": [
+  {
+   "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+   "role": "system"
+  },
+  {
+   "content": "{\"previous_facts\": [{\"id\": \"c1:1827:1889:0\", \"claim\": \"The dataset contains 508 annotated Indic manuscripts.\"}, {\"id\": \"c1:328:433:3\", \"claim\": \"The dataset includes 193 manuscript images from Penn-in-Hand.\"}, {\"id\": \"c1:796:977:4\", \"claim\": \"The dataset includes 315 images from Bhoomi.\"}, {\"id\": \"c0:4336:4473:1\", \"claim\": \"The paper adapts a Fully Convolutional Deep Neural Network architecture for fully automatic, instance-level spatial layout parsing of manuscript images.\"}, {\"id\": \"c0:508:815:5\", \"claim\": \"The paper addresses the challenge of large diversity in scripts and presence of dense, irregular layout elements in historical Indic manuscripts.\"}, {\"id\": \"c0:1103:1252:6\", \"claim\": \"The paper's contributions set the stage for enabling downstream applications such as OCR and word-spotting in historical Indic manuscripts at scale.\"}, {\"id\": \"c0:4171:4306:0\", \"claim\": \"The paper introduces Indiscapes, the first ever dataset with multi-regional layout annotations for historical Indic manuscripts.\"}, {\"id\": \"c0:5668:5843:3\", \"claim\": \"The dataset contains a much larger diversity in terms of document type, scripts, and annotated layout elements compared to existing collections.\"}, {\"id\": \"c0:5845:5974:4\", \"claim\": \"The dataset includes images with multiple manuscript pages present in a single image, adding an additional level of complexity.\"}, {\"id\": \"c0:2635:2828:9\", \"claim\": \"The paper's dataset is designed to bypass the hurdle of language and script familiarity for annotators since layout annotation does not require any special expertise.\"}, {\"id\": \"c2:88:221:0\", \"claim\": \"The network is initialized with weights from a Mask R-CNN trained on the MS-COCO dataset with a ResNet-50 backbone.\"}, {\"id\": \"c2:390:502:1\", \"claim\": \"The model uses custom-designed anchors with 5 different scales and 3 different aspect ratios.\"}, {\"id\": \"c2:1654:1841:2\", \"claim\": \"The model uses a multi-stage training strategy due to the smaller size of the manuscript dataset compared to the MS-COCO dataset.\"}, {\"id\": \"c2:2441:2545:3\", \"claim\": \"The model uses focal loss for mask generation to prioritize hard-to-localize regions.\"}, {\"id\": \"c2:6548:6773:5\", \"claim\": \"The model performs best on Holes, Character line segments, Page boundary, and Pictures, but struggles with Physical degradations.\"}, {\"id\": \"c2:5736:5840:6\", \"claim\": \"The model handles overlap between Holes and Character line segments effectively.\"}, {\"id\": \"c2:6299:6495:7\", \"claim\": \"The model can handle images with multiple pages without requiring pre-processing.\"}, {\"id\": \"c2:6775:6883:8\", \"claim\": \"The model's performance is better for Penn-in-Hand documents compared to Bhoomi manuscripts.\"}, {\"id\": \"c2:5958:6133:9\", \"claim\": \"The model's instance-based approach isolates each text line separately, unlike traditional semantic segmentation.\"}, {\"id\": \"c0:4503:4722:2\", \"claim\": \"The paper contributes a custom, web-based GUI annotation tool and a dashboard-style analytics portal for non-technical domain experts.\"}, {\"id\": \"c0:4171:4306:7\", \"claim\": \"The paper's dataset is the first to include detailed spatial layout annotations for historical Indic manuscripts.\"}, {\"id\": \"c0:5668:5843:8\", \"claim\": \"The paper's dataset includes a variety of layout elements such as text lines, pictures, and non-pictorial decorative elements.\"}, {\"id\": \"c1:672:795:1\", \"claim\": \"The dataset includes images with multiple manuscript pages present in a single image.\"}, {\"id\": \"c1:1094:1364:5\", \"claim\": \"The dataset includes images with multiple languages and long, closely and irregularly spaced text lines.\"}, {\"id\": \"c1:1094:1364:6\", \"claim\": \"The dataset includes images with binding holes and degradations.\"}, {\"id\": \"c1:3660:3807:7\", \"claim\": \"The dataset includes images with virtual hole-like gaps.\"}, {\"id\": \"c1:3823:3870:8\", \"claim\": \"The dataset includes images with extremely small line separations.\"}, {\"id\": \"c1:3872:4018:9\", \"claim\": \"The dataset includes images with uneven lines due to handwritten nature and surface material.\"}], \"current_chunk\": \"[Paragraph 31; Acknowledgment]\\nWe would like to thank Dr. Sai Susarla for enabling access to the Bhoomi document collection. We also thank Poreddy Mourya Kumar Reddy, Gollapudi Sai Vamsi Krishna for their contributions related to dashboard and various annotators for their labelling efforts.\"}",
+   "role": "user"
+  }
+ ],
+ "usage": {
+  "finish": "eos",
+  "generation_seconds": 25.664966234000076,
+  "input_tokens": 1713,
+  "output_tokens": 597
+ }
+}

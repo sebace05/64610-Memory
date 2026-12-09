@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 396.0279698840001,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1803.07771",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1803.07771-prose-003"
+ },
+ "manifest_sha256": "9d24aa3358bdd41ef1934c1c941ebe892954f23a566dffd018f0d4d22f634e4f",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.9402634999999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "f3bc629375a41bf17f71799d830677d623971b976357c80fa926e9199bf028b5",
+ "recounts": {
+  "counts": {
+   "2074ab1419c282611a5d1608d6f0b669270cb27ebc4b9055fa98ded203088a81": 10240,
+   "f3bc629375a41bf17f71799d830677d623971b976357c80fa926e9199bf028b5": 385
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The study addresses the challenge of constructing high-quality training sets for sentiment analysis due to subjective and complex sentiment representations in text.\n- The proposed method aims to improve sentiment classification accuracy by leveraging a new labeling strategy and a two-level LSTM network.\n[Method]\n- The study proposes a two-stage labeling strategy for sentiment texts, involving a large number of short texts with pure sentiment orientations labeled by one annotator each, and a smaller number of mixed sentiment texts labeled by multiple annotators.\n- The study introduces a two-level LSTM network to achieve two-level feature representation and classify sentiment orientations using two labeled datasets.\n- The study leverages lexicon embedding to incorporate linguistic features from lexicon-based methods into the LSTM network.\n- The two-stage labeling strategy involves splitting sentences into clauses for easier annotation and using multiple annotators for a smaller set of mixed sentiment texts.\n- The study proposes a new encoding strategy for lexicon embedding that uses soft one-hot encoding instead of traditional one-hot encoding.\n- The study considers three types of lexicon embeddings: sentimental words, POS (part-of-speech), and conjunctions.\n- The study uses a two-level LSTM network where the first-level LSTM processes clauses and the second-level LSTM processes sentences.\n- The study uses a dictionary of key lexical words, POS for each word, and a dictionary of conjunction words as inputs to the two-level LSTM.\n- The study uses character/word embeddings for each character/word in the input to the two-level LSTM.\n[Data]\n- The study compiles three Chinese sentiment datasets based on the proposed labeling strategy and methodology.\n- The study uses three Chinese text corpora from online data for three domains: \"hotel\", \"mobile phone (mobile)\", and \"travel\".\n- The study labels text data according to a two-stage labeling strategy, with the first stage involving one annotator per clause and the second stage involving five annotators per text sample.",
+ "stored_tokens": 385
+}

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 30.110814736000066,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1809.08510",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1809.08510-prose-002"
+ },
+ "manifest_sha256": "9d24aa3358bdd41ef1934c1c941ebe892954f23a566dffd018f0d4d22f634e4f",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.9402634999999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "29c2a2df53f0565d0be4458a6f9961cda9b580f432ff748fc410c34131382f8e",
+ "recounts": {
+  "counts": {
+   "29c2a2df53f0565d0be4458a6f9961cda9b580f432ff748fc410c34131382f8e": 628,
+   "9ced4d5622216656182784c7d209fbedcbf7e020cd648cd4daf8a94dd65005a5": 798
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper aims to learn language agnostic representations by formalizing Universal Grammar as an optimization process.\n[Method]\n- The paper proposes a method to decouple language from problem by learning language agnostic representations.\n- The paper uses a constrained language modeling approach to capture the power of both multilingual and universal representations.\n- The paper uses the GAN framework with Wasserstein-1 as the distance function for distribution matching.\n- The paper defines a loss function for $m$ languages each containing $N$ documents based on the distribution matching constraint.\n- The paper uses a scaling factor $\\lambda$ for the distribution constraint loss.\n- The paper implements UG-WGAN with neural networks for each function in the optimization problem.\n- The paper uses a language-specific embedding table followed by an LSTM for the function $e_j$.\n- The paper uses stacked LSTM's for the function $u$.\n- The paper uses a PnP representation of the language via an embedding table for the function $h$.\n- The paper uses another language-specific LSTM to calculate the real inverse of $e^{-1}$.\n- The paper uses dropout and locked dropout for regularization.\n- The paper uses a stacked LSTM with linear sequence attention for the critic.\n- The paper uses a Batch Normalization layer at the end of the critic.\n- The paper trains UG-WGAN with a variety of languages using Wikipedia dumps.\n- The paper extracts all pages from Wikipedia dumps and builds language-specific vocabularies of 16k BPE tokens.\n- The paper samples documents from the set of languages with approximately the same length during each batch.\n- The paper trains the language model via BPTT with a progressively growing truncation length from 15 to 50.\n- The paper updates the critic 10 times for every update of the language model.\n- The paper trains each language model for 14 days on a NVIDIA Titan X.\n- The paper sweeps over $\\lambda$ for each language model, with $\\lambda = 0.1$ found to work well.\n[Results]\n- The paper demonstrates that models trained on a single language using language agnostic representations achieve very similar accuracies in other languages.\n- The paper conducts an ablation study on the $\\lambda$ hyper-parameter, showing that without the distribution matching term, the critic trivially learns to separate languages.\n- The paper tests the universality of UG-WGAN representations on a set of orthogonal NLP tasks.\n- The paper shows that UG representations are useful in situations with a lack of data in a specific language.\n- The paper demonstrates that UG embeddings allow for successful zero-shot learning without needing parallel corpora.\n- The paper shows that UG representations can generalize from language modeling to sentiment analysis.\n- The paper tests the zero-shot capabilities of UG-WGAN on the Stanford NLI dataset with a Russian test set.\n- The paper finds that UG representations contain enough information to generalize the NLI task to unseen languages.\n- The paper observes a relatively large drop in performance when moving across languages, suggesting potential biases in the universal representations.\n- The paper trains 6 UG-WGAN models on English, Russian, Arabic, Chinese, German, and Spanish.\n- The paper maintains the same procedure as described in the method for training the UG-WGAN models.\n- The paper increases the hidden size of the language model to 1024 and uses 16K BPE tokens.\n- The paper trains the UG-WGAN model from left to right for Arabic, despite its natural right-to-left reading direction.\n- The paper reports the results of the perplexity study in Figure 5.\n- The paper shows that the gap between UG-WGAN without and with distribution matching diminishes as the number of languages increases.\n- The paper explores the differences between a standard multi-lingual language model and UG-WGAN by studying generated outputs and perplexity gaps.",
+ "stored_tokens": 798
+}

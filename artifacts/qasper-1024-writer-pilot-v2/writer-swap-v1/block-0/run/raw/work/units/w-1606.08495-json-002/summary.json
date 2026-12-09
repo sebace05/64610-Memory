@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 18.980404964,
+ "job": {
+  "chunk_index": 2,
+  "context_key": "1606.08495",
+  "format": "json",
+  "kind": "writer",
+  "unit_id": "w-1606.08495-json-002"
+ },
+ "manifest_sha256": "9d24aa3358bdd41ef1934c1c941ebe892954f23a566dffd018f0d4d22f634e4f",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.9402634999999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "946a16476d040f3bb06db2adb4506ce853dbc556039098e737e463e8d8436a1c",
+ "recounts": {
+  "counts": {
+   "39d4ccdf7936be22df4688ce273fce9c5bd54e9430d10f3d3e59b99179e44aba": 452,
+   "946a16476d040f3bb06db2adb4506ce853dbc556039098e737e463e8d8436a1c": 237
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "{\"aim\":[\"The paper presents a distributed word2vec training system for large vocabularies, addressing the challenges of training vectors for vocabularies with several 100 million words.\"],\"data\":[\"The system is implemented in Java and Scala, leveraging Apache Slider and Apache Spark running on a Hadoop YARN-scheduled cluster.\"],\"method\":[\"The system enables the training of vectors for vocabularies with several 100 million words on a shared cluster of commodity servers using far less network traffic than existing solutions.\",\"The system uses a parameter server-based architecture with column-wise partitioning of word vectors, which differs from the conventional word-wise partitioning approach.\",\"The system performs server-side computation of vector dot products and vector linear combinations, distributed by column partitions, eliminating the need for network transmission of word vectors or vector gradients.\",\"The system avoids the transmission of vectors and gradients, which greatly reduces network bandwidth requirements relative to the conventional approach.\",\"The system uses a column-wise partitioning of the vectors, where each parameter server shard stores a designated portion of every input and output vector.\",\"The system uses multiple clients running on cluster nodes to read in different portions of the corpus and interact with the parameter server shards to carry out minibatch stochastic gradient descent (SGD) optimization of word vectors.\",\"The system computes the gradient of the word vector components for words that appear as inputs, outputs, or negative examples in the minibatch.\",\"The system updates the vectors according to the usual SGD update rule with a (suitably small) learning rate.\",\"The system uses remote procedure calls (RPCs) to compute dot products and adjust vector components, with the same seeds sent to all shards to ensure identical negative example indices.\",\"The system allows input word vectors within a sentence to 'learn' from each other during a single training iteration by ensuring that indices of input words belonging to a minibatch are sufficiently separated in the training corpus.\"],\"results\":[\"The system has been deployed for the purpose of matching queries to ads in the Gemini sponsored search advertising platform at Yahoo, resulting in significant improvement of business metrics.\",\"The proposed system reduces network bandwidth requirements significantly compared to conventional parameter server-based word2vec training systems, making it suitable for large vocabularies and commodity-hardware shared compute clusters.\"]}",
+ "stored_tokens": 452
+}

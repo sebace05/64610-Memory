@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 39.13555075700003,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1912.03184",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1912.03184-prose-003"
+ },
+ "manifest_sha256": "f68bd78d9fb1b74799ac7d23db9c7152382d774888e38f27f58a0e76999aa4b1",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.5799576769999994,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "257011dea41b052b836b40d471ccf5be39b66ed99e31657ae20b50c69c0c6706",
+ "recounts": {
+  "counts": {
+   "257011dea41b052b836b40d471ccf5be39b66ed99e31657ae20b50c69c0c6706": 777,
+   "290104f09a4da72b7f4092ad93a2c78e306901b62832fe55ab3a07f7990ecb9b": 1024
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper introduces a dataset of 5000 English news headlines annotated with emotions, semantic roles, and reader perception.\n[Data]\n- The dataset, named GoodNewsEveryone, includes news headlines from 82 different sources analyzed in the Media Bias Chart.\n- The dataset is annotated for emotion class, emotion intensity, semantic roles (experiencer, cause, target, cue), and reader emotion.\n- The dataset is available at http://www.romanklinger.de/data-sets/GoodNewsEveryone.zip.\n[Method]\n- The paper proposes a two-phase annotation procedure for emotion structures via crowdsourcing.\n- The paper provides a baseline model to predict semantic roles in a sequence labeling setting.\n[Results]\n- The dataset enables further research on emotion classification, emotion intensity prediction, and emotion cause detection.\n- The dataset supports further qualitative studies on reader perception and emotion.\n[Related Work]\n- The paper references Mohammad2014, which annotates a dataset of 4,058 tweets via crowdsourcing, focusing on semantic roles such as experiencer, stimulus, and target.\n- The paper references Kim2018, which annotates and releases REMAN, a corpus of 1,720 paragraphs based on Project Gutenberg, for semantic roles in emotion analysis.\n- The paper references the W3C Emotion Markup Language, which is used for manual annotation of emotion-related data.\n[Annotation Procedure]\n- The first phase of annotation involves 9,932 headlines being annotated by three annotators for the dominant emotion and whether the headline triggers an emotion in a reader.\n- The first phase includes a closed list of 15 emotion categories, including No emotion, and a binary question about whether a headline would stir up an emotion in most readers.\n- The second phase of annotation involves the top 5,000 ranked headlines being annotated by five annotators for emotion class, intensity, reader emotion, and other emotions.\n- The second phase includes open questions about the experiencer, cause, target, and multiple instances related to the dominant emotion.\n- The paper ensures that a single annotator annotates a maximum of 120 headlines to protect annotators from reading too many headlines and dominating the annotations.\n- The paper only allows annotators who geographically reside in the U.S. to contribute to the task.\n- The paper tests annotators on a set of 1,100 test questions for the first phase and 500 for the second phase, requiring them to pass 95%.\n- The paper excludes Phase 1 annotations done in less than 10 seconds and Phase 2 annotations done in less than 70 seconds.\n- The paper discards annotations from annotators whose agreement probability is more than two standard deviations away from the mean.\n- The paper pays $0.02 USD per judgment for Phase 1 and $0.08 USD per judgment for Phase 2.\n[Adjudication]\n- The paper discards obviously wrong annotations for open questions, such as annotations in other languages than English or annotations of spans not part of the headline.\n- The paper applies a set of rules to annotated instances, accepting instances that satisfy at least one criterion and adjudicating manually those that do not.\n- The paper uses the Relative Majority Rule to accept annotations agreed upon by at least two annotators.\n- The paper uses the Most Common Subsequence Rule to determine the most common smallest string intersection for open text questions.\n- The paper uses the Longest Common Subsequence Rule to accept the longest common subsequence when two different intersections are the most common.\n- The paper accepts only the most-common noun-chunk(s) for the role of experiencer.\n- The paper adjudicates manually the annotations that remain after processing all the rules described above.\n[Analysis]\n- The dataset contains 5,000 headlines from various news sources described in the Media Bias Chart.\n- The corpus is composed of 56,612 words (354,173 characters) out of which 17,513 are unique.\n- The headline length is short with 11 words on average.\n- The shortest headline contains 6 words while the longest headline contains 32 words.\n- The length of a headline in characters ranges from 24 the shortest to 199 the longest.\n- The emotion category Negative Surprise has the highest number of annotations, while Love has the lowest number of annotations.\n- The role of Experiencer has the lowest number of annotations (19%).\n- The cue and the cause relations dominate the dataset (27% each), followed by Target (25%) relations.\n- The causes and targets are predominantly realized right of the cue, while the experiencer occurs more often left of the cue.\n- The baseline model uses a bidirectional long short-term memory networks with a CRF layer (biLSTM-CRF) that uses Elmo embeddings as input and an IOB alphabet as output.",
+ "stored_tokens": 1024
+}

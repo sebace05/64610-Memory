@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 17.54378718399994,
+ "job": {
+  "chunk_index": 1,
+  "context_key": "1811.09353",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1811.09353-prose-001"
+ },
+ "manifest_sha256": "9d24aa3358bdd41ef1934c1c941ebe892954f23a566dffd018f0d4d22f634e4f",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.8342882540000005,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "b31f956e146842fe5bfd78e197f0cdb625ea78d1b4dd85ef3689a86133b21ff4",
+ "recounts": {
+  "counts": {
+   "788820eed7ee4856f43a0783cc6957aa0a63c5a6c4780986872a32a465e6467f": 434,
+   "b31f956e146842fe5bfd78e197f0cdb625ea78d1b4dd85ef3689a86133b21ff4": 300
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper proposes a segmental neural language model that combines the generalization power of neural networks with the ability to discover word-like units from unsegmented character sequences.\n[Method]\n- The model generates text as a sequence of segments, where each segment is generated either character-by-character from a sequence model or as a single draw from a lexical memory of multi-character units.\n- The model uses a conditional semi-Markov model to efficiently deal with an exponential number of possible segmentations.\n- The lexical memory stores pairs of a vector (key) and a string (value) appearing in the training set, with vector representations of each string randomly initialized and learned during training.\n- The model includes a regularizer to prevent overfitting to the training data by penalizing based on the expectation of the powered length of each segment.\n- The model's segment generation process includes a mixture of two models: one that generates segments using a sequence model and another that generates multi-character sequences as a single event.\n- The mixture proportion determines how likely the character generator is to be used at each time step, with the lexicon used with a certain probability.\n- The total generation probability of the model is defined as a combination of the two component models.\n[Results]\n- The unconditional model learns predictive distributions better than character LSTM models.\n- The model discovers words competitively with nonparametric Bayesian word segmentation models.\n- Modeling language conditional on visual context improves performance on both language modeling and word segmentation.\n- The model's expected length regularization is based on a double exponential prior and is a differentiable function of the model parameters.\n- The model's expected length regularization can be computed efficiently using the dynamic programming algorithm under the expectation semiring.\n- The model's parameters are trained by minimizing the penalized log likelihood of a training corpus of unsegmented sentences.\n- The model is evaluated on both English and Chinese segmentation datasets, with train, validation, and test splits used for evaluation.\n- The model's performance on the phonemic Brent corpus (BR-phono) is competitive with baseline models.\n- The model's expected length regularization is necessary for inferring good segmentations.",
+ "stored_tokens": 434
+}

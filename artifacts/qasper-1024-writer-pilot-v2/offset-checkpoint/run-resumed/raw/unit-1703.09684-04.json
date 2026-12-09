@@ -1,0 +1,788 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.",
+   "id": "c0:101:200:1",
+   "quote": "QA), an algorithm must answer text-based questions about images. While multiple datasets for VQA ha",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 200,
+    "start": 101
+   }
+  },
+  {
+   "claim": "The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.",
+   "id": "c0:201:300:2",
+   "quote": "e been created since late 2014, they all have flaws in both their content and the way algorithms ar",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 300,
+    "start": 201
+   }
+  },
+  {
+   "claim": "The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.",
+   "id": "c0:301:400:3",
+   "quote": " evaluated on them. As a result, evaluation scores are inflated and predominantly determined by ans",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 400,
+    "start": 301
+   }
+  },
+  {
+   "claim": "The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.",
+   "id": "c0:401:500:4",
+   "quote": "ering easier questions, making it difficult to compare different methods. In this paper, we analyze",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 500,
+    "start": 401
+   }
+  },
+  {
+   "claim": "The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.",
+   "id": "c0:701:800:7",
+   "quote": "a VQA system to reason about image content. We propose new evaluation schemes that compensate for o",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 800,
+    "start": 701
+   }
+  },
+  {
+   "claim": "The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.",
+   "id": "c0:801:900:8",
+   "quote": "er-represented question-types and make it easier to study the strengths and weaknesses of algorithm",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 900,
+    "start": 801
+   }
+  },
+  {
+   "claim": "The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.",
+   "id": "c0:901:1000:9",
+   "quote": ". We analyze the performance of both baseline and state-of-the-art VQA models, including multi-moda",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1000,
+    "start": 901
+   }
+  },
+  {
+   "claim": "The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.",
+   "id": "c0:1001:1100:10",
+   "quote": " compact bilinear pooling (MCB), neural module networks, and recurrent answering units. Our experim",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1100,
+    "start": 1001
+   }
+  },
+  {
+   "claim": "The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.",
+   "id": "c1:0:133:0",
+   "quote": "[Paragraph 9; Synthetic Datasets that Fight Bias]\nOne of the goals of this paper is to determine what kinds of questions an algorithm",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 133,
+    "start": 0
+   }
+  },
+  {
+   "claim": "For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.",
+   "id": "c1:935:1062:8",
+   "quote": "etric objects. In addition to shape and color, it adds material property to the objects. CLEVR has five types of questions: att",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1062,
+    "start": 935
+   }
+  },
+  {
+   "claim": "The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.",
+   "id": "c1:1063:1182:9",
+   "quote": "ibute query, attribute comparison, integer comparison, counting, and existence.\n\n[Paragraph 10; Synthetic Datasets that",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1182,
+    "start": 1063
+   }
+  },
+  {
+   "claim": "The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.",
+   "id": "c1:1183:1307:10",
+   "quote": "Fight Bias]\nBoth SHAPES and CLEVR were specifically tailored for compositional language approaches BIBREF15 and downplay the",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1307,
+    "start": 1183
+   }
+  },
+  {
+   "claim": "The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.",
+   "id": "c2:0:106:0",
+   "quote": "[Paragraph 23; Generating Questions using Image Annotations]\nVisual Genome's annotations contain region de",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 106,
+    "start": 0
+   }
+  },
+  {
+   "claim": "The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.",
+   "id": "c2:187:283:2",
+   "quote": "can be both non-exhaustive and duplicated, which makes using them to automatically make QA pairs",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 283,
+    "start": 187
+   }
+  },
+  {
+   "claim": "The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.",
+   "id": "c2:284:383:3",
+   "quote": "difficult. We only use Visual Genome to make color and positional reasoning questions. The methods ",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 383,
+    "start": 284
+   }
+  },
+  {
+   "claim": "The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.",
+   "id": "c2:384:482:4",
+   "quote": "e used are similar to those used with COCO, but additional precautions were needed due to quirks i",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 482,
+    "start": 384
+   }
+  },
+  {
+   "claim": "The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).",
+   "id": "c2:483:590:5",
+   "quote": " their annotations. Additional details are provided in the Appendix.\n\n[Paragraph 24; Manual Annotation]\nCre",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 590,
+    "start": 483
+   }
+  },
+  {
+   "claim": "The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.",
+   "id": "c2:591:688:6",
+   "quote": "ting sentiment understanding and object utility/affordance questions cannot be readily done using",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 688,
+    "start": 591
+   }
+  },
+  {
+   "claim": "The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.",
+   "id": "c2:783:864:8",
+   "quote": "ned to generate these questions, and they used a web-based annotation tool that w",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 864,
+    "start": 783
+   }
+  }
+ ],
+ "added": [],
+ "attempts": [
+  {
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:101:200:1\", \"c0:201:300:2\", \"c0:301:400:3\", \"c0:401:500:4\", \"c0:701:800:7\", \"c0:801:900:8\", \"c0:901:1000:9\", \"c0:1001:1100:10\", \"c1:0:133:0\", \"c1:935:1062:8\", \"c1:1063:1182:9\", \"c1:1183:1307:10\", \"c2:0:106:0\", \"c2:187:283:2\", \"c2:284:383:3\", \"c2:384:482:4\", \"c2:483:590:5\", \"c2:591:688:6\", \"c2:783:864:8\"],\n  \"new\": [\n    {\"claim\": \"The paper finds that simple models (e.g., MLP) can surpass complex models (MCB) by focusing on answering large, easy question categories.\", \"section\": \"results\", \"span\": {\"start\": 401, \"end\": 500}},\n    {\"claim\": \"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\", \"section\": \"data\", \"span\": {\"start\": 701, \"end\": 800}},\n    {\"claim\": \"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\", \"section\": \"method\", \"span\": {\"start\": 284, \"end\": 383}},\n    {\"claim\": \"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\", \"section\": \"method\", \"span\": {\"start\": 384, \"end\": 482}},\n    {\"claim\": \"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\", \"section\": \"results\", \"span\": {\"start\": 783, \"end\": 864}},\n    {\"claim\": \"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\", \"section\": \"data\", \"span\": {\"start\": 0, \"end\": 106}},\n    {\"claim\": \"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\", \"section\": \"data\", \"span\": {\"start\": 187, \"end\": 283}},\n    {\"claim\": \"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\", \"section\": \"method\", \"span\": {\"start\": 483, \"end\": 590}},\n    {\"claim\": \"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\", \"section\": \"results\", \"span\": {\"start\": 591, \"end\": 688}},\n    {\"claim\": \"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\", \"section\": \"results\", \"span\": {\"start\": 401, \"end\": 500}},\n    {\"claim\": \"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\", \"section\": \"data\", \"span\": {\"start\": 0, \"end\": 133}},\n    {\"claim\": \"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\", \"section\": \"data\", \"span\": {\"start\": 1063, \"end\": 1182}},\n    {\"claim\": \"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\", \"section\": \"data\", \"span\": {\"start\": 1183, \"end\": 1307}},\n    {\"claim\": \"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\", \"section\": \"data\", \"span\": {\"start\": 1001, \"end\": 1100}},\n    {\"claim\": \"For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\", \"section\": \"data\", \"span\": {\"start\": 935, \"end\": 1062}},\n    {\"claim\": \"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\", \"section\": \"method\", \"span\": {\"start\": 901, \"end\": 1000}},\n    {\"claim\": \"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\", \"section\": \"method\", \"span\": {\"start\": 801, \"end\": 900}},\n    {\"claim\": \"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\", \"section\": \"method\", \"span\": {\"start\": 101, \"end\": 200}},\n    {\"claim\": \"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\", \"section\": \"data\", \"span\": {\"start\": 201, \"end\": 300}},\n    {\"claim\": \"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\", \"section\": \"results\", \"span\": {\"start\": 301, \"end\": 400}}\n  ],\n  \"priority\": [\"c0:101:200:1\", \"c0:201:300:2\", \"c0:301:400:3\", \"c0:401:500:4\", \"c0:701:800:7\", \"c0:801:900:8\", \"c0:901:1000:9\", \"c0:1001:1100:10\", \"c1:0:133:0\", \"c1:935:1062:8\", \"c1:1063:1182:9\", \"c1:1183:1307:10\", \"c2:0:106:0\", \"c2:187:283:2\", \"c2:284:383:3\", \"c2:384:482:4\", \"c2:483:590:5\", \"c2:591:688:6\", \"c2:783:864:8\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\", \"new:10\", \"new:11\", \"new:12\", \"new:13\", \"new:14\", \"new:15\", \"new:16\", \"new:17\", \"new:18\", \"new:19\"]\n}",
+   "proposed": 39,
+   "rejections": [
+    {
+     "entry": "new:1",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.",
+      "id": "c3:701:800:1",
+      "quote": "d scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, whic",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 800,
+       "start": 701
+      }
+     }
+    },
+    {
+     "entry": "new:2",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.",
+      "id": "c3:284:383:2",
+      "quote": "ine methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF1",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 383,
+       "start": 284
+      }
+     }
+    },
+    {
+     "entry": "new:3",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.",
+      "id": "c3:384:482:3",
+      "quote": " . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveal",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 482,
+       "start": 384
+      }
+     }
+    },
+    {
+     "entry": "new:4",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.",
+      "id": "c3:783:864:4",
+      "quote": "differences, which is also reflected in arithmetic N-MPT score presented in Table",
+      "section": "results",
+      "span": {
+       "chunk_index": 3,
+       "end": 864,
+       "start": 783
+      }
+     }
+    },
+    {
+     "entry": "new:5",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.",
+      "id": "c3:0:106:5",
+      "quote": "[Paragraph 41; Effects of the Proposed Accuracy Metrics]\nOne of our major aims was to compensate for the f",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 106,
+       "start": 0
+      }
+     }
+    },
+    {
+     "entry": "new:6",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.",
+      "id": "c3:187:283:6",
+      "quote": "ulated and easier question-types. For existing datasets, earlier work has shown that simple base",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 283,
+       "start": 187
+      }
+     }
+    },
+    {
+     "entry": "new:7",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).",
+      "id": "c3:483:590:7",
+      "quote": " that MLP's score is highly determined by performance on categories with a large number of examples, such a",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 590,
+       "start": 483
+      }
+     }
+    },
+    {
+     "entry": "new:8",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.",
+      "id": "c3:591:688:8",
+      "quote": " `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspect",
+      "section": "results",
+      "span": {
+       "chunk_index": 3,
+       "end": 688,
+       "start": 591
+      }
+     }
+    },
+    {
+     "entry": "new:9",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.",
+      "id": "c3:401:500:9",
+      "quote": "surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score",
+      "section": "results",
+      "span": {
+       "chunk_index": 3,
+       "end": 500,
+       "start": 401
+      }
+     }
+    },
+    {
+     "entry": "new:10",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.",
+      "id": "c3:0:133:10",
+      "quote": "[Paragraph 41; Effects of the Proposed Accuracy Metrics]\nOne of our major aims was to compensate for the fact that algorithms can ach",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 133,
+       "start": 0
+      }
+     }
+    },
+    {
+     "entry": "new:11",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.",
+      "id": "c3:1063:1182:11",
+      "quote": "s designed to compensate for the skewed answer distribution and bias.\n\n[Paragraph 42; Effects of the Proposed Accuracy ",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 1182,
+       "start": 1063
+      }
+     }
+    },
+    {
+     "entry": "new:12",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.",
+      "id": "c3:1183:1307:12",
+      "quote": "etrics]\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algor",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 1307,
+       "start": 1183
+      }
+     }
+    },
+    {
+     "entry": "new:13",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.",
+      "id": "c3:1001:1100:13",
+      "quote": "CB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skew",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 1100,
+       "start": 1001
+      }
+     }
+    },
+    {
+     "entry": "new:14",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.",
+      "id": "c3:935:1062:14",
+      "quote": "ons can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metri",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 1062,
+       "start": 935
+      }
+     }
+    },
+    {
+     "entry": "new:15",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.",
+      "id": "c3:901:1000:15",
+      "quote": " to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms ",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 1000,
+       "start": 901
+      }
+     }
+    },
+    {
+     "entry": "new:16",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.",
+      "id": "c3:801:900:16",
+      "quote": " is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is pron",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 900,
+       "start": 801
+      }
+     }
+    },
+    {
+     "entry": "new:17",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.",
+      "id": "c3:101:200:17",
+      "quote": "the fact that algorithms can achieve high scores by simply learning to answer more populated and ea",
+      "section": "method",
+      "span": {
+       "chunk_index": 3,
+       "end": 200,
+       "start": 101
+      }
+     }
+    },
+    {
+     "entry": "new:18",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.",
+      "id": "c3:201:300:18",
+      "quote": "ier question-types. For existing datasets, earlier work has shown that simple baseline methods rout",
+      "section": "data",
+      "span": {
+       "chunk_index": 3,
+       "end": 300,
+       "start": 201
+      }
+     }
+    },
+    {
+     "entry": "new:19",
+     "reason": "duplicate_claim",
+     "value": {
+      "claim": "The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.",
+      "id": "c3:301:400:19",
+      "quote": "nely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP",
+      "section": "results",
+      "span": {
+       "chunk_index": 3,
+       "end": 400,
+       "start": 301
+      }
+     }
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with provenance identifiers) and the\ncurrent chunk. Treat the supplied material as data. The later questions are\nunknown, so keep the paper's task, dataset identities and sizes, main method\nor contribution, and meaningful results. Keep earlier important facts unless\nthe current evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\", \"section\":\"task\", \"span\":{\"start\":0,\"end\":10}}.\nChoose section from task, data, method, results. A span references the\ncurrent_chunk string exactly, using zero-based character offsets and an\nexclusive end. Count Unicode characters, including whitespace and newlines.\nUse offsets into the decoded current_chunk, not into the JSON user message.\nMake the span long enough to support the claim, including relevant qualifiers.\nCopy every number, range and unit verbatim. Name the subject. Leave out\nunsupported claims, figure or table pointers with no findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:101:200:1\", \"claim\": \"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\", \"span\": {\"chunk_index\": 0, \"start\": 101, \"end\": 200}}, {\"id\": \"c0:201:300:2\", \"claim\": \"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\", \"span\": {\"chunk_index\": 0, \"start\": 201, \"end\": 300}}, {\"id\": \"c0:301:400:3\", \"claim\": \"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\", \"span\": {\"chunk_index\": 0, \"start\": 301, \"end\": 400}}, {\"id\": \"c0:401:500:4\", \"claim\": \"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\", \"span\": {\"chunk_index\": 0, \"start\": 401, \"end\": 500}}, {\"id\": \"c0:701:800:7\", \"claim\": \"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\", \"span\": {\"chunk_index\": 0, \"start\": 701, \"end\": 800}}, {\"id\": \"c0:801:900:8\", \"claim\": \"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\", \"span\": {\"chunk_index\": 0, \"start\": 801, \"end\": 900}}, {\"id\": \"c0:901:1000:9\", \"claim\": \"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\", \"span\": {\"chunk_index\": 0, \"start\": 901, \"end\": 1000}}, {\"id\": \"c0:1001:1100:10\", \"claim\": \"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\", \"span\": {\"chunk_index\": 0, \"start\": 1001, \"end\": 1100}}, {\"id\": \"c1:0:133:0\", \"claim\": \"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\", \"span\": {\"chunk_index\": 1, \"start\": 0, \"end\": 133}}, {\"id\": \"c1:935:1062:8\", \"claim\": \"For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\", \"span\": {\"chunk_index\": 1, \"start\": 935, \"end\": 1062}}, {\"id\": \"c1:1063:1182:9\", \"claim\": \"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\", \"span\": {\"chunk_index\": 1, \"start\": 1063, \"end\": 1182}}, {\"id\": \"c1:1183:1307:10\", \"claim\": \"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\", \"span\": {\"chunk_index\": 1, \"start\": 1183, \"end\": 1307}}, {\"id\": \"c2:0:106:0\", \"claim\": \"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\", \"span\": {\"chunk_index\": 2, \"start\": 0, \"end\": 106}}, {\"id\": \"c2:187:283:2\", \"claim\": \"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\", \"span\": {\"chunk_index\": 2, \"start\": 187, \"end\": 283}}, {\"id\": \"c2:284:383:3\", \"claim\": \"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\", \"span\": {\"chunk_index\": 2, \"start\": 284, \"end\": 383}}, {\"id\": \"c2:384:482:4\", \"claim\": \"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\", \"span\": {\"chunk_index\": 2, \"start\": 384, \"end\": 482}}, {\"id\": \"c2:483:590:5\", \"claim\": \"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\", \"span\": {\"chunk_index\": 2, \"start\": 483, \"end\": 590}}, {\"id\": \"c2:591:688:6\", \"claim\": \"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\", \"span\": {\"chunk_index\": 2, \"start\": 591, \"end\": 688}}, {\"id\": \"c2:783:864:8\", \"claim\": \"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\", \"span\": {\"chunk_index\": 2, \"start\": 783, \"end\": 864}}], \"current_chunk\": \"[Paragraph 41; Effects of the Proposed Accuracy Metrics]\\nOne of our major aims was to compensate for the fact that algorithms can achieve high scores by simply learning to answer more populated and easier question-types. For existing datasets, earlier work has shown that simple baseline methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score is highly determined by performance on categories with a large number of examples, such as `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspecting normalized scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, which is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is prone to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skewed answer distribution and bias.\\n\\n[Paragraph 42; Effects of the Proposed Accuracy Metrics]\\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algorithms for a given question-type. A large difference in these scores suggests that an algorithm is relying on the skewed answer distribution to obtain high scores. We found that for MCB-A, the accuracy on subordinate object recognition drops from 85.54% with unnormalized to 23.22% with normalized, and for scene recognition it drops from 93.06% (unnormalized) to 38.53% (normalized). Both these categories have a heavily skewed answer distribution; the top-25 answers in subordinate object recognition and the top-5 answers in scene recognition cover over 80% of all questions in their respective question-types. This shows that question-types that appear to be easy may simply be due to the algorithms learning the answer statistics. A truly easy question-type will have similar performance for both unnormalized and normalized metrics. For example, sport recognition shows only 17.39% drop compared to a 30.21% drop for counting, despite counting having same number of unique answers and far more training data. By comparing relative drop in performance between normalized and unnormalized metric, we can also compare the generalization capability of the algorithms, e.g., for subordinate object recognition, RAU has higher unnormalized score (86.11%) compared to MCB-A (85.54%). However, for normalized scores, MCB-A has significantly higher performance (23.22%) than RAU (21.67%). This shows RAU may be more dependent on the answer distribution. Similar observations can be made for MLP compared to MCB.\\n\\n[Paragraph 43; Can Algorithms Predict Rare Answers?]\\nIn the previous section, we saw that the VQA models struggle to correctly predict rarer answers. Are the less repeated questions actually harder to answer, or are the algorithms simply biased toward more frequent answers? To study this, we created a subset of TDIUC that only consisted of questions that have answers repeated less than 1000 times. We call this dataset TDIUC-Tail, which has 46,590 train and 22,065 test questions. Then, we trained MCB on: 1) the full TDIUC dataset; and 2) TDIUC-Tail. Both versions were evaluated on the validation split of TDIUC-Tail.\\n\\n[Paragraph 44; Can Algorithms Predict Rare Answers?]\\nWe found that MCB trained only on TDIUC-Tail outperformed MCB trained on all of TDIUC across all question-types (details are in appendix Table 6 and 7 ). This shows that MCB is capable of learning to correctly predict rarer answers, but it is simply biased towards predicting more common answers to maximize overall accuracy. Using normalized accuracy disincentivizes the VQA algorithms' reliance on the answer statistics, and for deploying a VQA system it may be useful to optimize directly for N-MPT.\\n\\n[Paragraph 45; Effects of Including Absurd Questions]\\nAbsurd questions force a VQA system to look at the image to answer the question. In TDIUC, these questions are sampled from the rest of the dataset, and they have a high prior probability of being answered `Does not apply.' This is corroborated by the QUES model, which achieves a high accuracy on absurd; however, for the same questions when they are genuine for an image, it only achieves 6.77% accuracy on these questions. Good absurd performance is achieved by sacrificing performance on other categories. A robust VQA system should be able to detect absurd questions without then failing on others. By examining the accuracy on real questions that are identical to absurd questions, we can quantify an algorithm's ability to differentiate the absurd questions from the real ones. We found that simpler models had much lower accuracy on these questions, (QUES: 6.77%, Q+I: 34%), compared to more complex models (MCB: 62.44%, MCB-A: 68.83%).\\n\\n[Paragraph 46; Effects of Including Absurd Questions]\\nTo further study this, we we trained two VQA systems, Q+I and MCB, both with and without absurd. The results are presented in Table 3 . For Q+I trained without absurd questions, accuracies for other categories increase considerably compared to Q+I trained with full TDIUC, especially for question-types that are used to sample absurd questions, e.g., activity recognition (24% when trained with absurd and 48% without). Arithmetic MPT accuracy for the Q+I model that is trained without absurd (57.03%) is also substantially greater than MPT for the model trained with absurd (51.45% for all categories except absurd). This suggests that Q+I is not properly discriminating between absurd and real questions and is biased towards mis-identifying genuine questions as being absurd. In contrast, MCB, a more capable model, produces worse results for absurd, but the version trained without absurd shows much smaller differences than Q+I, which shows that MCB is more capable of identifying absurd questions.\\n\\n[Paragraph 47; Effects of Balancing Object Presence]\\nIn Sec. \\\"Can Algorithms Predict Rare Answers?\\\" , we saw that a skewed answer distribution can impact generalization. This effect is strong even for simple questions and affects even the most sophisticated algorithms. Consider MCB-A when it is trained on both COCO-VQA and Visual Genome, i.e., the winner of the CVPR-2016 VQA Workshop Challenge. When it is evaluated on object presence questions from TDIUC, which contains 50% `yes' and 50% `no' questions, it correctly predicts `yes' answers with 86.3% accuracy, but only 11.2% for questions with `no' as an answer. However, after training it on TDIUC, MCB-A is able to achieve 95.02% for `yes' and 92.26% for `no.' MCB-A performed poorly by learning the biases in the COCO-VQA dataset, but it is capable of performing well when the dataset is unbiased. Similar observations about balancing yes/no questions were made in BIBREF14 . Datasets could balance simple categories like object presence, but extending the same idea to all other categories is a challenging task and undermines the natural statistics of the real-world. Adopting mean-per-class and normalized accuracy metrics can help compensate for this problem.\\n\\n[Paragraph 48; Advantages of Attentive Models]\\nBy breaking questions into types, we can assess which types benefit the most from attention. We do this by comparing the MCB model with and without attention, i.e., MCB and MCB-A. As seen in Table 3 , attention helped improve results on several question categories. The most pronounced increases are for color recognition, attribute recognition, absurd, and counting. All of these question-types require the algorithm to detect specified object(s) (or lack thereof) to be answered correctly. MCB-A computes attention using local features from different spatial locations, instead of global image features. This aids in localizing individual objects. The attention mechanism learns the relative importance of these features. RAU also utilizes spatial attention and shows similar increments.\\n\\n[Paragraph 49; Compositional and Modular Approaches]\\nNMN, and, to a lesser extent, RAU propose compositional approaches for VQA. For COCO-VQA, NMN has performed worse than some MLP models BIBREF7 using simple accuracy. We hoped that it would achieve better performance than other models for questions that require logically analyzing an image in a step-by-step manner, e.g., positional reasoning. However, while NMN did perform better than MLP using MPT and N-MPT metric, we did not see any substantial benefits in specific question-types. This may be because NMN is limited by the quality of the `S-expression' parser, which produces incorrect or misleading parses in many cases. For example, `What color is the jacket of the man on the far left?' is parsed as (color jacket);(color leave);(color (and jacket leave)). This expression not only fails to parse `the man', which is a crucial element needed to correctly answer the question, but also wrongly interprets `left' as past tense of leave.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 88.943248391,
+    "input_tokens": 3946,
+    "output_tokens": 1939
+   }
+  },
+  {
+   "attempt": 2,
+   "output": "{\n  \"retained\": [\"c0:101:200:1\", \"c0:201:300:2\", \"c0:301:400:3\", \"c0:401:500:4\", \"c0:701:800:7\", \"c0:801:900:8\", \"c0:901:1000:9\", \"c0:1001:1100:10\", \"c1:0:133:0\", \"c1:935:1062:8\", \"c1:1063:1182:9\", \"c1:1183:1307:10\", \"c2:0:106:0\", \"c2:187:283:2\", \"c2:284:383:3\", \"c2:384:482:4\", \"c2:483:590:5\", \"c2:591:688:6\", \"c2:783:864:8\"],\n  \"new\": [\n    {\n      \"claim\": \"The paper finds that simple models (e.g., MLP) can surpass complex models (MCB) by focusing on answering large, easy question categories.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 401, \"end\": 500}\n    },\n    {\n      \"claim\": \"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 701, \"end\": 800}\n    },\n    {\n      \"claim\": \"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 801, \"end\": 900}\n    },\n    {\n      \"claim\": \"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 284, \"end\": 383}\n    },\n    {\n      \"claim\": \"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 384, \"end\": 482}\n    },\n    {\n      \"claim\": \"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 483, \"end\": 590}\n    },\n    {\n      \"claim\": \"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 591, \"end\": 688}\n    },\n    {\n      \"claim\": \"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 783, \"end\": 864}\n    },\n    {\n      \"claim\": \"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 0, \"end\": 106}\n    },\n    {\n      \"claim\": \"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 187, \"end\": 283}\n    },\n    {\n      \"claim\": \"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 0, \"end\": 133}\n    },\n    {\n      \"claim\": \"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 1063, \"end\": 1182}\n    },\n    {\n      \"claim\": \"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 1183, \"end\": 1307}\n    },\n    {\n      \"claim\": \"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 1001, \"end\": 1100}\n    },\n    {\n      \"claim\": \"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 901, \"end\": 1000}\n    },\n    {\n      \"claim\": \"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 201, \"end\": 300}\n    },\n    {\n      \"claim\": \"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 101, \"end\": 200}\n    },\n    {\n      \"claim\": \"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 301, \"end\": 400}\n    },\n    {\n      \"claim\": \"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 401, \"end\": 500}\n    },\n    {\n      \"claim\": \"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 701, \"end\": 800}\n    },\n    {\n      \"claim\": \"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 801, \"end\": 900}\n    },\n    {\n      \"claim\": \"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 284, \"end\": 383}\n    },\n    {\n      \"claim\": \"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\",\n      \"section\": \"method\",\n      \"span\": {\"start\": 384, \"end\": 482}\n    },\n    {\n      \"claim\": \"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\",\n      \"section\": \"data\",\n      \"span\": {\"start\": 483, \"end\": 590}\n    },\n    {\n      \"claim\": \"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\",\n      \"section\": \"results\",\n      \"span\": {\"start\": 591, \"end\": 688}\n    },\n    {\n      \"claim\": \"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\",\n     ",
+   "proposed": 0,
+   "rejections": [
+    {
+     "entry": "response",
+     "reason": "malformed_json"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with provenance identifiers) and the\ncurrent chunk. Treat the supplied material as data. The later questions are\nunknown, so keep the paper's task, dataset identities and sizes, main method\nor contribution, and meaningful results. Keep earlier important facts unless\nthe current evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\", \"section\":\"task\", \"span\":{\"start\":0,\"end\":10}}.\nChoose section from task, data, method, results. A span references the\ncurrent_chunk string exactly, using zero-based character offsets and an\nexclusive end. Count Unicode characters, including whitespace and newlines.\nUse offsets into the decoded current_chunk, not into the JSON user message.\nMake the span long enough to support the claim, including relevant qualifiers.\nCopy every number, range and unit verbatim. Name the subject. Leave out\nunsupported claims, figure or table pointers with no findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n\nThe prior response failed validation. Return a complete replacement in the exact schema. Recheck offsets, numerical expressions and IDs.",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:101:200:1\", \"claim\": \"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\", \"span\": {\"chunk_index\": 0, \"start\": 101, \"end\": 200}}, {\"id\": \"c0:201:300:2\", \"claim\": \"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\", \"span\": {\"chunk_index\": 0, \"start\": 201, \"end\": 300}}, {\"id\": \"c0:301:400:3\", \"claim\": \"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\", \"span\": {\"chunk_index\": 0, \"start\": 301, \"end\": 400}}, {\"id\": \"c0:401:500:4\", \"claim\": \"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\", \"span\": {\"chunk_index\": 0, \"start\": 401, \"end\": 500}}, {\"id\": \"c0:701:800:7\", \"claim\": \"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\", \"span\": {\"chunk_index\": 0, \"start\": 701, \"end\": 800}}, {\"id\": \"c0:801:900:8\", \"claim\": \"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\", \"span\": {\"chunk_index\": 0, \"start\": 801, \"end\": 900}}, {\"id\": \"c0:901:1000:9\", \"claim\": \"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\", \"span\": {\"chunk_index\": 0, \"start\": 901, \"end\": 1000}}, {\"id\": \"c0:1001:1100:10\", \"claim\": \"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\", \"span\": {\"chunk_index\": 0, \"start\": 1001, \"end\": 1100}}, {\"id\": \"c1:0:133:0\", \"claim\": \"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\", \"span\": {\"chunk_index\": 1, \"start\": 0, \"end\": 133}}, {\"id\": \"c1:935:1062:8\", \"claim\": \"For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\", \"span\": {\"chunk_index\": 1, \"start\": 935, \"end\": 1062}}, {\"id\": \"c1:1063:1182:9\", \"claim\": \"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\", \"span\": {\"chunk_index\": 1, \"start\": 1063, \"end\": 1182}}, {\"id\": \"c1:1183:1307:10\", \"claim\": \"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\", \"span\": {\"chunk_index\": 1, \"start\": 1183, \"end\": 1307}}, {\"id\": \"c2:0:106:0\", \"claim\": \"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\", \"span\": {\"chunk_index\": 2, \"start\": 0, \"end\": 106}}, {\"id\": \"c2:187:283:2\", \"claim\": \"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\", \"span\": {\"chunk_index\": 2, \"start\": 187, \"end\": 283}}, {\"id\": \"c2:284:383:3\", \"claim\": \"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\", \"span\": {\"chunk_index\": 2, \"start\": 284, \"end\": 383}}, {\"id\": \"c2:384:482:4\", \"claim\": \"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\", \"span\": {\"chunk_index\": 2, \"start\": 384, \"end\": 482}}, {\"id\": \"c2:483:590:5\", \"claim\": \"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\", \"span\": {\"chunk_index\": 2, \"start\": 483, \"end\": 590}}, {\"id\": \"c2:591:688:6\", \"claim\": \"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\", \"span\": {\"chunk_index\": 2, \"start\": 591, \"end\": 688}}, {\"id\": \"c2:783:864:8\", \"claim\": \"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\", \"span\": {\"chunk_index\": 2, \"start\": 783, \"end\": 864}}], \"current_chunk\": \"[Paragraph 41; Effects of the Proposed Accuracy Metrics]\\nOne of our major aims was to compensate for the fact that algorithms can achieve high scores by simply learning to answer more populated and easier question-types. For existing datasets, earlier work has shown that simple baseline methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score is highly determined by performance on categories with a large number of examples, such as `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspecting normalized scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, which is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is prone to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skewed answer distribution and bias.\\n\\n[Paragraph 42; Effects of the Proposed Accuracy Metrics]\\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algorithms for a given question-type. A large difference in these scores suggests that an algorithm is relying on the skewed answer distribution to obtain high scores. We found that for MCB-A, the accuracy on subordinate object recognition drops from 85.54% with unnormalized to 23.22% with normalized, and for scene recognition it drops from 93.06% (unnormalized) to 38.53% (normalized). Both these categories have a heavily skewed answer distribution; the top-25 answers in subordinate object recognition and the top-5 answers in scene recognition cover over 80% of all questions in their respective question-types. This shows that question-types that appear to be easy may simply be due to the algorithms learning the answer statistics. A truly easy question-type will have similar performance for both unnormalized and normalized metrics. For example, sport recognition shows only 17.39% drop compared to a 30.21% drop for counting, despite counting having same number of unique answers and far more training data. By comparing relative drop in performance between normalized and unnormalized metric, we can also compare the generalization capability of the algorithms, e.g., for subordinate object recognition, RAU has higher unnormalized score (86.11%) compared to MCB-A (85.54%). However, for normalized scores, MCB-A has significantly higher performance (23.22%) than RAU (21.67%). This shows RAU may be more dependent on the answer distribution. Similar observations can be made for MLP compared to MCB.\\n\\n[Paragraph 43; Can Algorithms Predict Rare Answers?]\\nIn the previous section, we saw that the VQA models struggle to correctly predict rarer answers. Are the less repeated questions actually harder to answer, or are the algorithms simply biased toward more frequent answers? To study this, we created a subset of TDIUC that only consisted of questions that have answers repeated less than 1000 times. We call this dataset TDIUC-Tail, which has 46,590 train and 22,065 test questions. Then, we trained MCB on: 1) the full TDIUC dataset; and 2) TDIUC-Tail. Both versions were evaluated on the validation split of TDIUC-Tail.\\n\\n[Paragraph 44; Can Algorithms Predict Rare Answers?]\\nWe found that MCB trained only on TDIUC-Tail outperformed MCB trained on all of TDIUC across all question-types (details are in appendix Table 6 and 7 ). This shows that MCB is capable of learning to correctly predict rarer answers, but it is simply biased towards predicting more common answers to maximize overall accuracy. Using normalized accuracy disincentivizes the VQA algorithms' reliance on the answer statistics, and for deploying a VQA system it may be useful to optimize directly for N-MPT.\\n\\n[Paragraph 45; Effects of Including Absurd Questions]\\nAbsurd questions force a VQA system to look at the image to answer the question. In TDIUC, these questions are sampled from the rest of the dataset, and they have a high prior probability of being answered `Does not apply.' This is corroborated by the QUES model, which achieves a high accuracy on absurd; however, for the same questions when they are genuine for an image, it only achieves 6.77% accuracy on these questions. Good absurd performance is achieved by sacrificing performance on other categories. A robust VQA system should be able to detect absurd questions without then failing on others. By examining the accuracy on real questions that are identical to absurd questions, we can quantify an algorithm's ability to differentiate the absurd questions from the real ones. We found that simpler models had much lower accuracy on these questions, (QUES: 6.77%, Q+I: 34%), compared to more complex models (MCB: 62.44%, MCB-A: 68.83%).\\n\\n[Paragraph 46; Effects of Including Absurd Questions]\\nTo further study this, we we trained two VQA systems, Q+I and MCB, both with and without absurd. The results are presented in Table 3 . For Q+I trained without absurd questions, accuracies for other categories increase considerably compared to Q+I trained with full TDIUC, especially for question-types that are used to sample absurd questions, e.g., activity recognition (24% when trained with absurd and 48% without). Arithmetic MPT accuracy for the Q+I model that is trained without absurd (57.03%) is also substantially greater than MPT for the model trained with absurd (51.45% for all categories except absurd). This suggests that Q+I is not properly discriminating between absurd and real questions and is biased towards mis-identifying genuine questions as being absurd. In contrast, MCB, a more capable model, produces worse results for absurd, but the version trained without absurd shows much smaller differences than Q+I, which shows that MCB is more capable of identifying absurd questions.\\n\\n[Paragraph 47; Effects of Balancing Object Presence]\\nIn Sec. \\\"Can Algorithms Predict Rare Answers?\\\" , we saw that a skewed answer distribution can impact generalization. This effect is strong even for simple questions and affects even the most sophisticated algorithms. Consider MCB-A when it is trained on both COCO-VQA and Visual Genome, i.e., the winner of the CVPR-2016 VQA Workshop Challenge. When it is evaluated on object presence questions from TDIUC, which contains 50% `yes' and 50% `no' questions, it correctly predicts `yes' answers with 86.3% accuracy, but only 11.2% for questions with `no' as an answer. However, after training it on TDIUC, MCB-A is able to achieve 95.02% for `yes' and 92.26% for `no.' MCB-A performed poorly by learning the biases in the COCO-VQA dataset, but it is capable of performing well when the dataset is unbiased. Similar observations about balancing yes/no questions were made in BIBREF14 . Datasets could balance simple categories like object presence, but extending the same idea to all other categories is a challenging task and undermines the natural statistics of the real-world. Adopting mean-per-class and normalized accuracy metrics can help compensate for this problem.\\n\\n[Paragraph 48; Advantages of Attentive Models]\\nBy breaking questions into types, we can assess which types benefit the most from attention. We do this by comparing the MCB model with and without attention, i.e., MCB and MCB-A. As seen in Table 3 , attention helped improve results on several question categories. The most pronounced increases are for color recognition, attribute recognition, absurd, and counting. All of these question-types require the algorithm to detect specified object(s) (or lack thereof) to be answered correctly. MCB-A computes attention using local features from different spatial locations, instead of global image features. This aids in localizing individual objects. The attention mechanism learns the relative importance of these features. RAU also utilizes spatial attention and shows similar increments.\\n\\n[Paragraph 49; Compositional and Modular Approaches]\\nNMN, and, to a lesser extent, RAU propose compositional approaches for VQA. For COCO-VQA, NMN has performed worse than some MLP models BIBREF7 using simple accuracy. We hoped that it would achieve better performance than other models for questions that require logically analyzing an image in a step-by-step manner, e.g., positional reasoning. However, while NMN did perform better than MLP using MPT and N-MPT metric, we did not see any substantial benefits in specific question-types. This may be because NMN is limited by the quality of the `S-expression' parser, which produces incorrect or misleading parses in many cases. For example, `What color is the jacket of the man on the far left?' is parsed as (color jacket);(color leave);(color (and jacket leave)). This expression not only fails to parse `the man', which is a crucial element needed to correctly answer the question, but also wrongly interprets `left' as past tense of leave.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "limit_or_deadline",
+    "generation_seconds": 93.97463721600008,
+    "input_tokens": 3970,
+    "output_tokens": 2048
+   }
+  }
+ ],
+ "chunk": "[Paragraph 41; Effects of the Proposed Accuracy Metrics]\nOne of our major aims was to compensate for the fact that algorithms can achieve high scores by simply learning to answer more populated and easier question-types. For existing datasets, earlier work has shown that simple baseline methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score is highly determined by performance on categories with a large number of examples, such as `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspecting normalized scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, which is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is prone to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skewed answer distribution and bias.\n\n[Paragraph 42; Effects of the Proposed Accuracy Metrics]\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algorithms for a given question-type. A large difference in these scores suggests that an algorithm is relying on the skewed answer distribution to obtain high scores. We found that for MCB-A, the accuracy on subordinate object recognition drops from 85.54% with unnormalized to 23.22% with normalized, and for scene recognition it drops from 93.06% (unnormalized) to 38.53% (normalized). Both these categories have a heavily skewed answer distribution; the top-25 answers in subordinate object recognition and the top-5 answers in scene recognition cover over 80% of all questions in their respective question-types. This shows that question-types that appear to be easy may simply be due to the algorithms learning the answer statistics. A truly easy question-type will have similar performance for both unnormalized and normalized metrics. For example, sport recognition shows only 17.39% drop compared to a 30.21% drop for counting, despite counting having same number of unique answers and far more training data. By comparing relative drop in performance between normalized and unnormalized metric, we can also compare the generalization capability of the algorithms, e.g., for subordinate object recognition, RAU has higher unnormalized score (86.11%) compared to MCB-A (85.54%). However, for normalized scores, MCB-A has significantly higher performance (23.22%) than RAU (21.67%). This shows RAU may be more dependent on the answer distribution. Similar observations can be made for MLP compared to MCB.\n\n[Paragraph 43; Can Algorithms Predict Rare Answers?]\nIn the previous section, we saw that the VQA models struggle to correctly predict rarer answers. Are the less repeated questions actually harder to answer, or are the algorithms simply biased toward more frequent answers? To study this, we created a subset of TDIUC that only consisted of questions that have answers repeated less than 1000 times. We call this dataset TDIUC-Tail, which has 46,590 train and 22,065 test questions. Then, we trained MCB on: 1) the full TDIUC dataset; and 2) TDIUC-Tail. Both versions were evaluated on the validation split of TDIUC-Tail.\n\n[Paragraph 44; Can Algorithms Predict Rare Answers?]\nWe found that MCB trained only on TDIUC-Tail outperformed MCB trained on all of TDIUC across all question-types (details are in appendix Table 6 and 7 ). This shows that MCB is capable of learning to correctly predict rarer answers, but it is simply biased towards predicting more common answers to maximize overall accuracy. Using normalized accuracy disincentivizes the VQA algorithms' reliance on the answer statistics, and for deploying a VQA system it may be useful to optimize directly for N-MPT.\n\n[Paragraph 45; Effects of Including Absurd Questions]\nAbsurd questions force a VQA system to look at the image to answer the question. In TDIUC, these questions are sampled from the rest of the dataset, and they have a high prior probability of being answered `Does not apply.' This is corroborated by the QUES model, which achieves a high accuracy on absurd; however, for the same questions when they are genuine for an image, it only achieves 6.77% accuracy on these questions. Good absurd performance is achieved by sacrificing performance on other categories. A robust VQA system should be able to detect absurd questions without then failing on others. By examining the accuracy on real questions that are identical to absurd questions, we can quantify an algorithm's ability to differentiate the absurd questions from the real ones. We found that simpler models had much lower accuracy on these questions, (QUES: 6.77%, Q+I: 34%), compared to more complex models (MCB: 62.44%, MCB-A: 68.83%).\n\n[Paragraph 46; Effects of Including Absurd Questions]\nTo further study this, we we trained two VQA systems, Q+I and MCB, both with and without absurd. The results are presented in Table 3 . For Q+I trained without absurd questions, accuracies for other categories increase considerably compared to Q+I trained with full TDIUC, especially for question-types that are used to sample absurd questions, e.g., activity recognition (24% when trained with absurd and 48% without). Arithmetic MPT accuracy for the Q+I model that is trained without absurd (57.03%) is also substantially greater than MPT for the model trained with absurd (51.45% for all categories except absurd). This suggests that Q+I is not properly discriminating between absurd and real questions and is biased towards mis-identifying genuine questions as being absurd. In contrast, MCB, a more capable model, produces worse results for absurd, but the version trained without absurd shows much smaller differences than Q+I, which shows that MCB is more capable of identifying absurd questions.\n\n[Paragraph 47; Effects of Balancing Object Presence]\nIn Sec. \"Can Algorithms Predict Rare Answers?\" , we saw that a skewed answer distribution can impact generalization. This effect is strong even for simple questions and affects even the most sophisticated algorithms. Consider MCB-A when it is trained on both COCO-VQA and Visual Genome, i.e., the winner of the CVPR-2016 VQA Workshop Challenge. When it is evaluated on object presence questions from TDIUC, which contains 50% `yes' and 50% `no' questions, it correctly predicts `yes' answers with 86.3% accuracy, but only 11.2% for questions with `no' as an answer. However, after training it on TDIUC, MCB-A is able to achieve 95.02% for `yes' and 92.26% for `no.' MCB-A performed poorly by learning the biases in the COCO-VQA dataset, but it is capable of performing well when the dataset is unbiased. Similar observations about balancing yes/no questions were made in BIBREF14 . Datasets could balance simple categories like object presence, but extending the same idea to all other categories is a challenging task and undermines the natural statistics of the real-world. Adopting mean-per-class and normalized accuracy metrics can help compensate for this problem.\n\n[Paragraph 48; Advantages of Attentive Models]\nBy breaking questions into types, we can assess which types benefit the most from attention. We do this by comparing the MCB model with and without attention, i.e., MCB and MCB-A. As seen in Table 3 , attention helped improve results on several question categories. The most pronounced increases are for color recognition, attribute recognition, absurd, and counting. All of these question-types require the algorithm to detect specified object(s) (or lack thereof) to be answered correctly. MCB-A computes attention using local features from different spatial locations, instead of global image features. This aids in localizing individual objects. The attention mechanism learns the relative importance of these features. RAU also utilizes spatial attention and shows similar increments.\n\n[Paragraph 49; Compositional and Modular Approaches]\nNMN, and, to a lesser extent, RAU propose compositional approaches for VQA. For COCO-VQA, NMN has performed worse than some MLP models BIBREF7 using simple accuracy. We hoped that it would achieve better performance than other models for questions that require logically analyzing an image in a step-by-step manner, e.g., positional reasoning. However, while NMN did perform better than MLP using MPT and N-MPT metric, we did not see any substantial benefits in specific question-types. This may be because NMN is limited by the quality of the `S-expression' parser, which produces incorrect or misleading parses in many cases. For example, `What color is the jacket of the man on the far left?' is parsed as (color jacket);(color leave);(color (and jacket leave)). This expression not only fails to parse `the man', which is a crucial element needed to correctly answer the question, but also wrongly interprets `left' as past tense of leave.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.",
+   "id": "c0:101:200:1",
+   "quote": "QA), an algorithm must answer text-based questions about images. While multiple datasets for VQA ha",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 200,
+    "start": 101
+   }
+  },
+  {
+   "claim": "The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.",
+   "id": "c0:201:300:2",
+   "quote": "e been created since late 2014, they all have flaws in both their content and the way algorithms ar",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 300,
+    "start": 201
+   }
+  },
+  {
+   "claim": "The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.",
+   "id": "c0:301:400:3",
+   "quote": " evaluated on them. As a result, evaluation scores are inflated and predominantly determined by ans",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 400,
+    "start": 301
+   }
+  },
+  {
+   "claim": "The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.",
+   "id": "c0:401:500:4",
+   "quote": "ering easier questions, making it difficult to compare different methods. In this paper, we analyze",
+   "section": "task",
+   "span": {
+    "chunk_index": 0,
+    "end": 500,
+    "start": 401
+   }
+  },
+  {
+   "claim": "The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.",
+   "id": "c0:701:800:7",
+   "quote": "a VQA system to reason about image content. We propose new evaluation schemes that compensate for o",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 800,
+    "start": 701
+   }
+  },
+  {
+   "claim": "The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.",
+   "id": "c0:801:900:8",
+   "quote": "er-represented question-types and make it easier to study the strengths and weaknesses of algorithm",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 900,
+    "start": 801
+   }
+  },
+  {
+   "claim": "The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.",
+   "id": "c0:901:1000:9",
+   "quote": ". We analyze the performance of both baseline and state-of-the-art VQA models, including multi-moda",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1000,
+    "start": 901
+   }
+  },
+  {
+   "claim": "The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.",
+   "id": "c0:1001:1100:10",
+   "quote": " compact bilinear pooling (MCB), neural module networks, and recurrent answering units. Our experim",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1100,
+    "start": 1001
+   }
+  },
+  {
+   "claim": "The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.",
+   "id": "c1:0:133:0",
+   "quote": "[Paragraph 9; Synthetic Datasets that Fight Bias]\nOne of the goals of this paper is to determine what kinds of questions an algorithm",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 133,
+    "start": 0
+   }
+  },
+  {
+   "claim": "For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.",
+   "id": "c1:935:1062:8",
+   "quote": "etric objects. In addition to shape and color, it adds material property to the objects. CLEVR has five types of questions: att",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1062,
+    "start": 935
+   }
+  },
+  {
+   "claim": "The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.",
+   "id": "c1:1063:1182:9",
+   "quote": "ibute query, attribute comparison, integer comparison, counting, and existence.\n\n[Paragraph 10; Synthetic Datasets that",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1182,
+    "start": 1063
+   }
+  },
+  {
+   "claim": "The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.",
+   "id": "c1:1183:1307:10",
+   "quote": "Fight Bias]\nBoth SHAPES and CLEVR were specifically tailored for compositional language approaches BIBREF15 and downplay the",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1307,
+    "start": 1183
+   }
+  },
+  {
+   "claim": "The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.",
+   "id": "c2:0:106:0",
+   "quote": "[Paragraph 23; Generating Questions using Image Annotations]\nVisual Genome's annotations contain region de",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 106,
+    "start": 0
+   }
+  },
+  {
+   "claim": "The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.",
+   "id": "c2:187:283:2",
+   "quote": "can be both non-exhaustive and duplicated, which makes using them to automatically make QA pairs",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 283,
+    "start": 187
+   }
+  },
+  {
+   "claim": "The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.",
+   "id": "c2:284:383:3",
+   "quote": "difficult. We only use Visual Genome to make color and positional reasoning questions. The methods ",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 383,
+    "start": 284
+   }
+  },
+  {
+   "claim": "The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.",
+   "id": "c2:384:482:4",
+   "quote": "e used are similar to those used with COCO, but additional precautions were needed due to quirks i",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 482,
+    "start": 384
+   }
+  },
+  {
+   "claim": "The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).",
+   "id": "c2:483:590:5",
+   "quote": " their annotations. Additional details are provided in the Appendix.\n\n[Paragraph 24; Manual Annotation]\nCre",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 590,
+    "start": 483
+   }
+  },
+  {
+   "claim": "The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.",
+   "id": "c2:591:688:6",
+   "quote": "ting sentiment understanding and object utility/affordance questions cannot be readily done using",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 688,
+    "start": 591
+   }
+  },
+  {
+   "claim": "The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.",
+   "id": "c2:783:864:8",
+   "quote": "ned to generate these questions, and they used a web-based annotation tool that w",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 864,
+    "start": 783
+   }
+  }
+ ],
+ "prior_fallback": true,
+ "rows": [
+  {
+   "chunk": "[Paragraph 41; Effects of the Proposed Accuracy Metrics]\nOne of our major aims was to compensate for the fact that algorithms can achieve high scores by simply learning to answer more populated and easier question-types. For existing datasets, earlier work has shown that simple baseline methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score is highly determined by performance on categories with a large number of examples, such as `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspecting normalized scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, which is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is prone to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skewed answer distribution and bias.\n\n[Paragraph 42; Effects of the Proposed Accuracy Metrics]\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algorithms for a given question-type. A large difference in these scores suggests that an algorithm is relying on the skewed answer distribution to obtain high scores. We found that for MCB-A, the accuracy on subordinate object recognition drops from 85.54% with unnormalized to 23.22% with normalized, and for scene recognition it drops from 93.06% (unnormalized) to 38.53% (normalized). Both these categories have a heavily skewed answer distribution; the top-25 answers in subordinate object recognition and the top-5 answers in scene recognition cover over 80% of all questions in their respective question-types. This shows that question-types that appear to be easy may simply be due to the algorithms learning the answer statistics. A truly easy question-type will have similar performance for both unnormalized and normalized metrics. For example, sport recognition shows only 17.39% drop compared to a 30.21% drop for counting, despite counting having same number of unique answers and far more training data. By comparing relative drop in performance between normalized and unnormalized metric, we can also compare the generalization capability of the algorithms, e.g., for subordinate object recognition, RAU has higher unnormalized score (86.11%) compared to MCB-A (85.54%). However, for normalized scores, MCB-A has significantly higher performance (23.22%) than RAU (21.67%). This shows RAU may be more dependent on the answer distribution. Similar observations can be made for MLP compared to MCB.\n\n[Paragraph 43; Can Algorithms Predict Rare Answers?]\nIn the previous section, we saw that the VQA models struggle to correctly predict rarer answers. Are the less repeated questions actually harder to answer, or are the algorithms simply biased toward more frequent answers? To study this, we created a subset of TDIUC that only consisted of questions that have answers repeated less than 1000 times. We call this dataset TDIUC-Tail, which has 46,590 train and 22,065 test questions. Then, we trained MCB on: 1) the full TDIUC dataset; and 2) TDIUC-Tail. Both versions were evaluated on the validation split of TDIUC-Tail.\n\n[Paragraph 44; Can Algorithms Predict Rare Answers?]\nWe found that MCB trained only on TDIUC-Tail outperformed MCB trained on all of TDIUC across all question-types (details are in appendix Table 6 and 7 ). This shows that MCB is capable of learning to correctly predict rarer answers, but it is simply biased towards predicting more common answers to maximize overall accuracy. Using normalized accuracy disincentivizes the VQA algorithms' reliance on the answer statistics, and for deploying a VQA system it may be useful to optimize directly for N-MPT.\n\n[Paragraph 45; Effects of Including Absurd Questions]\nAbsurd questions force a VQA system to look at the image to answer the question. In TDIUC, these questions are sampled from the rest of the dataset, and they have a high prior probability of being answered `Does not apply.' This is corroborated by the QUES model, which achieves a high accuracy on absurd; however, for the same questions when they are genuine for an image, it only achieves 6.77% accuracy on these questions. Good absurd performance is achieved by sacrificing performance on other categories. A robust VQA system should be able to detect absurd questions without then failing on others. By examining the accuracy on real questions that are identical to absurd questions, we can quantify an algorithm's ability to differentiate the absurd questions from the real ones. We found that simpler models had much lower accuracy on these questions, (QUES: 6.77%, Q+I: 34%), compared to more complex models (MCB: 62.44%, MCB-A: 68.83%).\n\n[Paragraph 46; Effects of Including Absurd Questions]\nTo further study this, we we trained two VQA systems, Q+I and MCB, both with and without absurd. The results are presented in Table 3 . For Q+I trained without absurd questions, accuracies for other categories increase considerably compared to Q+I trained with full TDIUC, especially for question-types that are used to sample absurd questions, e.g., activity recognition (24% when trained with absurd and 48% without). Arithmetic MPT accuracy for the Q+I model that is trained without absurd (57.03%) is also substantially greater than MPT for the model trained with absurd (51.45% for all categories except absurd). This suggests that Q+I is not properly discriminating between absurd and real questions and is biased towards mis-identifying genuine questions as being absurd. In contrast, MCB, a more capable model, produces worse results for absurd, but the version trained without absurd shows much smaller differences than Q+I, which shows that MCB is more capable of identifying absurd questions.\n\n[Paragraph 47; Effects of Balancing Object Presence]\nIn Sec. \"Can Algorithms Predict Rare Answers?\" , we saw that a skewed answer distribution can impact generalization. This effect is strong even for simple questions and affects even the most sophisticated algorithms. Consider MCB-A when it is trained on both COCO-VQA and Visual Genome, i.e., the winner of the CVPR-2016 VQA Workshop Challenge. When it is evaluated on object presence questions from TDIUC, which contains 50% `yes' and 50% `no' questions, it correctly predicts `yes' answers with 86.3% accuracy, but only 11.2% for questions with `no' as an answer. However, after training it on TDIUC, MCB-A is able to achieve 95.02% for `yes' and 92.26% for `no.' MCB-A performed poorly by learning the biases in the COCO-VQA dataset, but it is capable of performing well when the dataset is unbiased. Similar observations about balancing yes/no questions were made in BIBREF14 . Datasets could balance simple categories like object presence, but extending the same idea to all other categories is a challenging task and undermines the natural statistics of the real-world. Adopting mean-per-class and normalized accuracy metrics can help compensate for this problem.\n\n[Paragraph 48; Advantages of Attentive Models]\nBy breaking questions into types, we can assess which types benefit the most from attention. We do this by comparing the MCB model with and without attention, i.e., MCB and MCB-A. As seen in Table 3 , attention helped improve results on several question categories. The most pronounced increases are for color recognition, attribute recognition, absurd, and counting. All of these question-types require the algorithm to detect specified object(s) (or lack thereof) to be answered correctly. MCB-A computes attention using local features from different spatial locations, instead of global image features. This aids in localizing individual objects. The attention mechanism learns the relative importance of these features. RAU also utilizes spatial attention and shows similar increments.\n\n[Paragraph 49; Compositional and Modular Approaches]\nNMN, and, to a lesser extent, RAU propose compositional approaches for VQA. For COCO-VQA, NMN has performed worse than some MLP models BIBREF7 using simple accuracy. We hoped that it would achieve better performance than other models for questions that require logically analyzing an image in a step-by-step manner, e.g., positional reasoning. However, while NMN did perform better than MLP using MPT and N-MPT metric, we did not see any substantial benefits in specific question-types. This may be because NMN is limited by the quality of the `S-expression' parser, which produces incorrect or misleading parses in many cases. For example, `What color is the jacket of the man on the far left?' is parsed as (color jacket);(color leave);(color (and jacket leave)). This expression not only fails to parse `the man', which is a crucial element needed to correctly answer the question, but also wrongly interprets `left' as past tense of leave.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3584,
+   "previous": "[Task]\n- The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\n- The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\n- The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\n- The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\n[Data]\n- The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\n- The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\n- For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\n- The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\n- The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\n- The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\n- The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\n[Method]\n- The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\n- The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\n- The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\n- The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\n- The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\n- The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\n[Results]\n- The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\n- The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.",
+   "target": "[Task]\n- The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\n- The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\n- The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\n- The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\n[Data]\n- The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\n- The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\n- For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\n- The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\n- The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\n- The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\n- The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\n[Method]\n- The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\n- The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\n- The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\n- The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\n- The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\n- The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\n[Results]\n- The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\n- The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data."
+  },
+  {
+   "chunk": "[Paragraph 41; Effects of the Proposed Accuracy Metrics]\nOne of our major aims was to compensate for the fact that algorithms can achieve high scores by simply learning to answer more populated and easier question-types. For existing datasets, earlier work has shown that simple baseline methods routinely exceed more complex methods using simple accuracy BIBREF7 , BIBREF8 , BIBREF19 . On TDIUC, MLP surpasses MCB and NMN in terms of simple accuracy, but a closer inspection reveals that MLP's score is highly determined by performance on categories with a large number of examples, such as `absurd' and `object presence.' Using MPT, we find that both NMN and MCB outperform MLP. Inspecting normalized scores for each question-type (Appendix Table 5 ) shows an even more pronounced differences, which is also reflected in arithmetic N-MPT score presented in Table 3 . This indicates that MLP is prone to overfitting. Similar observations can be made for MCB-A compared to RAU, where RAU outperforms MCB-A using simple accuracy, but scores lower on all the metrics designed to compensate for the skewed answer distribution and bias.\n\n[Paragraph 42; Effects of the Proposed Accuracy Metrics]\nComparing the unnormalized and normalized metrics can help us determine the generalization capacity of the VQA algorithms for a given question-type. A large difference in these scores suggests that an algorithm is relying on the skewed answer distribution to obtain high scores. We found that for MCB-A, the accuracy on subordinate object recognition drops from 85.54% with unnormalized to 23.22% with normalized, and for scene recognition it drops from 93.06% (unnormalized) to 38.53% (normalized). Both these categories have a heavily skewed answer distribution; the top-25 answers in subordinate object recognition and the top-5 answers in scene recognition cover over 80% of all questions in their respective question-types. This shows that question-types that appear to be easy may simply be due to the algorithms learning the answer statistics. A truly easy question-type will have similar performance for both unnormalized and normalized metrics. For example, sport recognition shows only 17.39% drop compared to a 30.21% drop for counting, despite counting having same number of unique answers and far more training data. By comparing relative drop in performance between normalized and unnormalized metric, we can also compare the generalization capability of the algorithms, e.g., for subordinate object recognition, RAU has higher unnormalized score (86.11%) compared to MCB-A (85.54%). However, for normalized scores, MCB-A has significantly higher performance (23.22%) than RAU (21.67%). This shows RAU may be more dependent on the answer distribution. Similar observations can be made for MLP compared to MCB.\n\n[Paragraph 43; Can Algorithms Predict Rare Answers?]\nIn the previous section, we saw that the VQA models struggle to correctly predict rarer answers. Are the less repeated questions actually harder to answer, or are the algorithms simply biased toward more frequent answers? To study this, we created a subset of TDIUC that only consisted of questions that have answers repeated less than 1000 times. We call this dataset TDIUC-Tail, which has 46,590 train and 22,065 test questions. Then, we trained MCB on: 1) the full TDIUC dataset; and 2) TDIUC-Tail. Both versions were evaluated on the validation split of TDIUC-Tail.\n\n[Paragraph 44; Can Algorithms Predict Rare Answers?]\nWe found that MCB trained only on TDIUC-Tail outperformed MCB trained on all of TDIUC across all question-types (details are in appendix Table 6 and 7 ). This shows that MCB is capable of learning to correctly predict rarer answers, but it is simply biased towards predicting more common answers to maximize overall accuracy. Using normalized accuracy disincentivizes the VQA algorithms' reliance on the answer statistics, and for deploying a VQA system it may be useful to optimize directly for N-MPT.\n\n[Paragraph 45; Effects of Including Absurd Questions]\nAbsurd questions force a VQA system to look at the image to answer the question. In TDIUC, these questions are sampled from the rest of the dataset, and they have a high prior probability of being answered `Does not apply.' This is corroborated by the QUES model, which achieves a high accuracy on absurd; however, for the same questions when they are genuine for an image, it only achieves 6.77% accuracy on these questions. Good absurd performance is achieved by sacrificing performance on other categories. A robust VQA system should be able to detect absurd questions without then failing on others. By examining the accuracy on real questions that are identical to absurd questions, we can quantify an algorithm's ability to differentiate the absurd questions from the real ones. We found that simpler models had much lower accuracy on these questions, (QUES: 6.77%, Q+I: 34%), compared to more complex models (MCB: 62.44%, MCB-A: 68.83%).\n\n[Paragraph 46; Effects of Including Absurd Questions]\nTo further study this, we we trained two VQA systems, Q+I and MCB, both with and without absurd. The results are presented in Table 3 . For Q+I trained without absurd questions, accuracies for other categories increase considerably compared to Q+I trained with full TDIUC, especially for question-types that are used to sample absurd questions, e.g., activity recognition (24% when trained with absurd and 48% without). Arithmetic MPT accuracy for the Q+I model that is trained without absurd (57.03%) is also substantially greater than MPT for the model trained with absurd (51.45% for all categories except absurd). This suggests that Q+I is not properly discriminating between absurd and real questions and is biased towards mis-identifying genuine questions as being absurd. In contrast, MCB, a more capable model, produces worse results for absurd, but the version trained without absurd shows much smaller differences than Q+I, which shows that MCB is more capable of identifying absurd questions.\n\n[Paragraph 47; Effects of Balancing Object Presence]\nIn Sec. \"Can Algorithms Predict Rare Answers?\" , we saw that a skewed answer distribution can impact generalization. This effect is strong even for simple questions and affects even the most sophisticated algorithms. Consider MCB-A when it is trained on both COCO-VQA and Visual Genome, i.e., the winner of the CVPR-2016 VQA Workshop Challenge. When it is evaluated on object presence questions from TDIUC, which contains 50% `yes' and 50% `no' questions, it correctly predicts `yes' answers with 86.3% accuracy, but only 11.2% for questions with `no' as an answer. However, after training it on TDIUC, MCB-A is able to achieve 95.02% for `yes' and 92.26% for `no.' MCB-A performed poorly by learning the biases in the COCO-VQA dataset, but it is capable of performing well when the dataset is unbiased. Similar observations about balancing yes/no questions were made in BIBREF14 . Datasets could balance simple categories like object presence, but extending the same idea to all other categories is a challenging task and undermines the natural statistics of the real-world. Adopting mean-per-class and normalized accuracy metrics can help compensate for this problem.\n\n[Paragraph 48; Advantages of Attentive Models]\nBy breaking questions into types, we can assess which types benefit the most from attention. We do this by comparing the MCB model with and without attention, i.e., MCB and MCB-A. As seen in Table 3 , attention helped improve results on several question categories. The most pronounced increases are for color recognition, attribute recognition, absurd, and counting. All of these question-types require the algorithm to detect specified object(s) (or lack thereof) to be answered correctly. MCB-A computes attention using local features from different spatial locations, instead of global image features. This aids in localizing individual objects. The attention mechanism learns the relative importance of these features. RAU also utilizes spatial attention and shows similar increments.\n\n[Paragraph 49; Compositional and Modular Approaches]\nNMN, and, to a lesser extent, RAU propose compositional approaches for VQA. For COCO-VQA, NMN has performed worse than some MLP models BIBREF7 using simple accuracy. We hoped that it would achieve better performance than other models for questions that require logically analyzing an image in a step-by-step manner, e.g., positional reasoning. However, while NMN did perform better than MLP using MPT and N-MPT metric, we did not see any substantial benefits in specific question-types. This may be because NMN is limited by the quality of the `S-expression' parser, which produces incorrect or misleading parses in many cases. For example, `What color is the jacket of the man on the far left?' is parsed as (color jacket);(color leave);(color (and jacket leave)). This expression not only fails to parse `the man', which is a crucial element needed to correctly answer the question, but also wrongly interprets `left' as past tense of leave.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3588,
+   "previous": "{\"task\":[\"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\",\"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\",\"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\",\"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\"],\"data\":[\"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\",\"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\",\"For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\",\"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\",\"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\",\"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\",\"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\"],\"method\":[\"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\",\"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\",\"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\",\"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\",\"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\",\"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\"],\"results\":[\"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\",\"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\"]}",
+   "target": "{\"task\":[\"The paper proposes new evaluation metrics to compensate for dataset biases and improve the comparison of VQA algorithms.\",\"The paper introduces absurd questions to force VQA systems to reason about image content and determine the validity of questions.\",\"The paper analyzes the performance of baseline and state-of-the-art VQA models, including multi-modal compact bilinear pooling (MCB), neural module networks, and recurrent answering units.\",\"The paper finds that attention mechanisms help certain question categories more than others and that simple models (e.g., MLP) can surpass complex models (MCB) by learning to answer large, easy question categories.\"],\"data\":[\"The paper states that existing VQA datasets are biased in terms of question-type distribution and answer distribution within each question-type, with some question types being more common and easier to answer.\",\"The paper introduces synthetic datasets like SHAPES and CLEVR, which are tailored for compositional language approaches and downplay the importance of visual reasoning.\",\"For color questions, the paper imports questions containing the word `color' with answers being commonly used colors, and for activity or sports recognition questions, answers are common sports or activities with questions containing common verbs describing actions or sports.\",\"The paper generates questions using image annotations from COCO and Visual Genome, with multiple templates for each question-type and annotations used to populate them, such as `How many <objects> are there?' for counting.\",\"The paper creates questions about object presence, sport recognition, subordinate object recognition, scene understanding, positional reasoning, and absurd questions using COCO annotations, with specific criteria for generating each type of question.\",\"The paper discusses the challenges of generating QA pairs using Visual Genome annotations due to their non-exhaustive and duplicated nature.\",\"The paper describes post-processing steps for questions, including converting numbers to text, converting answers to lowercase, stripping trailing punctuation, removing duplicates, and ensuring answers appear at least twice.\"],\"method\":[\"The paper notes that existing evaluation metrics treat each test instance with equal value, leading to algorithms that exploit biases and perform poorly in real-world scenarios.\",\"The paper categorizes questions into meaningful types, calculates sub-scores, and incorporates them in the evaluation metrics to improve the analysis of VQA algorithms.\",\"The paper discusses previous works on bias in VQA, including the Yin and Yang dataset, which studied the effect of balanced binary questions on cartoon images.\",\"The paper introduces proposed evaluation metrics, including arithmetic mean-per-type (Arithmetic MPT) and harmonic mean-per-type (Harmonic MPT) accuracy, to compensate for skewed question-type distributions.\",\"The paper presents normalized metrics, such as arithmetic normalized mean per-type (N-MPT) and harmonic N-MPT, to compensate for biases in answer distribution within question-types.\",\"The paper reviews various VQA algorithms, including multi-layer perceptron (MLP) classifiers, spatial attention models, multi-modal compact bilinear pooling (MCB), neural module networks (NMN), and multi-step recurrent answering units (RAU).\"],\"results\":[\"The paper highlights that simple models like MLP can surpass complex models like MCB by focusing on answering large, easy question categories.\",\"The paper notes that counting question-type accuracy is low across all methods, despite a large number of training data.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 644,
+  "prose": 662
+ },
+ "teacher_valid_claims": 0
+}

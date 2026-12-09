@@ -1,0 +1,761 @@
+{
+ "accepted": [
+  {
+   "claim": "The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.",
+   "id": "c0:7840:7997:6",
+   "quote": "We represent each word $w$ in a dictionary as a Gaussian mixture with $K$ components. Specifically, the distribution of $w$ , $f_w$ , is given by the density",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7997,
+    "start": 7840
+   }
+  },
+  {
+   "claim": "The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.",
+   "id": "c0:143:290:0",
+   "quote": "We introduce multimodal word distributions formed from Gaussian mixtures, for multiple word meanings, entailment, and rich uncertainty information.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 290,
+    "start": 143
+   }
+  },
+  {
+   "claim": "The mean vectors of the Gaussian components represent the location of the word's distinct meanings.",
+   "id": "c0:8448:8629:7",
+   "quote": "The mean vectors $\\vec{\\mu }_{w,i}$ represent the location of the $i^{th}$ component of word $w$ , and are akin to the point embeddings provided by popular approaches like word2vec.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8629,
+    "start": 8448
+   }
+  },
+  {
+   "claim": "The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.",
+   "id": "c0:8630:8786:8",
+   "quote": "$p_{w,i}$ represents the component probability (mixture weight), and $\\Sigma _{w,i}$ is the component covariance matrix, containing uncertainty information.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8786,
+    "start": 8630
+   }
+  },
+  {
+   "claim": "The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.",
+   "id": "c0:4023:4143:9",
+   "quote": "We have made code available at http://github.com/benathi/word2gm, where we implement our model in Tensorflow tensorflow.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4143,
+    "start": 4023
+   }
+  },
+  {
+   "claim": "The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.",
+   "id": "c0:3004:3107:1",
+   "quote": "We learn all the parameters of this mixture model using a maximum margin energy-based ranking objective",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3107,
+    "start": 3004
+   }
+  },
+  {
+   "claim": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "id": "c1:26:302:0",
+   "quote": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ draws inspiration from the continuous skip-gram model BIBREF0 , where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 302,
+    "start": 26
+   }
+  },
+  {
+   "claim": "The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.",
+   "id": "c1:1424:1754:1",
+   "quote": "The objective is to maximize the energy between words that occur near each other, $w$ and $c$ , and minimize the energy between $w$ and its negative context $c^{\\prime }$ . This approach is similar to negative sampling BIBREF0 , BIBREF4 , which contrasts the dot product between positive context pairs with negative context pairs.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1754,
+    "start": 1424
+   }
+  },
+  {
+   "claim": "The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".",
+   "id": "c1:1755:1876:2",
+   "quote": "The energy function is a measure of similarity between distributions and will be discussed in Section \"Energy Function\" .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1876,
+    "start": 1755
+   }
+  },
+  {
+   "claim": "The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.",
+   "id": "c1:4223:4386:3",
+   "quote": "We propose to use the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions BIBREF3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4386,
+    "start": 4223
+   }
+  },
+  {
+   "claim": "The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.",
+   "id": "c2:3519:3627:5",
+   "quote": "Models used for evaluation have dimension $D=50$ and use context window $\\ell = 10$ unless stated otherwise.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3627,
+    "start": 3519
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.",
+   "id": "c2:4095:4385:6",
+   "quote": "A natural choice for a similarity score is the expected likelihood kernel, an inner product between distributions, which we discussed in Section \"Energy Function\" . This metric incorporates the uncertainty from the covariance matrices in addition to the similarity between the mean vectors.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4385,
+    "start": 4095
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.",
+   "id": "c2:4423:4833:7",
+   "quote": "This metric measures the maximum similarity of mean vectors among all pairs of mixture components between distributions $f$ and $g$ . That is, $\\displaystyle d(f,g) = \\max _{i,j= 1, \\hdots , K} \\frac{ \\langle \\mathbf {\\mu }_{f,i}, \\mathbf {\\mu }_{g,j} \\rangle }{ ||\\mathbf {\\mu }_{f,i}|| \\cdot || \\mathbf {\\mu }_{g,j} || }$ , which corresponds to matching the meanings of $f$ and $g$ that are the most similar.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4833,
+    "start": 4423
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.",
+   "id": "c2:5169:5316:8",
+   "quote": "we also consider the Euclidean metric: $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} [ || \\mathbf {\\mu }_{f,i} - \\mathbf {\\mu }_{g,j} || ] $ .",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5316,
+    "start": 5169
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.",
+   "id": "c3:6052:6321:9",
+   "quote": "Table 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 6321,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.",
+   "id": "c3:4185:4523:8",
+   "quote": "We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ).",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4523,
+    "start": 4185
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.",
+   "id": "c3:3233:3454:7",
+   "quote": "Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3233
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.",
+   "id": "c3:2181:2312:6",
+   "quote": "our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2312,
+    "start": 2181
+   }
+  },
+  {
+   "claim": "The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.",
+   "id": "c3:1871:2001:5",
+   "quote": "our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2001,
+    "start": 1871
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.",
+   "id": "c3:1275:1436:4",
+   "quote": "Our multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1436,
+    "start": 1275
+   }
+  },
+  {
+   "claim": "The implementation uses a diagonal covariance matrix, which simplifies computations and allows for efficient inversion of the covariance matrix.",
+   "id": "c4:1502:1633:2",
+   "quote": "We use a diagonal $\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 1633,
+    "start": 1502
+   }
+  },
+  {
+   "claim": "The spherical case is used in all experiments, where the diagonal covariance matrix is replaced by a single value.",
+   "id": "c4:2125:2258:4",
+   "quote": "The spherical case which we use in all our experiments is similar since we simply replace a vector $\\mathbf {d}$ with a single value.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 2258,
+    "start": 2125
+   }
+  },
+  {
+   "claim": "The parameters of the model are optimized by constraining the probabilities $p_i$ to be in $[0,1]$ and sum to 1 using a softmax function.",
+   "id": "c4:2418:2665:5",
+   "quote": "we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\in (-\\infty , \\infty )$ and using a softmax function to convert the scores to probability $p_i = \\frac{e^{s_i}}{\\sum _{j=1}^K e^{s_j} }$",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 2665,
+    "start": 2418
+   }
+  },
+  {
+   "claim": "The model uses a margin $m = 1$ and a batch size of 128 during training.",
+   "id": "c4:3611:3693:8",
+   "quote": "In the loss function $L_\\theta $ , we use a margin $m= 1$ and a batch size of 128.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 3693,
+    "start": 3611
+   }
+  },
+  {
+   "claim": "The model initializes word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ and diagonal covariance matrices with a constant value $v = 0.05$.",
+   "id": "c4:3694:4003:9",
+   "quote": "We initialize the word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 4003,
+    "start": 3694
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The implementation uses a diagonal covariance matrix, which simplifies computations and allows for efficient inversion of the covariance matrix.",
+   "id": "c4:1502:1633:2",
+   "quote": "We use a diagonal $\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 1633,
+    "start": 1502
+   }
+  },
+  {
+   "claim": "The spherical case is used in all experiments, where the diagonal covariance matrix is replaced by a single value.",
+   "id": "c4:2125:2258:4",
+   "quote": "The spherical case which we use in all our experiments is similar since we simply replace a vector $\\mathbf {d}$ with a single value.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 2258,
+    "start": 2125
+   }
+  },
+  {
+   "claim": "The parameters of the model are optimized by constraining the probabilities $p_i$ to be in $[0,1]$ and sum to 1 using a softmax function.",
+   "id": "c4:2418:2665:5",
+   "quote": "we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\in (-\\infty , \\infty )$ and using a softmax function to convert the scores to probability $p_i = \\frac{e^{s_i}}{\\sum _{j=1}^K e^{s_j} }$",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 2665,
+    "start": 2418
+   }
+  },
+  {
+   "claim": "The model uses a margin $m = 1$ and a batch size of 128 during training.",
+   "id": "c4:3611:3693:8",
+   "quote": "In the loss function $L_\\theta $ , we use a margin $m= 1$ and a batch size of 128.",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 3693,
+    "start": 3611
+   }
+  },
+  {
+   "claim": "The model initializes word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ and diagonal covariance matrices with a constant value $v = 0.05$.",
+   "id": "c4:3694:4003:9",
+   "quote": "We initialize the word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$",
+   "section": "method",
+   "span": {
+    "chunk_index": 4,
+    "end": 4003,
+    "start": 3694
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:7840:7997:6\", \"c0:143:290:0\", \"c0:8448:8629:7\", \"c0:8630:8786:8\", \"c0:4023:4143:9\", \"c0:3004:3107:1\", \"c1:26:302:0\", \"c1:1424:1754:1\", \"c1:1755:1876:2\", \"c1:4223:4386:3\", \"c2:3519:3627:5\", \"c2:4095:4385:6\", \"c2:4423:4833:7\", \"c2:5169:5316:8\", \"c3:6052:6321:9\", \"c3:4185:4523:8\", \"c3:3233:3454:7\", \"c3:2181:2312:6\", \"c3:1871:2001:5\", \"c3:1275:1436:4\"],\n  \"new\": [\n    {\"claim\": \"The expected likelihood kernel for Gaussian mixtures is derived as a sum over all pairs of components, with each term being a Gaussian distribution centered at the difference of component means and with covariance equal to the sum of component covariances.\", \"section\": \"method\", \"quote\": \"The expected likelihood kernel is given by $E_\\\\theta (f,g) &= \\\\int \\\\left( \\\\sum _{i=1}^K p_i \\\\mathcal {N}(x; \\\\mu _{f,i} , \\\\Sigma _{f,i} ) \\\\right) \\\\cdot \\\\\\\\ & \\\\left( \\\\sum _{j=1}^K q_j \\\\mathcal {N}(x; \\\\mu _{g,j} , \\\\Sigma _{g,j} ) \\\\right) \\\\ d x \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j \\\\int \\\\mathcal {N}(x; \\\\mu _{f,i} , \\\\Sigma _{f,i} ) \\\\cdot \\\\mathcal {N}(x; \\\\mu _{g,j} , \\\\Sigma _{g,j} ) \\\\ d x \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j \\\\mathcal {N}(0; \\\\mu _{f,i} - \\\\mu _{g,j} , \\\\Sigma _{f,i} + \\\\Sigma _{g,j} ) \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j e^{\\\\xi _{i,j}}$\"},\n    {\"claim\": \"The expected likelihood kernel is computed using the log partial energy $\\\\xi_{i,j}$, which is derived from the integral of the product of two Gaussian distributions.\", \"section\": \"method\", \"quote\": \"where we note that $\\\\int \\\\mathcal {N}(x; \\\\mu _i, \\\\Sigma _i) \\\\mathcal {N}(x; \\\\mu _j, \\\\Sigma _j) \\\\ dx = \\\\mathcal {N}(0, \\\\mu _i - \\\\mu _j , \\\\Sigma _i + \\\\Sigma _j)$ BIBREF1 and $\\\\xi _{i,j}$ is the log partial energy, given by equation 10 .\"},\n    {\"claim\": \"The implementation uses a diagonal covariance matrix, which simplifies computations and allows for efficient inversion of the covariance matrix.\", \"section\": \"method\", \"quote\": \"We use a diagonal $\\\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.\"},\n    {\"claim\": \"The log partial energy $\\\\xi_{i,j}$ is computed using element-wise operations on the mean vectors and diagonal covariance matrices.\", \"section\": \"method\", \"quote\": \"The expression for $\\\\xi _{i,j}$ reduces to $\\\\xi _{i,j} = - \\\\frac{1}{2} \\\\sum _{r=1}^D \\\\log ( d^p_r + d^q_r) \\\\\\\\ - \\\\frac{1}{2} \\\\sum \\\\left[ (\\\\mathbf {\\\\mu }_{p,i} - \\\\mathbf {\\\\mu }_{q,j}) \\\\circ \\\\frac{1}{ \\\\mathbf {d^p + d^q} } \\\\circ (\\\\mathbf {\\\\mu }_{p, i} - \\\\mathbf {\\\\mu }_{q,j}) \\\\right]$\"},\n    {\"claim\": \"The spherical case is used in all experiments, where the diagonal covariance matrix is replaced by a single value.\", \"section\": \"method\", \"quote\": \"The spherical case which we use in all our experiments is similar since we simply replace a vector $\\\\mathbf {d}$ with a single value.\"},\n    {\"claim\": \"The parameters of the model are optimized by constraining the probabilities $p_i$ to be in $[0,1]$ and sum to 1 using a softmax function.\", \"section\": \"method\", \"quote\": \"We constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\\\in (-\\\\infty , \\\\infty )$ and using a softmax function to convert the scores to probability $p_i = \\\\frac{e^{s_i}}{\\\\sum _{j=1}^K e^{s_j} }$.\"},\n    {\"claim\": \"To avoid numerical instability, a small constant $\\\\epsilon = 10^{-4}$ is added to the diagonal covariance terms during computation.\", \"section\": \"method\", \"quote\": \"We add a small constant $\\\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\\\mathbf {d^q + d^p} $ becomes $d^f_r + d^g_r + \\\\epsilon $ and $ \\\\mathbf {d^q + d^p} + \\\\epsilon $.\"},\n    {\"claim\": \"The loss function is stabilized by computing the log of the expected likelihood kernel using the maximum value of $\\\\xi_{i,j}$ as a reference.\", \"section\": \"method\", \"quote\": \"In order to stabilize the computation in eq. 9 , we compute its equivalent form $\\\\log E(f,g) = \\\\xi _{i^{\\\\prime },j^{\\\\prime }} + \\\\log \\\\sum _{j=1}^K \\\\sum _{i=1}^K p_i q_j e^{\\\\xi _{i,j} - \\\\xi _{i^{\\\\prime },j^{\\\\prime }}}$ where $ \\\\xi _{i^{\\\\prime },j^{\\\\prime }} = \\\\max _{i,j} \\\\xi _{i,j}$.\"},\n    {\"claim\": \"The model uses a margin $m = 1$ and a batch size of 128 during training.\", \"section\": \"method\", \"quote\": \"In the loss function $L_\\\\theta $ , we use a margin $m= 1$ and a batch size of 128.\"},\n    {\"claim\": \"The model initializes word embeddings with a uniform distribution over $[ -\\\\sqrt{\\\\frac{3}{D}}, \\\\sqrt{\\\\frac{3}{D}} ]$ and diagonal covariance matrices with a constant value $v = 0.05$.\", \"section\": \"method\", \"quote\": \"We initialize the word embeddings with a uniform distribution over $[ -\\\\sqrt{\\\\frac{3}{D}}, \\\\sqrt{\\\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$.\"}\n  ],\n  \"priority\": [\"c0:7840:7997:6\", \"c0:143:290:0\", \"c0:8448:8629:7\", \"c0:8630:8786:8\", \"c0:4023:4143:9\", \"c0:3004:3107:1\", \"c1:26:302:0\", \"c1:1424:1754:1\", \"c1:1755:1876:2\", \"c1:4223:4386:3\", \"c2:3519:3627:5\", \"c2:4095:4385:6\", \"c2:4423:4833:7\", \"c2:5169:5316:8\", \"c3:6052:6321:9\", \"c3:4185:4523:8\", \"c3:3233:3454:7\", \"c3:2181:2312:6\", \"c3:1871:2001:5\", \"c3:1275:1436:4\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 30,
+   "rejections": [
+    {
+     "entry": "new:0",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The expected likelihood kernel for Gaussian mixtures is derived as a sum over all pairs of components, with each term being a Gaussian distribution centered at the difference of component means and with covariance equal to the sum of component covariances.",
+      "quote": "The expected likelihood kernel is given by $E_\\theta (f,g) &= \\int \\left( \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\right) \\cdot \\\\ & \\left( \\sum _{j=1}^K q_j \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\right) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\int \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\cdot \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\mathcal {N}(0; \\mu _{f,i} - \\mu _{g,j} , \\Sigma _{f,i} + \\Sigma _{g,j} ) \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j e^{\\xi _{i,j}}$",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:1",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The expected likelihood kernel is computed using the log partial energy $\\xi_{i,j}$, which is derived from the integral of the product of two Gaussian distributions.",
+      "quote": "where we note that $\\int \\mathcal {N}(x; \\mu _i, \\Sigma _i) \\mathcal {N}(x; \\mu _j, \\Sigma _j) \\ dx = \\mathcal {N}(0, \\mu _i - \\mu _j , \\Sigma _i + \\Sigma _j)$ BIBREF1 and $\\xi _{i,j}$ is the log partial energy, given by equation 10 .",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:3",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The log partial energy $\\xi_{i,j}$ is computed using element-wise operations on the mean vectors and diagonal covariance matrices.",
+      "quote": "The expression for $\\xi _{i,j}$ reduces to $\\xi _{i,j} = - \\frac{1}{2} \\sum _{r=1}^D \\log ( d^p_r + d^q_r) \\\\ - \\frac{1}{2} \\sum \\left[ (\\mathbf {\\mu }_{p,i} - \\mathbf {\\mu }_{q,j}) \\circ \\frac{1}{ \\mathbf {d^p + d^q} } \\circ (\\mathbf {\\mu }_{p, i} - \\mathbf {\\mu }_{q,j}) \\right]$",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:6",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "To avoid numerical instability, a small constant $\\epsilon = 10^{-4}$ is added to the diagonal covariance terms during computation.",
+      "quote": "We add a small constant $\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\mathbf {d^q + d^p} $ becomes $d^f_r + d^g_r + \\epsilon $ and $ \\mathbf {d^q + d^p} + \\epsilon $.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:7",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The loss function is stabilized by computing the log of the expected likelihood kernel using the maximum value of $\\xi_{i,j}$ as a reference.",
+      "quote": "In order to stabilize the computation in eq. 9 , we compute its equivalent form $\\log E(f,g) = \\xi _{i^{\\prime },j^{\\prime }} + \\log \\sum _{j=1}^K \\sum _{i=1}^K p_i q_j e^{\\xi _{i,j} - \\xi _{i^{\\prime },j^{\\prime }}}$ where $ \\xi _{i^{\\prime },j^{\\prime }} = \\max _{i,j} \\xi _{i,j}$.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:0"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:1"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:3"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:6"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:7"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c2:5357:5692:9\", \"claim\": \"The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\"}, {\"id\": \"c0:7840:7997:6\", \"claim\": \"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\"}, {\"id\": \"c0:3560:3696:3\", \"claim\": \"The model is capable of training on a corpus with billions of words in days.\"}, {\"id\": \"c0:6894:7119:5\", \"claim\": \"The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\"}, {\"id\": \"c0:143:290:0\", \"claim\": \"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"}, {\"id\": \"c0:8448:8629:7\", \"claim\": \"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\"}, {\"id\": \"c0:8630:8786:8\", \"claim\": \"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\"}, {\"id\": \"c0:4023:4143:9\", \"claim\": \"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\"}, {\"id\": \"c1:26:302:0\", \"claim\": \"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\"}, {\"id\": \"c1:1424:1754:1\", \"claim\": \"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\"}, {\"id\": \"c1:1755:1876:2\", \"claim\": \"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\"}, {\"id\": \"c1:4223:4386:3\", \"claim\": \"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\"}, {\"id\": \"c2:3519:3627:5\", \"claim\": \"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\"}, {\"id\": \"c2:4095:4385:6\", \"claim\": \"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\"}, {\"id\": \"c2:4423:4833:7\", \"claim\": \"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\"}, {\"id\": \"c2:5169:5316:8\", \"claim\": \"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\"}, {\"id\": \"c3:6052:6321:9\", \"claim\": \"The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\"}, {\"id\": \"c3:4185:4523:8\", \"claim\": \"The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\"}, {\"id\": \"c3:3233:3454:7\", \"claim\": \"The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\"}, {\"id\": \"c3:2181:2312:6\", \"claim\": \"The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\"}, {\"id\": \"c3:1871:2001:5\", \"claim\": \"The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\"}, {\"id\": \"c3:1275:1436:4\", \"claim\": \"The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.\"}, {\"id\": \"c0:3004:3107:1\", \"claim\": \"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\"}], \"current_chunk\": \"[Paragraph 68; Acknowledgements]\\nWe thank NSF IIS-1563887 for support.\\n\\n[Paragraph 69; Derivation of Expected Likelihood Kernel]\\nWe derive the form of expected likelihood kernel for Gaussian mixtures. Let $f,g$ be Gaussian mixture distributions representing the words $w_f, w_g$ . That is, $f(x) = \\\\sum _{i=1}^K p_i \\\\mathcal {N}(x; \\\\mu _{f,i} , \\\\Sigma _{f,i} ) $ and $g(x) = \\\\sum _{i=1}^K q_i \\\\mathcal {N}(x; \\\\mu _{g,i} , \\\\Sigma _{g,i} )$ , $\\\\sum _{i =1}^K p_i = 1 $ , and $\\\\sum _{i =1}^K q_i = 1$ . The expected likelihood kernel is given by $\\nE_\\\\theta (f,g) &= \\\\int \\\\left( \\\\sum _{i=1}^K p_i \\\\mathcal {N}(x; \\\\mu _{f,i} , \\\\Sigma _{f,i} ) \\\\right) \\\\cdot \\\\\\\\ & \\\\left( \\\\sum _{j=1}^K q_j \\\\mathcal {N}(x; \\\\mu _{g,j} , \\\\Sigma _{g,j} ) \\\\right) \\\\ d x \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j \\\\int \\\\mathcal {N}(x; \\\\mu _{f,i} , \\\\Sigma _{f,i} ) \\\\cdot \\\\mathcal {N}(x; \\\\mu _{g,j} , \\\\Sigma _{g,j} ) \\\\ d x \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j \\\\mathcal {N}(0; \\\\mu _{f,i} - \\\\mu _{g,j} , \\\\Sigma _{f,i} + \\\\Sigma _{g,j} ) \\\\\\\\\\n&= \\\\sum _{i=1}^K \\\\sum _{j=1}^K p_i q_j e^{\\\\xi _{i,j}}\\n$ \\n\\n[Paragraph 70; Derivation of Expected Likelihood Kernel]\\n where we note that $\\\\int \\\\mathcal {N}(x; \\\\mu _i, \\\\Sigma _i) \\\\mathcal {N}(x; \\\\mu _j, \\\\Sigma _j) \\\\ dx = \\\\mathcal {N}(0, \\\\mu _i - \\\\mu _j , \\\\Sigma _i + \\\\Sigma _j)$ BIBREF1 and $\\\\xi _{i,j}$ is the log partial energy, given by equation 10 .\\n\\n[Paragraph 71; Implementation]\\nIn this section we discuss practical details for training the proposed model.\\n\\n[Paragraph 72; Implementation]\\nWe use a diagonal $\\\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.\\n\\n[Paragraph 73; Implementation]\\nLet $\\\\mathbf {d}^f, \\\\mathbf {d}^g$ denote the diagonal vectors of $\\\\Sigma _f, \\\\Sigma _g$ The expression for $\\\\xi _{i,j}$ reduces to $\\n\\\\xi _{i,j}\\n= - \\\\frac{1}{2} \\\\sum _{r=1}^D \\\\log ( d^p_r + d^q_r)\\n\\\\\\\\ - \\\\frac{1}{2} \\\\sum \\\\left[ (\\\\mathbf {\\\\mu }_{p,i} - \\\\mathbf {\\\\mu }_{q,j}) \\\\circ \\\\frac{1}{ \\\\mathbf {d^p + d^q} } \\\\circ (\\\\mathbf {\\\\mu }_{p, i} - \\\\mathbf {\\\\mu }_{q,j}) \\\\right]\\n$ \\n\\n[Paragraph 74; Implementation]\\n where $\\\\circ $ denotes element-wise multiplication. The spherical case which we use in all our experiments is similar since we simply replace a vector $\\\\mathbf {d}$ with a single value.\\n\\n[Paragraph 75; Implementation]\\nWe optimize $\\\\log \\\\mathbf {d}$ since each component of diagonal vector $\\\\mathbf {d}$ is constrained to be positive. Similarly, we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\\\in (-\\\\infty , \\\\infty )$ and using a softmax function to convert the scores to probability $p_i = \\\\frac{e^{s_i}}{\\\\sum _{j=1}^K e^{s_j} }$ .\\n\\n[Paragraph 76; Implementation]\\nThe loss computation can be numerically unstable if elements of the diagonal covariances are very small, due to the term $ \\\\log ( d^f_r + d^g_r) $ and $ \\\\frac{1}{ \\\\mathbf {d}^q + \\\\mathbf {d}^p} $ . Therefore, we add a small constant $\\\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\\\mathbf {d}^q + \\\\mathbf {d}^p $ becomes $d^f_r + d^g_r + \\\\epsilon $ and $ \\\\mathbf {d^q + d^p} + \\\\epsilon $ .\\n\\n[Paragraph 77; Implementation]\\nIn addition, we observe that $\\\\xi _{i,j}$ can be very small which would result in $e^{\\\\xi _{i,j}} \\\\approx 0$ up to machine precision. In order to stabilize the computation in eq. 9 , we compute its equivalent form $\\n\\\\log E(f,g) = \\\\xi _{i^{\\\\prime },j^{\\\\prime }} + \\\\log \\\\sum _{j=1}^K \\\\sum _{i=1}^K p_i q_j e^{\\\\xi _{i,j} - \\\\xi _{i^{\\\\prime },j^{\\\\prime }}}\\n$ \\n\\n[Paragraph 78; Implementation]\\nwhere $ \\\\xi _{i^{\\\\prime },j^{\\\\prime }} = \\\\max _{i,j} \\\\xi _{i,j}$ .\\n\\n[Paragraph 79; Implementation]\\nIn the loss function $L_\\\\theta $ , we use a margin $m= 1$ and a batch size of 128. We initialize the word embeddings with a uniform distribution over $[ -\\\\sqrt{\\\\frac{3}{D}}, \\\\sqrt{\\\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$ . We also initialize the mixture scores $s_i$ to be 0 so that the initial probabilities are equal among all $K$ components. We use the threshold $t = 10^{-5}$ for negative sampling, which is the recommended value for word2vec skip-gram on large datasets.\\n\\n[Paragraph 80; Implementation]\\nWe also use a separate output embeddings in addition to input embeddings, similar to word2vec implementation BIBREF0 , BIBREF4 . That is, each word has two sets of distributions $q_{I}$ and $q_{O}$ , each of which is a Gaussian mixture. For a given pair of word and context $(w,c)$ , we use the input distribution $q_{I}$ for $w$ (input word) and the output distribution $q_{O}$ for context $c$ (output word). We optimize the parameters of both $q_{I}$ and $q_{O}$ and use the trained input distributions $q_{I}$ as our final word representations.\\n\\n[Paragraph 81; Implementation]\\nWe use mini-batch asynchronous gradient descent with Adagrad BIBREF41 which performs adaptive learning rate for each parameter. We also experiment with Adam BIBREF43 which corrects the bias in adaptive gradient update of Adagrad and is proven very popular for most recent neural network models. However, we found that it is much slower than Adagrad ( $\\\\approx 10$ times). This is because the gradient computation of the model is relatively fast, so a complex gradient update algorithm such as Adam becomes the bottleneck in the optimization. Therefore, we choose to use Adagrad which allows us to better scale to large datasets. We use a linearly decreasing learning rate from $0.05$ to $0.00001$ .\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 99.69414967799997,
+    "input_tokens": 3524,
+    "output_tokens": 2172
+   }
+  }
+ ],
+ "chunk": "[Paragraph 68; Acknowledgements]\nWe thank NSF IIS-1563887 for support.\n\n[Paragraph 69; Derivation of Expected Likelihood Kernel]\nWe derive the form of expected likelihood kernel for Gaussian mixtures. Let $f,g$ be Gaussian mixture distributions representing the words $w_f, w_g$ . That is, $f(x) = \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) $ and $g(x) = \\sum _{i=1}^K q_i \\mathcal {N}(x; \\mu _{g,i} , \\Sigma _{g,i} )$ , $\\sum _{i =1}^K p_i = 1 $ , and $\\sum _{i =1}^K q_i = 1$ . The expected likelihood kernel is given by $\nE_\\theta (f,g) &= \\int \\left( \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\right) \\cdot \\\\ & \\left( \\sum _{j=1}^K q_j \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\right) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\int \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\cdot \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\mathcal {N}(0; \\mu _{f,i} - \\mu _{g,j} , \\Sigma _{f,i} + \\Sigma _{g,j} ) \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j e^{\\xi _{i,j}}\n$ \n\n[Paragraph 70; Derivation of Expected Likelihood Kernel]\n where we note that $\\int \\mathcal {N}(x; \\mu _i, \\Sigma _i) \\mathcal {N}(x; \\mu _j, \\Sigma _j) \\ dx = \\mathcal {N}(0, \\mu _i - \\mu _j , \\Sigma _i + \\Sigma _j)$ BIBREF1 and $\\xi _{i,j}$ is the log partial energy, given by equation 10 .\n\n[Paragraph 71; Implementation]\nIn this section we discuss practical details for training the proposed model.\n\n[Paragraph 72; Implementation]\nWe use a diagonal $\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.\n\n[Paragraph 73; Implementation]\nLet $\\mathbf {d}^f, \\mathbf {d}^g$ denote the diagonal vectors of $\\Sigma _f, \\Sigma _g$ The expression for $\\xi _{i,j}$ reduces to $\n\\xi _{i,j}\n= - \\frac{1}{2} \\sum _{r=1}^D \\log ( d^p_r + d^q_r)\n\\\\ - \\frac{1}{2} \\sum \\left[ (\\mathbf {\\mu }_{p,i} - \\mathbf {\\mu }_{q,j}) \\circ \\frac{1}{ \\mathbf {d^p + d^q} } \\circ (\\mathbf {\\mu }_{p, i} - \\mathbf {\\mu }_{q,j}) \\right]\n$ \n\n[Paragraph 74; Implementation]\n where $\\circ $ denotes element-wise multiplication. The spherical case which we use in all our experiments is similar since we simply replace a vector $\\mathbf {d}$ with a single value.\n\n[Paragraph 75; Implementation]\nWe optimize $\\log \\mathbf {d}$ since each component of diagonal vector $\\mathbf {d}$ is constrained to be positive. Similarly, we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\in (-\\infty , \\infty )$ and using a softmax function to convert the scores to probability $p_i = \\frac{e^{s_i}}{\\sum _{j=1}^K e^{s_j} }$ .\n\n[Paragraph 76; Implementation]\nThe loss computation can be numerically unstable if elements of the diagonal covariances are very small, due to the term $ \\log ( d^f_r + d^g_r) $ and $ \\frac{1}{ \\mathbf {d}^q + \\mathbf {d}^p} $ . Therefore, we add a small constant $\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\mathbf {d}^q + \\mathbf {d}^p $ becomes $d^f_r + d^g_r + \\epsilon $ and $ \\mathbf {d^q + d^p} + \\epsilon $ .\n\n[Paragraph 77; Implementation]\nIn addition, we observe that $\\xi _{i,j}$ can be very small which would result in $e^{\\xi _{i,j}} \\approx 0$ up to machine precision. In order to stabilize the computation in eq. 9 , we compute its equivalent form $\n\\log E(f,g) = \\xi _{i^{\\prime },j^{\\prime }} + \\log \\sum _{j=1}^K \\sum _{i=1}^K p_i q_j e^{\\xi _{i,j} - \\xi _{i^{\\prime },j^{\\prime }}}\n$ \n\n[Paragraph 78; Implementation]\nwhere $ \\xi _{i^{\\prime },j^{\\prime }} = \\max _{i,j} \\xi _{i,j}$ .\n\n[Paragraph 79; Implementation]\nIn the loss function $L_\\theta $ , we use a margin $m= 1$ and a batch size of 128. We initialize the word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$ . We also initialize the mixture scores $s_i$ to be 0 so that the initial probabilities are equal among all $K$ components. We use the threshold $t = 10^{-5}$ for negative sampling, which is the recommended value for word2vec skip-gram on large datasets.\n\n[Paragraph 80; Implementation]\nWe also use a separate output embeddings in addition to input embeddings, similar to word2vec implementation BIBREF0 , BIBREF4 . That is, each word has two sets of distributions $q_{I}$ and $q_{O}$ , each of which is a Gaussian mixture. For a given pair of word and context $(w,c)$ , we use the input distribution $q_{I}$ for $w$ (input word) and the output distribution $q_{O}$ for context $c$ (output word). We optimize the parameters of both $q_{I}$ and $q_{O}$ and use the trained input distributions $q_{I}$ as our final word representations.\n\n[Paragraph 81; Implementation]\nWe use mini-batch asynchronous gradient descent with Adagrad BIBREF41 which performs adaptive learning rate for each parameter. We also experiment with Adam BIBREF43 which corrects the bias in adaptive gradient update of Adagrad and is proven very popular for most recent neural network models. However, we found that it is much slower than Adagrad ( $\\approx 10$ times). This is because the gradient computation of the model is relatively fast, so a complex gradient update algorithm such as Adam becomes the bottleneck in the optimization. Therefore, we choose to use Adagrad which allows us to better scale to large datasets. We use a linearly decreasing learning rate from $0.05$ to $0.00001$ .",
+ "dropped": [
+  {
+   "fact": {
+    "claim": "The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.",
+    "id": "c2:5357:5692:9",
+    "quote": "In Table 1 , we show examples of polysemous words and their nearest neighbors in the embedding space to demonstrate that our trained embeddings capture multiple word senses. For instance, a word such as `rock' that could mean either `stone' or `rock music' should have each of its meanings represented by a distinct Gaussian component.",
+    "section": "results",
+    "span": {
+     "chunk_index": 2,
+     "end": 5692,
+     "start": 5357
+    }
+   },
+   "reason": "omitted_by_teacher"
+  },
+  {
+   "fact": {
+    "claim": "The model is capable of training on a corpus with billions of words in days.",
+    "id": "c0:3560:3696:3",
+    "quote": "resulting in a robust, straightforward, and scalable learning procedure, capable of training on a corpus with billions of words in days.",
+    "section": "method",
+    "span": {
+     "chunk_index": 0,
+     "end": 3696,
+     "start": 3560
+    }
+   },
+   "reason": "omitted_by_teacher"
+  },
+  {
+   "fact": {
+    "claim": "The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.",
+    "id": "c0:6894:7119:5",
+    "quote": "We use a Gaussian mixture model which allows for a highly expressive distributions over words. At the same time, we retain scalability and analytic tractability with an expected likelihood kernel energy function for training.",
+    "section": "method",
+    "span": {
+     "chunk_index": 0,
+     "end": 7119,
+     "start": 6894
+    }
+   },
+   "reason": "omitted_by_teacher"
+  }
+ ],
+ "empty_target": false,
+ "index": 4,
+ "prior": [
+  {
+   "claim": "The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.",
+   "id": "c2:5357:5692:9",
+   "quote": "In Table 1 , we show examples of polysemous words and their nearest neighbors in the embedding space to demonstrate that our trained embeddings capture multiple word senses. For instance, a word such as `rock' that could mean either `stone' or `rock music' should have each of its meanings represented by a distinct Gaussian component.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5692,
+    "start": 5357
+   }
+  },
+  {
+   "claim": "The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.",
+   "id": "c0:7840:7997:6",
+   "quote": "We represent each word $w$ in a dictionary as a Gaussian mixture with $K$ components. Specifically, the distribution of $w$ , $f_w$ , is given by the density",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7997,
+    "start": 7840
+   }
+  },
+  {
+   "claim": "The model is capable of training on a corpus with billions of words in days.",
+   "id": "c0:3560:3696:3",
+   "quote": "resulting in a robust, straightforward, and scalable learning procedure, capable of training on a corpus with billions of words in days.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3696,
+    "start": 3560
+   }
+  },
+  {
+   "claim": "The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.",
+   "id": "c0:6894:7119:5",
+   "quote": "We use a Gaussian mixture model which allows for a highly expressive distributions over words. At the same time, we retain scalability and analytic tractability with an expected likelihood kernel energy function for training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7119,
+    "start": 6894
+   }
+  },
+  {
+   "claim": "The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.",
+   "id": "c0:143:290:0",
+   "quote": "We introduce multimodal word distributions formed from Gaussian mixtures, for multiple word meanings, entailment, and rich uncertainty information.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 290,
+    "start": 143
+   }
+  },
+  {
+   "claim": "The mean vectors of the Gaussian components represent the location of the word's distinct meanings.",
+   "id": "c0:8448:8629:7",
+   "quote": "The mean vectors $\\vec{\\mu }_{w,i}$ represent the location of the $i^{th}$ component of word $w$ , and are akin to the point embeddings provided by popular approaches like word2vec.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8629,
+    "start": 8448
+   }
+  },
+  {
+   "claim": "The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.",
+   "id": "c0:8630:8786:8",
+   "quote": "$p_{w,i}$ represents the component probability (mixture weight), and $\\Sigma _{w,i}$ is the component covariance matrix, containing uncertainty information.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8786,
+    "start": 8630
+   }
+  },
+  {
+   "claim": "The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.",
+   "id": "c0:4023:4143:9",
+   "quote": "We have made code available at http://github.com/benathi/word2gm, where we implement our model in Tensorflow tensorflow.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4143,
+    "start": 4023
+   }
+  },
+  {
+   "claim": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "id": "c1:26:302:0",
+   "quote": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ draws inspiration from the continuous skip-gram model BIBREF0 , where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 302,
+    "start": 26
+   }
+  },
+  {
+   "claim": "The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.",
+   "id": "c1:1424:1754:1",
+   "quote": "The objective is to maximize the energy between words that occur near each other, $w$ and $c$ , and minimize the energy between $w$ and its negative context $c^{\\prime }$ . This approach is similar to negative sampling BIBREF0 , BIBREF4 , which contrasts the dot product between positive context pairs with negative context pairs.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1754,
+    "start": 1424
+   }
+  },
+  {
+   "claim": "The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".",
+   "id": "c1:1755:1876:2",
+   "quote": "The energy function is a measure of similarity between distributions and will be discussed in Section \"Energy Function\" .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1876,
+    "start": 1755
+   }
+  },
+  {
+   "claim": "The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.",
+   "id": "c1:4223:4386:3",
+   "quote": "We propose to use the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions BIBREF3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4386,
+    "start": 4223
+   }
+  },
+  {
+   "claim": "The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.",
+   "id": "c2:3519:3627:5",
+   "quote": "Models used for evaluation have dimension $D=50$ and use context window $\\ell = 10$ unless stated otherwise.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3627,
+    "start": 3519
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.",
+   "id": "c2:4095:4385:6",
+   "quote": "A natural choice for a similarity score is the expected likelihood kernel, an inner product between distributions, which we discussed in Section \"Energy Function\" . This metric incorporates the uncertainty from the covariance matrices in addition to the similarity between the mean vectors.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4385,
+    "start": 4095
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.",
+   "id": "c2:4423:4833:7",
+   "quote": "This metric measures the maximum similarity of mean vectors among all pairs of mixture components between distributions $f$ and $g$ . That is, $\\displaystyle d(f,g) = \\max _{i,j= 1, \\hdots , K} \\frac{ \\langle \\mathbf {\\mu }_{f,i}, \\mathbf {\\mu }_{g,j} \\rangle }{ ||\\mathbf {\\mu }_{f,i}|| \\cdot || \\mathbf {\\mu }_{g,j} || }$ , which corresponds to matching the meanings of $f$ and $g$ that are the most similar.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4833,
+    "start": 4423
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.",
+   "id": "c2:5169:5316:8",
+   "quote": "we also consider the Euclidean metric: $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} [ || \\mathbf {\\mu }_{f,i} - \\mathbf {\\mu }_{g,j} || ] $ .",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5316,
+    "start": 5169
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.",
+   "id": "c3:6052:6321:9",
+   "quote": "Table 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 6321,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.",
+   "id": "c3:4185:4523:8",
+   "quote": "We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ).",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4523,
+    "start": 4185
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.",
+   "id": "c3:3233:3454:7",
+   "quote": "Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3233
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.",
+   "id": "c3:2181:2312:6",
+   "quote": "our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2312,
+    "start": 2181
+   }
+  },
+  {
+   "claim": "The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.",
+   "id": "c3:1871:2001:5",
+   "quote": "our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2001,
+    "start": 1871
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.",
+   "id": "c3:1275:1436:4",
+   "quote": "Our multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1436,
+    "start": 1275
+   }
+  },
+  {
+   "claim": "The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.",
+   "id": "c0:3004:3107:1",
+   "quote": "We learn all the parameters of this mixture model using a maximum margin energy-based ranking objective",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3107,
+    "start": 3004
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:143:290:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 68; Acknowledgements]\nWe thank NSF IIS-1563887 for support.\n\n[Paragraph 69; Derivation of Expected Likelihood Kernel]\nWe derive the form of expected likelihood kernel for Gaussian mixtures. Let $f,g$ be Gaussian mixture distributions representing the words $w_f, w_g$ . That is, $f(x) = \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) $ and $g(x) = \\sum _{i=1}^K q_i \\mathcal {N}(x; \\mu _{g,i} , \\Sigma _{g,i} )$ , $\\sum _{i =1}^K p_i = 1 $ , and $\\sum _{i =1}^K q_i = 1$ . The expected likelihood kernel is given by $\nE_\\theta (f,g) &= \\int \\left( \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\right) \\cdot \\\\ & \\left( \\sum _{j=1}^K q_j \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\right) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\int \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\cdot \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\mathcal {N}(0; \\mu _{f,i} - \\mu _{g,j} , \\Sigma _{f,i} + \\Sigma _{g,j} ) \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j e^{\\xi _{i,j}}\n$ \n\n[Paragraph 70; Derivation of Expected Likelihood Kernel]\n where we note that $\\int \\mathcal {N}(x; \\mu _i, \\Sigma _i) \\mathcal {N}(x; \\mu _j, \\Sigma _j) \\ dx = \\mathcal {N}(0, \\mu _i - \\mu _j , \\Sigma _i + \\Sigma _j)$ BIBREF1 and $\\xi _{i,j}$ is the log partial energy, given by equation 10 .\n\n[Paragraph 71; Implementation]\nIn this section we discuss practical details for training the proposed model.\n\n[Paragraph 72; Implementation]\nWe use a diagonal $\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.\n\n[Paragraph 73; Implementation]\nLet $\\mathbf {d}^f, \\mathbf {d}^g$ denote the diagonal vectors of $\\Sigma _f, \\Sigma _g$ The expression for $\\xi _{i,j}$ reduces to $\n\\xi _{i,j}\n= - \\frac{1}{2} \\sum _{r=1}^D \\log ( d^p_r + d^q_r)\n\\\\ - \\frac{1}{2} \\sum \\left[ (\\mathbf {\\mu }_{p,i} - \\mathbf {\\mu }_{q,j}) \\circ \\frac{1}{ \\mathbf {d^p + d^q} } \\circ (\\mathbf {\\mu }_{p, i} - \\mathbf {\\mu }_{q,j}) \\right]\n$ \n\n[Paragraph 74; Implementation]\n where $\\circ $ denotes element-wise multiplication. The spherical case which we use in all our experiments is similar since we simply replace a vector $\\mathbf {d}$ with a single value.\n\n[Paragraph 75; Implementation]\nWe optimize $\\log \\mathbf {d}$ since each component of diagonal vector $\\mathbf {d}$ is constrained to be positive. Similarly, we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\in (-\\infty , \\infty )$ and using a softmax function to convert the scores to probability $p_i = \\frac{e^{s_i}}{\\sum _{j=1}^K e^{s_j} }$ .\n\n[Paragraph 76; Implementation]\nThe loss computation can be numerically unstable if elements of the diagonal covariances are very small, due to the term $ \\log ( d^f_r + d^g_r) $ and $ \\frac{1}{ \\mathbf {d}^q + \\mathbf {d}^p} $ . Therefore, we add a small constant $\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\mathbf {d}^q + \\mathbf {d}^p $ becomes $d^f_r + d^g_r + \\epsilon $ and $ \\mathbf {d^q + d^p} + \\epsilon $ .\n\n[Paragraph 77; Implementation]\nIn addition, we observe that $\\xi _{i,j}$ can be very small which would result in $e^{\\xi _{i,j}} \\approx 0$ up to machine precision. In order to stabilize the computation in eq. 9 , we compute its equivalent form $\n\\log E(f,g) = \\xi _{i^{\\prime },j^{\\prime }} + \\log \\sum _{j=1}^K \\sum _{i=1}^K p_i q_j e^{\\xi _{i,j} - \\xi _{i^{\\prime },j^{\\prime }}}\n$ \n\n[Paragraph 78; Implementation]\nwhere $ \\xi _{i^{\\prime },j^{\\prime }} = \\max _{i,j} \\xi _{i,j}$ .\n\n[Paragraph 79; Implementation]\nIn the loss function $L_\\theta $ , we use a margin $m= 1$ and a batch size of 128. We initialize the word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$ . We also initialize the mixture scores $s_i$ to be 0 so that the initial probabilities are equal among all $K$ components. We use the threshold $t = 10^{-5}$ for negative sampling, which is the recommended value for word2vec skip-gram on large datasets.\n\n[Paragraph 80; Implementation]\nWe also use a separate output embeddings in addition to input embeddings, similar to word2vec implementation BIBREF0 , BIBREF4 . That is, each word has two sets of distributions $q_{I}$ and $q_{O}$ , each of which is a Gaussian mixture. For a given pair of word and context $(w,c)$ , we use the input distribution $q_{I}$ for $w$ (input word) and the output distribution $q_{O}$ for context $c$ (output word). We optimize the parameters of both $q_{I}$ and $q_{O}$ and use the trained input distributions $q_{I}$ as our final word representations.\n\n[Paragraph 81; Implementation]\nWe use mini-batch asynchronous gradient descent with Adagrad BIBREF41 which performs adaptive learning rate for each parameter. We also experiment with Adam BIBREF43 which corrects the bias in adaptive gradient update of Adagrad and is proven very popular for most recent neural network models. However, we found that it is much slower than Adagrad ( $\\approx 10$ times). This is because the gradient computation of the model is relatively fast, so a complex gradient update algorithm such as Adam becomes the bottleneck in the optimization. Therefore, we choose to use Adagrad which allows us to better scale to large datasets. We use a linearly decreasing learning rate from $0.05$ to $0.00001$ .",
+   "format": "prose",
+   "full_sequence_tokens": 3438,
+   "previous": "[Aim]\n- The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\n[Method]\n- The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\n- The model is capable of training on a corpus with billions of words in days.\n- The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\n- The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\n- The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\n- The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\n- The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\n- The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\n- The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".\n- The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\n- The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.\n- The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\n[Results]\n- The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\n- The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\n- The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\n- The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\n- The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\n- The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\n- The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\n- The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n- The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\n- The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.",
+   "target": "[Aim]\n- The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\n[Method]\n- The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\n- The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\n- The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\n- The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\n- The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\n- The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\n- The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\n- The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".\n- The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\n- The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.\n- The implementation uses a diagonal covariance matrix, which simplifies computations and allows for efficient inversion of the covariance matrix.\n- The spherical case is used in all experiments, where the diagonal covariance matrix is replaced by a single value.\n- The parameters of the model are optimized by constraining the probabilities $p_i$ to be in $[0,1]$ and sum to 1 using a softmax function.\n- The model uses a margin $m = 1$ and a batch size of 128 during training.\n- The model initializes word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ and diagonal covariance matrices with a constant value $v = 0.05$.\n[Results]\n- The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\n- The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\n- The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\n- The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\n- The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\n- The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\n- The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n- The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\n- The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets."
+  },
+  {
+   "chunk": "[Paragraph 68; Acknowledgements]\nWe thank NSF IIS-1563887 for support.\n\n[Paragraph 69; Derivation of Expected Likelihood Kernel]\nWe derive the form of expected likelihood kernel for Gaussian mixtures. Let $f,g$ be Gaussian mixture distributions representing the words $w_f, w_g$ . That is, $f(x) = \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) $ and $g(x) = \\sum _{i=1}^K q_i \\mathcal {N}(x; \\mu _{g,i} , \\Sigma _{g,i} )$ , $\\sum _{i =1}^K p_i = 1 $ , and $\\sum _{i =1}^K q_i = 1$ . The expected likelihood kernel is given by $\nE_\\theta (f,g) &= \\int \\left( \\sum _{i=1}^K p_i \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\right) \\cdot \\\\ & \\left( \\sum _{j=1}^K q_j \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\right) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\int \\mathcal {N}(x; \\mu _{f,i} , \\Sigma _{f,i} ) \\cdot \\mathcal {N}(x; \\mu _{g,j} , \\Sigma _{g,j} ) \\ d x \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j \\mathcal {N}(0; \\mu _{f,i} - \\mu _{g,j} , \\Sigma _{f,i} + \\Sigma _{g,j} ) \\\\\n&= \\sum _{i=1}^K \\sum _{j=1}^K p_i q_j e^{\\xi _{i,j}}\n$ \n\n[Paragraph 70; Derivation of Expected Likelihood Kernel]\n where we note that $\\int \\mathcal {N}(x; \\mu _i, \\Sigma _i) \\mathcal {N}(x; \\mu _j, \\Sigma _j) \\ dx = \\mathcal {N}(0, \\mu _i - \\mu _j , \\Sigma _i + \\Sigma _j)$ BIBREF1 and $\\xi _{i,j}$ is the log partial energy, given by equation 10 .\n\n[Paragraph 71; Implementation]\nIn this section we discuss practical details for training the proposed model.\n\n[Paragraph 72; Implementation]\nWe use a diagonal $\\Sigma $ , in which case inverting the covariance matrix is trivial and computations are particularly efficient.\n\n[Paragraph 73; Implementation]\nLet $\\mathbf {d}^f, \\mathbf {d}^g$ denote the diagonal vectors of $\\Sigma _f, \\Sigma _g$ The expression for $\\xi _{i,j}$ reduces to $\n\\xi _{i,j}\n= - \\frac{1}{2} \\sum _{r=1}^D \\log ( d^p_r + d^q_r)\n\\\\ - \\frac{1}{2} \\sum \\left[ (\\mathbf {\\mu }_{p,i} - \\mathbf {\\mu }_{q,j}) \\circ \\frac{1}{ \\mathbf {d^p + d^q} } \\circ (\\mathbf {\\mu }_{p, i} - \\mathbf {\\mu }_{q,j}) \\right]\n$ \n\n[Paragraph 74; Implementation]\n where $\\circ $ denotes element-wise multiplication. The spherical case which we use in all our experiments is similar since we simply replace a vector $\\mathbf {d}$ with a single value.\n\n[Paragraph 75; Implementation]\nWe optimize $\\log \\mathbf {d}$ since each component of diagonal vector $\\mathbf {d}$ is constrained to be positive. Similarly, we constrain the probability $p_i$ to be in $[0,1]$ and sum to 1 by optimizing over unconstrained scores $s_i \\in (-\\infty , \\infty )$ and using a softmax function to convert the scores to probability $p_i = \\frac{e^{s_i}}{\\sum _{j=1}^K e^{s_j} }$ .\n\n[Paragraph 76; Implementation]\nThe loss computation can be numerically unstable if elements of the diagonal covariances are very small, due to the term $ \\log ( d^f_r + d^g_r) $ and $ \\frac{1}{ \\mathbf {d}^q + \\mathbf {d}^p} $ . Therefore, we add a small constant $\\epsilon = 10^{-4}$ so that $d^f_r + d^g_r$ and $ \\mathbf {d}^q + \\mathbf {d}^p $ becomes $d^f_r + d^g_r + \\epsilon $ and $ \\mathbf {d^q + d^p} + \\epsilon $ .\n\n[Paragraph 77; Implementation]\nIn addition, we observe that $\\xi _{i,j}$ can be very small which would result in $e^{\\xi _{i,j}} \\approx 0$ up to machine precision. In order to stabilize the computation in eq. 9 , we compute its equivalent form $\n\\log E(f,g) = \\xi _{i^{\\prime },j^{\\prime }} + \\log \\sum _{j=1}^K \\sum _{i=1}^K p_i q_j e^{\\xi _{i,j} - \\xi _{i^{\\prime },j^{\\prime }}}\n$ \n\n[Paragraph 78; Implementation]\nwhere $ \\xi _{i^{\\prime },j^{\\prime }} = \\max _{i,j} \\xi _{i,j}$ .\n\n[Paragraph 79; Implementation]\nIn the loss function $L_\\theta $ , we use a margin $m= 1$ and a batch size of 128. We initialize the word embeddings with a uniform distribution over $[ -\\sqrt{\\frac{3}{D}}, \\sqrt{\\frac{3}{D}} ]$ so that the expectation of variance is 1 and the mean is zero BIBREF44 . We initialize each dimension of the diagonal matrix (or a single value for spherical case) with a constant value $v = 0.05$ . We also initialize the mixture scores $s_i$ to be 0 so that the initial probabilities are equal among all $K$ components. We use the threshold $t = 10^{-5}$ for negative sampling, which is the recommended value for word2vec skip-gram on large datasets.\n\n[Paragraph 80; Implementation]\nWe also use a separate output embeddings in addition to input embeddings, similar to word2vec implementation BIBREF0 , BIBREF4 . That is, each word has two sets of distributions $q_{I}$ and $q_{O}$ , each of which is a Gaussian mixture. For a given pair of word and context $(w,c)$ , we use the input distribution $q_{I}$ for $w$ (input word) and the output distribution $q_{O}$ for context $c$ (output word). We optimize the parameters of both $q_{I}$ and $q_{O}$ and use the trained input distributions $q_{I}$ as our final word representations.\n\n[Paragraph 81; Implementation]\nWe use mini-batch asynchronous gradient descent with Adagrad BIBREF41 which performs adaptive learning rate for each parameter. We also experiment with Adam BIBREF43 which corrects the bias in adaptive gradient update of Adagrad and is proven very popular for most recent neural network models. However, we found that it is much slower than Adagrad ( $\\approx 10$ times). This is because the gradient computation of the model is relatively fast, so a complex gradient update algorithm such as Adam becomes the bottleneck in the optimization. Therefore, we choose to use Adagrad which allows us to better scale to large datasets. We use a linearly decreasing learning rate from $0.05$ to $0.00001$ .",
+   "format": "json",
+   "full_sequence_tokens": 3442,
+   "previous": "{\"aim\":[\"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"],\"method\":[\"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\",\"The model is capable of training on a corpus with billions of words in days.\",\"The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\",\"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\",\"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\",\"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\",\"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\",\"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\",\"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\",\"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\",\"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\",\"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\"],\"results\":[\"The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\",\"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\",\"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\",\"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\",\"The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\",\"The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\",\"The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\",\"The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\",\"The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\",\"The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.\"]}",
+   "target": "{\"aim\":[\"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"],\"method\":[\"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\",\"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\",\"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\",\"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\",\"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\",\"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\",\"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\",\"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\",\"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\",\"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\",\"The implementation uses a diagonal covariance matrix, which simplifies computations and allows for efficient inversion of the covariance matrix.\",\"The spherical case is used in all experiments, where the diagonal covariance matrix is replaced by a single value.\",\"The parameters of the model are optimized by constraining the probabilities $p_i$ to be in $[0,1]$ and sum to 1 using a softmax function.\",\"The model uses a margin $m = 1$ and a batch size of 128 during training.\",\"The model initializes word embeddings with a uniform distribution over $[ -\\\\sqrt{\\\\frac{3}{D}}, \\\\sqrt{\\\\frac{3}{D}} ]$ and diagonal covariance matrices with a constant value $v = 0.05$.\"],\"results\":[\"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\",\"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\",\"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\",\"The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\",\"The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\",\"The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\",\"The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\",\"The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\",\"The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 706,
+  "prose": 724
+ },
+ "teacher_valid_claims": 25,
+ "trainable": true
+}

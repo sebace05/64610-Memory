@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/opt/qasper-offset/writer_train.py", line 657, in run
+    write_heldout(io.read(packet/"heldout.json"), out, out/selection["adapter"], selection["adapter_sha256"],
+  File "/opt/qasper-offset/writer_train.py", line 488, in write_heldout
+    status = q._run_shard(data, out/"heldout", loader=loader, commit=commit, deadline=deadline,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/longbench_qasper.py", line 683, in _run_shard
+    result = writer.update(previous, chunk, MemoryContext(budget), unit.logged)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/checked_paper_memory.py", line 82, in update
+    generation = model.generate(messages, purpose=purpose)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/evaluation_io.py", line 84, in generate
+    result = self._model.generate(messages, purpose=purpose)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/evaluation_io.py", line 128, in generate
+    return self._model.generate(messages, purpose=purpose)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/longbench_qasper.py", line 446, in generate
+    result = self.model.generate(messages, purpose=purpose)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/transformers_model.py", line 126, in generate
+    response, _ = self.generate_with_ids(messages, purpose=purpose)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/qasper-offset/game_memory/transformers_model.py", line 162, in generate_with_ids
+    output = self._model.generate(**inputs, generation_config=settings, use_model_defaults=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2566, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/opt/memory/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2781, in _sample
+    while self._has_unfinished_sequences(this_peer_finished, synced_gpus, device=input_ids.device):
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

@@ -1,0 +1,56 @@
+{
+ "end_to_end_seconds": 144.12009571,
+ "job": {
+  "chunk_index": 4,
+  "context_key": "1904.06941",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1904.06941-prose-004"
+ },
+ "manifest_sha256": "f68bd78d9fb1b74799ac7d23db9c7152382d774888e38f27f58a0e76999aa4b1",
+ "model": {
+  "adapter_sha256": "9155f69ec8c6b4c1d2ce0669f1bafa39d4d17ab4ab168ffe5bbf62da0c341e19",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.1092977269999995,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "3b53cc01cbac39ed326c0303e2ea92051a10a3f854b21b286ab7b4a7821be0f5",
+ "recounts": {
+  "counts": {
+   "3b53cc01cbac39ed326c0303e2ea92051a10a3f854b21b286ab7b4a7821be0f5": 894,
+   "cc88f78f7b217060f81f1b457339b8ed1b857e3a97ab3ea8d04f9154c8a3dcb0": 1316
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper proposes a statistical framework for predictive topic modelling in a regression context.\n- The framework uses topic models as a data reduction method and the topics themselves as predictors.\n- The paper applies the framework in both Social Sciences and Humanities contexts.\n- The results show that topic regression models perform comparably to their less efficient equivalents that use individual words as predictors.\n[Method]\n- The paper discusses the implementation of a relatively simple topic model, latent Dirichlet allocation (LDA), as a preprocessing step in a regression model.\n- The paper compares the LDA model to an equivalent topic model that incorporates supervised learning, supervised LDA (sLDA).\n- The paper investigates the effect of introducing language structure to the model through the hidden Markov topic model (HMTM).\n- The paper derives an efficient likelihood-based method for estimating topic proportions for previously unseen documents without the need to retrain.\n- The paper uses collapsed Gibbs sampling as an approximate method for finding the LDA model given the corpus.\n- The paper uses the cross validation prediction error (CVPE) to determine the number of topics that best fit the corpus.\n- The paper treats the topics $\\phi $ as unknown constants rather than random variables in the sLDA model.\n- The paper uses a variational expectation-maximisation (EM) algorithm for model inference in the sLDA model.\n- The paper uses the equilibrium distributions of the transition matrices as the topic proportions $\\theta _{j}$ in the HMTM model.\n- The paper uses the Akaike information criterion (AIC) to select the most significant words for the logistic regression model.\n[Results]\n- The paper shows that topic regression models perform comparably to their less efficient equivalents that use individual words as predictors.\n- The paper uses the cross validation prediction error (CVPE) to determine the number of topics that best fit the corpus.\n[Data]\n- The paper applies the framework in a Social Sciences context (applied animal behaviour) and a Humanities context (narrative analysis).\n- The paper uses the cross validation prediction error (CVPE) to determine the number of topics that best fit the corpus.\n- The paper proposes a likelihood-based approach to estimation of topic proportions of new documents, treating the problem as a case of maximum likelihood estimation.\n- The paper uses the log likelihood of $\\theta _{j}$ as $l(\\theta _{j}) = \\mathbf {N} \\cdot \\log \\left(\\theta _{j} \\phi  \\right)$ to estimate topic proportions for new documents.\n- The paper demonstrates the effectiveness of the MLE method for estimating topic proportions by comparing the estimates $\\hat{\\theta }_{j}$ to known topic proportions $\\theta _{j}$.\n- The paper uses the Baum-Welch algorithm as an approximate method to find an HMM $\\Omega = \\lbrace  \\Theta , \\phi , \\pi  \\rbrace $ given some observed sequence (a document).\n- The paper implements the adapted Baum-Welch algorithm to improve numerical stability in topic modelling.\n- The paper uses a logistic regression model to predict the relinquished status of cats from the text of advertisements.\n- The paper uses a step-up algorithm based on the Akaike information criterion (AIC) to select the most significant words for the logistic regression model.\n- The paper uses a multinomial logistic regression model to predict the storyline of documents.\n- The paper uses a step-up process with AIC to select predictors in a multinomial logistic regression model.\n- The paper uses a leave-one-out cross-validation approach to evaluate the performance of topic regression models.\n- The paper uses the Brier score to evaluate the performance of models with categorical responses.\n- The paper calculates the Brier score for the word count model as $0.8255$.\n- The paper calculates the Brier score for the LDA regression model as $1.6351$.\n- The paper calculates the Brier score for the HMTM regression model as $1.5749$.\n- The paper uses the threshold-averaged ROC curve to evaluate the performance of topic regression models.\n- The paper uses the area under the curve (AUC) to evaluate the performance of topic regression models.\n- The paper uses the cross-validation prediction error (CVPE) to determine the number of topics in the HMTM model.",
+ "stored_tokens": 894
+}

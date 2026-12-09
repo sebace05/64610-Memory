@@ -1,0 +1,734 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.",
+   "id": "c0:2578:2731:0",
+   "quote": "In this paper, we propose the Cross-Lingual Machine Reading Comprehension (CLMRC) task that aims to help reading comprehension in low-resource languages.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2731,
+    "start": 2578
+   }
+  },
+  {
+   "claim": "The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.",
+   "id": "c0:2865:3009:1",
+   "quote": "we propose a novel model called Dual BERT to further improve the system performance when there is training data available in the target language",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3009,
+    "start": 2865
+   }
+  },
+  {
+   "claim": "The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.",
+   "id": "c0:3491:3622:4",
+   "quote": "the proposed Dual BERT achieves state-of-the-art performances on both datasets, and even surpass human performance on some metrics.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3622,
+    "start": 3491
+   }
+  },
+  {
+   "claim": "The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.",
+   "id": "c0:447:544:6",
+   "quote": "we present several back-translation approaches for CLMRC task, which is straightforward to adopt.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 544,
+    "start": 447
+   }
+  },
+  {
+   "claim": "The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.",
+   "id": "c0:1827:2010:8",
+   "quote": "most works are dealing with English reading comprehension. Reading comprehension in other than English has not been well-addressed mainly due to the lack of large-scale training data.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2010,
+    "start": 1827
+   }
+  },
+  {
+   "claim": "The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.",
+   "id": "c0:4161:4358:9",
+   "quote": "We present several back-translation based reading comprehension approaches and yield state-of-the-art performances on several reading comprehension datasets, including Chinese, Japanese, and French",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4358,
+    "start": 4161
+   }
+  },
+  {
+   "claim": "The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.",
+   "id": "c1:61:566:0",
+   "quote": "We propose a simple approach to align the translated answer into extract span in the target passage. We calculate character-level text overlap (for Chinese) between translated answer $A_{trans}$ and arbitrary sliding window in target passage $\\mathcal {P}_{T[i:j]}$. The length of sliding window ranges $len(A_{trans}) \\pm \\delta $, with a relax parameter $\\delta $. Typically, the relax parameter $\\delta \\in [0,5]$ as the length between ground truth and translated answer does not differ much in length.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 566,
+    "start": 61
+   }
+  },
+  {
+   "claim": "The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.",
+   "id": "c1:1472:1781:1",
+   "quote": "The first one is Answer Aligner, where we feed translated answer $\\mathcal {A}_{trans}$ and target passage $\\mathcal {P}_{T}$ into the BERT and outputs the ground truth answer span $\\mathcal {A}_{T}$. The model will learn the semantic relations between them and generate improved span for the target language.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1781,
+    "start": 1472
+   }
+  },
+  {
+   "claim": "The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.",
+   "id": "c1:1931:2240:2",
+   "quote": "One can also utilize question information to transform Answer Aligner into Answer Verifier, as we use complete $\\langle \\mathcal {P}_T, \\mathcal {Q}_T, \\mathcal {A}_T \\rangle $ in the target language and additional translated answer $\\mathcal {A}_{trans}$ to verify its correctness and generate improved span.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2240,
+    "start": 1931
+   }
+  },
+  {
+   "claim": "The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.",
+   "id": "c1:2391:2804:3",
+   "quote": "To remedy the issue, in this paper, we propose a novel model called Dual BERT to simultaneously model the training data in both source and target language to better exploit the relations among $<$passage, question, answer$>$. The model could be used when there is training data available for the target language, and we could better utilize source language data to enhance the target reading comprehension system.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2804,
+    "start": 2391
+   }
+  },
+  {
+   "claim": "Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).",
+   "id": "c1:3509:3916:4",
+   "quote": "Similarly, we can also obtain source training sample by translating target sample with GNMT, forming input $X_{S}$ for BERT. Then we use $X_{T}$ and $X_{S}$ to obtain deep contextualized representations through a shared multi-lingual BERT, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3916,
+    "start": 3509
+   }
+  },
+  {
+   "claim": "Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.",
+   "id": "c1:4316:4736:5",
+   "quote": "Specifically, in our model, to enhance the target representation, we use a multi-head self-attention layer to extract useful information in source BERT representation $B_{S}$. We aim to generate target span by not only relying on target representation but also on source representation to simultaneously consider the $<$passage, question$>$ relations in both languages, which can be seen as a bilingual decoding process.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4736,
+    "start": 4316
+   }
+  },
+  {
+   "claim": "Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.",
+   "id": "c1:5179:5743:6",
+   "quote": "To combine the benefit of both inter-attention and self-attention, instead of using Equation 1, we propose a simple modification on multi-head attention mechanism, which is called Self-Adaptive Attention (SAA). First, we calculate self-attention of $B_T$ and $B_S$ and apply the softmax function, as shown in Equation 2 and 3. This is designed to use self-attention to filter the irrelevant part within each representation firstly, and inform the raw dot attention on paying more attention to the self-attended part, making the attention more precise and accurate.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5743,
+    "start": 5179
+   }
+  },
+  {
+   "claim": "Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.",
+   "id": "c1:6088:6260:7",
+   "quote": "After obtaining attended representation $R^{\\prime }$, we use an additional fully connected layer with residual layer normalization which is similar to BERT implementation.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6260,
+    "start": 6088
+   }
+  },
+  {
+   "claim": "Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.",
+   "id": "c1:6584:6682:8",
+   "quote": "We calculate standard cross entropy loss for the start and end predictions in the target language.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6682,
+    "start": 6584
+   }
+  },
+  {
+   "claim": "Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\mathcal {L}_{aux}$ for translated samples with a $\\lambda $ parameter.",
+   "id": "c1:6731:7197:9",
+   "quote": "In order to evaluate how translated sample behaves in the source language system, we also generate span prediction for source language using BERT representation $B_S$ directly without further calculation, resulting in the start and target prediction $P_{S}^{s}, P_{S}^{e}$ (similar to Equation 8). Moreover, we also calculate cross-entropy loss $\\mathcal {L}_{aux}$ for translated sample (similar to Equation 9), where a $\\lambda $ parameter is applied to this loss.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 7197,
+    "start": 6731
+   }
+  },
+  {
+   "claim": "The paper evaluates the proposed approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) and DRCD (traditional Chinese).",
+   "id": "c2:52:235:0",
+   "quote": "We evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 235,
+    "start": 52
+   }
+  },
+  {
+   "claim": "The paper submitted its best-performing systems to the CMRC 2018 organizers to obtain test and challenge set scores.",
+   "id": "c2:354:565:1",
+   "quote": "Note that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 565,
+    "start": 354
+   }
+  },
+  {
+   "claim": "The paper uses SQuAD training data as the source language resource for back-translation approaches.",
+   "id": "c2:566:640:2",
+   "quote": "The resource in source language was chosen as SQuAD BIBREF4 training data.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 640,
+    "start": 566
+   }
+  },
+  {
+   "claim": "The paper uses a character-level tokenizer for Chinese and a WordPiece tokenizer for English.",
+   "id": "c2:830:978:3",
+   "quote": "Tokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 978,
+    "start": 830
+   }
+  },
+  {
+   "claim": "The paper uses the Google Neural Machine Translation (GNMT) system for translation, achieving an average BLEU score of 43.24 on the NIST MT02/03/04/05/06/08 Chinese-English set.",
+   "id": "c2:1388:1678:5",
+   "quote": "Translation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1678,
+    "start": 1388
+   }
+  },
+  {
+   "claim": "The paper uses the Adam optimizer with weight decay, an initial learning rate of 4e-5, and a cosine learning rate decay scheme.",
+   "id": "c2:1732:2007:6",
+   "quote": "Optimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 2007,
+    "start": 1732
+   }
+  },
+  {
+   "claim": "The paper reports that without any alignment approach, the zero-shot results are significantly lower for both English BERT-base and BERT-large.",
+   "id": "c2:2414:2572:8",
+   "quote": "As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2572,
+    "start": 2414
+   }
+  },
+  {
+   "claim": "The paper reports that SimpleMatch significantly improves performance, and Answer Aligner further improves it beyond SimpleMatch.",
+   "id": "c2:2573:2938:9",
+   "quote": "When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2938,
+    "start": 2573
+   }
+  },
+  {
+   "claim": "The paper reports that Answer Verifier further boosts performance and surpasses the multi-lingual BERT baseline, demonstrating the benefit of using rich-resourced language.",
+   "id": "c2:2939:3216:10",
+   "quote": "Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3216,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The paper reports that Dual BERT significantly improves performance over Chinese BERT and multi-lingual BERT, with all results verified by p-test with $p<0.05$.",
+   "id": "c2:3266:3497:11",
+   "quote": "When we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3497,
+    "start": 3266
+   }
+  },
+  {
+   "claim": "The paper reports that using SQuAD pre-trained weights with Dual BERT achieves new state-of-the-art performances on both Chinese datasets.",
+   "id": "c2:3870:4226:12",
+   "quote": "Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4226,
+    "start": 3870
+   }
+  },
+  {
+   "claim": "The paper reports that SimpleMatch achieves a larger improvement in Japanese SQuAD compared to NMT attention, with an F1 score improvement of 11.8 points.",
+   "id": "c2:5367:5555:13",
+   "quote": "In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5555,
+    "start": 5367
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The paper evaluates the proposed approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) and DRCD (traditional Chinese).",
+   "id": "c2:52:235:0",
+   "quote": "We evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 235,
+    "start": 52
+   }
+  },
+  {
+   "claim": "The paper submitted its best-performing systems to the CMRC 2018 organizers to obtain test and challenge set scores.",
+   "id": "c2:354:565:1",
+   "quote": "Note that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 565,
+    "start": 354
+   }
+  },
+  {
+   "claim": "The paper uses SQuAD training data as the source language resource for back-translation approaches.",
+   "id": "c2:566:640:2",
+   "quote": "The resource in source language was chosen as SQuAD BIBREF4 training data.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 640,
+    "start": 566
+   }
+  },
+  {
+   "claim": "The paper uses a character-level tokenizer for Chinese and a WordPiece tokenizer for English.",
+   "id": "c2:830:978:3",
+   "quote": "Tokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 978,
+    "start": 830
+   }
+  },
+  {
+   "claim": "The paper uses the Google Neural Machine Translation (GNMT) system for translation, achieving an average BLEU score of 43.24 on the NIST MT02/03/04/05/06/08 Chinese-English set.",
+   "id": "c2:1388:1678:5",
+   "quote": "Translation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1678,
+    "start": 1388
+   }
+  },
+  {
+   "claim": "The paper uses the Adam optimizer with weight decay, an initial learning rate of 4e-5, and a cosine learning rate decay scheme.",
+   "id": "c2:1732:2007:6",
+   "quote": "Optimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 2007,
+    "start": 1732
+   }
+  },
+  {
+   "claim": "The paper reports that without any alignment approach, the zero-shot results are significantly lower for both English BERT-base and BERT-large.",
+   "id": "c2:2414:2572:8",
+   "quote": "As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2572,
+    "start": 2414
+   }
+  },
+  {
+   "claim": "The paper reports that SimpleMatch significantly improves performance, and Answer Aligner further improves it beyond SimpleMatch.",
+   "id": "c2:2573:2938:9",
+   "quote": "When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2938,
+    "start": 2573
+   }
+  },
+  {
+   "claim": "The paper reports that Answer Verifier further boosts performance and surpasses the multi-lingual BERT baseline, demonstrating the benefit of using rich-resourced language.",
+   "id": "c2:2939:3216:10",
+   "quote": "Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3216,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The paper reports that Dual BERT significantly improves performance over Chinese BERT and multi-lingual BERT, with all results verified by p-test with $p<0.05$.",
+   "id": "c2:3266:3497:11",
+   "quote": "When we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3497,
+    "start": 3266
+   }
+  },
+  {
+   "claim": "The paper reports that using SQuAD pre-trained weights with Dual BERT achieves new state-of-the-art performances on both Chinese datasets.",
+   "id": "c2:3870:4226:12",
+   "quote": "Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4226,
+    "start": 3870
+   }
+  },
+  {
+   "claim": "The paper reports that SimpleMatch achieves a larger improvement in Japanese SQuAD compared to NMT attention, with an F1 score improvement of 11.8 points.",
+   "id": "c2:5367:5555:13",
+   "quote": "In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5555,
+    "start": 5367
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:2578:2731:0\", \"c0:2865:3009:1\", \"c0:3491:3622:4\", \"c0:447:544:6\", \"c0:1827:2010:8\", \"c0:4161:4358:9\", \"c1:61:566:0\", \"c1:1472:1781:1\", \"c1:1931:2240:2\", \"c1:2391:2804:3\", \"c1:3509:3916:4\", \"c1:4316:4736:5\", \"c1:5179:5743:6\", \"c1:6088:6260:7\", \"c1:6584:6682:8\", \"c1:6731:7197:9\"],\n  \"new\": [\n    {\"claim\": \"The paper evaluates the proposed approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) and DRCD (traditional Chinese).\", \"section\": \"data\", \"quote\": \"We evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9.\"}, \n    {\"claim\": \"The paper submitted its best-performing systems to the CMRC 2018 organizers to obtain test and challenge set scores.\", \"section\": \"data\", \"quote\": \"Note that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores.\"}, \n    {\"claim\": \"The paper uses SQuAD training data as the source language resource for back-translation approaches.\", \"section\": \"data\", \"quote\": \"The resource in source language was chosen as SQuAD BIBREF4 training data.\"}, \n    {\"claim\": \"The paper uses a character-level tokenizer for Chinese and a WordPiece tokenizer for English.\", \"section\": \"method\", \"quote\": \"Tokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.\"}, \n    {\"claim\": \"The paper uses pre-trained English BERT on SQuAD 1.1 for initialization, denoted as SQ-B_en (base) and SQ-L_en (large) for back-translation approaches.\", \"section\": \"method\", \"quote\": \"BERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-B_en (base) and SQ-L_en (large) for back-translation approaches.\"}, \n    {\"claim\": \"The paper uses the Google Neural Machine Translation (GNMT) system for translation, achieving an average BLEU score of 43.24 on the NIST MT02/03/04/05/06/08 Chinese-English set.\", \"section\": \"method\", \"quote\": \"Translation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.\"}, \n    {\"claim\": \"The paper uses the Adam optimizer with weight decay, an initial learning rate of 4e-5, and a cosine learning rate decay scheme.\", \"section\": \"method\", \"quote\": \"Optimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results.\"}, \n    {\"claim\": \"The paper trains models on Cloud TPU v2 with 64GB HBM, using a batch size of 64 and training for 2 epochs.\", \"section\": \"method\", \"quote\": \"Implementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.\"}, \n    {\"claim\": \"The paper reports that without any alignment approach, the zero-shot results are significantly lower for both English BERT-base and BERT-large.\", \"section\": \"results\", \"quote\": \"As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2).\"}, \n    {\"claim\": \"The paper reports that SimpleMatch significantly improves performance, and Answer Aligner further improves it beyond SimpleMatch.\", \"section\": \"results\", \"quote\": \"When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage.\"}, \n    {\"claim\": \"The paper reports that Answer Verifier further boosts performance and surpasses the multi-lingual BERT baseline, demonstrating the benefit of using rich-resourced language.\", \"section\": \"results\", \"quote\": \"Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.\"}, \n    {\"claim\": \"The paper reports that Dual BERT significantly improves performance over Chinese BERT and multi-lingual BERT, with all results verified by p-test with $p<0.05$.\", \"section\": \"results\", \"quote\": \"When we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin.\"}, \n    {\"claim\": \"The paper reports that using SQuAD pre-trained weights with Dual BERT achieves new state-of-the-art performances on both Chinese datasets.\", \"section\": \"results\", \"quote\": \"Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.\"}, \n    {\"claim\": \"The paper reports that SimpleMatch achieves a larger improvement in Japanese SQuAD compared to NMT attention, with an F1 score improvement of 11.8 points.\", \"section\": \"results\", \"quote\": \"In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method.\"}, \n    {\"claim\": \"The paper reports that removing SQuAD pre-trained weights significantly hurts performance, indicating the importance of pre-trained weights in cross-lingual tasks.\", \"section\": \"results\", \"quote\": \"Removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different.\"}, \n    {\"claim\": \"The paper reports that using larger pre-training data (e.g., SQuAD) significantly improves performance on the downstream task (CMRC 2018) compared to smaller data (e.g., DRCD).\", \"section\": \"results\", \"quote\": \"When we add more SQuAD data (>25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly.\"}\n  ],\n  \"priority\": [\"c0:2578:2731:0\", \"c0:2865:3009:1\", \"c0:3491:3622:4\", \"c0:447:544:6\", \"c0:1827:2010:8\", \"c0:4161:4358:9\", \"c1:61:566:0\", \"c1:1472:1781:1\", \"c1:1931:2240:2\", \"c1:2391:2804:3\", \"c1:3509:3916:4\", \"c1:4316:4736:5\", \"c1:5179:5743:6\", \"c1:6088:6260:7\", \"c1:6584:6682:8\", \"c1:6731:7197:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\", \"new:10\", \"new:11\", \"new:12\", \"new:13\", \"new:14\"]\n}",
+   "proposed": 32,
+   "rejections": [
+    {
+     "entry": "new:4",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The paper uses pre-trained English BERT on SQuAD 1.1 for initialization, denoted as SQ-B_en (base) and SQ-L_en (large) for back-translation approaches.",
+      "quote": "BERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-B_en (base) and SQ-L_en (large) for back-translation approaches.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:7",
+     "reason": "claim unit missing verbatim from its cited span",
+     "value": {
+      "claim": "The paper trains models on Cloud TPU v2 with 64GB HBM, using a batch size of 64 and training for 2 epochs.",
+      "quote": "Implementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:15",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The paper reports that using larger pre-training data (e.g., SQuAD) significantly improves performance on the downstream task (CMRC 2018) compared to smaller data (e.g., DRCD).",
+      "quote": "When we add more SQuAD data (>25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:4"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:7"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:2578:2731:0\", \"claim\": \"The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.\"}, {\"id\": \"c0:2865:3009:1\", \"claim\": \"The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.\"}, {\"id\": \"c0:3491:3622:4\", \"claim\": \"The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.\"}, {\"id\": \"c0:447:544:6\", \"claim\": \"The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.\"}, {\"id\": \"c0:1827:2010:8\", \"claim\": \"The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.\"}, {\"id\": \"c0:4161:4358:9\", \"claim\": \"The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.\"}, {\"id\": \"c1:61:566:0\", \"claim\": \"The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.\"}, {\"id\": \"c1:1472:1781:1\", \"claim\": \"The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.\"}, {\"id\": \"c1:1931:2240:2\", \"claim\": \"The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.\"}, {\"id\": \"c1:2391:2804:3\", \"claim\": \"The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.\"}, {\"id\": \"c1:3509:3916:4\", \"claim\": \"Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\\\in \\\\mathbb {R}^{L_T*h}, B_{S}\\\\in \\\\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).\"}, {\"id\": \"c1:4316:4736:5\", \"claim\": \"Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.\"}, {\"id\": \"c1:5179:5743:6\", \"claim\": \"Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.\"}, {\"id\": \"c1:6088:6260:7\", \"claim\": \"Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.\"}, {\"id\": \"c1:6584:6682:8\", \"claim\": \"Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.\"}, {\"id\": \"c1:6731:7197:9\", \"claim\": \"Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\\\mathcal {L}_{aux}$ for translated samples with a $\\\\lambda $ parameter.\"}], \"current_chunk\": \"[Paragraph 39; Experiments ::: Experimental Setups]\\nWe evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9. The statistics of the two datasets are listed in Table TABREF29.\\n\\n[Paragraph 40; Experiments ::: Experimental Setups]\\nNote that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores. The resource in source language was chosen as SQuAD BIBREF4 training data. The settings of the proposed approaches are listed below in detail.\\n\\n[Paragraph 41; Experiments ::: Experimental Setups]\\n[leftmargin=*]\\n\\n[Paragraph 42; Experiments ::: Experimental Setups]\\nTokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.\\n\\n[Paragraph 43; Experiments ::: Experimental Setups]\\nBERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-$B_{en}$ (base) and SQ-$L_{en}$ (large) for back-translation approaches. For other conditions, we use multi-lingual BERT as default, denoted as $B_{mul}$ (and SQ-$B_{mul}$ for those were pre-trained on SQuAD).\\n\\n[Paragraph 44; Experiments ::: Experimental Setups]\\nTranslation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.\\n\\n[Paragraph 45; Experiments ::: Experimental Setups]\\nOptimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results. The training batch size is set to 64, and each model is trained for 2 epochs, which roughly takes 1 hour.\\n\\n[Paragraph 46; Experiments ::: Experimental Setups]\\nImplementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.\\n\\n[Paragraph 47; Experiments ::: Overall Results]\\nThe overall results are shown in Table TABREF37. As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2). When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage. Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.\\n\\n[Paragraph 48; Experiments ::: Overall Results]\\nWhen we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin. If we only train the BERT with SQuAD (#9), which is a zero-shot system, we can see that it achieves decent performance on two Chinese reading comprehension data. Moreover, we can also pursue further improvements by continue training (#10) with Chinese data starting from the system #9, or mixing Chinese data with SQuAD and training from initial multi-lingual BERT (#11). Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.\\n\\n[Paragraph 49; Experiments ::: Results on Japanese and French SQuAD]\\nIn this paper, we propose a simple but effective approach called SimpleMatch to align translated answer to original passage span. While one may argue that using neural machine translation attention to project source answer to original target passage span is ideal as used in BIBREF10. However, to extract attention value in neural machine translation system and apply it to extract the original passage span is bothersome and computationally ineffective. To demonstrate the effectiveness of using SimpleMatch instead of using NMT attention to extract original passage span in zero-shot condition, we applied SimpleMatch to Japanese and French SQuAD (304 samples for each) which is what exactly used in BIBREF10. The results are listed in Table TABREF40.\\n\\n[Paragraph 50; Experiments ::: Results on Japanese and French SQuAD]\\nFrom the results, we can see that, though our baseline (GNMT+BERT$_{L_{en}}$) is higher than previous work (Back-Translation BIBREF10), when using SimpleMatch to extract original passage span could obtain competitive of even larger improvements. In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method. BERT with pre-trained SQuAD weights yields the best performance among these systems, as it does not require the machine translation process and has unified text representations for different languages.\\n\\n[Paragraph 51; Experiments ::: Ablation Studies]\\nIn this section, we ablate important components in our model to explicitly demonstrate its effectiveness. The ablation results are depicted in Table TABREF42.\\n\\n[Paragraph 52; Experiments ::: Ablation Studies]\\nAs we can see that, removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different. Removing source BERT will degenerate to cascade training, and the results show that it also harms overall performance, demonstrating that it is beneficial to utilize translated sample for better characterizing the relations between $<$passage, question, answer$>$. The other modifications seem to also consistently decrease the performance to some extent, but not as salient as the data-related components (last two lines), indicating that data-related approaches are important in cross-lingual machine reading comprehension task.\\n\\n[Paragraph 53; Discussion]\\nIn our preliminary cross-lingual experiments, we adopt English as our source language data. However, one question remains unclear.\\n\\n[Paragraph 54; Discussion]\\nIs it better to pre-train with larger data in a distant language (such as English, as oppose to Simplified Chinese), or with smaller data in closer language (such as Traditional Chinese)?\\n\\n[Paragraph 55; Discussion]\\nTo investigate the problem, we plot the multi-lingual BERT performance on the CMRC 2018 development data using different language and data size in the pre-training stage. The results are depicted in Figure FIGREF43, and we come to several observations.\\n\\n[Paragraph 56; Discussion]\\nFirstly, when the size of pre-training data is under 25k (training data size of DRCD), we can see that there is no much difference whether we use Chinese or English data for pre-training, and even the English pre-trained models are better than Chinese pre-trained models in most of the times, which is not expected. We suspect that, by using multi-lingual BERT, the model tend to provide universal representations for the text and learn the language-independent semantic relations among the inputs which is ideal for cross-lingual tasks, thus the model is not that sensitive to the language in the pre-training stage. Also, as training data size of SQuAD is larger than DRCD, we could use more data for pre-training. When we add more SQuAD data ($>$25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly. In this context, we conclude that,\\n\\n[Paragraph 57; Discussion]\\nWhen the pre-training data is not abundant, there is no special preference on the selection of source (pre-training) language.\\n\\n[Paragraph 58; Discussion]\\nIf there are large-scale training data available for several languages, we should select the source language as the one that has the largest training data rather than its linguistic similarity to the target language.\\n\\n[Paragraph 59; Discussion]\\nFurthermore, one could also take advantages of data in various languages, but not only in a bilingual environment, to further exploit knowledge from various sources, which is beyond the scope of this paper and we leave this for future work.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 96.45508449299996,
+    "input_tokens": 3408,
+    "output_tokens": 2155
+   }
+  }
+ ],
+ "chunk": "[Paragraph 39; Experiments ::: Experimental Setups]\nWe evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9. The statistics of the two datasets are listed in Table TABREF29.\n\n[Paragraph 40; Experiments ::: Experimental Setups]\nNote that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores. The resource in source language was chosen as SQuAD BIBREF4 training data. The settings of the proposed approaches are listed below in detail.\n\n[Paragraph 41; Experiments ::: Experimental Setups]\n[leftmargin=*]\n\n[Paragraph 42; Experiments ::: Experimental Setups]\nTokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.\n\n[Paragraph 43; Experiments ::: Experimental Setups]\nBERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-$B_{en}$ (base) and SQ-$L_{en}$ (large) for back-translation approaches. For other conditions, we use multi-lingual BERT as default, denoted as $B_{mul}$ (and SQ-$B_{mul}$ for those were pre-trained on SQuAD).\n\n[Paragraph 44; Experiments ::: Experimental Setups]\nTranslation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.\n\n[Paragraph 45; Experiments ::: Experimental Setups]\nOptimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results. The training batch size is set to 64, and each model is trained for 2 epochs, which roughly takes 1 hour.\n\n[Paragraph 46; Experiments ::: Experimental Setups]\nImplementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.\n\n[Paragraph 47; Experiments ::: Overall Results]\nThe overall results are shown in Table TABREF37. As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2). When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage. Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.\n\n[Paragraph 48; Experiments ::: Overall Results]\nWhen we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin. If we only train the BERT with SQuAD (#9), which is a zero-shot system, we can see that it achieves decent performance on two Chinese reading comprehension data. Moreover, we can also pursue further improvements by continue training (#10) with Chinese data starting from the system #9, or mixing Chinese data with SQuAD and training from initial multi-lingual BERT (#11). Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.\n\n[Paragraph 49; Experiments ::: Results on Japanese and French SQuAD]\nIn this paper, we propose a simple but effective approach called SimpleMatch to align translated answer to original passage span. While one may argue that using neural machine translation attention to project source answer to original target passage span is ideal as used in BIBREF10. However, to extract attention value in neural machine translation system and apply it to extract the original passage span is bothersome and computationally ineffective. To demonstrate the effectiveness of using SimpleMatch instead of using NMT attention to extract original passage span in zero-shot condition, we applied SimpleMatch to Japanese and French SQuAD (304 samples for each) which is what exactly used in BIBREF10. The results are listed in Table TABREF40.\n\n[Paragraph 50; Experiments ::: Results on Japanese and French SQuAD]\nFrom the results, we can see that, though our baseline (GNMT+BERT$_{L_{en}}$) is higher than previous work (Back-Translation BIBREF10), when using SimpleMatch to extract original passage span could obtain competitive of even larger improvements. In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method. BERT with pre-trained SQuAD weights yields the best performance among these systems, as it does not require the machine translation process and has unified text representations for different languages.\n\n[Paragraph 51; Experiments ::: Ablation Studies]\nIn this section, we ablate important components in our model to explicitly demonstrate its effectiveness. The ablation results are depicted in Table TABREF42.\n\n[Paragraph 52; Experiments ::: Ablation Studies]\nAs we can see that, removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different. Removing source BERT will degenerate to cascade training, and the results show that it also harms overall performance, demonstrating that it is beneficial to utilize translated sample for better characterizing the relations between $<$passage, question, answer$>$. The other modifications seem to also consistently decrease the performance to some extent, but not as salient as the data-related components (last two lines), indicating that data-related approaches are important in cross-lingual machine reading comprehension task.\n\n[Paragraph 53; Discussion]\nIn our preliminary cross-lingual experiments, we adopt English as our source language data. However, one question remains unclear.\n\n[Paragraph 54; Discussion]\nIs it better to pre-train with larger data in a distant language (such as English, as oppose to Simplified Chinese), or with smaller data in closer language (such as Traditional Chinese)?\n\n[Paragraph 55; Discussion]\nTo investigate the problem, we plot the multi-lingual BERT performance on the CMRC 2018 development data using different language and data size in the pre-training stage. The results are depicted in Figure FIGREF43, and we come to several observations.\n\n[Paragraph 56; Discussion]\nFirstly, when the size of pre-training data is under 25k (training data size of DRCD), we can see that there is no much difference whether we use Chinese or English data for pre-training, and even the English pre-trained models are better than Chinese pre-trained models in most of the times, which is not expected. We suspect that, by using multi-lingual BERT, the model tend to provide universal representations for the text and learn the language-independent semantic relations among the inputs which is ideal for cross-lingual tasks, thus the model is not that sensitive to the language in the pre-training stage. Also, as training data size of SQuAD is larger than DRCD, we could use more data for pre-training. When we add more SQuAD data ($>$25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly. In this context, we conclude that,\n\n[Paragraph 57; Discussion]\nWhen the pre-training data is not abundant, there is no special preference on the selection of source (pre-training) language.\n\n[Paragraph 58; Discussion]\nIf there are large-scale training data available for several languages, we should select the source language as the one that has the largest training data rather than its linguistic similarity to the target language.\n\n[Paragraph 59; Discussion]\nFurthermore, one could also take advantages of data in various languages, but not only in a bilingual environment, to further exploit knowledge from various sources, which is beyond the scope of this paper and we leave this for future work.\n\n",
+ "dropped": [
+  {
+   "fact": {
+    "claim": "The paper reports that removing SQuAD pre-trained weights significantly hurts performance, indicating the importance of pre-trained weights in cross-lingual tasks.",
+    "id": "c2:6037:6254:14",
+    "quote": "removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different",
+    "section": "results",
+    "span": {
+     "chunk_index": 2,
+     "end": 6254,
+     "start": 6037
+    }
+   },
+   "reason": "joint_960_token_target"
+  }
+ ],
+ "empty_target": false,
+ "index": 2,
+ "prior": [
+  {
+   "claim": "The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.",
+   "id": "c0:2578:2731:0",
+   "quote": "In this paper, we propose the Cross-Lingual Machine Reading Comprehension (CLMRC) task that aims to help reading comprehension in low-resource languages.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2731,
+    "start": 2578
+   }
+  },
+  {
+   "claim": "The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.",
+   "id": "c0:2865:3009:1",
+   "quote": "we propose a novel model called Dual BERT to further improve the system performance when there is training data available in the target language",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3009,
+    "start": 2865
+   }
+  },
+  {
+   "claim": "The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.",
+   "id": "c0:3491:3622:4",
+   "quote": "the proposed Dual BERT achieves state-of-the-art performances on both datasets, and even surpass human performance on some metrics.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3622,
+    "start": 3491
+   }
+  },
+  {
+   "claim": "The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.",
+   "id": "c0:447:544:6",
+   "quote": "we present several back-translation approaches for CLMRC task, which is straightforward to adopt.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 544,
+    "start": 447
+   }
+  },
+  {
+   "claim": "The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.",
+   "id": "c0:1827:2010:8",
+   "quote": "most works are dealing with English reading comprehension. Reading comprehension in other than English has not been well-addressed mainly due to the lack of large-scale training data.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2010,
+    "start": 1827
+   }
+  },
+  {
+   "claim": "The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.",
+   "id": "c0:4161:4358:9",
+   "quote": "We present several back-translation based reading comprehension approaches and yield state-of-the-art performances on several reading comprehension datasets, including Chinese, Japanese, and French",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4358,
+    "start": 4161
+   }
+  },
+  {
+   "claim": "The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.",
+   "id": "c1:61:566:0",
+   "quote": "We propose a simple approach to align the translated answer into extract span in the target passage. We calculate character-level text overlap (for Chinese) between translated answer $A_{trans}$ and arbitrary sliding window in target passage $\\mathcal {P}_{T[i:j]}$. The length of sliding window ranges $len(A_{trans}) \\pm \\delta $, with a relax parameter $\\delta $. Typically, the relax parameter $\\delta \\in [0,5]$ as the length between ground truth and translated answer does not differ much in length.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 566,
+    "start": 61
+   }
+  },
+  {
+   "claim": "The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.",
+   "id": "c1:1472:1781:1",
+   "quote": "The first one is Answer Aligner, where we feed translated answer $\\mathcal {A}_{trans}$ and target passage $\\mathcal {P}_{T}$ into the BERT and outputs the ground truth answer span $\\mathcal {A}_{T}$. The model will learn the semantic relations between them and generate improved span for the target language.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1781,
+    "start": 1472
+   }
+  },
+  {
+   "claim": "The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.",
+   "id": "c1:1931:2240:2",
+   "quote": "One can also utilize question information to transform Answer Aligner into Answer Verifier, as we use complete $\\langle \\mathcal {P}_T, \\mathcal {Q}_T, \\mathcal {A}_T \\rangle $ in the target language and additional translated answer $\\mathcal {A}_{trans}$ to verify its correctness and generate improved span.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2240,
+    "start": 1931
+   }
+  },
+  {
+   "claim": "The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.",
+   "id": "c1:2391:2804:3",
+   "quote": "To remedy the issue, in this paper, we propose a novel model called Dual BERT to simultaneously model the training data in both source and target language to better exploit the relations among $<$passage, question, answer$>$. The model could be used when there is training data available for the target language, and we could better utilize source language data to enhance the target reading comprehension system.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2804,
+    "start": 2391
+   }
+  },
+  {
+   "claim": "Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).",
+   "id": "c1:3509:3916:4",
+   "quote": "Similarly, we can also obtain source training sample by translating target sample with GNMT, forming input $X_{S}$ for BERT. Then we use $X_{T}$ and $X_{S}$ to obtain deep contextualized representations through a shared multi-lingual BERT, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3916,
+    "start": 3509
+   }
+  },
+  {
+   "claim": "Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.",
+   "id": "c1:4316:4736:5",
+   "quote": "Specifically, in our model, to enhance the target representation, we use a multi-head self-attention layer to extract useful information in source BERT representation $B_{S}$. We aim to generate target span by not only relying on target representation but also on source representation to simultaneously consider the $<$passage, question$>$ relations in both languages, which can be seen as a bilingual decoding process.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4736,
+    "start": 4316
+   }
+  },
+  {
+   "claim": "Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.",
+   "id": "c1:5179:5743:6",
+   "quote": "To combine the benefit of both inter-attention and self-attention, instead of using Equation 1, we propose a simple modification on multi-head attention mechanism, which is called Self-Adaptive Attention (SAA). First, we calculate self-attention of $B_T$ and $B_S$ and apply the softmax function, as shown in Equation 2 and 3. This is designed to use self-attention to filter the irrelevant part within each representation firstly, and inform the raw dot attention on paying more attention to the self-attended part, making the attention more precise and accurate.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5743,
+    "start": 5179
+   }
+  },
+  {
+   "claim": "Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.",
+   "id": "c1:6088:6260:7",
+   "quote": "After obtaining attended representation $R^{\\prime }$, we use an additional fully connected layer with residual layer normalization which is similar to BERT implementation.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6260,
+    "start": 6088
+   }
+  },
+  {
+   "claim": "Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.",
+   "id": "c1:6584:6682:8",
+   "quote": "We calculate standard cross entropy loss for the start and end predictions in the target language.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6682,
+    "start": 6584
+   }
+  },
+  {
+   "claim": "Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\mathcal {L}_{aux}$ for translated samples with a $\\lambda $ parameter.",
+   "id": "c1:6731:7197:9",
+   "quote": "In order to evaluate how translated sample behaves in the source language system, we also generate span prediction for source language using BERT representation $B_S$ directly without further calculation, resulting in the start and target prediction $P_{S}^{s}, P_{S}^{e}$ (similar to Equation 8). Moreover, we also calculate cross-entropy loss $\\mathcal {L}_{aux}$ for translated sample (similar to Equation 9), where a $\\lambda $ parameter is applied to this loss.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 7197,
+    "start": 6731
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:2578:2731:0",
+  "c0:1827:2010:8"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 39; Experiments ::: Experimental Setups]\nWe evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9. The statistics of the two datasets are listed in Table TABREF29.\n\n[Paragraph 40; Experiments ::: Experimental Setups]\nNote that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores. The resource in source language was chosen as SQuAD BIBREF4 training data. The settings of the proposed approaches are listed below in detail.\n\n[Paragraph 41; Experiments ::: Experimental Setups]\n[leftmargin=*]\n\n[Paragraph 42; Experiments ::: Experimental Setups]\nTokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.\n\n[Paragraph 43; Experiments ::: Experimental Setups]\nBERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-$B_{en}$ (base) and SQ-$L_{en}$ (large) for back-translation approaches. For other conditions, we use multi-lingual BERT as default, denoted as $B_{mul}$ (and SQ-$B_{mul}$ for those were pre-trained on SQuAD).\n\n[Paragraph 44; Experiments ::: Experimental Setups]\nTranslation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.\n\n[Paragraph 45; Experiments ::: Experimental Setups]\nOptimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results. The training batch size is set to 64, and each model is trained for 2 epochs, which roughly takes 1 hour.\n\n[Paragraph 46; Experiments ::: Experimental Setups]\nImplementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.\n\n[Paragraph 47; Experiments ::: Overall Results]\nThe overall results are shown in Table TABREF37. As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2). When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage. Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.\n\n[Paragraph 48; Experiments ::: Overall Results]\nWhen we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin. If we only train the BERT with SQuAD (#9), which is a zero-shot system, we can see that it achieves decent performance on two Chinese reading comprehension data. Moreover, we can also pursue further improvements by continue training (#10) with Chinese data starting from the system #9, or mixing Chinese data with SQuAD and training from initial multi-lingual BERT (#11). Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.\n\n[Paragraph 49; Experiments ::: Results on Japanese and French SQuAD]\nIn this paper, we propose a simple but effective approach called SimpleMatch to align translated answer to original passage span. While one may argue that using neural machine translation attention to project source answer to original target passage span is ideal as used in BIBREF10. However, to extract attention value in neural machine translation system and apply it to extract the original passage span is bothersome and computationally ineffective. To demonstrate the effectiveness of using SimpleMatch instead of using NMT attention to extract original passage span in zero-shot condition, we applied SimpleMatch to Japanese and French SQuAD (304 samples for each) which is what exactly used in BIBREF10. The results are listed in Table TABREF40.\n\n[Paragraph 50; Experiments ::: Results on Japanese and French SQuAD]\nFrom the results, we can see that, though our baseline (GNMT+BERT$_{L_{en}}$) is higher than previous work (Back-Translation BIBREF10), when using SimpleMatch to extract original passage span could obtain competitive of even larger improvements. In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method. BERT with pre-trained SQuAD weights yields the best performance among these systems, as it does not require the machine translation process and has unified text representations for different languages.\n\n[Paragraph 51; Experiments ::: Ablation Studies]\nIn this section, we ablate important components in our model to explicitly demonstrate its effectiveness. The ablation results are depicted in Table TABREF42.\n\n[Paragraph 52; Experiments ::: Ablation Studies]\nAs we can see that, removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different. Removing source BERT will degenerate to cascade training, and the results show that it also harms overall performance, demonstrating that it is beneficial to utilize translated sample for better characterizing the relations between $<$passage, question, answer$>$. The other modifications seem to also consistently decrease the performance to some extent, but not as salient as the data-related components (last two lines), indicating that data-related approaches are important in cross-lingual machine reading comprehension task.\n\n[Paragraph 53; Discussion]\nIn our preliminary cross-lingual experiments, we adopt English as our source language data. However, one question remains unclear.\n\n[Paragraph 54; Discussion]\nIs it better to pre-train with larger data in a distant language (such as English, as oppose to Simplified Chinese), or with smaller data in closer language (such as Traditional Chinese)?\n\n[Paragraph 55; Discussion]\nTo investigate the problem, we plot the multi-lingual BERT performance on the CMRC 2018 development data using different language and data size in the pre-training stage. The results are depicted in Figure FIGREF43, and we come to several observations.\n\n[Paragraph 56; Discussion]\nFirstly, when the size of pre-training data is under 25k (training data size of DRCD), we can see that there is no much difference whether we use Chinese or English data for pre-training, and even the English pre-trained models are better than Chinese pre-trained models in most of the times, which is not expected. We suspect that, by using multi-lingual BERT, the model tend to provide universal representations for the text and learn the language-independent semantic relations among the inputs which is ideal for cross-lingual tasks, thus the model is not that sensitive to the language in the pre-training stage. Also, as training data size of SQuAD is larger than DRCD, we could use more data for pre-training. When we add more SQuAD data ($>$25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly. In this context, we conclude that,\n\n[Paragraph 57; Discussion]\nWhen the pre-training data is not abundant, there is no special preference on the selection of source (pre-training) language.\n\n[Paragraph 58; Discussion]\nIf there are large-scale training data available for several languages, we should select the source language as the one that has the largest training data rather than its linguistic similarity to the target language.\n\n[Paragraph 59; Discussion]\nFurthermore, one could also take advantages of data in various languages, but not only in a bilingual environment, to further exploit knowledge from various sources, which is beyond the scope of this paper and we leave this for future work.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3731,
+   "previous": "[Aim]\n- The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.\n[Data]\n- The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.\n[Method]\n- The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.\n- The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.\n- The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.\n- The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.\n- The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.\n- The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.\n- Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).\n- Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.\n- Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.\n- Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.\n- Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.\n- Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\mathcal {L}_{aux}$ for translated samples with a $\\lambda $ parameter.\n[Results]\n- The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.\n- The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.",
+   "target": "[Aim]\n- The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.\n[Data]\n- The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.\n- The paper evaluates the proposed approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) and DRCD (traditional Chinese).\n- The paper submitted its best-performing systems to the CMRC 2018 organizers to obtain test and challenge set scores.\n- The paper uses SQuAD training data as the source language resource for back-translation approaches.\n[Method]\n- The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.\n- The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.\n- The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.\n- The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.\n- The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.\n- The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.\n- Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\in \\mathbb {R}^{L_T*h}, B_{S}\\in \\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).\n- Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.\n- Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.\n- Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.\n- Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.\n- Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\mathcal {L}_{aux}$ for translated samples with a $\\lambda $ parameter.\n- The paper uses a character-level tokenizer for Chinese and a WordPiece tokenizer for English.\n- The paper uses the Google Neural Machine Translation (GNMT) system for translation, achieving an average BLEU score of 43.24 on the NIST MT02/03/04/05/06/08 Chinese-English set.\n- The paper uses the Adam optimizer with weight decay, an initial learning rate of 4e-5, and a cosine learning rate decay scheme.\n[Results]\n- The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.\n- The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.\n- The paper reports that without any alignment approach, the zero-shot results are significantly lower for both English BERT-base and BERT-large.\n- The paper reports that SimpleMatch significantly improves performance, and Answer Aligner further improves it beyond SimpleMatch.\n- The paper reports that Answer Verifier further boosts performance and surpasses the multi-lingual BERT baseline, demonstrating the benefit of using rich-resourced language.\n- The paper reports that Dual BERT significantly improves performance over Chinese BERT and multi-lingual BERT, with all results verified by p-test with $p<0.05$.\n- The paper reports that using SQuAD pre-trained weights with Dual BERT achieves new state-of-the-art performances on both Chinese datasets.\n- The paper reports that SimpleMatch achieves a larger improvement in Japanese SQuAD compared to NMT attention, with an F1 score improvement of 11.8 points."
+  },
+  {
+   "chunk": "[Paragraph 39; Experiments ::: Experimental Setups]\nWe evaluate our approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) BIBREF8 and DRCD (traditional Chinese) BIBREF9. The statistics of the two datasets are listed in Table TABREF29.\n\n[Paragraph 40; Experiments ::: Experimental Setups]\nNote that, since the test and challenge sets are preserved by CMRC 2018 official to ensure the integrity of the evaluation process, we submitted our best-performing systems to the organizers to get these scores. The resource in source language was chosen as SQuAD BIBREF4 training data. The settings of the proposed approaches are listed below in detail.\n\n[Paragraph 41; Experiments ::: Experimental Setups]\n[leftmargin=*]\n\n[Paragraph 42; Experiments ::: Experimental Setups]\nTokenization: Following the official BERT implementation, we use WordPiece tokenizer BIBREF16 for English and character-level tokenizer for Chinese.\n\n[Paragraph 43; Experiments ::: Experimental Setups]\nBERT: We use pre-trained English BERT on SQuAD 1.1 BIBREF4 for initialization, denoted as SQ-$B_{en}$ (base) and SQ-$L_{en}$ (large) for back-translation approaches. For other conditions, we use multi-lingual BERT as default, denoted as $B_{mul}$ (and SQ-$B_{mul}$ for those were pre-trained on SQuAD).\n\n[Paragraph 44; Experiments ::: Experimental Setups]\nTranslation: We use Google Neural Machine Translation (GNMT) system for translation. We evaluated GNMT system on NIST MT02/03/04/05/06/08 Chinese-English set and achieved an average BLEU score of 43.24, compared to previous best work (43.20) BIBREF17, yielding state-of-the-art performance.\n\n[Paragraph 45; Experiments ::: Experimental Setups]\nOptimization: Following original BERT implementation, we use Adam with weight decay optimizer BIBREF18 using an initial learning rate of 4e-5 and use cosine learning rate decay scheme instead of the original linear decay, which we found it beneficial for stabilizing results. The training batch size is set to 64, and each model is trained for 2 epochs, which roughly takes 1 hour.\n\n[Paragraph 46; Experiments ::: Experimental Setups]\nImplementation: We modified the TensorFlow BIBREF19 version run_squad.py provided by BERT. All models are trained on Cloud TPU v2 that has 64GB HBM.\n\n[Paragraph 47; Experiments ::: Overall Results]\nThe overall results are shown in Table TABREF37. As we can see that, without using any alignment approach, the zero-shot results are quite lower regardless of using English BERT-base (#1) or BERT-large (#2). When we apply SimpleMatch (#3), we observe significant improvements demonstrating its effectiveness. The Answer Aligner (#4) could further improve the performance beyond SimpleMatch approach, demonstrating that the machine learning approach could dynamically adjust the span output by learning the semantic relationship between translated answer and target passage. Also, the Answer Verifier (#5) could further boost performance and surpass the multi-lingual BERT baseline (#7) that only use target training data, demonstrating that it is beneficial to adopt rich-resourced language to improve machine reading comprehension in other languages.\n\n[Paragraph 48; Experiments ::: Overall Results]\nWhen we do not use SQuAD pre-trained weights, the proposed Dual BERT (#8) yields significant improvements (all results are verified by p-test with $p<0.05$) over both Chinese BERT (#6) and multi-lingual BERT (#7) by a large margin. If we only train the BERT with SQuAD (#9), which is a zero-shot system, we can see that it achieves decent performance on two Chinese reading comprehension data. Moreover, we can also pursue further improvements by continue training (#10) with Chinese data starting from the system #9, or mixing Chinese data with SQuAD and training from initial multi-lingual BERT (#11). Under powerful SQuAD pre-trained baselines, Dual BERT (#12) still gives moderate and consistent improvements over Cascade Training (#10) and Mixed Training (#11) baselines and set new state-of-the-art performances on both datasets, demonstrating the effectiveness of using machine-translated sample to enhance the Chinese reading comprehension performance.\n\n[Paragraph 49; Experiments ::: Results on Japanese and French SQuAD]\nIn this paper, we propose a simple but effective approach called SimpleMatch to align translated answer to original passage span. While one may argue that using neural machine translation attention to project source answer to original target passage span is ideal as used in BIBREF10. However, to extract attention value in neural machine translation system and apply it to extract the original passage span is bothersome and computationally ineffective. To demonstrate the effectiveness of using SimpleMatch instead of using NMT attention to extract original passage span in zero-shot condition, we applied SimpleMatch to Japanese and French SQuAD (304 samples for each) which is what exactly used in BIBREF10. The results are listed in Table TABREF40.\n\n[Paragraph 50; Experiments ::: Results on Japanese and French SQuAD]\nFrom the results, we can see that, though our baseline (GNMT+BERT$_{L_{en}}$) is higher than previous work (Back-Translation BIBREF10), when using SimpleMatch to extract original passage span could obtain competitive of even larger improvements. In Japanese SQuAD, the F1 score improved by 9.6 in BIBREF10 using NMT attention, while we obtain larger improvement with 11.8 points demonstrating the effectiveness of the proposed method. BERT with pre-trained SQuAD weights yields the best performance among these systems, as it does not require the machine translation process and has unified text representations for different languages.\n\n[Paragraph 51; Experiments ::: Ablation Studies]\nIn this section, we ablate important components in our model to explicitly demonstrate its effectiveness. The ablation results are depicted in Table TABREF42.\n\n[Paragraph 52; Experiments ::: Ablation Studies]\nAs we can see that, removing SQuAD pre-trained weights (i.e., using randomly initialized BERT) hurts the performance most, suggesting that it is beneficial to use pre-trained weights though the source and the target language is different. Removing source BERT will degenerate to cascade training, and the results show that it also harms overall performance, demonstrating that it is beneficial to utilize translated sample for better characterizing the relations between $<$passage, question, answer$>$. The other modifications seem to also consistently decrease the performance to some extent, but not as salient as the data-related components (last two lines), indicating that data-related approaches are important in cross-lingual machine reading comprehension task.\n\n[Paragraph 53; Discussion]\nIn our preliminary cross-lingual experiments, we adopt English as our source language data. However, one question remains unclear.\n\n[Paragraph 54; Discussion]\nIs it better to pre-train with larger data in a distant language (such as English, as oppose to Simplified Chinese), or with smaller data in closer language (such as Traditional Chinese)?\n\n[Paragraph 55; Discussion]\nTo investigate the problem, we plot the multi-lingual BERT performance on the CMRC 2018 development data using different language and data size in the pre-training stage. The results are depicted in Figure FIGREF43, and we come to several observations.\n\n[Paragraph 56; Discussion]\nFirstly, when the size of pre-training data is under 25k (training data size of DRCD), we can see that there is no much difference whether we use Chinese or English data for pre-training, and even the English pre-trained models are better than Chinese pre-trained models in most of the times, which is not expected. We suspect that, by using multi-lingual BERT, the model tend to provide universal representations for the text and learn the language-independent semantic relations among the inputs which is ideal for cross-lingual tasks, thus the model is not that sensitive to the language in the pre-training stage. Also, as training data size of SQuAD is larger than DRCD, we could use more data for pre-training. When we add more SQuAD data ($>$25k) in the pre-training stage, the performance on the downstream task (CMRC 2018) continues to improve significantly. In this context, we conclude that,\n\n[Paragraph 57; Discussion]\nWhen the pre-training data is not abundant, there is no special preference on the selection of source (pre-training) language.\n\n[Paragraph 58; Discussion]\nIf there are large-scale training data available for several languages, we should select the source language as the one that has the largest training data rather than its linguistic similarity to the target language.\n\n[Paragraph 59; Discussion]\nFurthermore, one could also take advantages of data in various languages, but not only in a bilingual environment, to further exploit knowledge from various sources, which is beyond the scope of this paper and we leave this for future work.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3738,
+   "previous": "{\"aim\":[\"The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.\"],\"data\":[\"The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.\"],\"method\":[\"The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.\",\"The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.\",\"The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.\",\"The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.\",\"The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.\",\"The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.\",\"Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\\\in \\\\mathbb {R}^{L_T*h}, B_{S}\\\\in \\\\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).\",\"Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.\",\"Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.\",\"Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.\",\"Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.\",\"Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\\\mathcal {L}_{aux}$ for translated samples with a $\\\\lambda $ parameter.\"],\"results\":[\"The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.\",\"The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.\"]}",
+   "target": "{\"aim\":[\"The paper proposes the Cross-Lingual Machine Reading Comprehension (CLMRC) task to address reading comprehension in low-resource languages.\"],\"data\":[\"The paper highlights that the lack of large-scale training data is the main reason for limited research on reading comprehension in languages other than English.\",\"The paper evaluates the proposed approaches on two public Chinese span-extraction machine reading comprehension datasets: CMRC 2018 (simplified Chinese) and DRCD (traditional Chinese).\",\"The paper submitted its best-performing systems to the CMRC 2018 organizers to obtain test and challenge set scores.\",\"The paper uses SQuAD training data as the source language resource for back-translation approaches.\"],\"method\":[\"The paper introduces a novel model called Dual BERT to improve reading comprehension performance in low-resource languages by leveraging rich-resource language data.\",\"The paper presents several back-translation approaches for cross-lingual machine reading comprehension, which are straightforward to implement.\",\"The paper proposes a simple approach called SimpleMatch to align translated answers with extract spans in the target passage by calculating character-level text overlap.\",\"The paper introduces Answer Aligner, a supervised approach that uses BERT to improve answer span generation by learning semantic relations between translated answers and ground truth answers.\",\"The paper introduces Answer Verifier, which utilizes question information in target training data to verify the correctness of translated answers and generate improved spans.\",\"The paper proposes Dual BERT, a novel model that simultaneously models training data in both source and target languages to better exploit relations among $<$passage, question, answer$>$.\",\"Dual BERT uses a shared multi-lingual BERT to obtain contextualized representations for both source and target language inputs, forming $B_{T}\\\\in \\\\mathbb {R}^{L_T*h}, B_{S}\\\\in \\\\mathbb {R}^{L_S*h}$, where $L$ represents the length of input and $h$ is the hidden size (768 for multi-lingual BERT).\",\"Dual BERT employs a bilingual decoding process using multi-head self-attention to extract information from both source and target representations, generating target span predictions by combining inter-attention and self-attention.\",\"Dual BERT introduces Self-Adaptive Attention (SAA), a modified multi-head attention mechanism that uses self-attention to filter irrelevant parts within each representation and improve the precision of raw dot attention.\",\"Dual BERT uses an additional fully connected layer with residual layer normalization to refine the attended representation obtained from the self-attention mechanism.\",\"Dual BERT calculates standard cross entropy loss for the start and end predictions in the target language to train the model.\",\"Dual BERT includes an auxiliary output for source language span prediction, which generates start and end predictions using BERT representation $B_S$ directly, and calculates cross-entropy loss $\\\\mathcal {L}_{aux}$ for translated samples with a $\\\\lambda $ parameter.\",\"The paper uses a character-level tokenizer for Chinese and a WordPiece tokenizer for English.\",\"The paper uses the Google Neural Machine Translation (GNMT) system for translation, achieving an average BLEU score of 43.24 on the NIST MT02/03/04/05/06/08 Chinese-English set.\",\"The paper uses the Adam optimizer with weight decay, an initial learning rate of 4e-5, and a cosine learning rate decay scheme.\"],\"results\":[\"The proposed Dual BERT model surpasses human performance on some metrics in Chinese reading comprehension tasks.\",\"The paper evaluates the effectiveness of cross-lingual approaches on realistic reading comprehension data, including Chinese, Japanese, and French datasets.\",\"The paper reports that without any alignment approach, the zero-shot results are significantly lower for both English BERT-base and BERT-large.\",\"The paper reports that SimpleMatch significantly improves performance, and Answer Aligner further improves it beyond SimpleMatch.\",\"The paper reports that Answer Verifier further boosts performance and surpasses the multi-lingual BERT baseline, demonstrating the benefit of using rich-resourced language.\",\"The paper reports that Dual BERT significantly improves performance over Chinese BERT and multi-lingual BERT, with all results verified by p-test with $p<0.05$.\",\"The paper reports that using SQuAD pre-trained weights with Dual BERT achieves new state-of-the-art performances on both Chinese datasets.\",\"The paper reports that SimpleMatch achieves a larger improvement in Japanese SQuAD compared to NMT attention, with an F1 score improvement of 11.8 points.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 923,
+  "prose": 945
+ },
+ "teacher_valid_claims": 29,
+ "trainable": true
+}

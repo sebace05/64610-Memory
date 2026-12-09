@@ -1,0 +1,690 @@
+{
+ "accepted": [
+  {
+   "claim": "The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.",
+   "id": "c0:3849:4035:2",
+   "quote": "The dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking and language generation, among other tasks in large-scale virtual assistants.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 4035,
+    "start": 3849
+   }
+  },
+  {
+   "claim": "The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.",
+   "id": "c0:3707:3848:3",
+   "quote": "Further, to adequately test the models' ability to generalize in zero-shot settings, the evaluation sets contain unseen services and domains.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 3848,
+    "start": 3707
+   }
+  },
+  {
+   "claim": "The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.",
+   "id": "c0:7925:8033:4",
+   "quote": "The 17 domains (`Alarm' domain not included in training) present in our dataset are listed in Table TABREF5.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 8033,
+    "start": 7925
+   }
+  },
+  {
+   "claim": "The SGD dataset includes 34 services or APIs implemented using a SQL engine.",
+   "id": "c0:8034:8123:5",
+   "quote": "We create synthetic implementations of a total of 34 services or APIs over these domains.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 8123,
+    "start": 8034
+   }
+  },
+  {
+   "claim": "The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.",
+   "id": "c0:9070:9386:6",
+   "quote": "We decided to use Freebase to sample real-world entities instead of synthetic ones since entity attributes are often correlated (e.g, a restaurant's name is indicative of the cuisine served). Some slots like event dates/times and available ticket counts, which are not present in Freebase, are synthetically sampled.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 9386,
+    "start": 9070
+   }
+  },
+  {
+   "claim": "The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.",
+   "id": "c0:9848:9974:7",
+   "quote": "Our dataset specifically identifies such slots as non-categorical and does not provide a set of all possible values for these.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 9974,
+    "start": 9848
+   }
+  },
+  {
+   "claim": "The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.",
+   "id": "c0:9975:10144:8",
+   "quote": "We also ensure that the evaluation sets have a considerable fraction of slot values not present in the training set to evaluate the models in the presence of new values.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 10144,
+    "start": 9975
+   }
+  },
+  {
+   "claim": "The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.",
+   "id": "c1:4960:5235:8",
+   "quote": "In our paraphrasing task, the crowd workers are instructed to exactly repeat the slot values in their paraphrases. This not only helps us verify the correctness of the paraphrases, but also lets us automatically obtain slot spans in the generated utterances by string search.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5235,
+    "start": 4960
+   }
+  },
+  {
+   "claim": "The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.",
+   "id": "c1:8110:8264:5",
+   "quote": "The assistant employs a single unified model containing no domain or service specific parameters to make predictions conditioned on these schema elements.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 8264,
+    "start": 8110
+   }
+  },
+  {
+   "claim": "The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.",
+   "id": "c1:6801:7053:3",
+   "quote": "Table TABREF5 shows the distribution of dialogues across the different domains. We note that the dataset is largely balanced in terms of the domains and services covered, with the exception of Alarm domain, which is only present in the development set.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 7053,
+    "start": 6801
+   }
+  },
+  {
+   "claim": "The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.",
+   "id": "c1:6547:6685:2",
+   "quote": "The single-domain dialogues in our dataset contain an average of 15.3 turns, whereas the multi-domain ones contain 23 turns on an average.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 6685,
+    "start": 6547
+   }
+  },
+  {
+   "claim": "The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.",
+   "id": "c2:6689:6919:9",
+   "quote": "Furthermore, we obtain state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets respectively, exceeding the best-known results of 0.486 and 0.456 on these datasets as reported in BIBREF5.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6919,
+    "start": 6689
+   }
+  },
+  {
+   "claim": "For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.",
+   "id": "c2:4746:5143:8",
+   "quote": "For each non-categorical slot, logits obtained using equations and are normalized using softmax to yield two distributions over all tokens. These two distributions respectively correspond to the start and end index of the span corresponding to the slot. The indices $p \\le q$ maximizing $start[p] + end[q]$ are predicted to be the span boundary and the corresponding value is assigned to the slot.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5143,
+    "start": 4746
+   }
+  },
+  {
+   "claim": "For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.",
+   "id": "c2:4576:4745:7",
+   "quote": "Logits for a given categorical slot are normalized using softmax to get a distribution over all possible values. The value with the maximum mass is assigned to the slot.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4745,
+    "start": 4576
+   }
+  },
+  {
+   "claim": "User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.",
+   "id": "c2:3890:4142:6",
+   "quote": "We predict the user goal updates in two stages. First, for each slot, a distribution of size 3 denoting the slot status and taking values none, dontcare and active is obtained by normalizing the logits obtained in equation DISPLAY_FORM28 using softmax.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4142,
+    "start": 3890
+   }
+  },
+  {
+   "claim": "The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.",
+   "id": "c2:1602:1727:3",
+   "quote": "The utterance and schema embeddings are used together to obtain model predictions using a set of projections (defined below).",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1727,
+    "start": 1602
+   }
+  },
+  {
+   "claim": "The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.",
+   "id": "c2:1287:1601:2",
+   "quote": "Like BIBREF24, we use BERT to encode the user utterance and the preceding system utterance to obtain utterance pair embedding $\\mathbf {u} = \\mathbf {u}_{\\texttt {CLS}}$ and token level representations $\\mathbf {t}_1, \\mathbf {t}_2 \\cdots \\mathbf {t}_M$, $M$ being the total number of tokens in the two utterances.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1601,
+    "start": 1287
+   }
+  },
+  {
+   "claim": "Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.",
+   "id": "c2:526:901:1",
+   "quote": "For a given service with $I$ intents and $S$ slots, let $\\lbrace \\mathbf {i}_j\\rbrace $, ${1 \\le j \\le I}$ and $\\lbrace \\mathbf {s}_j\\rbrace $, ${1 \\le j \\le S}$ be the embeddings of all intents and slots respectively. As a special case, we let $\\lbrace \\mathbf {s}^n_j\\rbrace $, ${1 \\le j \\le N \\le S}$ denote the embeddings for the $N$ non-categorical slots in the service.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 901,
+    "start": 526
+   }
+  },
+  {
+   "claim": "The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.",
+   "id": "c0:1311:1487:9",
+   "quote": "This allows a single dialogue system to easily support a large number of services and facilitates simple integration of new services without requiring additional training data.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1487,
+    "start": 1311
+   }
+  },
+  {
+   "claim": "The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.",
+   "id": "c2:81:443:0",
+   "quote": "This component obtains the embedded representations of intents, slots and categorical slot values in each service schema. Table TABREF18 shows the sequence pairs used for embedding each schema element. These sequence pairs are fed to a pretrained BERT encoder shown in Figure FIGREF20 and the output $\\mathbf {u}_{\\texttt {CLS}}$ is used as the schema embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 443,
+    "start": 81
+   }
+  },
+  {
+   "claim": "The model performance varies across domains, with seen services like `Events' showing high joint goal accuracy due to low OOV rate and large training examples.",
+   "id": "c3:166:594:0",
+   "quote": "The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 594,
+    "start": 166
+   }
+  },
+  {
+   "claim": "Unseen services like `Services' and `Flights' show lower joint goal accuracy due to higher OOV rates and higher average turns per dialogue.",
+   "id": "c3:595:750:1",
+   "quote": "For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 750,
+    "start": 595
+   }
+  },
+  {
+   "claim": "The `RideSharing' domain exhibits poor performance due to the largest number of possible slot values across the dataset.",
+   "id": "c3:1051:1193:2",
+   "quote": "The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1193,
+    "start": 1051
+   }
+  },
+  {
+   "claim": "The schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.",
+   "id": "c3:2500:2780:4",
+   "quote": "We presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 3,
+    "end": 2780,
+    "start": 2500
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The model performance varies across domains, with seen services like `Events' showing high joint goal accuracy due to low OOV rate and large training examples.",
+   "id": "c3:166:594:0",
+   "quote": "The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 594,
+    "start": 166
+   }
+  },
+  {
+   "claim": "Unseen services like `Services' and `Flights' show lower joint goal accuracy due to higher OOV rates and higher average turns per dialogue.",
+   "id": "c3:595:750:1",
+   "quote": "For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 750,
+    "start": 595
+   }
+  },
+  {
+   "claim": "The `RideSharing' domain exhibits poor performance due to the largest number of possible slot values across the dataset.",
+   "id": "c3:1051:1193:2",
+   "quote": "The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1193,
+    "start": 1051
+   }
+  },
+  {
+   "claim": "The schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.",
+   "id": "c3:2500:2780:4",
+   "quote": "We presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 3,
+    "end": 2780,
+    "start": 2500
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:3849:4035:2\", \"c0:3707:3848:3\", \"c0:7925:8033:4\", \"c0:8034:8123:5\", \"c0:9070:9386:6\", \"c0:9848:9974:7\", \"c0:9975:10144:8\", \"c1:4960:5235:8\", \"c1:8110:8264:5\", \"c1:6801:7053:3\", \"c1:6547:6685:2\", \"c2:6689:6919:9\", \"c2:4746:5143:8\", \"c2:4576:4745:7\", \"c2:3890:4142:6\", \"c2:1602:1727:3\", \"c2:1287:1601:2\", \"c2:526:901:1\", \"c0:1311:1487:9\", \"c2:81:443:0\"],\n  \"new\": [\n    {\"claim\": \"The model performance varies across domains, with seen services like `Events' showing high joint goal accuracy due to low OOV rate and large training examples.\", \"section\": \"results\", \"quote\": \"The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy.\"},\n    {\"claim\": \"Unseen services like `Services' and `Flights' show lower joint goal accuracy due to higher OOV rates and higher average turns per dialogue.\", \"section\": \"results\", \"quote\": \"For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue.\"},\n    {\"claim\": \"The `RideSharing' domain exhibits poor performance due to the largest number of possible slot values across the dataset.\", \"section\": \"results\", \"quote\": \"The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset.\"},\n    {\"claim\": \"Categorical slots with similar values, such as `Psychologist' and `Psychiatrist', result in inferior performance due to weak model signals.\", \"section\": \"results\", \"quote\": \"For categorical slots, with similar slot values (e.g. `Psychologist' and `Psychiatrist'), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.\"},\n    {\"claim\": \"The schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\", \"section\": \"aim\", \"quote\": \"We presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants.\"},\n    {\"claim\": \"The dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\", \"section\": \"data\", \"quote\": \"The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\"},\n    {\"claim\": \"The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\", \"section\": \"results\", \"quote\": \"The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\"},\n    {\"claim\": \"The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\", \"section\": \"method\", \"quote\": \"The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\"},\n    {\"claim\": \"Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\", \"section\": \"method\", \"quote\": \"Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\"},\n    {\"claim\": \"The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\", \"section\": \"method\", \"quote\": \"The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\"}\n  ],\n  \"priority\": [\"c0:3849:4035:2\", \"c0:3707:3848:3\", \"c0:7925:8033:4\", \"c0:8034:8123:5\", \"c0:9070:9386:6\", \"c0:9848:9974:7\", \"c0:9975:10144:8\", \"c1:4960:5235:8\", \"c1:8110:8264:5\", \"c1:6801:7053:3\", \"c1:6547:6685:2\", \"c2:6689:6919:9\", \"c2:4746:5143:8\", \"c2:4576:4745:7\", \"c2:3890:4142:6\", \"c2:1602:1727:3\", \"c2:1287:1601:2\", \"c2:526:901:1\", \"c0:1311:1487:9\", \"c2:81:443:0\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 30,
+   "rejections": [
+    {
+     "entry": "new:3",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "Categorical slots with similar values, such as `Psychologist' and `Psychiatrist', result in inferior performance due to weak model signals.",
+      "quote": "For categorical slots, with similar slot values (e.g. `Psychologist' and `Psychiatrist'), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "new:5",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.",
+      "quote": "The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.",
+      "section": "data"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:3"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:5"
+    }
+   ],
+   "remapped": [
+    {
+     "entry": "new:6",
+     "kept": "c2:6689:6919:9"
+    },
+    {
+     "entry": "new:7",
+     "kept": "c2:1287:1601:2"
+    },
+    {
+     "entry": "new:8",
+     "kept": "c2:526:901:1"
+    },
+    {
+     "entry": "new:9",
+     "kept": "c2:1602:1727:3"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c1:5694:5851:0\", \"claim\": \"The Schema-Guided Dialogue Dataset includes over 16000 dialogues in the training set, making it the largest publicly available annotated task-oriented dialogue dataset.\"}, {\"id\": \"c1:2501:2739:9\", \"claim\": \"The dialogue simulator framework generates dialogues by interacting with services and enforcing valid service calls through restricted access to the services.\"}, {\"id\": \"c0:3849:4035:2\", \"claim\": \"The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\"}, {\"id\": \"c0:3707:3848:3\", \"claim\": \"The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.\"}, {\"id\": \"c0:7925:8033:4\", \"claim\": \"The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.\"}, {\"id\": \"c0:8034:8123:5\", \"claim\": \"The SGD dataset includes 34 services or APIs implemented using a SQL engine.\"}, {\"id\": \"c0:9070:9386:6\", \"claim\": \"The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.\"}, {\"id\": \"c0:9848:9974:7\", \"claim\": \"The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.\"}, {\"id\": \"c0:9975:10144:8\", \"claim\": \"The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.\"}, {\"id\": \"c1:4960:5235:8\", \"claim\": \"The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.\"}, {\"id\": \"c1:8110:8264:5\", \"claim\": \"The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.\"}, {\"id\": \"c1:6801:7053:3\", \"claim\": \"The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.\"}, {\"id\": \"c1:6547:6685:2\", \"claim\": \"The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.\"}, {\"id\": \"c2:6689:6919:9\", \"claim\": \"The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\"}, {\"id\": \"c2:4746:5143:8\", \"claim\": \"For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.\"}, {\"id\": \"c2:4576:4745:7\", \"claim\": \"For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.\"}, {\"id\": \"c2:3890:4142:6\", \"claim\": \"User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.\"}, {\"id\": \"c2:1602:1727:3\", \"claim\": \"The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\"}, {\"id\": \"c2:1287:1601:2\", \"claim\": \"The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\"}, {\"id\": \"c2:526:901:1\", \"claim\": \"Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\"}, {\"id\": \"c0:1311:1487:9\", \"claim\": \"The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\"}, {\"id\": \"c2:81:443:0\", \"claim\": \"The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.\"}], \"current_chunk\": \"[Paragraph 44; Zero-Shot Dialogue State Tracking ::: Evaluation ::: Performance on different domains (SGD)]\\nThe model performance also varies across various domains. The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy. For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue. For `Services' and `Flights' domains, the difference between joint goal accuracy and average accuracy indicates a possible skew in performance across slots where the performance on a few of the slots is much worse compared to all the other slots, thus considerably degrading the joint goal accuracy. The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset. We also notice that for categorical slots, with similar slot values (e.g. \u201cPsychologist\\\" and \u201cPsychiatrist\\\"), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.\\n\\n[Paragraph 45; Discussion]\\nIt is often argued that simulation-based data collection does not yield natural dialogues or sufficient coverage, when compared to other approaches such as Wizard-of-Oz. We argue that simulation-based collection is a better alternative for collecting datasets like this owing to the factors below.\\n\\n[Paragraph 46; Discussion]\\nFewer Annotation Errors: All annotations are automatically generated, so these errors are rare. In contrast, BIBREF5 reported annotation errors in 40% of turns in MultiWOZ 2.0 which utilized a Wizard-of-Oz setup.\\n\\n[Paragraph 47; Discussion]\\nSimpler Task: The crowd worker task of paraphrasing a readable utterance for each turn is simple. The error-prone annotation task requiring skilled workers is not needed.\\n\\n[Paragraph 48; Discussion]\\nLow Cost: The simplicity of the crowd worker task and lack of an annotation task greatly cut data collection costs.\\n\\n[Paragraph 49; Discussion]\\nBetter Coverage: A wide variety of dialogue flows can be collected and specific usecases can be targeted.\\n\\n[Paragraph 50; Conclusions]\\nWe presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants. Building upon this paradigm, we present a scalable zero-shot dialogue state tracking model achieving state-of-the-art results.\\n\\n[Paragraph 51; Conclusions ::: Acknowledgements]\\nThe authors thank Guan-Lin Chao for help with model design and implementation, and Amir Fayazi and Maria Wang for help with data collection.\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 65.92243327000006,
+    "input_tokens": 2182,
+    "output_tokens": 1516
+   }
+  }
+ ],
+ "chunk": "[Paragraph 44; Zero-Shot Dialogue State Tracking ::: Evaluation ::: Performance on different domains (SGD)]\nThe model performance also varies across various domains. The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy. For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue. For `Services' and `Flights' domains, the difference between joint goal accuracy and average accuracy indicates a possible skew in performance across slots where the performance on a few of the slots is much worse compared to all the other slots, thus considerably degrading the joint goal accuracy. The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset. We also notice that for categorical slots, with similar slot values (e.g. \u201cPsychologist\" and \u201cPsychiatrist\"), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.\n\n[Paragraph 45; Discussion]\nIt is often argued that simulation-based data collection does not yield natural dialogues or sufficient coverage, when compared to other approaches such as Wizard-of-Oz. We argue that simulation-based collection is a better alternative for collecting datasets like this owing to the factors below.\n\n[Paragraph 46; Discussion]\nFewer Annotation Errors: All annotations are automatically generated, so these errors are rare. In contrast, BIBREF5 reported annotation errors in 40% of turns in MultiWOZ 2.0 which utilized a Wizard-of-Oz setup.\n\n[Paragraph 47; Discussion]\nSimpler Task: The crowd worker task of paraphrasing a readable utterance for each turn is simple. The error-prone annotation task requiring skilled workers is not needed.\n\n[Paragraph 48; Discussion]\nLow Cost: The simplicity of the crowd worker task and lack of an annotation task greatly cut data collection costs.\n\n[Paragraph 49; Discussion]\nBetter Coverage: A wide variety of dialogue flows can be collected and specific usecases can be targeted.\n\n[Paragraph 50; Conclusions]\nWe presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants. Building upon this paradigm, we present a scalable zero-shot dialogue state tracking model achieving state-of-the-art results.\n\n[Paragraph 51; Conclusions ::: Acknowledgements]\nThe authors thank Guan-Lin Chao for help with model design and implementation, and Amir Fayazi and Maria Wang for help with data collection.",
+ "dropped": [
+  {
+   "fact": {
+    "claim": "The Schema-Guided Dialogue Dataset includes over 16000 dialogues in the training set, making it the largest publicly available annotated task-oriented dialogue dataset.",
+    "id": "c1:5694:5851:0",
+    "quote": "With over 16000 dialogues in the training set, the Schema-Guided Dialogue dataset is the largest publicly available annotated task-oriented dialogue dataset.",
+    "section": "data",
+    "span": {
+     "chunk_index": 1,
+     "end": 5851,
+     "start": 5694
+    }
+   },
+   "reason": "omitted_by_teacher"
+  },
+  {
+   "fact": {
+    "claim": "The dialogue simulator framework generates dialogues by interacting with services and enforcing valid service calls through restricted access to the services.",
+    "id": "c1:2501:2739:9",
+    "quote": "the system agent has restricted access to the services (denoted by dashed line), e.g. it can only query the services by supplying values for all required slots for some service call. This helps us ensure that all generated flows are valid",
+    "section": "method",
+    "span": {
+     "chunk_index": 1,
+     "end": 2739,
+     "start": 2501
+    }
+   },
+   "reason": "omitted_by_teacher"
+  }
+ ],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "The Schema-Guided Dialogue Dataset includes over 16000 dialogues in the training set, making it the largest publicly available annotated task-oriented dialogue dataset.",
+   "id": "c1:5694:5851:0",
+   "quote": "With over 16000 dialogues in the training set, the Schema-Guided Dialogue dataset is the largest publicly available annotated task-oriented dialogue dataset.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 5851,
+    "start": 5694
+   }
+  },
+  {
+   "claim": "The dialogue simulator framework generates dialogues by interacting with services and enforcing valid service calls through restricted access to the services.",
+   "id": "c1:2501:2739:9",
+   "quote": "the system agent has restricted access to the services (denoted by dashed line), e.g. it can only query the services by supplying values for all required slots for some service call. This helps us ensure that all generated flows are valid",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2739,
+    "start": 2501
+   }
+  },
+  {
+   "claim": "The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.",
+   "id": "c0:3849:4035:2",
+   "quote": "The dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking and language generation, among other tasks in large-scale virtual assistants.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 4035,
+    "start": 3849
+   }
+  },
+  {
+   "claim": "The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.",
+   "id": "c0:3707:3848:3",
+   "quote": "Further, to adequately test the models' ability to generalize in zero-shot settings, the evaluation sets contain unseen services and domains.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 3848,
+    "start": 3707
+   }
+  },
+  {
+   "claim": "The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.",
+   "id": "c0:7925:8033:4",
+   "quote": "The 17 domains (`Alarm' domain not included in training) present in our dataset are listed in Table TABREF5.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 8033,
+    "start": 7925
+   }
+  },
+  {
+   "claim": "The SGD dataset includes 34 services or APIs implemented using a SQL engine.",
+   "id": "c0:8034:8123:5",
+   "quote": "We create synthetic implementations of a total of 34 services or APIs over these domains.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 8123,
+    "start": 8034
+   }
+  },
+  {
+   "claim": "The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.",
+   "id": "c0:9070:9386:6",
+   "quote": "We decided to use Freebase to sample real-world entities instead of synthetic ones since entity attributes are often correlated (e.g, a restaurant's name is indicative of the cuisine served). Some slots like event dates/times and available ticket counts, which are not present in Freebase, are synthetically sampled.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 9386,
+    "start": 9070
+   }
+  },
+  {
+   "claim": "The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.",
+   "id": "c0:9848:9974:7",
+   "quote": "Our dataset specifically identifies such slots as non-categorical and does not provide a set of all possible values for these.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 9974,
+    "start": 9848
+   }
+  },
+  {
+   "claim": "The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.",
+   "id": "c0:9975:10144:8",
+   "quote": "We also ensure that the evaluation sets have a considerable fraction of slot values not present in the training set to evaluate the models in the presence of new values.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 10144,
+    "start": 9975
+   }
+  },
+  {
+   "claim": "The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.",
+   "id": "c1:4960:5235:8",
+   "quote": "In our paraphrasing task, the crowd workers are instructed to exactly repeat the slot values in their paraphrases. This not only helps us verify the correctness of the paraphrases, but also lets us automatically obtain slot spans in the generated utterances by string search.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5235,
+    "start": 4960
+   }
+  },
+  {
+   "claim": "The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.",
+   "id": "c1:8110:8264:5",
+   "quote": "The assistant employs a single unified model containing no domain or service specific parameters to make predictions conditioned on these schema elements.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 8264,
+    "start": 8110
+   }
+  },
+  {
+   "claim": "The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.",
+   "id": "c1:6801:7053:3",
+   "quote": "Table TABREF5 shows the distribution of dialogues across the different domains. We note that the dataset is largely balanced in terms of the domains and services covered, with the exception of Alarm domain, which is only present in the development set.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 7053,
+    "start": 6801
+   }
+  },
+  {
+   "claim": "The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.",
+   "id": "c1:6547:6685:2",
+   "quote": "The single-domain dialogues in our dataset contain an average of 15.3 turns, whereas the multi-domain ones contain 23 turns on an average.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 6685,
+    "start": 6547
+   }
+  },
+  {
+   "claim": "The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.",
+   "id": "c2:6689:6919:9",
+   "quote": "Furthermore, we obtain state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets respectively, exceeding the best-known results of 0.486 and 0.456 on these datasets as reported in BIBREF5.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6919,
+    "start": 6689
+   }
+  },
+  {
+   "claim": "For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.",
+   "id": "c2:4746:5143:8",
+   "quote": "For each non-categorical slot, logits obtained using equations and are normalized using softmax to yield two distributions over all tokens. These two distributions respectively correspond to the start and end index of the span corresponding to the slot. The indices $p \\le q$ maximizing $start[p] + end[q]$ are predicted to be the span boundary and the corresponding value is assigned to the slot.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5143,
+    "start": 4746
+   }
+  },
+  {
+   "claim": "For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.",
+   "id": "c2:4576:4745:7",
+   "quote": "Logits for a given categorical slot are normalized using softmax to get a distribution over all possible values. The value with the maximum mass is assigned to the slot.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4745,
+    "start": 4576
+   }
+  },
+  {
+   "claim": "User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.",
+   "id": "c2:3890:4142:6",
+   "quote": "We predict the user goal updates in two stages. First, for each slot, a distribution of size 3 denoting the slot status and taking values none, dontcare and active is obtained by normalizing the logits obtained in equation DISPLAY_FORM28 using softmax.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4142,
+    "start": 3890
+   }
+  },
+  {
+   "claim": "The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.",
+   "id": "c2:1602:1727:3",
+   "quote": "The utterance and schema embeddings are used together to obtain model predictions using a set of projections (defined below).",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1727,
+    "start": 1602
+   }
+  },
+  {
+   "claim": "The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.",
+   "id": "c2:1287:1601:2",
+   "quote": "Like BIBREF24, we use BERT to encode the user utterance and the preceding system utterance to obtain utterance pair embedding $\\mathbf {u} = \\mathbf {u}_{\\texttt {CLS}}$ and token level representations $\\mathbf {t}_1, \\mathbf {t}_2 \\cdots \\mathbf {t}_M$, $M$ being the total number of tokens in the two utterances.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1601,
+    "start": 1287
+   }
+  },
+  {
+   "claim": "Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.",
+   "id": "c2:526:901:1",
+   "quote": "For a given service with $I$ intents and $S$ slots, let $\\lbrace \\mathbf {i}_j\\rbrace $, ${1 \\le j \\le I}$ and $\\lbrace \\mathbf {s}_j\\rbrace $, ${1 \\le j \\le S}$ be the embeddings of all intents and slots respectively. As a special case, we let $\\lbrace \\mathbf {s}^n_j\\rbrace $, ${1 \\le j \\le N \\le S}$ denote the embeddings for the $N$ non-categorical slots in the service.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 901,
+    "start": 526
+   }
+  },
+  {
+   "claim": "The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.",
+   "id": "c0:1311:1487:9",
+   "quote": "This allows a single dialogue system to easily support a large number of services and facilitates simple integration of new services without requiring additional training data.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 1487,
+    "start": 1311
+   }
+  },
+  {
+   "claim": "The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.",
+   "id": "c2:81:443:0",
+   "quote": "This component obtains the embedded representations of intents, slots and categorical slot values in each service schema. Table TABREF18 shows the sequence pairs used for embedding each schema element. These sequence pairs are fed to a pretrained BERT encoder shown in Figure FIGREF20 and the output $\\mathbf {u}_{\\texttt {CLS}}$ is used as the schema embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 443,
+    "start": 81
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c3:2500:2780:4",
+  "c0:3849:4035:2"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 44; Zero-Shot Dialogue State Tracking ::: Evaluation ::: Performance on different domains (SGD)]\nThe model performance also varies across various domains. The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy. For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue. For `Services' and `Flights' domains, the difference between joint goal accuracy and average accuracy indicates a possible skew in performance across slots where the performance on a few of the slots is much worse compared to all the other slots, thus considerably degrading the joint goal accuracy. The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset. We also notice that for categorical slots, with similar slot values (e.g. \u201cPsychologist\" and \u201cPsychiatrist\"), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.\n\n[Paragraph 45; Discussion]\nIt is often argued that simulation-based data collection does not yield natural dialogues or sufficient coverage, when compared to other approaches such as Wizard-of-Oz. We argue that simulation-based collection is a better alternative for collecting datasets like this owing to the factors below.\n\n[Paragraph 46; Discussion]\nFewer Annotation Errors: All annotations are automatically generated, so these errors are rare. In contrast, BIBREF5 reported annotation errors in 40% of turns in MultiWOZ 2.0 which utilized a Wizard-of-Oz setup.\n\n[Paragraph 47; Discussion]\nSimpler Task: The crowd worker task of paraphrasing a readable utterance for each turn is simple. The error-prone annotation task requiring skilled workers is not needed.\n\n[Paragraph 48; Discussion]\nLow Cost: The simplicity of the crowd worker task and lack of an annotation task greatly cut data collection costs.\n\n[Paragraph 49; Discussion]\nBetter Coverage: A wide variety of dialogue flows can be collected and specific usecases can be targeted.\n\n[Paragraph 50; Conclusions]\nWe presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants. Building upon this paradigm, we present a scalable zero-shot dialogue state tracking model achieving state-of-the-art results.\n\n[Paragraph 51; Conclusions ::: Acknowledgements]\nThe authors thank Guan-Lin Chao for help with model design and implementation, and Amir Fayazi and Maria Wang for help with data collection.",
+   "format": "prose",
+   "full_sequence_tokens": 2118,
+   "previous": "[Data]\n- The Schema-Guided Dialogue Dataset includes over 16000 dialogues in the training set, making it the largest publicly available annotated task-oriented dialogue dataset.\n- The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\n- The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.\n- The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.\n- The SGD dataset includes 34 services or APIs implemented using a SQL engine.\n- The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.\n- The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.\n- The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.\n- The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.\n- The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.\n[Method]\n- The dialogue simulator framework generates dialogues by interacting with services and enforcing valid service calls through restricted access to the services.\n- The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.\n- The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.\n- For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.\n- For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.\n- User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.\n- The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\n- The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\n- Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\n- The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\n- The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.\n[Results]\n- The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.",
+   "target": "[Aim]\n- The schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\n[Data]\n- The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\n- The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.\n- The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.\n- The SGD dataset includes 34 services or APIs implemented using a SQL engine.\n- The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.\n- The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.\n- The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.\n- The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.\n- The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.\n[Method]\n- The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.\n- The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.\n- For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.\n- For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.\n- User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.\n- The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\n- The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\n- Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\n- The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\n- The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.\n[Results]\n- The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\n- The model performance varies across domains, with seen services like `Events' showing high joint goal accuracy due to low OOV rate and large training examples.\n- Unseen services like `Services' and `Flights' show lower joint goal accuracy due to higher OOV rates and higher average turns per dialogue.\n- The `RideSharing' domain exhibits poor performance due to the largest number of possible slot values across the dataset."
+  },
+  {
+   "chunk": "[Paragraph 44; Zero-Shot Dialogue State Tracking ::: Evaluation ::: Performance on different domains (SGD)]\nThe model performance also varies across various domains. The performance for the different domains is shown in (Table TABREF39) below. We observe that one of the factors affecting the performance across domains is still the presence of the service in the training data (seen services). Among the seen services, those in the `Events' domain have a very low OOV rate for slot values and the largest number of training examples which might be contributing to the high joint goal accuracy. For unseen services, we notice that the `Services' domain has a lower joint goal accuracy because of higher OOV rate and higher average turns per dialogue. For `Services' and `Flights' domains, the difference between joint goal accuracy and average accuracy indicates a possible skew in performance across slots where the performance on a few of the slots is much worse compared to all the other slots, thus considerably degrading the joint goal accuracy. The `RideSharing' domain also exhibits poor performance, since it possesses the largest number of the possible slot values across the dataset. We also notice that for categorical slots, with similar slot values (e.g. \u201cPsychologist\" and \u201cPsychiatrist\"), there is a very weak signal for the model to distinguish between the different classes, resulting in inferior performance.\n\n[Paragraph 45; Discussion]\nIt is often argued that simulation-based data collection does not yield natural dialogues or sufficient coverage, when compared to other approaches such as Wizard-of-Oz. We argue that simulation-based collection is a better alternative for collecting datasets like this owing to the factors below.\n\n[Paragraph 46; Discussion]\nFewer Annotation Errors: All annotations are automatically generated, so these errors are rare. In contrast, BIBREF5 reported annotation errors in 40% of turns in MultiWOZ 2.0 which utilized a Wizard-of-Oz setup.\n\n[Paragraph 47; Discussion]\nSimpler Task: The crowd worker task of paraphrasing a readable utterance for each turn is simple. The error-prone annotation task requiring skilled workers is not needed.\n\n[Paragraph 48; Discussion]\nLow Cost: The simplicity of the crowd worker task and lack of an annotation task greatly cut data collection costs.\n\n[Paragraph 49; Discussion]\nBetter Coverage: A wide variety of dialogue flows can be collected and specific usecases can be targeted.\n\n[Paragraph 50; Conclusions]\nWe presented the Schema-Guided Dialogue dataset to encourage scalable modeling approaches for virtual assistants. We also introduced the schema-guided paradigm for task-oriented dialogue that simplifies the integration of new services and APIs with large scale virtual assistants. Building upon this paradigm, we present a scalable zero-shot dialogue state tracking model achieving state-of-the-art results.\n\n[Paragraph 51; Conclusions ::: Acknowledgements]\nThe authors thank Guan-Lin Chao for help with model design and implementation, and Amir Fayazi and Maria Wang for help with data collection.",
+   "format": "json",
+   "full_sequence_tokens": 2114,
+   "previous": "{\"data\":[\"The Schema-Guided Dialogue Dataset includes over 16000 dialogues in the training set, making it the largest publicly available annotated task-oriented dialogue dataset.\",\"The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\",\"The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.\",\"The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.\",\"The SGD dataset includes 34 services or APIs implemented using a SQL engine.\",\"The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.\",\"The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.\",\"The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.\",\"The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.\",\"The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.\"],\"method\":[\"The dialogue simulator framework generates dialogues by interacting with services and enforcing valid service calls through restricted access to the services.\",\"The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.\",\"The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.\",\"For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.\",\"For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.\",\"User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.\",\"The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\",\"The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\",\"Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\",\"The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\",\"The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.\"],\"results\":[\"The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\"]}",
+   "target": "{\"aim\":[\"The schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\"],\"data\":[\"The SGD dataset is designed to serve as an effective testbed for intent prediction, slot filling, state tracking, and language generation.\",\"The SGD dataset includes evaluation sets with unseen services and domains to test zero-shot generalization.\",\"The SGD dataset includes 17 domains, with the `Alarm' domain not included in the training set.\",\"The SGD dataset includes 34 services or APIs implemented using a SQL engine.\",\"The SGD dataset uses Freebase to sample real-world entities for slot values, with some slots synthetically sampled.\",\"The SGD dataset includes non-categorical slots that do not have a set of all possible values, such as date or time.\",\"The SGD dataset ensures that the evaluation sets have a considerable fraction of slot values not present in the training set.\",\"The dataset is largely balanced across domains and services, with the exception of the Alarm domain, which is only present in the development set.\",\"The dataset contains single-domain dialogues with an average of 15.3 turns and multi-domain dialogues with an average of 23 turns.\"],\"method\":[\"The dialogue paraphrasing framework introduces natural variations in slot values while preserving slot spans and dialogue state annotations.\",\"The schema-guided approach uses semantic representations of schema elements as input to a single unified model for predictions.\",\"For non-categorical slots, the model predicts the span boundaries using two softmax-normalized distributions over tokens, selecting the indices with the highest combined score.\",\"For categorical slots, the model predicts the most probable value using a softmax-normalized distribution over all possible values.\",\"User goal updates are predicted in two stages: first, slot status (none, dontcare, active) is determined, and second, slot values are predicted based on the status.\",\"The model uses a set of projections to transform utterance and schema embeddings into predictions for tasks such as intent detection and slot filling.\",\"The model uses BERT to encode user and system utterances to obtain utterance pair embeddings and token-level representations.\",\"Schema embeddings include embeddings for intents, slots, and categorical slot values, with non-categorical slots having their own distinct embeddings.\",\"The proposed schema-guided paradigm allows a single dialogue system to support a large number of services without requiring additional training data.\",\"The schema embeddings are obtained by using a pretrained BERT encoder to process sequence pairs representing intents, slots, and categorical slot values from the service schema.\"],\"results\":[\"The model achieves state-of-the-art joint goal accuracies of 0.516 on MultiWOZ 2.0 and 0.489 on MultiWOZ 2.1 test sets, surpassing previous results.\",\"The model performance varies across domains, with seen services like `Events' showing high joint goal accuracy due to low OOV rate and large training examples.\",\"Unseen services like `Services' and `Flights' show lower joint goal accuracy due to higher OOV rates and higher average turns per dialogue.\",\"The `RideSharing' domain exhibits poor performance due to the largest number of possible slot values across the dataset.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 634,
+  "prose": 657
+ },
+ "teacher_valid_claims": 24,
+ "trainable": true
+}

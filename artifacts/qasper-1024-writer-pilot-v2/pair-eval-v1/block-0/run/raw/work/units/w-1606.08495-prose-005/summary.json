@@ -1,0 +1,55 @@
+{
+ "end_to_end_seconds": 22.386128772000006,
+ "job": {
+  "chunk_index": 5,
+  "context_key": "1606.08495",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1606.08495-prose-005"
+ },
+ "manifest_sha256": "b0faac777981234b8cf72b336081e974341f8b0dcbce385a8af22a43a5737ef0",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.647727595999999,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "1a3ac623fdf553dc7477fddc465f20461cb67efbbd7070c23a845fcdd6479a31",
+ "recounts": {
+  "counts": {
+   "1a3ac623fdf553dc7477fddc465f20461cb67efbbd7070c23a845fcdd6479a31": 585
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper presents a distributed, parallel word2vec training system designed for vocabularies of several hundred million words.\n[Background]\n- Word2vec is a family of algorithms for unsupervised training of dense vector representations of words on large text corpora.\n- The resulting vectors capture semantic relationships among words and have shown promise in reducing natural language processing tasks to mathematical operations on these vectors.\n- Existing word2vec training systems are impractical for large vocabularies due to high memory requirements or unacceptable training latency.\n[Method]\n- The proposed system enables training of vectors for vocabularies with several hundred million words on a shared cluster of commodity servers.\n- The system uses far less network traffic than existing solutions.\n- The system is implemented in Java and Scala, leveraging Apache Slider and Apache Spark running on a Hadoop YARN-scheduled cluster.\n- The system avoids transmitting vectors and gradients, significantly reducing network bandwidth requirements.\n- The system uses a column-wise partitioning of vectors, where each parameter server shard stores a designated portion of input and output vectors.\n- The system uses remote procedure calls (RPCs) to compute dot products and adjust vectors, with the same random number generator seeds used across all shards.\n- The system does not maintain state between dotprod and adjust calls, simplifying the server implementation.\n- The system allows for interleaved minibatch formation to ensure input word vectors within a sentence can learn from each other.\n[Results]\n- The quality of vectors does not degrade relative to non-distributed training.\n- The system has been deployed for matching queries to ads in the Yahoo Gemini sponsored search advertising platform.\n- The system has led to significant improvement in business metrics.\n- The proposed system increases the vocabulary size from 45 million words to several hundred million words, resulting in far greater coverage of queries and a potential significant boost in query monetization.\n- The proposed system requires only about 15 Gbps of network bandwidth, compared to about 300 Gbps for the conventional parameter server approach, making it far more practical for deployment in a shared data center.\n- The 'high parallelism' configuration of the proposed system suffers only a modest loss in quality as measured by benchmark tests, despite being more challenging due to less sparsity and more word overlap in minibatches.\n- The proposed system demonstrates very good agreement in cosine similarities between corresponding vectors trained using the distributed system and the open-source implementation of BIBREF0, with over 50% of word pairs having cosine similarity differences less than 0.06 and 91% having differences less than 0.1.\n- The distributed system provides additional 2.44% query coverage and additional 9.39% revenue in online A/B tests without degrading user experience.\n- The distributed system is currently serving more than a certain fraction of all broad matches in the sponsored search platform.",
+ "stored_tokens": 585
+}

@@ -1,0 +1,420 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.",
+   "id": "c0:558:727:0",
+   "quote": "we propose an unsupervised locally linear meta-embedding learning method that takes pre-trained word embeddings as the input, and produces more accurate meta embeddings.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 727,
+    "start": 558
+   }
+  },
+  {
+   "claim": "The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.",
+   "id": "c0:8737:8903:5",
+   "quote": "The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods () on multiple benchmark datasets.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 8903,
+    "start": 8737
+   }
+  },
+  {
+   "claim": "The method uses a two-step process: a neighbourhood reconstruction step and a projection step.",
+   "id": "c0:6355:6552:6",
+   "quote": "Our proposed method comprises of two steps: a neighbourhood reconstruction step (Section \"Nearest Neighbour Reconstruction\" ), and a projection step (Section \"Projection to Meta-Embedding Space\" ).",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6552,
+    "start": 6355
+   }
+  },
+  {
+   "claim": "The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.",
+   "id": "c0:7349:7536:9",
+   "quote": "the projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7536,
+    "start": 7349
+   }
+  },
+  {
+   "claim": "Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.",
+   "id": "c0:7158:7313:8",
+   "quote": "Interestingly, vector concatenation, which has found to be an accurate meta-embedding method, can be derived as a special case of this reconstruction step.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7313,
+    "start": 7158
+   }
+  },
+  {
+   "claim": "The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.",
+   "id": "c0:6996:7157:7",
+   "quote": "The weights we learn are shared across different source embeddings, thereby incorporating the information from different source embeddings in the meta-embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7157,
+    "start": 6996
+   }
+  },
+  {
+   "claim": "The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.",
+   "id": "c0:8169:8281:3",
+   "quote": "obviates the need to align source embeddings, or predict missing source word embeddings prior to meta-embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8281,
+    "start": 8169
+   }
+  },
+  {
+   "claim": "The method can handle source embeddings with different dimensionalities.",
+   "id": "c0:6178:6242:2",
+   "quote": "can meta-embed source embeddings with different dimensionalities",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6242,
+    "start": 6178
+   }
+  },
+  {
+   "claim": "The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.",
+   "id": "c0:850:967:1",
+   "quote": "our proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 967,
+    "start": 850
+   }
+  },
+  {
+   "claim": "The method does not require a word to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.",
+   "id": "c1:2849:3044:1",
+   "quote": "In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 3044,
+    "start": 2849
+   }
+  },
+  {
+   "claim": "The method uses stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad to compute the optimal values of the weights.",
+   "id": "c1:5062:5282:5",
+   "quote": "We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5282,
+    "start": 5062
+   }
+  },
+  {
+   "claim": "The initial learning rate is set to 0.01 and the maximum number of iterations to 100 in the experiments.",
+   "id": "c1:5283:5389:6",
+   "quote": "The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5389,
+    "start": 5283
+   }
+  },
+  {
+   "claim": "The method uses the BallTree algorithm to efficiently compute the approximate $k$-nearest neighbours.",
+   "id": "c1:6025:6295:7",
+   "quote": "we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\log n)$ for $n$ data points.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6295,
+    "start": 6025
+   }
+  },
+  {
+   "claim": "The time complexity of the reconstruction weight computation is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.",
+   "id": "c1:6525:6722:8",
+   "quote": "Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6722,
+    "start": 6525
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The method does not require a word to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.",
+   "id": "c1:2849:3044:1",
+   "quote": "In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 3044,
+    "start": 2849
+   }
+  },
+  {
+   "claim": "The method uses stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad to compute the optimal values of the weights.",
+   "id": "c1:5062:5282:5",
+   "quote": "We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5282,
+    "start": 5062
+   }
+  },
+  {
+   "claim": "The initial learning rate is set to 0.01 and the maximum number of iterations to 100 in the experiments.",
+   "id": "c1:5283:5389:6",
+   "quote": "The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5389,
+    "start": 5283
+   }
+  },
+  {
+   "claim": "The method uses the BallTree algorithm to efficiently compute the approximate $k$-nearest neighbours.",
+   "id": "c1:6025:6295:7",
+   "quote": "we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\log n)$ for $n$ data points.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6295,
+    "start": 6025
+   }
+  },
+  {
+   "claim": "The time complexity of the reconstruction weight computation is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.",
+   "id": "c1:6525:6722:8",
+   "quote": "Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 6722,
+    "start": 6525
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:558:727:0\", \"c0:850:967:1\", \"c0:6178:6242:2\", \"c0:8169:8281:3\", \"c0:8737:8903:5\", \"c0:6355:6552:6\", \"c0:6996:7157:7\", \"c0:7158:7313:8\", \"c0:7349:7536:9\"],\n  \"new\": [\n    {\"claim\": \"The proposed method can be applied to any number of source embeddings, including five different source embeddings in the experiments.\", \"section\": \"data\", \"quote\": \"the proposed meta-embedding learning method can be applied to any number of source embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings.\"},\n    {\"claim\": \"The method does not require a word to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.\", \"section\": \"data\", \"quote\": \"In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.\"},\n    {\"claim\": \"The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\", \"section\": \"method\", \"quote\": \"The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\"},\n    {\"claim\": \"The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\", \"section\": \"method\", \"quote\": \"The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\"},\n    {\"claim\": \"The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\", \"section\": \"method\", \"quote\": \"The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\"},\n    {\"claim\": \"The method uses stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad to compute the optimal values of the weights.\", \"section\": \"method\", \"quote\": \"We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights.\"},\n    {\"claim\": \"The initial learning rate is set to 0.01 and the maximum number of iterations to 100 in the experiments.\", \"section\": \"method\", \"quote\": \"The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments.\"},\n    {\"claim\": \"The method uses the BallTree algorithm to efficiently compute the approximate $k$-nearest neighbours.\", \"section\": \"method\", \"quote\": \"we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\\\log n)$ for $n$ data points.\"},\n    {\"claim\": \"The time complexity of the reconstruction weight computation is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.\", \"section\": \"method\", \"quote\": \"Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.\"},\n    {\"claim\": \"The projection cost is defined as the sum of squared differences between the meta-embeddings and the linear combination of the source embeddings weighted by the reconstruction weights.\", \"section\": \"method\", \"quote\": \"$\\\\Psi () = \\\\sum _{v \\\\in } {\\\\vec{v}^{()} - \\\\sum _{i=1}^{2}\\\\sum _{u \\\\in _{i}(v)} w_{vu}\\\\vec{u}^{()}}_{2}^{2}$   (Eq. 4)\"}\n  ],\n  \"priority\": [\"c0:558:727:0\", \"c0:8737:8903:5\", \"c0:6355:6552:6\", \"c0:7349:7536:9\", \"c0:7158:7313:8\", \"c0:6996:7157:7\", \"c0:8169:8281:3\", \"c0:6178:6242:2\", \"c0:850:967:1\", \"c0:558:727:0\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 19,
+   "rejections": [
+    {
+     "entry": "new:0",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The proposed method can be applied to any number of source embeddings, including five different source embeddings in the experiments.",
+      "quote": "the proposed meta-embedding learning method can be applied to any number of source embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings.",
+      "section": "data"
+     }
+    },
+    {
+     "entry": "new:9",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The projection cost is defined as the sum of squared differences between the meta-embeddings and the linear combination of the source embeddings weighted by the reconstruction weights.",
+      "quote": "$\\Psi () = \\sum _{v \\in } {\\vec{v}^{()} - \\sum _{i=1}^{2}\\sum _{u \\in _{i}(v)} w_{vu}\\vec{u}^{()}}_{2}^{2}$   (Eq. 4)",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "invalid_or_duplicate_priority_id",
+     "value": "c0:558:727:0"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:0"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:9"
+    }
+   ],
+   "remapped": [
+    {
+     "entry": "new:2",
+     "kept": "c0:6996:7157:7"
+    },
+    {
+     "entry": "new:3",
+     "kept": "c0:6355:6552:6"
+    },
+    {
+     "entry": "new:4",
+     "kept": "c0:7349:7536:9"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:558:727:0\", \"claim\": \"The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.\"}, {\"id\": \"c0:850:967:1\", \"claim\": \"The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.\"}, {\"id\": \"c0:6178:6242:2\", \"claim\": \"The method can handle source embeddings with different dimensionalities.\"}, {\"id\": \"c0:8169:8281:3\", \"claim\": \"The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.\"}, {\"id\": \"c0:8737:8903:5\", \"claim\": \"The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.\"}, {\"id\": \"c0:6355:6552:6\", \"claim\": \"The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\"}, {\"id\": \"c0:6996:7157:7\", \"claim\": \"The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\"}, {\"id\": \"c0:7158:7313:8\", \"claim\": \"Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.\"}, {\"id\": \"c0:7349:7536:9\", \"claim\": \"The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\"}], \"current_chunk\": \"[Paragraph 13; Related Work]\\nAlthough not learning any meta-embeddings, several prior work have shown that by incorporating multiple word embeddings learnt using different methods improve performance in various NLP tasks. For example, tsuboi:2014:EMNLP2014 showed that by using both word2vec and GloVe embeddings together in a POS tagging task, it is possible to improve the tagging accuracy, if we had used only one of those embeddings. Similarly, Turian:ACL:2010 collectively used Brown clusters, CW and HLBL embeddings, to improve the performance of named entity recognition and chucking tasks.\\n\\n[Paragraph 14; Related Work]\\nLuo:AAAI:2014 proposed a multi-view word embedding learning method that uses a two-sided neural network. They adapt pre-trained CBOW () embeddings from Wikipedia and click-through data from a search engine. Their problem setting is different from ours because their source embeddings are trained using the same word embedding learning method but on different resources whereas, we consider source embeddings trained using different word embedding learning methods and resources. Although their method could be potentially extended to meta-embed different source embeddings, the unavailability of their implementation prevented us from exploring this possibility.\\n\\n[Paragraph 15; Related Work]\\nAAAI:2016:Goikoetxea showed that concatenation of word embeddings learnt separately from a corpus and the WordNet to produce superior word embeddings. Moreover, performing Principal Component Analysis (PCA) on the concatenated embeddings slightly improved the performance on word similarity tasks. In Section \\\"Baselines\\\" , we discuss the relationship between the proposed method and vector concatenation.\\n\\n[Paragraph 16; Problem Settings]\\nTo explain the proposed meta-embedding learning method, let us consider two source word embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings. Moreover, the proposed method is not limited to meta-embedding unigrams, and can be used for $n$ -grams of any length $n$ , provided that we have source embeddings for those $n$ -grams.\\n\\n[Paragraph 17; Problem Settings]\\nWe denote the dimensionalities of $_{1}$ and $_{2}$ respectively by $d_{1}$ and $d_{2}$ (in general, $d_{1} \\\\ne d_{2}$ ). The sets of words covered by each source embedding (i.e. vocabulary) are denoted by $_{1}$ and $_{2}$ . The source embedding of a word $v \\\\in _{1}$ is represented by a vector $\\\\vec{v}^{(1)} \\\\in ^{d_{1}}$ , whereas the same for a word $v \\\\in _{2}$ by a vector $_{2}$0 . Let the set union of $_{2}$1 and $_{2}$2 be $_{2}$3 containing $_{2}$4 words. In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings. The meta-embedding learning problem is then to learn an embedding $_{2}$6 in a meta-embedding space $_{2}$7 with dimensionality $_{2}$8 for each word $_{2}$9 .\\n\\n[Paragraph 18; Problem Settings]\\nFor a word $v$ , we denote its $k$ -nearest neighbour set in embedding spaces $_{1}$ and $_{2}$ respectively by $_{1}(v)$ and $_{2}(v)$ (in general, $|_{1}(v)| \\\\ne |_{2}(v)|$ ). As discussed already in Section \\\"Problem Settings\\\" , different word embedding methods encode different aspects of lexical semantics, and are likely to have different local neighbourhoods. Therefore, by requiring the meta embedding to consider different neighbourhood constraints in the source embedding spaces we hope to exploit the complementarity in the source embeddings.\\n\\n[Paragraph 19; Nearest Neighbour Reconstruction]\\nThe first-step in learning a locally linear meta-embedding is to reconstruct each source word embedding using a linearly weighted combination of its $k$ -nearest neighbours. Specifically, we construct each word $v \\\\in $ separately from its $k$ -nearest neighbours $_{1}(v)$ , and $_{2}(v)$ . The reconstruction weight $w_{vu}$ assigned to a neighbour $u \\\\in _{1}(v) \\\\cup _{2}(v)$ is found by minimising the reconstruction error $\\\\Phi ({W})$ defined by ( \\\"Nearest Neighbour Reconstruction\\\" ), which is the sum of local distortions in the two source embedding spaces. (W) = i=12v v(i) - u i(v) wvu u(i)22 Words that are not $k$ -nearest neighbours of $v$ in either of the source embedding spaces will have their weights set to zero (i.e. $v \\\\in $0 ). Moreover, we require the sum of reconstruction weights for each $v \\\\in $1 to be equal to one (i.e. $v \\\\in $2 ).\\n\\n[Paragraph 20; Nearest Neighbour Reconstruction]\\nTo compute the weights $w_{vu}$ that minimise ( \\\"Nearest Neighbour Reconstruction\\\" ), we compute its error gradient $\\\\frac{\\\\partial \\\\Phi ({W})}{\\\\partial w_{vu}}$ as follows: -2i=12(v(i) - x i(v) wvx x(i))u(i)I[u i(v)] Here, the indicator function, $\\\\mathbb {I}[x]$ , returns 1 if $x$ is true and 0 otherwise. We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights. The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments. Empirically we found that these settings to be adequate for convergence. Finally, we normalise the weights $w_{uv}$ for each $v$ such that they sum to 1 (i.e. $\\\\frac{\\\\partial \\\\Phi ({W})}{\\\\partial w_{vu}}$0 ).\\n\\n[Paragraph 21; Nearest Neighbour Reconstruction]\\nExact computation of $k$ nearest neighbours for a given data point in a set of $n$ points requires all pairwise similarity computations. Because we must repeat this process for each data point in the set, this operation would require a time complexity of $\u00d8(n^{3})$ . This is prohibitively large for the vocabularies we consider in NLP where typically $n>10^{3}$ . Therefore, we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\\\log n)$ for $n$ data points.\\n\\n[Paragraph 22; Nearest Neighbour Reconstruction]\\nThe solution to the least square problem given by ( \\\"Nearest Neighbour Reconstruction\\\" ) subjected to the summation constraints can be found by solving a set of linear equations. Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size. However, we found that the iterative estimation process using SGD described above to be more efficient in practice. Because $k$ is significantly smaller than the number of words in the vocabulary, and often the word being reconstructed is contained in the neighbourhood, the reconstruction weight computation converges after a small number (less than 5 in our experiments) of iterations.\\n\\n[Paragraph 23; Projection to Meta-Embedding Space]\\nIn the second step of the proposed method, we compute the meta-embeddings $\\\\vec{v}^{()}, \\\\vec{u}^{()} \\\\in ^{d_{}}$ for words $v, u \\\\in $ using the reconstruction weights $w_{vu}$ we computed in Section \\\"Nearest Neighbour Reconstruction\\\" . Specifically, the meta-embeddings must minimise the projection cost, $\\\\Psi ()$ , defined by ( 4 ). \\n\\n[Paragraph 24; Projection to Meta-Embedding Space]\\n$$\\\\Psi () = \\\\sum _{v \\\\in } {\\\\vec{v}^{()} - \\\\sum _{i=1}^{2}\\\\sum _{u \\\\in _{i}(v)} w_{vu}\\\\vec{u}^{()}}_{2}^{2}$$   (Eq. 4) \\n\\n[Paragraph 25; Projection to Meta-Embedding Space]\\nBy finding a $$ space that minimises ( 4 ), we hope to preserve the rich neighbourhood diversity in all source embeddings within the meta-embedding. The two summations in ( 4 ) over $N_{1}(v)$ and $N_{2}(v)$ can be combined to re-write ( 4 ) as follows: \\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 53.196051839999996,
+    "input_tokens": 2875,
+    "output_tokens": 1219
+   }
+  }
+ ],
+ "chunk": "[Paragraph 13; Related Work]\nAlthough not learning any meta-embeddings, several prior work have shown that by incorporating multiple word embeddings learnt using different methods improve performance in various NLP tasks. For example, tsuboi:2014:EMNLP2014 showed that by using both word2vec and GloVe embeddings together in a POS tagging task, it is possible to improve the tagging accuracy, if we had used only one of those embeddings. Similarly, Turian:ACL:2010 collectively used Brown clusters, CW and HLBL embeddings, to improve the performance of named entity recognition and chucking tasks.\n\n[Paragraph 14; Related Work]\nLuo:AAAI:2014 proposed a multi-view word embedding learning method that uses a two-sided neural network. They adapt pre-trained CBOW () embeddings from Wikipedia and click-through data from a search engine. Their problem setting is different from ours because their source embeddings are trained using the same word embedding learning method but on different resources whereas, we consider source embeddings trained using different word embedding learning methods and resources. Although their method could be potentially extended to meta-embed different source embeddings, the unavailability of their implementation prevented us from exploring this possibility.\n\n[Paragraph 15; Related Work]\nAAAI:2016:Goikoetxea showed that concatenation of word embeddings learnt separately from a corpus and the WordNet to produce superior word embeddings. Moreover, performing Principal Component Analysis (PCA) on the concatenated embeddings slightly improved the performance on word similarity tasks. In Section \"Baselines\" , we discuss the relationship between the proposed method and vector concatenation.\n\n[Paragraph 16; Problem Settings]\nTo explain the proposed meta-embedding learning method, let us consider two source word embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings. Moreover, the proposed method is not limited to meta-embedding unigrams, and can be used for $n$ -grams of any length $n$ , provided that we have source embeddings for those $n$ -grams.\n\n[Paragraph 17; Problem Settings]\nWe denote the dimensionalities of $_{1}$ and $_{2}$ respectively by $d_{1}$ and $d_{2}$ (in general, $d_{1} \\ne d_{2}$ ). The sets of words covered by each source embedding (i.e. vocabulary) are denoted by $_{1}$ and $_{2}$ . The source embedding of a word $v \\in _{1}$ is represented by a vector $\\vec{v}^{(1)} \\in ^{d_{1}}$ , whereas the same for a word $v \\in _{2}$ by a vector $_{2}$0 . Let the set union of $_{2}$1 and $_{2}$2 be $_{2}$3 containing $_{2}$4 words. In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings. The meta-embedding learning problem is then to learn an embedding $_{2}$6 in a meta-embedding space $_{2}$7 with dimensionality $_{2}$8 for each word $_{2}$9 .\n\n[Paragraph 18; Problem Settings]\nFor a word $v$ , we denote its $k$ -nearest neighbour set in embedding spaces $_{1}$ and $_{2}$ respectively by $_{1}(v)$ and $_{2}(v)$ (in general, $|_{1}(v)| \\ne |_{2}(v)|$ ). As discussed already in Section \"Problem Settings\" , different word embedding methods encode different aspects of lexical semantics, and are likely to have different local neighbourhoods. Therefore, by requiring the meta embedding to consider different neighbourhood constraints in the source embedding spaces we hope to exploit the complementarity in the source embeddings.\n\n[Paragraph 19; Nearest Neighbour Reconstruction]\nThe first-step in learning a locally linear meta-embedding is to reconstruct each source word embedding using a linearly weighted combination of its $k$ -nearest neighbours. Specifically, we construct each word $v \\in $ separately from its $k$ -nearest neighbours $_{1}(v)$ , and $_{2}(v)$ . The reconstruction weight $w_{vu}$ assigned to a neighbour $u \\in _{1}(v) \\cup _{2}(v)$ is found by minimising the reconstruction error $\\Phi ({W})$ defined by ( \"Nearest Neighbour Reconstruction\" ), which is the sum of local distortions in the two source embedding spaces. (W) = i=12v v(i) - u i(v) wvu u(i)22 Words that are not $k$ -nearest neighbours of $v$ in either of the source embedding spaces will have their weights set to zero (i.e. $v \\in $0 ). Moreover, we require the sum of reconstruction weights for each $v \\in $1 to be equal to one (i.e. $v \\in $2 ).\n\n[Paragraph 20; Nearest Neighbour Reconstruction]\nTo compute the weights $w_{vu}$ that minimise ( \"Nearest Neighbour Reconstruction\" ), we compute its error gradient $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$ as follows: -2i=12(v(i) - x i(v) wvx x(i))u(i)I[u i(v)] Here, the indicator function, $\\mathbb {I}[x]$ , returns 1 if $x$ is true and 0 otherwise. We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights. The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments. Empirically we found that these settings to be adequate for convergence. Finally, we normalise the weights $w_{uv}$ for each $v$ such that they sum to 1 (i.e. $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$0 ).\n\n[Paragraph 21; Nearest Neighbour Reconstruction]\nExact computation of $k$ nearest neighbours for a given data point in a set of $n$ points requires all pairwise similarity computations. Because we must repeat this process for each data point in the set, this operation would require a time complexity of $\u00d8(n^{3})$ . This is prohibitively large for the vocabularies we consider in NLP where typically $n>10^{3}$ . Therefore, we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\log n)$ for $n$ data points.\n\n[Paragraph 22; Nearest Neighbour Reconstruction]\nThe solution to the least square problem given by ( \"Nearest Neighbour Reconstruction\" ) subjected to the summation constraints can be found by solving a set of linear equations. Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size. However, we found that the iterative estimation process using SGD described above to be more efficient in practice. Because $k$ is significantly smaller than the number of words in the vocabulary, and often the word being reconstructed is contained in the neighbourhood, the reconstruction weight computation converges after a small number (less than 5 in our experiments) of iterations.\n\n[Paragraph 23; Projection to Meta-Embedding Space]\nIn the second step of the proposed method, we compute the meta-embeddings $\\vec{v}^{()}, \\vec{u}^{()} \\in ^{d_{}}$ for words $v, u \\in $ using the reconstruction weights $w_{vu}$ we computed in Section \"Nearest Neighbour Reconstruction\" . Specifically, the meta-embeddings must minimise the projection cost, $\\Psi ()$ , defined by ( 4 ). \n\n[Paragraph 24; Projection to Meta-Embedding Space]\n$$\\Psi () = \\sum _{v \\in } {\\vec{v}^{()} - \\sum _{i=1}^{2}\\sum _{u \\in _{i}(v)} w_{vu}\\vec{u}^{()}}_{2}^{2}$$   (Eq. 4) \n\n[Paragraph 25; Projection to Meta-Embedding Space]\nBy finding a $$ space that minimises ( 4 ), we hope to preserve the rich neighbourhood diversity in all source embeddings within the meta-embedding. The two summations in ( 4 ) over $N_{1}(v)$ and $N_{2}(v)$ can be combined to re-write ( 4 ) as follows: \n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 1,
+ "prior": [
+  {
+   "claim": "The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.",
+   "id": "c0:558:727:0",
+   "quote": "we propose an unsupervised locally linear meta-embedding learning method that takes pre-trained word embeddings as the input, and produces more accurate meta embeddings.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 727,
+    "start": 558
+   }
+  },
+  {
+   "claim": "The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.",
+   "id": "c0:850:967:1",
+   "quote": "our proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 967,
+    "start": 850
+   }
+  },
+  {
+   "claim": "The method can handle source embeddings with different dimensionalities.",
+   "id": "c0:6178:6242:2",
+   "quote": "can meta-embed source embeddings with different dimensionalities",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6242,
+    "start": 6178
+   }
+  },
+  {
+   "claim": "The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.",
+   "id": "c0:8169:8281:3",
+   "quote": "obviates the need to align source embeddings, or predict missing source word embeddings prior to meta-embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8281,
+    "start": 8169
+   }
+  },
+  {
+   "claim": "The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.",
+   "id": "c0:8737:8903:5",
+   "quote": "The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods () on multiple benchmark datasets.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 8903,
+    "start": 8737
+   }
+  },
+  {
+   "claim": "The method uses a two-step process: a neighbourhood reconstruction step and a projection step.",
+   "id": "c0:6355:6552:6",
+   "quote": "Our proposed method comprises of two steps: a neighbourhood reconstruction step (Section \"Nearest Neighbour Reconstruction\" ), and a projection step (Section \"Projection to Meta-Embedding Space\" ).",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6552,
+    "start": 6355
+   }
+  },
+  {
+   "claim": "The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.",
+   "id": "c0:6996:7157:7",
+   "quote": "The weights we learn are shared across different source embeddings, thereby incorporating the information from different source embeddings in the meta-embedding.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7157,
+    "start": 6996
+   }
+  },
+  {
+   "claim": "Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.",
+   "id": "c0:7158:7313:8",
+   "quote": "Interestingly, vector concatenation, which has found to be an accurate meta-embedding method, can be derived as a special case of this reconstruction step.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7313,
+    "start": 7158
+   }
+  },
+  {
+   "claim": "The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.",
+   "id": "c0:7349:7536:9",
+   "quote": "the projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7536,
+    "start": 7349
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:558:727:0",
+  "c1:2849:3044:1"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 13; Related Work]\nAlthough not learning any meta-embeddings, several prior work have shown that by incorporating multiple word embeddings learnt using different methods improve performance in various NLP tasks. For example, tsuboi:2014:EMNLP2014 showed that by using both word2vec and GloVe embeddings together in a POS tagging task, it is possible to improve the tagging accuracy, if we had used only one of those embeddings. Similarly, Turian:ACL:2010 collectively used Brown clusters, CW and HLBL embeddings, to improve the performance of named entity recognition and chucking tasks.\n\n[Paragraph 14; Related Work]\nLuo:AAAI:2014 proposed a multi-view word embedding learning method that uses a two-sided neural network. They adapt pre-trained CBOW () embeddings from Wikipedia and click-through data from a search engine. Their problem setting is different from ours because their source embeddings are trained using the same word embedding learning method but on different resources whereas, we consider source embeddings trained using different word embedding learning methods and resources. Although their method could be potentially extended to meta-embed different source embeddings, the unavailability of their implementation prevented us from exploring this possibility.\n\n[Paragraph 15; Related Work]\nAAAI:2016:Goikoetxea showed that concatenation of word embeddings learnt separately from a corpus and the WordNet to produce superior word embeddings. Moreover, performing Principal Component Analysis (PCA) on the concatenated embeddings slightly improved the performance on word similarity tasks. In Section \"Baselines\" , we discuss the relationship between the proposed method and vector concatenation.\n\n[Paragraph 16; Problem Settings]\nTo explain the proposed meta-embedding learning method, let us consider two source word embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings. Moreover, the proposed method is not limited to meta-embedding unigrams, and can be used for $n$ -grams of any length $n$ , provided that we have source embeddings for those $n$ -grams.\n\n[Paragraph 17; Problem Settings]\nWe denote the dimensionalities of $_{1}$ and $_{2}$ respectively by $d_{1}$ and $d_{2}$ (in general, $d_{1} \\ne d_{2}$ ). The sets of words covered by each source embedding (i.e. vocabulary) are denoted by $_{1}$ and $_{2}$ . The source embedding of a word $v \\in _{1}$ is represented by a vector $\\vec{v}^{(1)} \\in ^{d_{1}}$ , whereas the same for a word $v \\in _{2}$ by a vector $_{2}$0 . Let the set union of $_{2}$1 and $_{2}$2 be $_{2}$3 containing $_{2}$4 words. In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings. The meta-embedding learning problem is then to learn an embedding $_{2}$6 in a meta-embedding space $_{2}$7 with dimensionality $_{2}$8 for each word $_{2}$9 .\n\n[Paragraph 18; Problem Settings]\nFor a word $v$ , we denote its $k$ -nearest neighbour set in embedding spaces $_{1}$ and $_{2}$ respectively by $_{1}(v)$ and $_{2}(v)$ (in general, $|_{1}(v)| \\ne |_{2}(v)|$ ). As discussed already in Section \"Problem Settings\" , different word embedding methods encode different aspects of lexical semantics, and are likely to have different local neighbourhoods. Therefore, by requiring the meta embedding to consider different neighbourhood constraints in the source embedding spaces we hope to exploit the complementarity in the source embeddings.\n\n[Paragraph 19; Nearest Neighbour Reconstruction]\nThe first-step in learning a locally linear meta-embedding is to reconstruct each source word embedding using a linearly weighted combination of its $k$ -nearest neighbours. Specifically, we construct each word $v \\in $ separately from its $k$ -nearest neighbours $_{1}(v)$ , and $_{2}(v)$ . The reconstruction weight $w_{vu}$ assigned to a neighbour $u \\in _{1}(v) \\cup _{2}(v)$ is found by minimising the reconstruction error $\\Phi ({W})$ defined by ( \"Nearest Neighbour Reconstruction\" ), which is the sum of local distortions in the two source embedding spaces. (W) = i=12v v(i) - u i(v) wvu u(i)22 Words that are not $k$ -nearest neighbours of $v$ in either of the source embedding spaces will have their weights set to zero (i.e. $v \\in $0 ). Moreover, we require the sum of reconstruction weights for each $v \\in $1 to be equal to one (i.e. $v \\in $2 ).\n\n[Paragraph 20; Nearest Neighbour Reconstruction]\nTo compute the weights $w_{vu}$ that minimise ( \"Nearest Neighbour Reconstruction\" ), we compute its error gradient $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$ as follows: -2i=12(v(i) - x i(v) wvx x(i))u(i)I[u i(v)] Here, the indicator function, $\\mathbb {I}[x]$ , returns 1 if $x$ is true and 0 otherwise. We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights. The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments. Empirically we found that these settings to be adequate for convergence. Finally, we normalise the weights $w_{uv}$ for each $v$ such that they sum to 1 (i.e. $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$0 ).\n\n[Paragraph 21; Nearest Neighbour Reconstruction]\nExact computation of $k$ nearest neighbours for a given data point in a set of $n$ points requires all pairwise similarity computations. Because we must repeat this process for each data point in the set, this operation would require a time complexity of $\u00d8(n^{3})$ . This is prohibitively large for the vocabularies we consider in NLP where typically $n>10^{3}$ . Therefore, we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\log n)$ for $n$ data points.\n\n[Paragraph 22; Nearest Neighbour Reconstruction]\nThe solution to the least square problem given by ( \"Nearest Neighbour Reconstruction\" ) subjected to the summation constraints can be found by solving a set of linear equations. Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size. However, we found that the iterative estimation process using SGD described above to be more efficient in practice. Because $k$ is significantly smaller than the number of words in the vocabulary, and often the word being reconstructed is contained in the neighbourhood, the reconstruction weight computation converges after a small number (less than 5 in our experiments) of iterations.\n\n[Paragraph 23; Projection to Meta-Embedding Space]\nIn the second step of the proposed method, we compute the meta-embeddings $\\vec{v}^{()}, \\vec{u}^{()} \\in ^{d_{}}$ for words $v, u \\in $ using the reconstruction weights $w_{vu}$ we computed in Section \"Nearest Neighbour Reconstruction\" . Specifically, the meta-embeddings must minimise the projection cost, $\\Psi ()$ , defined by ( 4 ). \n\n[Paragraph 24; Projection to Meta-Embedding Space]\n$$\\Psi () = \\sum _{v \\in } {\\vec{v}^{()} - \\sum _{i=1}^{2}\\sum _{u \\in _{i}(v)} w_{vu}\\vec{u}^{()}}_{2}^{2}$$   (Eq. 4) \n\n[Paragraph 25; Projection to Meta-Embedding Space]\nBy finding a $$ space that minimises ( 4 ), we hope to preserve the rich neighbourhood diversity in all source embeddings within the meta-embedding. The two summations in ( 4 ) over $N_{1}(v)$ and $N_{2}(v)$ can be combined to re-write ( 4 ) as follows: \n\n",
+   "format": "prose",
+   "full_sequence_tokens": 2788,
+   "previous": "[Aim]\n- The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.\n[Method]\n- The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.\n- The method can handle source embeddings with different dimensionalities.\n- The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.\n- The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\n- The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\n- Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.\n- The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\n[Results]\n- The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.",
+   "target": "[Aim]\n- The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.\n[Data]\n- The method does not require a word to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.\n[Method]\n- The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\n- The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\n- Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.\n- The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\n- The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.\n- The method can handle source embeddings with different dimensionalities.\n- The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.\n- The method uses stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad to compute the optimal values of the weights.\n- The initial learning rate is set to 0.01 and the maximum number of iterations to 100 in the experiments.\n- The method uses the BallTree algorithm to efficiently compute the approximate $k$-nearest neighbours.\n- The time complexity of the reconstruction weight computation is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.\n[Results]\n- The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets."
+  },
+  {
+   "chunk": "[Paragraph 13; Related Work]\nAlthough not learning any meta-embeddings, several prior work have shown that by incorporating multiple word embeddings learnt using different methods improve performance in various NLP tasks. For example, tsuboi:2014:EMNLP2014 showed that by using both word2vec and GloVe embeddings together in a POS tagging task, it is possible to improve the tagging accuracy, if we had used only one of those embeddings. Similarly, Turian:ACL:2010 collectively used Brown clusters, CW and HLBL embeddings, to improve the performance of named entity recognition and chucking tasks.\n\n[Paragraph 14; Related Work]\nLuo:AAAI:2014 proposed a multi-view word embedding learning method that uses a two-sided neural network. They adapt pre-trained CBOW () embeddings from Wikipedia and click-through data from a search engine. Their problem setting is different from ours because their source embeddings are trained using the same word embedding learning method but on different resources whereas, we consider source embeddings trained using different word embedding learning methods and resources. Although their method could be potentially extended to meta-embed different source embeddings, the unavailability of their implementation prevented us from exploring this possibility.\n\n[Paragraph 15; Related Work]\nAAAI:2016:Goikoetxea showed that concatenation of word embeddings learnt separately from a corpus and the WordNet to produce superior word embeddings. Moreover, performing Principal Component Analysis (PCA) on the concatenated embeddings slightly improved the performance on word similarity tasks. In Section \"Baselines\" , we discuss the relationship between the proposed method and vector concatenation.\n\n[Paragraph 16; Problem Settings]\nTo explain the proposed meta-embedding learning method, let us consider two source word embeddings, denoted by $_{1}$ and $_{2}$ . Although we limit our discussion here to two source embeddings for the simplicity of the description, the proposed meta-embedding learning method can be applied to any number of source embeddings. Indeed in our experiments we consider five different source embeddings. Moreover, the proposed method is not limited to meta-embedding unigrams, and can be used for $n$ -grams of any length $n$ , provided that we have source embeddings for those $n$ -grams.\n\n[Paragraph 17; Problem Settings]\nWe denote the dimensionalities of $_{1}$ and $_{2}$ respectively by $d_{1}$ and $d_{2}$ (in general, $d_{1} \\ne d_{2}$ ). The sets of words covered by each source embedding (i.e. vocabulary) are denoted by $_{1}$ and $_{2}$ . The source embedding of a word $v \\in _{1}$ is represented by a vector $\\vec{v}^{(1)} \\in ^{d_{1}}$ , whereas the same for a word $v \\in _{2}$ by a vector $_{2}$0 . Let the set union of $_{2}$1 and $_{2}$2 be $_{2}$3 containing $_{2}$4 words. In particular, note that our proposed method does not require a word $_{2}$5 to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings. The meta-embedding learning problem is then to learn an embedding $_{2}$6 in a meta-embedding space $_{2}$7 with dimensionality $_{2}$8 for each word $_{2}$9 .\n\n[Paragraph 18; Problem Settings]\nFor a word $v$ , we denote its $k$ -nearest neighbour set in embedding spaces $_{1}$ and $_{2}$ respectively by $_{1}(v)$ and $_{2}(v)$ (in general, $|_{1}(v)| \\ne |_{2}(v)|$ ). As discussed already in Section \"Problem Settings\" , different word embedding methods encode different aspects of lexical semantics, and are likely to have different local neighbourhoods. Therefore, by requiring the meta embedding to consider different neighbourhood constraints in the source embedding spaces we hope to exploit the complementarity in the source embeddings.\n\n[Paragraph 19; Nearest Neighbour Reconstruction]\nThe first-step in learning a locally linear meta-embedding is to reconstruct each source word embedding using a linearly weighted combination of its $k$ -nearest neighbours. Specifically, we construct each word $v \\in $ separately from its $k$ -nearest neighbours $_{1}(v)$ , and $_{2}(v)$ . The reconstruction weight $w_{vu}$ assigned to a neighbour $u \\in _{1}(v) \\cup _{2}(v)$ is found by minimising the reconstruction error $\\Phi ({W})$ defined by ( \"Nearest Neighbour Reconstruction\" ), which is the sum of local distortions in the two source embedding spaces. (W) = i=12v v(i) - u i(v) wvu u(i)22 Words that are not $k$ -nearest neighbours of $v$ in either of the source embedding spaces will have their weights set to zero (i.e. $v \\in $0 ). Moreover, we require the sum of reconstruction weights for each $v \\in $1 to be equal to one (i.e. $v \\in $2 ).\n\n[Paragraph 20; Nearest Neighbour Reconstruction]\nTo compute the weights $w_{vu}$ that minimise ( \"Nearest Neighbour Reconstruction\" ), we compute its error gradient $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$ as follows: -2i=12(v(i) - x i(v) wvx x(i))u(i)I[u i(v)] Here, the indicator function, $\\mathbb {I}[x]$ , returns 1 if $x$ is true and 0 otherwise. We uniformly randomly initialise the weights $w_{vu}$ for each neighbour $u$ of $v$ , and use stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad () to compute the optimal values of the weights. The initial learning rate is set to $0.01$ and the maximum number of iterations to 100 in our experiments. Empirically we found that these settings to be adequate for convergence. Finally, we normalise the weights $w_{uv}$ for each $v$ such that they sum to 1 (i.e. $\\frac{\\partial \\Phi ({W})}{\\partial w_{vu}}$0 ).\n\n[Paragraph 21; Nearest Neighbour Reconstruction]\nExact computation of $k$ nearest neighbours for a given data point in a set of $n$ points requires all pairwise similarity computations. Because we must repeat this process for each data point in the set, this operation would require a time complexity of $\u00d8(n^{3})$ . This is prohibitively large for the vocabularies we consider in NLP where typically $n>10^{3}$ . Therefore, we resort to approximate methods for computing $k$ nearest neighbours. Specifically, we use the BallTree algorithm () to efficiently compute the approximate $k$ -nearest neighbours, for which the time complexity of tree construction is $\u00d8(n \\log n)$ for $n$ data points.\n\n[Paragraph 22; Nearest Neighbour Reconstruction]\nThe solution to the least square problem given by ( \"Nearest Neighbour Reconstruction\" ) subjected to the summation constraints can be found by solving a set of linear equations. Time complexity of this step is $(N (d_{1} |_{1}|^{3} + d_{2} |_{2}|^{3}))$ , which is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size. However, we found that the iterative estimation process using SGD described above to be more efficient in practice. Because $k$ is significantly smaller than the number of words in the vocabulary, and often the word being reconstructed is contained in the neighbourhood, the reconstruction weight computation converges after a small number (less than 5 in our experiments) of iterations.\n\n[Paragraph 23; Projection to Meta-Embedding Space]\nIn the second step of the proposed method, we compute the meta-embeddings $\\vec{v}^{()}, \\vec{u}^{()} \\in ^{d_{}}$ for words $v, u \\in $ using the reconstruction weights $w_{vu}$ we computed in Section \"Nearest Neighbour Reconstruction\" . Specifically, the meta-embeddings must minimise the projection cost, $\\Psi ()$ , defined by ( 4 ). \n\n[Paragraph 24; Projection to Meta-Embedding Space]\n$$\\Psi () = \\sum _{v \\in } {\\vec{v}^{()} - \\sum _{i=1}^{2}\\sum _{u \\in _{i}(v)} w_{vu}\\vec{u}^{()}}_{2}^{2}$$   (Eq. 4) \n\n[Paragraph 25; Projection to Meta-Embedding Space]\nBy finding a $$ space that minimises ( 4 ), we hope to preserve the rich neighbourhood diversity in all source embeddings within the meta-embedding. The two summations in ( 4 ) over $N_{1}(v)$ and $N_{2}(v)$ can be combined to re-write ( 4 ) as follows: \n\n",
+   "format": "json",
+   "full_sequence_tokens": 2807,
+   "previous": "{\"aim\":[\"The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.\"],\"method\":[\"The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.\",\"The method can handle source embeddings with different dimensionalities.\",\"The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.\",\"The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\",\"The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\",\"Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.\",\"The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\"],\"results\":[\"The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.\"]}",
+   "target": "{\"aim\":[\"The paper proposes an unsupervised locally linear meta-embedding learning method that combines pre-trained word embeddings to produce more accurate and complete meta-embeddings.\"],\"data\":[\"The method does not require a word to be represented by all source embeddings, and can operate on the union of the vocabularies of the source embeddings.\"],\"method\":[\"The method uses a two-step process: a neighbourhood reconstruction step and a projection step.\",\"The projection step computes the meta-embedding of each word such that the nearest neighbours in the source embedding spaces are embedded closely to each other in the meta-embedding space.\",\"Vector concatenation, a previously proposed baseline approach for integrating word embeddings, can be derived as a special case of the proposed method.\",\"The reconstruction weights are shared across different source embeddings, incorporating information from different source embeddings in the meta-embedding.\",\"The method does not require aligning source embeddings or predicting missing source word embeddings prior to meta-embedding.\",\"The method can handle source embeddings with different dimensionalities.\",\"The proposed method is sensitive to the differences in local neighbourhoods of the individual source word embeddings.\",\"The method uses stochastic gradient descent (SGD) with the learning rate scheduled by AdaGrad to compute the optimal values of the weights.\",\"The initial learning rate is set to 0.01 and the maximum number of iterations to 100 in the experiments.\",\"The method uses the BallTree algorithm to efficiently compute the approximate $k$-nearest neighbours.\",\"The time complexity of the reconstruction weight computation is cubic in the neighbourhood size and linear in both the dimensionalities of the embeddings and vocabulary size.\"],\"results\":[\"The proposed method significantly outperforms several competitive baselines and previously proposed meta-embedding learning methods on multiple benchmark datasets.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 350,
+  "prose": 363
+ },
+ "teacher_valid_claims": 14,
+ "trainable": true
+}

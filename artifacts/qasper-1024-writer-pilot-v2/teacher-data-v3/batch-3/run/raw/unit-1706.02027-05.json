@@ -1,0 +1,773 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.",
+   "id": "c0:1058:1181:6",
+   "quote": "We conduct experiments on three datasets. Empirical results show that our training framework improves both QA and QG tasks.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 1181,
+    "start": 1058
+   }
+  },
+  {
+   "claim": "The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.",
+   "id": "c0:75:172:0",
+   "quote": "We study the problem of joint question answering (QA) and question generation (QG) in this paper.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 172,
+    "start": 75
+   }
+  },
+  {
+   "claim": "The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.",
+   "id": "c0:1722:1889:1",
+   "quote": "The task of QA takes a question sentence $q$ and a list of candidate answer sentences as the input, and finds the top relevant answer sentence from the candidate list.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 1889,
+    "start": 1722
+   }
+  },
+  {
+   "claim": "The QG task involves generating a question sentence that can be answered by a given answer sentence.",
+   "id": "c0:1890:2004:2",
+   "quote": "The task of QG takes a sentence $a$ as input, and generates a question sentence $q$ which could be answered by $a$",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2004,
+    "start": 1890
+   }
+  },
+  {
+   "claim": "The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.",
+   "id": "c0:588:774:3",
+   "quote": "We propose a training framework that trains the models of QA and QG simultaneously, and explicitly leverages their probabilistic correlation to guide the training process of both models.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 774,
+    "start": 588
+   }
+  },
+  {
+   "claim": "The QG model is based on sequence-to-sequence learning and is implemented as a generative model.",
+   "id": "c0:775:837:5",
+   "quote": "We implement a QG model based on sequence-to-sequence learning",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 837,
+    "start": 775
+   }
+  },
+  {
+   "claim": "The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.",
+   "id": "c1:3167:3297:8",
+   "quote": "Our approach is inspired by dual learning BIBREF6 , BIBREF7 , which leverages the duality between two tasks to improve each other.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 1,
+    "end": 3297,
+    "start": 3167
+   }
+  },
+  {
+   "claim": "The framework minimizes a weighted combination of the original loss functions and the regularization term.",
+   "id": "c1:2306:2442:7",
+   "quote": "we learn the models of QA and QG by minimizing the weighted combination between the original loss functions and the regularization term.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2442,
+    "start": 2306
+   }
+  },
+  {
+   "claim": "The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.",
+   "id": "c1:765:889:0",
+   "quote": "The third objective is the regularization term which satisfies the probabilistic duality constrains as given in Equation 3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 889,
+    "start": 765
+   }
+  },
+  {
+   "claim": "The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.",
+   "id": "c1:1058:1183:1",
+   "quote": "l_{dual}(a,q;\\theta _{qa}, \\theta _{qg}) &= [logP_a(a) + log P(q|a;\\theta _{qg}) \\\\\n& - logP_q(q) - logP(a|q;\\theta _{qa})]^2",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1183,
+    "start": 1058
+   }
+  },
+  {
+   "claim": "The QA model uses a GRU-based architecture to encode questions and answer sentences.",
+   "id": "c1:5074:5146:2",
+   "quote": "we use gated recurrent unit (GRU) BIBREF12 as the basic computation unit",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5146,
+    "start": 5074
+   }
+  },
+  {
+   "claim": "The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.",
+   "id": "c1:5784:5955:3",
+   "quote": "We use a bi-directional RNN to get the meaning of a question from both directions, and use the concatenation of two last hidden states as the final question vector $v_q$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5955,
+    "start": 5784
+   }
+  },
+  {
+   "claim": "The QA model calculates the relevance between a question and candidate answers using a scalar function.",
+   "id": "c1:4520:4619:4",
+   "quote": "f_{qa}(q, a;\\theta _{qa})$ is used to calculate the relevance between $q$ and every candidate $a$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4619,
+    "start": 4520
+   }
+  },
+  {
+   "claim": "The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.",
+   "id": "c1:1431:1501:5",
+   "quote": "P(q|a;\\theta _{qg}) = \\prod _{t=1}^{|q|} P(q_t|q_{<t}, a;\\theta _{qg})",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1501,
+    "start": 1431
+   }
+  },
+  {
+   "claim": "The QA model estimates the conditional probability $P(a|q;\\theta _{qa})$ by sampling answer sentences and using the QA model's output.",
+   "id": "c1:1850:2013:6",
+   "quote": "we sample a set of answer sentences $A^{\\prime }$ , and derive the conditional probability $P(a|q;\\theta _{qa})$ based on our QA model with the following equation.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2013,
+    "start": 1850
+   }
+  },
+  {
+   "claim": "The QA model uses a negative log-likelihood loss function as its specific loss function.",
+   "id": "c2:1370:1434:4",
+   "quote": "We use log-likelihood as the QA loss function in the experiment.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1434,
+    "start": 1370
+   }
+  },
+  {
+   "claim": "The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.",
+   "id": "c2:3205:3358:6",
+   "quote": "we use an attention-based architecture BIBREF17 , which selectively finds relevant information from the answer sentence when generating the question word",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3358,
+    "start": 3205
+   }
+  },
+  {
+   "claim": "The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.",
+   "id": "c2:5259:5513:7",
+   "quote": "we add a simple yet effective post-processing step which replaces each \u201cunknown word\u201d with the most relevant word from the answer sentence. Following BIBREF18 , we use the attention probability as the relevance score of each word from the answer sentence",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5513,
+    "start": 5259
+   }
+  },
+  {
+   "claim": "The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.",
+   "id": "c2:5987:6062:8",
+   "quote": "the training objective is to minimize the following negative log-likelihood",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 6062,
+    "start": 5987
+   }
+  },
+  {
+   "claim": "The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.",
+   "id": "c2:6228:6339:9",
+   "quote": "In the inference process, we use beam search to get the top- $K$ confident results, where $K$ is the beam size.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 6339,
+    "start": 6228
+   }
+  },
+  {
+   "claim": "The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.",
+   "id": "c0:4030:4086:8",
+   "quote": "$P_a(a) P(q|a;\\theta _{qg}) = P_q(q)P(a|q;\\theta _{qa})$",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4086,
+    "start": 4030
+   }
+  },
+  {
+   "claim": "The framework includes a regularization term that reflects the duality of QA and QG tasks.",
+   "id": "c0:3443:3537:9",
+   "quote": "we introduce a training framework that exploits the duality of QA and QG to improve both tasks",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3537,
+    "start": 3443
+   }
+  },
+  {
+   "claim": "The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).",
+   "id": "c3:37:190:0",
+   "quote": "We evaluate our QA system with three standard evaluation metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR) and Precision@1 (P@1) BIBREF23",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 190,
+    "start": 37
+   }
+  },
+  {
+   "claim": "The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.",
+   "id": "c3:284:432:1",
+   "quote": "In this work, we use BLEU-4 BIBREF24 score as the evaluation metric, which measures the overlap between the generated question and the ground truth.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 432,
+    "start": 284
+   }
+  },
+  {
+   "claim": "The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.",
+   "id": "c3:473:880:2",
+   "quote": "We train the parameters of the QA model and the QG model simultaneously. We randomly initialize the parameters in both models with a combination of the fan-in and fan-out BIBREF25 . The parameters of word embedding matrices are shared in the QA model and the QG model. In order to learn question and answer specific word meanings, we use two different embedding matrices for question words and answer words.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 880,
+    "start": 473
+   }
+  },
+  {
+   "claim": "The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.",
+   "id": "c3:983:1307:3",
+   "quote": "We set the dimension of word embedding as 300, the hidden length of encoder and decoder in the QG model as 512, the hidden length of GRU in the QA model as 100, the dimension of word co-occurrence embedding as 10, the vocabulary size of the word co-occurrence embedding as 10, the hidden length of the attention layer as 30.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1307,
+    "start": 983
+   }
+  },
+  {
+   "claim": "The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.",
+   "id": "c3:1308:1485:4",
+   "quote": "We initialize the learning rate as 2.0, and use AdaDelta BIBREF26 to adaptively decrease the learning rate. We use mini-batch training, and empirically set the batch size as 64.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1485,
+    "start": 1308
+   }
+  },
+  {
+   "claim": "The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.",
+   "id": "c3:1795:1934:5",
+   "quote": "we use smoothed bigram language models as $p_a(a)$ and $p_q(q)$ . We also tried trigram language model but did not get improved performance",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1934,
+    "start": 1795
+   }
+  },
+  {
+   "claim": "The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.",
+   "id": "c3:3344:3490:6",
+   "quote": "On the SQUAD dataset, Dual QA achieves the best performance among all these methods. On the MARCO dataset, Dual QA performs comparably with ABCNN.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3490,
+    "start": 3344
+   }
+  },
+  {
+   "claim": "The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.",
+   "id": "c3:4430:4795:7",
+   "quote": "To give a quantitative evaluation of our training framework on the QG model, we report BLEU-4 scores on MARCO and SQUAD datasets. The results of our QG model with or without using joint training are given in Table 5 . We can find that, despite the overall BLEU-4 scores are relatively low, using our training algorithm could improve the performance of the QG model.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4795,
+    "start": 4430
+   }
+  },
+  {
+   "claim": "The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.",
+   "id": "c3:3529:3660:8",
+   "quote": "We can find that Dual QA still yields better accuracy than Basic QA, which shows the effectiveness of the joint training algorithm.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3660,
+    "start": 3529
+   }
+  },
+  {
+   "claim": "The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.",
+   "id": "c3:5205:5563:9",
+   "quote": "the questions generated by Dual QG tend to have more word overlap with the correct question, despite sometimes the point of the question is not correct. For example, compared with the Basic QG model, the Dual QG model generates more informative words, such as \u201cgreen\u201d in the first example, \u201cpurpose\u201d in the second example, and \u201chow much\u201d in the third example",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 5563,
+    "start": 5205
+   }
+  }
+ ],
+ "added": [],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:1058:1181:6\", \"c0:75:172:0\", \"c0:1722:1889:1\", \"c0:1890:2004:2\", \"c0:588:774:3\", \"c0:775:837:5\", \"c1:3167:3297:8\", \"c1:2306:2442:7\", \"c1:765:889:0\", \"c1:1058:1183:1\", \"c1:5074:5146:2\", \"c1:5784:5955:3\", \"c1:4520:4619:4\", \"c1:1431:1501:5\", \"c1:1850:2013:6\", \"c2:1370:1434:4\", \"c2:3205:3358:6\", \"c2:5259:5513:7\", \"c2:5987:6062:8\", \"c2:6228:6339:9\", \"c0:4030:4086:8\", \"c0:3443:3537:9\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:473:880:2\", \"c3:983:1307:3\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3344:3490:6\", \"c3:4430:4795:7\", \"c3:3529:3660:8\", \"c3:5205:5563:9\"],\n  \"new\": [\n    {\"claim\": \"The paper focuses on jointly training the question answering (QA) model and the question generation (QG) model in this paper.\", \"section\": \"aim\", \"quote\": \"We focus on jointly training the question answering (QA) model and the question generation (QG) model in this paper.\"},\n    {\"claim\": \"The proposed training framework improves both QA and QG tasks on three datasets.\", \"section\": \"results\", \"quote\": \"Experimental results show that the proposed training framework improves both QA and QG on three datasets.\"},\n    {\"claim\": \"The paper's approach uses the 'duality' of QA and QG tasks as a regularization term to influence the learning of QA and QG models.\", \"section\": \"method\", \"quote\": \"We introduce a training framework to leverage the probabilistic correlation between the two tasks. In our approach, the 'duality' is used as a regularization term to influence the learning of QA and QG models.\"},\n    {\"claim\": \"The paper implements simple yet effective QA and QG models, both of which are neural network based approaches.\", \"section\": \"method\", \"quote\": \"We implement simple yet effective QA and QG models, both of which are neural network based approaches.\"},\n    {\"claim\": \"The paper discusses the potential for improving the QA model by using more complex neural network architectures or external resources.\", \"section\": \"method\", \"quote\": \"we use a simple yet effective QA model, which could be improved by using more complex neural network architectures BIBREF30 , BIBREF22 or more external resources.\"},\n    {\"claim\": \"The paper suggests that the QG model could be improved by developing more complex neural network architectures to take into account more information about the answer sentence in the generation process.\", \"section\": \"method\", \"quote\": \"The QG model could be improved as well, for example, by developing more complex neural network architectures to take into account of more information about the answer sentence in the generation process.\"},\n    {\"claim\": \"The paper highlights the need for an automatic evaluation metric that can effectively measure the performance of a QG system beyond literal similarity.\", \"section\": \"results\", \"quote\": \"It is also very important to investigate an automatic evaluation metric to effectively measure the performance of a QG system. BLEU score only measures the literal similarity between the generated question and the ground truth. However, it does not measure whether the question really looks like a question or not.\"},\n    {\"claim\": \"The paper discusses different types of QA tasks, including text-level QA where the answer is a sentence.\", \"section\": \"data\", \"quote\": \"There are different types of QA tasks including text-level QA BIBREF31 , knowledge based QA BIBREF32 , community based QA BIBREF33 and the reading comprehension BIBREF3 , BIBREF4 . Our work belongs to text based QA where the answer is a sentence.\"},\n    {\"claim\": \"The paper references existing studies on question generation, including approaches that use syntactic transformations and crowd-sourcing to generate questions.\", \"section\": \"method\", \"quote\": \"BIBREF35 present a overgenerate-and-rank framework consisting of three stages. They first transform a sentence into a simpler declarative statement, and then transform the statement to candidate questions by executing well-defined syntactic transformations. Finally, a ranker is used to select the questions of high-quality. BIBREF36 focus on generating questions from a topic. They first get a list of texts related to the topic, and then generate questions by exploiting the named entity information and the predicate argument structures of the texts. BIBREF37 propose an ontology-crowd-relevance approach to generate questions from novel text. They encode the original text in a low-dimensional ontology, and then align the question templates obtained via crowd-sourcing to that space. A final ranker is used to select the top relevant templates.\"},\n    {\"claim\": \"The paper mentions that question generation is important in real applications due to the time-consuming nature of creating large-scale QA datasets.\", \"section\": \"method\", \"quote\": \"Question generation also draws a lot of attentions in recent years. QG is very necessary in real application as it is always time consuming to create large-scale QA datasets.\"}\n  ],\n  \"priority\": [\"c3:5205:5563:9\", \"c3:3529:3660:8\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:432:1\", \"c3:1308:1485:4\", \"c3:1795:1934:5\", \"c3:3529:3660:8\", \"c3:5205:5563:9\", \"c3:4430:4795:7\", \"c3:3344:3490:6\", \"c3:983:1307:3\", \"c3:473:880:2\", \"c3:37:190:0\", \"c3:284:4",
+   "proposed": 0,
+   "rejections": [
+    {
+     "entry": "response",
+     "reason": "malformed_json"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:1058:1181:6\", \"claim\": \"The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.\"}, {\"id\": \"c0:75:172:0\", \"claim\": \"The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.\"}, {\"id\": \"c0:1722:1889:1\", \"claim\": \"The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.\"}, {\"id\": \"c0:1890:2004:2\", \"claim\": \"The QG task involves generating a question sentence that can be answered by a given answer sentence.\"}, {\"id\": \"c0:588:774:3\", \"claim\": \"The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.\"}, {\"id\": \"c0:775:837:5\", \"claim\": \"The QG model is based on sequence-to-sequence learning and is implemented as a generative model.\"}, {\"id\": \"c1:3167:3297:8\", \"claim\": \"The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.\"}, {\"id\": \"c1:2306:2442:7\", \"claim\": \"The framework minimizes a weighted combination of the original loss functions and the regularization term.\"}, {\"id\": \"c1:765:889:0\", \"claim\": \"The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.\"}, {\"id\": \"c1:1058:1183:1\", \"claim\": \"The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.\"}, {\"id\": \"c1:5074:5146:2\", \"claim\": \"The QA model uses a GRU-based architecture to encode questions and answer sentences.\"}, {\"id\": \"c1:5784:5955:3\", \"claim\": \"The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.\"}, {\"id\": \"c1:4520:4619:4\", \"claim\": \"The QA model calculates the relevance between a question and candidate answers using a scalar function.\"}, {\"id\": \"c1:1431:1501:5\", \"claim\": \"The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.\"}, {\"id\": \"c1:1850:2013:6\", \"claim\": \"The QA model estimates the conditional probability $P(a|q;\\\\theta _{qa})$ by sampling answer sentences and using the QA model's output.\"}, {\"id\": \"c2:1370:1434:4\", \"claim\": \"The QA model uses a negative log-likelihood loss function as its specific loss function.\"}, {\"id\": \"c2:3205:3358:6\", \"claim\": \"The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.\"}, {\"id\": \"c2:5259:5513:7\", \"claim\": \"The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.\"}, {\"id\": \"c2:5987:6062:8\", \"claim\": \"The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.\"}, {\"id\": \"c2:6228:6339:9\", \"claim\": \"The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.\"}, {\"id\": \"c0:4030:4086:8\", \"claim\": \"The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.\"}, {\"id\": \"c0:3443:3537:9\", \"claim\": \"The framework includes a regularization term that reflects the duality of QA and QG tasks.\"}, {\"id\": \"c3:37:190:0\", \"claim\": \"The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).\"}, {\"id\": \"c3:284:432:1\", \"claim\": \"The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.\"}, {\"id\": \"c3:473:880:2\", \"claim\": \"The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.\"}, {\"id\": \"c3:983:1307:3\", \"claim\": \"The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.\"}, {\"id\": \"c3:1308:1485:4\", \"claim\": \"The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.\"}, {\"id\": \"c3:1795:1934:5\", \"claim\": \"The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.\"}, {\"id\": \"c3:3344:3490:6\", \"claim\": \"The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.\"}, {\"id\": \"c3:4430:4795:7\", \"claim\": \"The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.\"}, {\"id\": \"c3:3529:3660:8\", \"claim\": \"The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.\"}, {\"id\": \"c3:5205:5563:9\", \"claim\": \"The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.\"}], \"current_chunk\": \"[Paragraph 64; Discussion]\\nThis work could be improved by refining every component involved in our framework. For example, we use a simple yet effective QA model, which could be improved by using more complex neural network architectures BIBREF30 , BIBREF22 or more external resources. We use a smoothed language model for both question and answer sentences, which could be replaced by designed neural language models whose parameters are jointly learned together with the parameters in QA and QG models. The QG model could be improved as well, for example, by developing more complex neural network architectures to take into account of more information about the answer sentence in the generation process.\\n\\n[Paragraph 65; Discussion]\\nIn addition, it is also very important to investigate an automatic evaluation metric to effectively measure the performance of a QG system. BLEU score only measures the literal similarity between the generated question and the ground truth. However, it does not measure whether the question really looks like a question or not. A desirable evaluation system should also have the ability to judge whether the generated question could be answered by input sentence, even if the generated question use totally different words to express the meaning.\\n\\n[Paragraph 66; Related Work]\\nOur work relates to existing studies on question answering (QA) and question generation (QG).\\n\\n[Paragraph 67; Related Work]\\nThere are different types of QA tasks including text-level QA BIBREF31 , knowledge based QA BIBREF32 , community based QA BIBREF33 and the reading comprehension BIBREF3 , BIBREF4 . Our work belongs to text based QA where the answer is a sentence. In recent years, neural network approaches BIBREF30 , BIBREF31 , BIBREF22 show promising ability in modeling the semantic relation between sentences and achieve strong performances on QA tasks.\\n\\n[Paragraph 68; Related Work]\\nQuestion generation also draws a lot of attentions in recent years. QG is very necessary in real application as it is always time consuming to create large-scale QA datasets. In literature, BIBREF34 use Minimal Recursion Semantics (MRS) to represent the meaning of a sentence, and then realize the MSR structure into a natural language question. BIBREF35 present a overgenerate-and-rank framework consisting of three stages. They first transform a sentence into a simpler declarative statement, and then transform the statement to candidate questions by executing well-defined syntactic transformations. Finally, a ranker is used to select the questions of high-quality. BIBREF36 focus on generating questions from a topic. They first get a list of texts related to the topic, and then generate questions by exploiting the named entity information and the predicate argument structures of the texts. BIBREF37 propose an ontology-crowd-relevance approach to generate questions from novel text. They encode the original text in a low-dimensional ontology, and then align the question templates obtained via crowd-sourcing to that space. A final ranker is used to select the top relevant templates. There also exists some studies on generating questions from knowledge base BIBREF38 , BIBREF39 . For example, BIBREF39 develop a neural network approach which takes a knowledge fact (including a subject, an object, and a predicate) as input, and generates the question with a recurrent neural network. Recent studies also investigate question generation for the reading comprehension task BIBREF40 , BIBREF29 . The approaches are typically based on the encoder-decoder framework, which could be conventionally learned in an end-to-end way. As the answer is a text span from the sentence/passage, it is helpful to incorporate the position of the answer span BIBREF29 . In addition, the computer vision community also pays attention to generating natural language questions about an image BIBREF41 .\\n\\n[Paragraph 69; Conclusion]\\nWe focus on jointly training the question answering (QA) model and the question generation (QG) model in this paper. We exploit the \u201cduality\u201d of QA and QG tasks, and introduce a training framework to leverage the probabilistic correlation between the two tasks. In our approach, the \u201cduality\u201d is used as a regularization term to influence the learning of QA and QG models. We implement simple yet effective QA and QG models, both of which are neural network based approaches. Experimental results show that the proposed training framework improves both QA and QG on three datasets.\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "limit_or_deadline",
+    "generation_seconds": 186.6576343490001,
+    "input_tokens": 2878,
+    "output_tokens": 4096
+   }
+  }
+ ],
+ "chunk": "[Paragraph 64; Discussion]\nThis work could be improved by refining every component involved in our framework. For example, we use a simple yet effective QA model, which could be improved by using more complex neural network architectures BIBREF30 , BIBREF22 or more external resources. We use a smoothed language model for both question and answer sentences, which could be replaced by designed neural language models whose parameters are jointly learned together with the parameters in QA and QG models. The QG model could be improved as well, for example, by developing more complex neural network architectures to take into account of more information about the answer sentence in the generation process.\n\n[Paragraph 65; Discussion]\nIn addition, it is also very important to investigate an automatic evaluation metric to effectively measure the performance of a QG system. BLEU score only measures the literal similarity between the generated question and the ground truth. However, it does not measure whether the question really looks like a question or not. A desirable evaluation system should also have the ability to judge whether the generated question could be answered by input sentence, even if the generated question use totally different words to express the meaning.\n\n[Paragraph 66; Related Work]\nOur work relates to existing studies on question answering (QA) and question generation (QG).\n\n[Paragraph 67; Related Work]\nThere are different types of QA tasks including text-level QA BIBREF31 , knowledge based QA BIBREF32 , community based QA BIBREF33 and the reading comprehension BIBREF3 , BIBREF4 . Our work belongs to text based QA where the answer is a sentence. In recent years, neural network approaches BIBREF30 , BIBREF31 , BIBREF22 show promising ability in modeling the semantic relation between sentences and achieve strong performances on QA tasks.\n\n[Paragraph 68; Related Work]\nQuestion generation also draws a lot of attentions in recent years. QG is very necessary in real application as it is always time consuming to create large-scale QA datasets. In literature, BIBREF34 use Minimal Recursion Semantics (MRS) to represent the meaning of a sentence, and then realize the MSR structure into a natural language question. BIBREF35 present a overgenerate-and-rank framework consisting of three stages. They first transform a sentence into a simpler declarative statement, and then transform the statement to candidate questions by executing well-defined syntactic transformations. Finally, a ranker is used to select the questions of high-quality. BIBREF36 focus on generating questions from a topic. They first get a list of texts related to the topic, and then generate questions by exploiting the named entity information and the predicate argument structures of the texts. BIBREF37 propose an ontology-crowd-relevance approach to generate questions from novel text. They encode the original text in a low-dimensional ontology, and then align the question templates obtained via crowd-sourcing to that space. A final ranker is used to select the top relevant templates. There also exists some studies on generating questions from knowledge base BIBREF38 , BIBREF39 . For example, BIBREF39 develop a neural network approach which takes a knowledge fact (including a subject, an object, and a predicate) as input, and generates the question with a recurrent neural network. Recent studies also investigate question generation for the reading comprehension task BIBREF40 , BIBREF29 . The approaches are typically based on the encoder-decoder framework, which could be conventionally learned in an end-to-end way. As the answer is a text span from the sentence/passage, it is helpful to incorporate the position of the answer span BIBREF29 . In addition, the computer vision community also pays attention to generating natural language questions about an image BIBREF41 .\n\n[Paragraph 69; Conclusion]\nWe focus on jointly training the question answering (QA) model and the question generation (QG) model in this paper. We exploit the \u201cduality\u201d of QA and QG tasks, and introduce a training framework to leverage the probabilistic correlation between the two tasks. In our approach, the \u201cduality\u201d is used as a regularization term to influence the learning of QA and QG models. We implement simple yet effective QA and QG models, both of which are neural network based approaches. Experimental results show that the proposed training framework improves both QA and QG on three datasets.",
+ "dropped": [],
+ "empty_target": false,
+ "index": 4,
+ "prior": [
+  {
+   "claim": "The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.",
+   "id": "c0:1058:1181:6",
+   "quote": "We conduct experiments on three datasets. Empirical results show that our training framework improves both QA and QG tasks.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 1181,
+    "start": 1058
+   }
+  },
+  {
+   "claim": "The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.",
+   "id": "c0:75:172:0",
+   "quote": "We study the problem of joint question answering (QA) and question generation (QG) in this paper.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 172,
+    "start": 75
+   }
+  },
+  {
+   "claim": "The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.",
+   "id": "c0:1722:1889:1",
+   "quote": "The task of QA takes a question sentence $q$ and a list of candidate answer sentences as the input, and finds the top relevant answer sentence from the candidate list.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 1889,
+    "start": 1722
+   }
+  },
+  {
+   "claim": "The QG task involves generating a question sentence that can be answered by a given answer sentence.",
+   "id": "c0:1890:2004:2",
+   "quote": "The task of QG takes a sentence $a$ as input, and generates a question sentence $q$ which could be answered by $a$",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2004,
+    "start": 1890
+   }
+  },
+  {
+   "claim": "The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.",
+   "id": "c0:588:774:3",
+   "quote": "We propose a training framework that trains the models of QA and QG simultaneously, and explicitly leverages their probabilistic correlation to guide the training process of both models.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 774,
+    "start": 588
+   }
+  },
+  {
+   "claim": "The QG model is based on sequence-to-sequence learning and is implemented as a generative model.",
+   "id": "c0:775:837:5",
+   "quote": "We implement a QG model based on sequence-to-sequence learning",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 837,
+    "start": 775
+   }
+  },
+  {
+   "claim": "The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.",
+   "id": "c1:3167:3297:8",
+   "quote": "Our approach is inspired by dual learning BIBREF6 , BIBREF7 , which leverages the duality between two tasks to improve each other.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 1,
+    "end": 3297,
+    "start": 3167
+   }
+  },
+  {
+   "claim": "The framework minimizes a weighted combination of the original loss functions and the regularization term.",
+   "id": "c1:2306:2442:7",
+   "quote": "we learn the models of QA and QG by minimizing the weighted combination between the original loss functions and the regularization term.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2442,
+    "start": 2306
+   }
+  },
+  {
+   "claim": "The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.",
+   "id": "c1:765:889:0",
+   "quote": "The third objective is the regularization term which satisfies the probabilistic duality constrains as given in Equation 3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 889,
+    "start": 765
+   }
+  },
+  {
+   "claim": "The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.",
+   "id": "c1:1058:1183:1",
+   "quote": "l_{dual}(a,q;\\theta _{qa}, \\theta _{qg}) &= [logP_a(a) + log P(q|a;\\theta _{qg}) \\\\\n& - logP_q(q) - logP(a|q;\\theta _{qa})]^2",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1183,
+    "start": 1058
+   }
+  },
+  {
+   "claim": "The QA model uses a GRU-based architecture to encode questions and answer sentences.",
+   "id": "c1:5074:5146:2",
+   "quote": "we use gated recurrent unit (GRU) BIBREF12 as the basic computation unit",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5146,
+    "start": 5074
+   }
+  },
+  {
+   "claim": "The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.",
+   "id": "c1:5784:5955:3",
+   "quote": "We use a bi-directional RNN to get the meaning of a question from both directions, and use the concatenation of two last hidden states as the final question vector $v_q$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5955,
+    "start": 5784
+   }
+  },
+  {
+   "claim": "The QA model calculates the relevance between a question and candidate answers using a scalar function.",
+   "id": "c1:4520:4619:4",
+   "quote": "f_{qa}(q, a;\\theta _{qa})$ is used to calculate the relevance between $q$ and every candidate $a$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4619,
+    "start": 4520
+   }
+  },
+  {
+   "claim": "The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.",
+   "id": "c1:1431:1501:5",
+   "quote": "P(q|a;\\theta _{qg}) = \\prod _{t=1}^{|q|} P(q_t|q_{<t}, a;\\theta _{qg})",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1501,
+    "start": 1431
+   }
+  },
+  {
+   "claim": "The QA model estimates the conditional probability $P(a|q;\\theta _{qa})$ by sampling answer sentences and using the QA model's output.",
+   "id": "c1:1850:2013:6",
+   "quote": "we sample a set of answer sentences $A^{\\prime }$ , and derive the conditional probability $P(a|q;\\theta _{qa})$ based on our QA model with the following equation.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2013,
+    "start": 1850
+   }
+  },
+  {
+   "claim": "The QA model uses a negative log-likelihood loss function as its specific loss function.",
+   "id": "c2:1370:1434:4",
+   "quote": "We use log-likelihood as the QA loss function in the experiment.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 1434,
+    "start": 1370
+   }
+  },
+  {
+   "claim": "The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.",
+   "id": "c2:3205:3358:6",
+   "quote": "we use an attention-based architecture BIBREF17 , which selectively finds relevant information from the answer sentence when generating the question word",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3358,
+    "start": 3205
+   }
+  },
+  {
+   "claim": "The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.",
+   "id": "c2:5259:5513:7",
+   "quote": "we add a simple yet effective post-processing step which replaces each \u201cunknown word\u201d with the most relevant word from the answer sentence. Following BIBREF18 , we use the attention probability as the relevance score of each word from the answer sentence",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5513,
+    "start": 5259
+   }
+  },
+  {
+   "claim": "The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.",
+   "id": "c2:5987:6062:8",
+   "quote": "the training objective is to minimize the following negative log-likelihood",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 6062,
+    "start": 5987
+   }
+  },
+  {
+   "claim": "The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.",
+   "id": "c2:6228:6339:9",
+   "quote": "In the inference process, we use beam search to get the top- $K$ confident results, where $K$ is the beam size.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 6339,
+    "start": 6228
+   }
+  },
+  {
+   "claim": "The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.",
+   "id": "c0:4030:4086:8",
+   "quote": "$P_a(a) P(q|a;\\theta _{qg}) = P_q(q)P(a|q;\\theta _{qa})$",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4086,
+    "start": 4030
+   }
+  },
+  {
+   "claim": "The framework includes a regularization term that reflects the duality of QA and QG tasks.",
+   "id": "c0:3443:3537:9",
+   "quote": "we introduce a training framework that exploits the duality of QA and QG to improve both tasks",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3537,
+    "start": 3443
+   }
+  },
+  {
+   "claim": "The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).",
+   "id": "c3:37:190:0",
+   "quote": "We evaluate our QA system with three standard evaluation metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR) and Precision@1 (P@1) BIBREF23",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 190,
+    "start": 37
+   }
+  },
+  {
+   "claim": "The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.",
+   "id": "c3:284:432:1",
+   "quote": "In this work, we use BLEU-4 BIBREF24 score as the evaluation metric, which measures the overlap between the generated question and the ground truth.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 432,
+    "start": 284
+   }
+  },
+  {
+   "claim": "The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.",
+   "id": "c3:473:880:2",
+   "quote": "We train the parameters of the QA model and the QG model simultaneously. We randomly initialize the parameters in both models with a combination of the fan-in and fan-out BIBREF25 . The parameters of word embedding matrices are shared in the QA model and the QG model. In order to learn question and answer specific word meanings, we use two different embedding matrices for question words and answer words.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 880,
+    "start": 473
+   }
+  },
+  {
+   "claim": "The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.",
+   "id": "c3:983:1307:3",
+   "quote": "We set the dimension of word embedding as 300, the hidden length of encoder and decoder in the QG model as 512, the hidden length of GRU in the QA model as 100, the dimension of word co-occurrence embedding as 10, the vocabulary size of the word co-occurrence embedding as 10, the hidden length of the attention layer as 30.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1307,
+    "start": 983
+   }
+  },
+  {
+   "claim": "The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.",
+   "id": "c3:1308:1485:4",
+   "quote": "We initialize the learning rate as 2.0, and use AdaDelta BIBREF26 to adaptively decrease the learning rate. We use mini-batch training, and empirically set the batch size as 64.",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1485,
+    "start": 1308
+   }
+  },
+  {
+   "claim": "The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.",
+   "id": "c3:1795:1934:5",
+   "quote": "we use smoothed bigram language models as $p_a(a)$ and $p_q(q)$ . We also tried trigram language model but did not get improved performance",
+   "section": "method",
+   "span": {
+    "chunk_index": 3,
+    "end": 1934,
+    "start": 1795
+   }
+  },
+  {
+   "claim": "The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.",
+   "id": "c3:3344:3490:6",
+   "quote": "On the SQUAD dataset, Dual QA achieves the best performance among all these methods. On the MARCO dataset, Dual QA performs comparably with ABCNN.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3490,
+    "start": 3344
+   }
+  },
+  {
+   "claim": "The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.",
+   "id": "c3:4430:4795:7",
+   "quote": "To give a quantitative evaluation of our training framework on the QG model, we report BLEU-4 scores on MARCO and SQUAD datasets. The results of our QG model with or without using joint training are given in Table 5 . We can find that, despite the overall BLEU-4 scores are relatively low, using our training algorithm could improve the performance of the QG model.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4795,
+    "start": 4430
+   }
+  },
+  {
+   "claim": "The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.",
+   "id": "c3:3529:3660:8",
+   "quote": "We can find that Dual QA still yields better accuracy than Basic QA, which shows the effectiveness of the joint training algorithm.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3660,
+    "start": 3529
+   }
+  },
+  {
+   "claim": "The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.",
+   "id": "c3:5205:5563:9",
+   "quote": "the questions generated by Dual QG tend to have more word overlap with the correct question, despite sometimes the point of the question is not correct. For example, compared with the Basic QG model, the Dual QG model generates more informative words, such as \u201cgreen\u201d in the first example, \u201cpurpose\u201d in the second example, and \u201chow much\u201d in the third example",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 5563,
+    "start": 5205
+   }
+  }
+ ],
+ "prior_fallback": true,
+ "protected_ids": [
+  "c0:75:172:0",
+  "c0:1722:1889:1"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 64; Discussion]\nThis work could be improved by refining every component involved in our framework. For example, we use a simple yet effective QA model, which could be improved by using more complex neural network architectures BIBREF30 , BIBREF22 or more external resources. We use a smoothed language model for both question and answer sentences, which could be replaced by designed neural language models whose parameters are jointly learned together with the parameters in QA and QG models. The QG model could be improved as well, for example, by developing more complex neural network architectures to take into account of more information about the answer sentence in the generation process.\n\n[Paragraph 65; Discussion]\nIn addition, it is also very important to investigate an automatic evaluation metric to effectively measure the performance of a QG system. BLEU score only measures the literal similarity between the generated question and the ground truth. However, it does not measure whether the question really looks like a question or not. A desirable evaluation system should also have the ability to judge whether the generated question could be answered by input sentence, even if the generated question use totally different words to express the meaning.\n\n[Paragraph 66; Related Work]\nOur work relates to existing studies on question answering (QA) and question generation (QG).\n\n[Paragraph 67; Related Work]\nThere are different types of QA tasks including text-level QA BIBREF31 , knowledge based QA BIBREF32 , community based QA BIBREF33 and the reading comprehension BIBREF3 , BIBREF4 . Our work belongs to text based QA where the answer is a sentence. In recent years, neural network approaches BIBREF30 , BIBREF31 , BIBREF22 show promising ability in modeling the semantic relation between sentences and achieve strong performances on QA tasks.\n\n[Paragraph 68; Related Work]\nQuestion generation also draws a lot of attentions in recent years. QG is very necessary in real application as it is always time consuming to create large-scale QA datasets. In literature, BIBREF34 use Minimal Recursion Semantics (MRS) to represent the meaning of a sentence, and then realize the MSR structure into a natural language question. BIBREF35 present a overgenerate-and-rank framework consisting of three stages. They first transform a sentence into a simpler declarative statement, and then transform the statement to candidate questions by executing well-defined syntactic transformations. Finally, a ranker is used to select the questions of high-quality. BIBREF36 focus on generating questions from a topic. They first get a list of texts related to the topic, and then generate questions by exploiting the named entity information and the predicate argument structures of the texts. BIBREF37 propose an ontology-crowd-relevance approach to generate questions from novel text. They encode the original text in a low-dimensional ontology, and then align the question templates obtained via crowd-sourcing to that space. A final ranker is used to select the top relevant templates. There also exists some studies on generating questions from knowledge base BIBREF38 , BIBREF39 . For example, BIBREF39 develop a neural network approach which takes a knowledge fact (including a subject, an object, and a predicate) as input, and generates the question with a recurrent neural network. Recent studies also investigate question generation for the reading comprehension task BIBREF40 , BIBREF29 . The approaches are typically based on the encoder-decoder framework, which could be conventionally learned in an end-to-end way. As the answer is a text span from the sentence/passage, it is helpful to incorporate the position of the answer span BIBREF29 . In addition, the computer vision community also pays attention to generating natural language questions about an image BIBREF41 .\n\n[Paragraph 69; Conclusion]\nWe focus on jointly training the question answering (QA) model and the question generation (QG) model in this paper. We exploit the \u201cduality\u201d of QA and QG tasks, and introduce a training framework to leverage the probabilistic correlation between the two tasks. In our approach, the \u201cduality\u201d is used as a regularization term to influence the learning of QA and QG models. We implement simple yet effective QA and QG models, both of which are neural network based approaches. Experimental results show that the proposed training framework improves both QA and QG on three datasets.",
+   "format": "prose",
+   "full_sequence_tokens": 2734,
+   "previous": "[Aim]\n- The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.\n- The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.\n[Data]\n- The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.\n- The QG task involves generating a question sentence that can be answered by a given answer sentence.\n[Method]\n- The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.\n- The QG model is based on sequence-to-sequence learning and is implemented as a generative model.\n- The framework minimizes a weighted combination of the original loss functions and the regularization term.\n- The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.\n- The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.\n- The QA model uses a GRU-based architecture to encode questions and answer sentences.\n- The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.\n- The QA model calculates the relevance between a question and candidate answers using a scalar function.\n- The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.\n- The QA model estimates the conditional probability $P(a|q;\\theta _{qa})$ by sampling answer sentences and using the QA model's output.\n- The QA model uses a negative log-likelihood loss function as its specific loss function.\n- The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.\n- The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.\n- The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.\n- The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.\n- The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.\n- The framework includes a regularization term that reflects the duality of QA and QG tasks.\n- The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.\n- The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.\n- The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.\n- The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.\n[Results]\n- The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.\n- The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).\n- The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.\n- The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.\n- The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.\n- The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.\n- The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.",
+   "target": "[Aim]\n- The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.\n- The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.\n[Data]\n- The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.\n- The QG task involves generating a question sentence that can be answered by a given answer sentence.\n[Method]\n- The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.\n- The QG model is based on sequence-to-sequence learning and is implemented as a generative model.\n- The framework minimizes a weighted combination of the original loss functions and the regularization term.\n- The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.\n- The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.\n- The QA model uses a GRU-based architecture to encode questions and answer sentences.\n- The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.\n- The QA model calculates the relevance between a question and candidate answers using a scalar function.\n- The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.\n- The QA model estimates the conditional probability $P(a|q;\\theta _{qa})$ by sampling answer sentences and using the QA model's output.\n- The QA model uses a negative log-likelihood loss function as its specific loss function.\n- The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.\n- The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.\n- The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.\n- The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.\n- The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.\n- The framework includes a regularization term that reflects the duality of QA and QG tasks.\n- The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.\n- The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.\n- The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.\n- The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.\n[Results]\n- The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.\n- The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).\n- The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.\n- The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.\n- The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.\n- The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.\n- The Dual QA model generates questions with more word overlap with the correct question, improving QA performance."
+  },
+  {
+   "chunk": "[Paragraph 64; Discussion]\nThis work could be improved by refining every component involved in our framework. For example, we use a simple yet effective QA model, which could be improved by using more complex neural network architectures BIBREF30 , BIBREF22 or more external resources. We use a smoothed language model for both question and answer sentences, which could be replaced by designed neural language models whose parameters are jointly learned together with the parameters in QA and QG models. The QG model could be improved as well, for example, by developing more complex neural network architectures to take into account of more information about the answer sentence in the generation process.\n\n[Paragraph 65; Discussion]\nIn addition, it is also very important to investigate an automatic evaluation metric to effectively measure the performance of a QG system. BLEU score only measures the literal similarity between the generated question and the ground truth. However, it does not measure whether the question really looks like a question or not. A desirable evaluation system should also have the ability to judge whether the generated question could be answered by input sentence, even if the generated question use totally different words to express the meaning.\n\n[Paragraph 66; Related Work]\nOur work relates to existing studies on question answering (QA) and question generation (QG).\n\n[Paragraph 67; Related Work]\nThere are different types of QA tasks including text-level QA BIBREF31 , knowledge based QA BIBREF32 , community based QA BIBREF33 and the reading comprehension BIBREF3 , BIBREF4 . Our work belongs to text based QA where the answer is a sentence. In recent years, neural network approaches BIBREF30 , BIBREF31 , BIBREF22 show promising ability in modeling the semantic relation between sentences and achieve strong performances on QA tasks.\n\n[Paragraph 68; Related Work]\nQuestion generation also draws a lot of attentions in recent years. QG is very necessary in real application as it is always time consuming to create large-scale QA datasets. In literature, BIBREF34 use Minimal Recursion Semantics (MRS) to represent the meaning of a sentence, and then realize the MSR structure into a natural language question. BIBREF35 present a overgenerate-and-rank framework consisting of three stages. They first transform a sentence into a simpler declarative statement, and then transform the statement to candidate questions by executing well-defined syntactic transformations. Finally, a ranker is used to select the questions of high-quality. BIBREF36 focus on generating questions from a topic. They first get a list of texts related to the topic, and then generate questions by exploiting the named entity information and the predicate argument structures of the texts. BIBREF37 propose an ontology-crowd-relevance approach to generate questions from novel text. They encode the original text in a low-dimensional ontology, and then align the question templates obtained via crowd-sourcing to that space. A final ranker is used to select the top relevant templates. There also exists some studies on generating questions from knowledge base BIBREF38 , BIBREF39 . For example, BIBREF39 develop a neural network approach which takes a knowledge fact (including a subject, an object, and a predicate) as input, and generates the question with a recurrent neural network. Recent studies also investigate question generation for the reading comprehension task BIBREF40 , BIBREF29 . The approaches are typically based on the encoder-decoder framework, which could be conventionally learned in an end-to-end way. As the answer is a text span from the sentence/passage, it is helpful to incorporate the position of the answer span BIBREF29 . In addition, the computer vision community also pays attention to generating natural language questions about an image BIBREF41 .\n\n[Paragraph 69; Conclusion]\nWe focus on jointly training the question answering (QA) model and the question generation (QG) model in this paper. We exploit the \u201cduality\u201d of QA and QG tasks, and introduce a training framework to leverage the probabilistic correlation between the two tasks. In our approach, the \u201cduality\u201d is used as a regularization term to influence the learning of QA and QG models. We implement simple yet effective QA and QG models, both of which are neural network based approaches. Experimental results show that the proposed training framework improves both QA and QG on three datasets.",
+   "format": "json",
+   "full_sequence_tokens": 2716,
+   "previous": "{\"aim\":[\"The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.\",\"The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.\"],\"data\":[\"The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.\",\"The QG task involves generating a question sentence that can be answered by a given answer sentence.\"],\"method\":[\"The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.\",\"The QG model is based on sequence-to-sequence learning and is implemented as a generative model.\",\"The framework minimizes a weighted combination of the original loss functions and the regularization term.\",\"The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.\",\"The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.\",\"The QA model uses a GRU-based architecture to encode questions and answer sentences.\",\"The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.\",\"The QA model calculates the relevance between a question and candidate answers using a scalar function.\",\"The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.\",\"The QA model estimates the conditional probability $P(a|q;\\\\theta _{qa})$ by sampling answer sentences and using the QA model's output.\",\"The QA model uses a negative log-likelihood loss function as its specific loss function.\",\"The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.\",\"The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.\",\"The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.\",\"The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.\",\"The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.\",\"The framework includes a regularization term that reflects the duality of QA and QG tasks.\",\"The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.\",\"The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.\",\"The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.\",\"The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.\"],\"results\":[\"The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.\",\"The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).\",\"The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.\",\"The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.\",\"The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.\",\"The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.\",\"The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.\"]}",
+   "target": "{\"aim\":[\"The paper studies the joint question answering (QA) and question generation (QG) tasks as dual tasks.\",\"The paper's approach is inspired by dual learning, which leverages the duality between two tasks to improve each other.\"],\"data\":[\"The QA task involves selecting the most relevant answer sentence from a list of candidates given a question.\",\"The QG task involves generating a question sentence that can be answered by a given answer sentence.\"],\"method\":[\"The paper proposes a training framework that simultaneously trains QA and QG models using their probabilistic correlation.\",\"The QG model is based on sequence-to-sequence learning and is implemented as a generative model.\",\"The framework minimizes a weighted combination of the original loss functions and the regularization term.\",\"The training framework uses a dual loss function that combines the QA and QG tasks with a regularization term.\",\"The dual loss function includes a squared term that measures the difference between the log probabilities of the QA and QG tasks.\",\"The QA model uses a GRU-based architecture to encode questions and answer sentences.\",\"The QA model computes the final question vector by concatenating the last hidden states of a bidirectional RNN.\",\"The QA model calculates the relevance between a question and candidate answers using a scalar function.\",\"The QG model uses a sequence-to-sequence approach with a decoder that follows the Markov chain rule.\",\"The QA model estimates the conditional probability $P(a|q;\\\\theta _{qa})$ by sampling answer sentences and using the QA model's output.\",\"The QA model uses a negative log-likelihood loss function as its specific loss function.\",\"The QG model uses an attention-based architecture to selectively find relevant information from the answer sentence when generating the question word.\",\"The QG model uses a post-processing step that replaces each 'unknown word' with the most relevant word from the answer sentence based on attention probability.\",\"The QG model is trained to minimize the negative log-likelihood of the generated question given the answer.\",\"The QG model uses beam search with a beam size $K$ to generate the top-$K$ confident results during inference.\",\"The training framework uses a constraint that enforces the probabilistic correlation between QA and QG tasks.\",\"The framework includes a regularization term that reflects the duality of QA and QG tasks.\",\"The QA model and QG model are trained simultaneously with shared word embedding matrices and different embedding matrices for question and answer words.\",\"The word embedding dimension is set to 300, with hidden lengths of 512 for the QG model and 100 for the QA model.\",\"The training uses AdaDelta with an initial learning rate of 2.0 and a batch size of 64.\",\"The QA model uses a smoothed bigram language model for $p_a(a)$ and $p_q(q)$, with trigram models not showing improvement.\"],\"results\":[\"The paper conducts experiments on three datasets and reports that the proposed framework improves both QA and QG tasks.\",\"The paper evaluates the QA system using three standard metrics: Mean Average Precision (MAP), Mean Reciprocal Rank (MRR), and Precision@1 (P@1).\",\"The QG system is evaluated using the BLEU-4 score, which measures the overlap between the generated question and the ground truth.\",\"The QA model achieves the best performance on the SQUAD dataset among all baseline methods, while performing comparably with ABCNN on the MARCO dataset.\",\"The QG model's BLEU-4 scores improve with the joint training approach, despite relatively low overall scores.\",\"The Dual QA model outperforms the Basic QA model, demonstrating the effectiveness of the joint training algorithm.\",\"The Dual QA model generates questions with more word overlap with the correct question, improving QA performance.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 758,
+  "prose": 787
+ },
+ "teacher_valid_claims": 0,
+ "trainable": false
+}

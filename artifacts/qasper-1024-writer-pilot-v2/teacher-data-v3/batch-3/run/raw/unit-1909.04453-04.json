@@ -1,0 +1,717 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.",
+   "id": "c0:1984:2111:0",
+   "quote": "this paper proposes decoupling content selection from the Enc-Dec framework to allow finer-grained control over the generation.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2111,
+    "start": 1984
+   }
+  },
+  {
+   "claim": "The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.",
+   "id": "c0:3246:3491:2",
+   "quote": "The performance/controllability trade-off can be effectively adjusted by adjusting a single hyperparameter in the training stage, which constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3491,
+    "start": 3246
+   }
+  },
+  {
+   "claim": "The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.",
+   "id": "c0:3058:3245:3",
+   "quote": "On both the data-to-text and headline generation task, we show our model outperforms others regarding content-level diversity and controllability while maintaining comparable performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3245,
+    "start": 3058
+   }
+  },
+  {
+   "claim": "The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.",
+   "id": "c0:2782:2938:5",
+   "quote": "The selector and generator are co-trained within the same objective, the generations are thus more faithful to the selected contents than Bottom-up methods.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 2938,
+    "start": 2782
+   }
+  },
+  {
+   "claim": "The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.",
+   "id": "c0:2939:3057:6",
+   "quote": "Our model is task-agnostic, end-to-end trainable and can be seamlessly inserted into any encoder-decoder architecture.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3057,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.",
+   "id": "c0:5305:5477:7",
+   "quote": "we define content selection as a sequence labeling task. Let INLINEFORM0 denote a sequence of binary selection masks. INLINEFORM1 if INLINEFORM2 is selected and 0 otherwise",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5477,
+    "start": 5305
+   }
+  },
+  {
+   "claim": "The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.",
+   "id": "c0:5595:5720:8",
+   "quote": "INLINEFORM6 is the bernoulli parameter, which we estimate using a two-layer feedforward network on top of the source encoder.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5720,
+    "start": 5595
+   }
+  },
+  {
+   "claim": "The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.",
+   "id": "c0:6027:6319:9",
+   "quote": "the selection is based on the token-level context-aware embeddings INLINEFORM10 and will maintain information from the surrounding contexts. It encourages the decoder to stay faithful to the original information instead of simply fabricating random sentences by connecting the selected tokens",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6319,
+    "start": 6027
+   }
+  },
+  {
+   "claim": "The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.",
+   "id": "c1:808:922:0",
+   "quote": "We propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 922,
+    "start": 808
+   }
+  },
+  {
+   "claim": "VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.",
+   "id": "c1:923:1045:1",
+   "quote": "Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1045,
+    "start": 923
+   }
+  },
+  {
+   "claim": "The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.",
+   "id": "c1:1412:1553:2",
+   "quote": "INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1553,
+    "start": 1412
+   }
+  },
+  {
+   "claim": "The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.",
+   "id": "c1:1970:2021:3",
+   "quote": "the KL divergence term can be computed analytically",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2021,
+    "start": 1970
+   }
+  },
+  {
+   "claim": "The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.",
+   "id": "c1:1668:1862:4",
+   "quote": "INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1862,
+    "start": 1668
+   }
+  },
+  {
+   "claim": "The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.",
+   "id": "c1:2596:2673:7",
+   "quote": "We estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2673,
+    "start": 2596
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.",
+   "id": "c1:5578:5638:9",
+   "quote": "Later we will show it leads to a trade-off with performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5638,
+    "start": 5578
+   }
+  },
+  {
+   "claim": "The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.",
+   "id": "c2:211:363:0",
+   "quote": "We set them as INLINEFORM4 for Wikibio and INLINEFORM5 for Gigaword. The value is decided by running a human evaluation to get the empirical estimation.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 363,
+    "start": 211
+   }
+  },
+  {
+   "claim": "The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.",
+   "id": "c2:2791:2987:1",
+   "quote": "The selector from VRS has the strongest effect to the generator, especially on the Gigaword data where modifying the content selection changes the corresponding text in more than 95% of the cases.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2987,
+    "start": 2791
+   }
+  },
+  {
+   "claim": "VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.",
+   "id": "c2:6080:6170:2",
+   "quote": "VRS significantly outperforms the other two in both intra-consistency and inter-diversity.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6170,
+    "start": 6080
+   }
+  },
+  {
+   "claim": "The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.",
+   "id": "c2:7413:7527:4",
+   "quote": "VRS does properly decouple content selection from the enc-dec architecture, with only tiny degrade on the fluency.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 7527,
+    "start": 7413
+   }
+  },
+  {
+   "claim": "The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.",
+   "id": "c2:8220:8425:5",
+   "quote": "As the value of INLINEFORM0 decreases, the performance of VRS improves, but the selector loses more controllability because the model tends to over-select contents (over INLINEFORM1 source words selected).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8425,
+    "start": 8220
+   }
+  },
+  {
+   "claim": "Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.",
+   "id": "c2:8807:8973:6",
+   "quote": "Increasing INLINEFORM0 improves the accuracy of the posterior selection. This would be useful when we want to perform posterior inference for some source-target pair.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8973,
+    "start": 8807
+   }
+  },
+  {
+   "claim": "The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.",
+   "id": "c2:9012:9197:7",
+   "quote": "Setting INLINEFORM0 can actually outperform SOTA seq2seq which keeps all tokens, suggesting it is still beneficial to use the VRS model even if we do not care about the controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 9197,
+    "start": 9012
+   }
+  },
+  {
+   "claim": "The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.",
+   "id": "c2:2791:2987:8",
+   "quote": "The selector from VRS has the strongest effect to the generator, especially on the Gigaword data where modifying the content selection changes the corresponding text in more than 95% of the cases.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2987,
+    "start": 2791
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.",
+   "id": "c2:1576:1729:9",
+   "quote": "Following BIBREF50 and BIBREF52 , we measure the quality of generated text with ROUGE-1, 2, L F-score for Gigaword and ROUGE-4, BLEU-4, NIST for Wikibio.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1729,
+    "start": 1576
+   }
+  },
+  {
+   "claim": "Changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector, and self-BLEU score, which correlate with performance, diversity, and controllability.",
+   "id": "c3:37:263:0",
+   "quote": "Figure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 263,
+    "start": 37
+   }
+  },
+  {
+   "claim": "As INLINEFORM1 increases, performance decreases gradually but content selection gains more diversity and controllability.",
+   "id": "c3:331:471:1",
+   "quote": "We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 471,
+    "start": 331
+   }
+  },
+  {
+   "claim": "The VRS model generates text that is largely consistent with each other, only replacing one or two words with synonyms, and faithfully conveys selected contents.",
+   "id": "c3:667:870:2",
+   "quote": "decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 870,
+    "start": 667
+   }
+  },
+  {
+   "claim": "The VRS model outperforms state-of-the-art models in content selection diversity and controllability on headline and data-to-text tasks.",
+   "id": "c3:1351:1518:3",
+   "quote": "On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 3,
+    "end": 1518,
+    "start": 1351
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "Changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector, and self-BLEU score, which correlate with performance, diversity, and controllability.",
+   "id": "c3:37:263:0",
+   "quote": "Figure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 263,
+    "start": 37
+   }
+  },
+  {
+   "claim": "As INLINEFORM1 increases, performance decreases gradually but content selection gains more diversity and controllability.",
+   "id": "c3:331:471:1",
+   "quote": "We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 471,
+    "start": 331
+   }
+  },
+  {
+   "claim": "The VRS model generates text that is largely consistent with each other, only replacing one or two words with synonyms, and faithfully conveys selected contents.",
+   "id": "c3:667:870:2",
+   "quote": "decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 870,
+    "start": 667
+   }
+  },
+  {
+   "claim": "The VRS model outperforms state-of-the-art models in content selection diversity and controllability on headline and data-to-text tasks.",
+   "id": "c3:1351:1518:3",
+   "quote": "On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 3,
+    "end": 1518,
+    "start": 1351
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:1984:2111:0\", \"c0:3246:3491:2\", \"c0:3058:3245:3\", \"c0:2782:2938:5\", \"c0:2939:3057:6\", \"c0:5305:5477:7\", \"c0:5595:5720:8\", \"c0:6027:6319:9\", \"c1:808:922:0\", \"c1:923:1045:1\", \"c1:1412:1553:2\", \"c1:1970:2021:3\", \"c1:1668:1862:4\", \"c1:2596:2673:7\", \"c1:5578:5638:9\", \"c2:211:363:0\", \"c2:2791:2987:1\", \"c2:6080:6170:2\", \"c2:7413:7527:4\", \"c2:8220:8425:5\", \"c2:8807:8973:6\", \"c2:9012:9197:7\", \"c2:2791:2987:8\", \"c2:1576:1729:9\"],\n  \"new\": [\n    {\"claim\": \"Changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector, and self-BLEU score, which correlate with performance, diversity, and controllability.\", \"section\": \"results\", \"quote\": \"Figure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability.\"},\n    {\"claim\": \"As INLINEFORM1 increases, performance decreases gradually but content selection gains more diversity and controllability.\", \"section\": \"results\", \"quote\": \"We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability.\"},\n    {\"claim\": \"The VRS model generates text that is largely consistent with each other, only replacing one or two words with synonyms, and faithfully conveys selected contents.\", \"section\": \"results\", \"quote\": \"Decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents.\"},\n    {\"claim\": \"The VRS model outperforms state-of-the-art models in content selection diversity and controllability on headline and data-to-text tasks.\", \"section\": \"aim\", \"quote\": \"On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection.\"},\n    {\"claim\": \"The VRS model can achieve a performance/controllability trade-off by tuning the hyperparameter INLINEFORM0.\", \"section\": \"results\", \"quote\": \"In practice we can tune the INLINEFORM2 value to achieve a trade-off.\"},\n    {\"claim\": \"The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\", \"section\": \"results\", \"quote\": \"The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\"},\n    {\"claim\": \"Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\", \"section\": \"results\", \"quote\": \"Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\"},\n    {\"claim\": \"The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\", \"section\": \"results\", \"quote\": \"The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\"},\n    {\"claim\": \"The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\", \"section\": \"results\", \"quote\": \"The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\"},\n    {\"claim\": \"The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\", \"section\": \"results\", \"quote\": \"The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\"}\n  ],\n  \"priority\": [\"c0:1984:2111:0\", \"c0:3246:3491:2\", \"c0:3058:3245:3\", \"c0:2782:2938:5\", \"c0:2939:3057:6\", \"c0:5305:5477:7\", \"c0:5595:5720:8\", \"c0:6027:6319:9\", \"c1:808:922:0\", \"c1:923:1045:1\", \"c1:1412:1553:2\", \"c1:1970:2021:3\", \"c1:1668:1862:4\", \"c1:2596:2673:7\", \"c1:5578:5638:9\", \"c2:211:363:0\", \"c2:2791:2987:1\", \"c2:6080:6170:2\", \"c2:7413:7527:4\", \"c2:8220:8425:5\", \"c2:8807:8973:6\", \"c2:9012:9197:7\", \"c2:2791:2987:8\", \"c2:1576:1729:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 34,
+   "rejections": [
+    {
+     "entry": "new:4",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The VRS model can achieve a performance/controllability trade-off by tuning the hyperparameter INLINEFORM0.",
+      "quote": "In practice we can tune the INLINEFORM2 value to achieve a trade-off.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:4"
+    }
+   ],
+   "remapped": [
+    {
+     "entry": "new:5",
+     "kept": "c2:8220:8425:5"
+    },
+    {
+     "entry": "new:6",
+     "kept": "c2:8807:8973:6"
+    },
+    {
+     "entry": "new:7",
+     "kept": "c2:9012:9197:7"
+    },
+    {
+     "entry": "new:8",
+     "kept": "c2:2791:2987:8"
+    },
+    {
+     "entry": "new:9",
+     "kept": "c2:1576:1729:9"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:1984:2111:0\", \"claim\": \"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\"}, {\"id\": \"c0:3246:3491:2\", \"claim\": \"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\"}, {\"id\": \"c0:3058:3245:3\", \"claim\": \"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\"}, {\"id\": \"c0:2782:2938:5\", \"claim\": \"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\"}, {\"id\": \"c0:2939:3057:6\", \"claim\": \"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\"}, {\"id\": \"c0:5305:5477:7\", \"claim\": \"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\"}, {\"id\": \"c0:5595:5720:8\", \"claim\": \"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\"}, {\"id\": \"c0:6027:6319:9\", \"claim\": \"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\"}, {\"id\": \"c1:808:922:0\", \"claim\": \"The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\"}, {\"id\": \"c1:923:1045:1\", \"claim\": \"VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\"}, {\"id\": \"c1:1412:1553:2\", \"claim\": \"The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\"}, {\"id\": \"c1:1970:2021:3\", \"claim\": \"The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\"}, {\"id\": \"c1:1668:1862:4\", \"claim\": \"The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\"}, {\"id\": \"c1:2596:2673:7\", \"claim\": \"The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\"}, {\"id\": \"c1:5578:5638:9\", \"claim\": \"The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\"}, {\"id\": \"c2:211:363:0\", \"claim\": \"The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.\"}, {\"id\": \"c2:2791:2987:1\", \"claim\": \"The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.\"}, {\"id\": \"c2:6080:6170:2\", \"claim\": \"VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.\"}, {\"id\": \"c2:7413:7527:4\", \"claim\": \"The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.\"}, {\"id\": \"c2:8220:8425:5\", \"claim\": \"The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\"}, {\"id\": \"c2:8807:8973:6\", \"claim\": \"Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\"}, {\"id\": \"c2:9012:9197:7\", \"claim\": \"The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\"}, {\"id\": \"c2:2791:2987:8\", \"claim\": \"The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\"}, {\"id\": \"c2:1576:1729:9\", \"claim\": \"The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\"}], \"current_chunk\": \"[Paragraph 55; Results and Analysis]\\nFigure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability. NLL is evaluated based on the lower bound in Eq EQREF15 BIBREF57 . We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability. In practice we can tune the INLINEFORM2 value to achieve a trade-off.\\n\\n[Paragraph 56; Results and Analysis]\\nGeneration Example: Figure FIGREF40 shows some examples from Gigaword. As can be seen, decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents. In contrast, generations from SS. Bo.Up. and RS are unpreditable, differing in both selected contents and also the way of saying. SS and Bo.Up also suffer more from the text disfluency. The generations from them are largely uncertain.\\n\\n[Paragraph 57; Conclusion]\\nIn this paper, we tackle the unaddressed problem of controllable content selection in text generation. We propose a general framework based on variational inference that can be potentiall applied to arbitrary tasks. On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection. We further introduce an effective way to achieve a performance/controllability trade-off, which can be easily tuned to meet specific requirement.\\n\\n[Paragraph 58; Acknowledgments]\\nWe thank anonymous reviewers for valuable comments, thank Aditya Mogadala, Shun Kiyono, Thomas Mclachlan and other members of the LIAT team at RIKEN AIP for useful discussions. Xiaoyu Shen is supported by IMPRS-CS fellowship. The work of J. Suzuki was partly supported by JSPS KAKENHI Grant Number JP19104418 and AIRPF Grant Number 30AI036-8. This work is also partially funded by DFG collaborative research center SFB 1102.\\n\\n[Paragraph 59; Performance/Controllability trade-off]\\nThe trade-off between performance and interpretability has been a long-standing problem in feature selection BIBREF60 , BIBREF59 . The trade-off exists because it is usually very difficult to accurately find the exact features needed to make the prediction. Safely keeping more features will almost always lead to better performance. Some models do succeed in achieving superior performance by selecting only a subset of the input. However, they mostly still target at the recall of the selection BIBREF39 , BIBREF9 , BIBREF35 , i.e., to select all possible content that might help predict the target. The final selected contents reduce some most useful information from the source, but they still contain many redundant contents (same like our VRS-( INLINEFORM0 ) as in Table TABREF34 and TABREF33 ). This makes them unsuitable for controllable content selection. In text generation, a recent work from BIBREF41 shows they could control the contents by integrating a symbolic selector into the neural network. However, their selector is tailored by some rules only for the RDF triples. Moreover, even based on their fine-tuned selector, the fluency they observe is still slightly worse than a standard seq2seq.\\n\\n[Paragraph 60; Performance/Controllability trade-off]\\nWe assume the content selector is the major bottle if we want a model that can achieve controllability without sacrificing the performance. We can clearly observe in Table TABREF34 that the performance drop in Wikibio is marginal compared with Gigaword. The reason should be that the selection on Wikibio is much easier than Gigaword. The biography of a person almost always follow some simple patterns, like name, birthday and profession, but for news headlines, it can contain information with various focuses. In our two tasks, due to the independence assumption we made on INLINEFORM0 and the model capacity limit, the content selector cannot fully fit the true selecting distribution, so the trade-off is necessary. Improving the selector with SOTA sequence labelling models like Bert BIBREF17 would be worth trying.\\n\\n[Paragraph 61; Performance/Controllability trade-off]\\nThere are also other ways to improve. For example, we could learn a ranker to help us choose the best contents BIBREF63 . Or we could manually define some matching rules to help rank the selection BIBREF58 . In Table TABREF25 , we show the VRS model achieves very high metric scores based on an oracle ranker, so learning a ranker should be able to improve the performance straightforwardly.\\n\\n[Paragraph 62; Example from Wikibio]\\nTo see how we can manually control the content selection, Figure FIGREF42 shows an example from Wikibio, the model is mostly able to form a proper sentence covering all selected information. If the selector assigns very high probability to select some content and we force to remove it, the resulting text could be unnatual (as in summary 4 in Figure FIGREF42 because the model has seen very few text without containing the birthday information in the training corpus). However, thanks to the diversity of the content selector as shown in the previous section, it is able to handle most combinatorial patterns of content selection.\\n\\n[Paragraph 63; Posterior inference]\\nFigure FIGREF41 further provides an example of how we can perform posterior inference given a provided text. Our model is able to infer which source contents are covered in the given summary. With the inferred selection, we can sample multiple paraphrases describing the same contents. As seen in Table TABREF34 and TABREF33 , the metric scores are remarkably high when decoding from the posterior inferred selections (last three rows), suggesting the posterior distribution is well trained. The posterior inference part could be beneficial for other tasks like content transfer among text BIBREF38 , BIBREF62 . The described source contents can be first predicted with the posterior inference, then transferred to a new text.\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 67.93363868699998,
+    "input_tokens": 2991,
+    "output_tokens": 1532
+   }
+  }
+ ],
+ "chunk": "[Paragraph 55; Results and Analysis]\nFigure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability. NLL is evaluated based on the lower bound in Eq EQREF15 BIBREF57 . We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability. In practice we can tune the INLINEFORM2 value to achieve a trade-off.\n\n[Paragraph 56; Results and Analysis]\nGeneration Example: Figure FIGREF40 shows some examples from Gigaword. As can be seen, decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents. In contrast, generations from SS. Bo.Up. and RS are unpreditable, differing in both selected contents and also the way of saying. SS and Bo.Up also suffer more from the text disfluency. The generations from them are largely uncertain.\n\n[Paragraph 57; Conclusion]\nIn this paper, we tackle the unaddressed problem of controllable content selection in text generation. We propose a general framework based on variational inference that can be potentiall applied to arbitrary tasks. On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection. We further introduce an effective way to achieve a performance/controllability trade-off, which can be easily tuned to meet specific requirement.\n\n[Paragraph 58; Acknowledgments]\nWe thank anonymous reviewers for valuable comments, thank Aditya Mogadala, Shun Kiyono, Thomas Mclachlan and other members of the LIAT team at RIKEN AIP for useful discussions. Xiaoyu Shen is supported by IMPRS-CS fellowship. The work of J. Suzuki was partly supported by JSPS KAKENHI Grant Number JP19104418 and AIRPF Grant Number 30AI036-8. This work is also partially funded by DFG collaborative research center SFB 1102.\n\n[Paragraph 59; Performance/Controllability trade-off]\nThe trade-off between performance and interpretability has been a long-standing problem in feature selection BIBREF60 , BIBREF59 . The trade-off exists because it is usually very difficult to accurately find the exact features needed to make the prediction. Safely keeping more features will almost always lead to better performance. Some models do succeed in achieving superior performance by selecting only a subset of the input. However, they mostly still target at the recall of the selection BIBREF39 , BIBREF9 , BIBREF35 , i.e., to select all possible content that might help predict the target. The final selected contents reduce some most useful information from the source, but they still contain many redundant contents (same like our VRS-( INLINEFORM0 ) as in Table TABREF34 and TABREF33 ). This makes them unsuitable for controllable content selection. In text generation, a recent work from BIBREF41 shows they could control the contents by integrating a symbolic selector into the neural network. However, their selector is tailored by some rules only for the RDF triples. Moreover, even based on their fine-tuned selector, the fluency they observe is still slightly worse than a standard seq2seq.\n\n[Paragraph 60; Performance/Controllability trade-off]\nWe assume the content selector is the major bottle if we want a model that can achieve controllability without sacrificing the performance. We can clearly observe in Table TABREF34 that the performance drop in Wikibio is marginal compared with Gigaword. The reason should be that the selection on Wikibio is much easier than Gigaword. The biography of a person almost always follow some simple patterns, like name, birthday and profession, but for news headlines, it can contain information with various focuses. In our two tasks, due to the independence assumption we made on INLINEFORM0 and the model capacity limit, the content selector cannot fully fit the true selecting distribution, so the trade-off is necessary. Improving the selector with SOTA sequence labelling models like Bert BIBREF17 would be worth trying.\n\n[Paragraph 61; Performance/Controllability trade-off]\nThere are also other ways to improve. For example, we could learn a ranker to help us choose the best contents BIBREF63 . Or we could manually define some matching rules to help rank the selection BIBREF58 . In Table TABREF25 , we show the VRS model achieves very high metric scores based on an oracle ranker, so learning a ranker should be able to improve the performance straightforwardly.\n\n[Paragraph 62; Example from Wikibio]\nTo see how we can manually control the content selection, Figure FIGREF42 shows an example from Wikibio, the model is mostly able to form a proper sentence covering all selected information. If the selector assigns very high probability to select some content and we force to remove it, the resulting text could be unnatual (as in summary 4 in Figure FIGREF42 because the model has seen very few text without containing the birthday information in the training corpus). However, thanks to the diversity of the content selector as shown in the previous section, it is able to handle most combinatorial patterns of content selection.\n\n[Paragraph 63; Posterior inference]\nFigure FIGREF41 further provides an example of how we can perform posterior inference given a provided text. Our model is able to infer which source contents are covered in the given summary. With the inferred selection, we can sample multiple paraphrases describing the same contents. As seen in Table TABREF34 and TABREF33 , the metric scores are remarkably high when decoding from the posterior inferred selections (last three rows), suggesting the posterior distribution is well trained. The posterior inference part could be beneficial for other tasks like content transfer among text BIBREF38 , BIBREF62 . The described source contents can be first predicted with the posterior inference, then transferred to a new text.",
+ "dropped": [],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.",
+   "id": "c0:1984:2111:0",
+   "quote": "this paper proposes decoupling content selection from the Enc-Dec framework to allow finer-grained control over the generation.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2111,
+    "start": 1984
+   }
+  },
+  {
+   "claim": "The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.",
+   "id": "c0:3246:3491:2",
+   "quote": "The performance/controllability trade-off can be effectively adjusted by adjusting a single hyperparameter in the training stage, which constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3491,
+    "start": 3246
+   }
+  },
+  {
+   "claim": "The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.",
+   "id": "c0:3058:3245:3",
+   "quote": "On both the data-to-text and headline generation task, we show our model outperforms others regarding content-level diversity and controllability while maintaining comparable performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 3245,
+    "start": 3058
+   }
+  },
+  {
+   "claim": "The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.",
+   "id": "c0:2782:2938:5",
+   "quote": "The selector and generator are co-trained within the same objective, the generations are thus more faithful to the selected contents than Bottom-up methods.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 2938,
+    "start": 2782
+   }
+  },
+  {
+   "claim": "The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.",
+   "id": "c0:2939:3057:6",
+   "quote": "Our model is task-agnostic, end-to-end trainable and can be seamlessly inserted into any encoder-decoder architecture.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3057,
+    "start": 2939
+   }
+  },
+  {
+   "claim": "The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.",
+   "id": "c0:5305:5477:7",
+   "quote": "we define content selection as a sequence labeling task. Let INLINEFORM0 denote a sequence of binary selection masks. INLINEFORM1 if INLINEFORM2 is selected and 0 otherwise",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5477,
+    "start": 5305
+   }
+  },
+  {
+   "claim": "The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.",
+   "id": "c0:5595:5720:8",
+   "quote": "INLINEFORM6 is the bernoulli parameter, which we estimate using a two-layer feedforward network on top of the source encoder.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 5720,
+    "start": 5595
+   }
+  },
+  {
+   "claim": "The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.",
+   "id": "c0:6027:6319:9",
+   "quote": "the selection is based on the token-level context-aware embeddings INLINEFORM10 and will maintain information from the surrounding contexts. It encourages the decoder to stay faithful to the original information instead of simply fabricating random sentences by connecting the selected tokens",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6319,
+    "start": 6027
+   }
+  },
+  {
+   "claim": "The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.",
+   "id": "c1:808:922:0",
+   "quote": "We propose Variational Reinforce-Select (VRS) which applies variational inference BIBREF10 for variance reduction.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 922,
+    "start": 808
+   }
+  },
+  {
+   "claim": "VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.",
+   "id": "c1:923:1045:1",
+   "quote": "Instead of directly integrating over INLINEFORM0 , it imposes a proposal distribution INLINEFORM1 for importance sampling.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1045,
+    "start": 923
+   }
+  },
+  {
+   "claim": "The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.",
+   "id": "c1:1412:1553:2",
+   "quote": "INLINEFORM3 as a mean-field distribution parameterized by a set of global parameters INLINEFORM4 to approach the true posterior distribution.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1553,
+    "start": 1412
+   }
+  },
+  {
+   "claim": "The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.",
+   "id": "c1:1970:2021:3",
+   "quote": "the KL divergence term can be computed analytically",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2021,
+    "start": 1970
+   }
+  },
+  {
+   "claim": "The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.",
+   "id": "c1:1668:1862:4",
+   "quote": "INLINEFORM8 also allows us to further perform posterior inference: Given an arbitrary text INLINEFORM9 for a source INLINEFORM10 , we can infer which source contents are included in INLINEFORM11",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1862,
+    "start": 1668
+   }
+  },
+  {
+   "claim": "The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.",
+   "id": "c1:2596:2673:7",
+   "quote": "We estimate Eq. EQREF16 with a single sample from INLINEFORM0 for efficiency.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2673,
+    "start": 2596
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.",
+   "id": "c1:5578:5638:9",
+   "quote": "Later we will show it leads to a trade-off with performance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5638,
+    "start": 5578
+   }
+  },
+  {
+   "claim": "The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.",
+   "id": "c2:211:363:0",
+   "quote": "We set them as INLINEFORM4 for Wikibio and INLINEFORM5 for Gigaword. The value is decided by running a human evaluation to get the empirical estimation.",
+   "section": "data",
+   "span": {
+    "chunk_index": 2,
+    "end": 363,
+    "start": 211
+   }
+  },
+  {
+   "claim": "The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.",
+   "id": "c2:2791:2987:1",
+   "quote": "The selector from VRS has the strongest effect to the generator, especially on the Gigaword data where modifying the content selection changes the corresponding text in more than 95% of the cases.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2987,
+    "start": 2791
+   }
+  },
+  {
+   "claim": "VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.",
+   "id": "c2:6080:6170:2",
+   "quote": "VRS significantly outperforms the other two in both intra-consistency and inter-diversity.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6170,
+    "start": 6080
+   }
+  },
+  {
+   "claim": "The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.",
+   "id": "c2:7413:7527:4",
+   "quote": "VRS does properly decouple content selection from the enc-dec architecture, with only tiny degrade on the fluency.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 7527,
+    "start": 7413
+   }
+  },
+  {
+   "claim": "The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.",
+   "id": "c2:8220:8425:5",
+   "quote": "As the value of INLINEFORM0 decreases, the performance of VRS improves, but the selector loses more controllability because the model tends to over-select contents (over INLINEFORM1 source words selected).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8425,
+    "start": 8220
+   }
+  },
+  {
+   "claim": "Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.",
+   "id": "c2:8807:8973:6",
+   "quote": "Increasing INLINEFORM0 improves the accuracy of the posterior selection. This would be useful when we want to perform posterior inference for some source-target pair.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8973,
+    "start": 8807
+   }
+  },
+  {
+   "claim": "The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.",
+   "id": "c2:9012:9197:7",
+   "quote": "Setting INLINEFORM0 can actually outperform SOTA seq2seq which keeps all tokens, suggesting it is still beneficial to use the VRS model even if we do not care about the controllability.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 9197,
+    "start": 9012
+   }
+  },
+  {
+   "claim": "The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.",
+   "id": "c2:2791:2987:8",
+   "quote": "The selector from VRS has the strongest effect to the generator, especially on the Gigaword data where modifying the content selection changes the corresponding text in more than 95% of the cases.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2987,
+    "start": 2791
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.",
+   "id": "c2:1576:1729:9",
+   "quote": "Following BIBREF50 and BIBREF52 , we measure the quality of generated text with ROUGE-1, 2, L F-score for Gigaword and ROUGE-4, BLEU-4, NIST for Wikibio.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1729,
+    "start": 1576
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:1984:2111:0",
+  "c2:211:363:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 55; Results and Analysis]\nFigure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability. NLL is evaluated based on the lower bound in Eq EQREF15 BIBREF57 . We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability. In practice we can tune the INLINEFORM2 value to achieve a trade-off.\n\n[Paragraph 56; Results and Analysis]\nGeneration Example: Figure FIGREF40 shows some examples from Gigaword. As can be seen, decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents. In contrast, generations from SS. Bo.Up. and RS are unpreditable, differing in both selected contents and also the way of saying. SS and Bo.Up also suffer more from the text disfluency. The generations from them are largely uncertain.\n\n[Paragraph 57; Conclusion]\nIn this paper, we tackle the unaddressed problem of controllable content selection in text generation. We propose a general framework based on variational inference that can be potentiall applied to arbitrary tasks. On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection. We further introduce an effective way to achieve a performance/controllability trade-off, which can be easily tuned to meet specific requirement.\n\n[Paragraph 58; Acknowledgments]\nWe thank anonymous reviewers for valuable comments, thank Aditya Mogadala, Shun Kiyono, Thomas Mclachlan and other members of the LIAT team at RIKEN AIP for useful discussions. Xiaoyu Shen is supported by IMPRS-CS fellowship. The work of J. Suzuki was partly supported by JSPS KAKENHI Grant Number JP19104418 and AIRPF Grant Number 30AI036-8. This work is also partially funded by DFG collaborative research center SFB 1102.\n\n[Paragraph 59; Performance/Controllability trade-off]\nThe trade-off between performance and interpretability has been a long-standing problem in feature selection BIBREF60 , BIBREF59 . The trade-off exists because it is usually very difficult to accurately find the exact features needed to make the prediction. Safely keeping more features will almost always lead to better performance. Some models do succeed in achieving superior performance by selecting only a subset of the input. However, they mostly still target at the recall of the selection BIBREF39 , BIBREF9 , BIBREF35 , i.e., to select all possible content that might help predict the target. The final selected contents reduce some most useful information from the source, but they still contain many redundant contents (same like our VRS-( INLINEFORM0 ) as in Table TABREF34 and TABREF33 ). This makes them unsuitable for controllable content selection. In text generation, a recent work from BIBREF41 shows they could control the contents by integrating a symbolic selector into the neural network. However, their selector is tailored by some rules only for the RDF triples. Moreover, even based on their fine-tuned selector, the fluency they observe is still slightly worse than a standard seq2seq.\n\n[Paragraph 60; Performance/Controllability trade-off]\nWe assume the content selector is the major bottle if we want a model that can achieve controllability without sacrificing the performance. We can clearly observe in Table TABREF34 that the performance drop in Wikibio is marginal compared with Gigaword. The reason should be that the selection on Wikibio is much easier than Gigaword. The biography of a person almost always follow some simple patterns, like name, birthday and profession, but for news headlines, it can contain information with various focuses. In our two tasks, due to the independence assumption we made on INLINEFORM0 and the model capacity limit, the content selector cannot fully fit the true selecting distribution, so the trade-off is necessary. Improving the selector with SOTA sequence labelling models like Bert BIBREF17 would be worth trying.\n\n[Paragraph 61; Performance/Controllability trade-off]\nThere are also other ways to improve. For example, we could learn a ranker to help us choose the best contents BIBREF63 . Or we could manually define some matching rules to help rank the selection BIBREF58 . In Table TABREF25 , we show the VRS model achieves very high metric scores based on an oracle ranker, so learning a ranker should be able to improve the performance straightforwardly.\n\n[Paragraph 62; Example from Wikibio]\nTo see how we can manually control the content selection, Figure FIGREF42 shows an example from Wikibio, the model is mostly able to form a proper sentence covering all selected information. If the selector assigns very high probability to select some content and we force to remove it, the resulting text could be unnatual (as in summary 4 in Figure FIGREF42 because the model has seen very few text without containing the birthday information in the training corpus). However, thanks to the diversity of the content selector as shown in the previous section, it is able to handle most combinatorial patterns of content selection.\n\n[Paragraph 63; Posterior inference]\nFigure FIGREF41 further provides an example of how we can perform posterior inference given a provided text. Our model is able to infer which source contents are covered in the given summary. With the inferred selection, we can sample multiple paraphrases describing the same contents. As seen in Table TABREF34 and TABREF33 , the metric scores are remarkably high when decoding from the posterior inferred selections (last three rows), suggesting the posterior distribution is well trained. The posterior inference part could be beneficial for other tasks like content transfer among text BIBREF38 , BIBREF62 . The described source contents can be first predicted with the posterior inference, then transferred to a new text.",
+   "format": "prose",
+   "full_sequence_tokens": 3024,
+   "previous": "[Aim]\n- The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\n[Data]\n- The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.\n[Method]\n- The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\n- The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\n- The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\n- The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\n- The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\n- The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\n- VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\n- The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\n- The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\n- The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\n- The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\n[Results]\n- The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\n- The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\n- The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\n- The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.\n- VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.\n- The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.\n- The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\n- Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\n- The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\n- The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\n- The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.",
+   "target": "[Aim]\n- The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\n- The VRS model outperforms state-of-the-art models in content selection diversity and controllability on headline and data-to-text tasks.\n[Data]\n- The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.\n[Method]\n- The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\n- The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\n- The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\n- The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\n- The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\n- The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\n- VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\n- The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\n- The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\n- The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\n- The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\n[Results]\n- The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\n- The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\n- The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\n- The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.\n- VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.\n- The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.\n- The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\n- Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\n- The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\n- The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\n- The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\n- Changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector, and self-BLEU score, which correlate with performance, diversity, and controllability.\n- As INLINEFORM1 increases, performance decreases gradually but content selection gains more diversity and controllability.\n- The VRS model generates text that is largely consistent with each other, only replacing one or two words with synonyms, and faithfully conveys selected contents."
+  },
+  {
+   "chunk": "[Paragraph 55; Results and Analysis]\nFigure FIGREF39 visualizes how changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector and self-bleu score, which roughly correlates with performance, diversity and controllability. NLL is evaluated based on the lower bound in Eq EQREF15 BIBREF57 . We can see as INLINEFORM1 increases, the performance decreases gradually but the content selection gains more diversity and controllability. In practice we can tune the INLINEFORM2 value to achieve a trade-off.\n\n[Paragraph 56; Results and Analysis]\nGeneration Example: Figure FIGREF40 shows some examples from Gigaword. As can be seen, decodings from the VRS model are largely consistent with each other, in most cases only replacing one or two words with corresponding synonyms. Samples are able to faithfully convey all selected contents. In contrast, generations from SS. Bo.Up. and RS are unpreditable, differing in both selected contents and also the way of saying. SS and Bo.Up also suffer more from the text disfluency. The generations from them are largely uncertain.\n\n[Paragraph 57; Conclusion]\nIn this paper, we tackle the unaddressed problem of controllable content selection in text generation. We propose a general framework based on variational inference that can be potentiall applied to arbitrary tasks. On both the headline generation and data-to-text tasks, our model outperforms state-of-the-art models regarding the diversity and controllability of content selection. We further introduce an effective way to achieve a performance/controllability trade-off, which can be easily tuned to meet specific requirement.\n\n[Paragraph 58; Acknowledgments]\nWe thank anonymous reviewers for valuable comments, thank Aditya Mogadala, Shun Kiyono, Thomas Mclachlan and other members of the LIAT team at RIKEN AIP for useful discussions. Xiaoyu Shen is supported by IMPRS-CS fellowship. The work of J. Suzuki was partly supported by JSPS KAKENHI Grant Number JP19104418 and AIRPF Grant Number 30AI036-8. This work is also partially funded by DFG collaborative research center SFB 1102.\n\n[Paragraph 59; Performance/Controllability trade-off]\nThe trade-off between performance and interpretability has been a long-standing problem in feature selection BIBREF60 , BIBREF59 . The trade-off exists because it is usually very difficult to accurately find the exact features needed to make the prediction. Safely keeping more features will almost always lead to better performance. Some models do succeed in achieving superior performance by selecting only a subset of the input. However, they mostly still target at the recall of the selection BIBREF39 , BIBREF9 , BIBREF35 , i.e., to select all possible content that might help predict the target. The final selected contents reduce some most useful information from the source, but they still contain many redundant contents (same like our VRS-( INLINEFORM0 ) as in Table TABREF34 and TABREF33 ). This makes them unsuitable for controllable content selection. In text generation, a recent work from BIBREF41 shows they could control the contents by integrating a symbolic selector into the neural network. However, their selector is tailored by some rules only for the RDF triples. Moreover, even based on their fine-tuned selector, the fluency they observe is still slightly worse than a standard seq2seq.\n\n[Paragraph 60; Performance/Controllability trade-off]\nWe assume the content selector is the major bottle if we want a model that can achieve controllability without sacrificing the performance. We can clearly observe in Table TABREF34 that the performance drop in Wikibio is marginal compared with Gigaword. The reason should be that the selection on Wikibio is much easier than Gigaword. The biography of a person almost always follow some simple patterns, like name, birthday and profession, but for news headlines, it can contain information with various focuses. In our two tasks, due to the independence assumption we made on INLINEFORM0 and the model capacity limit, the content selector cannot fully fit the true selecting distribution, so the trade-off is necessary. Improving the selector with SOTA sequence labelling models like Bert BIBREF17 would be worth trying.\n\n[Paragraph 61; Performance/Controllability trade-off]\nThere are also other ways to improve. For example, we could learn a ranker to help us choose the best contents BIBREF63 . Or we could manually define some matching rules to help rank the selection BIBREF58 . In Table TABREF25 , we show the VRS model achieves very high metric scores based on an oracle ranker, so learning a ranker should be able to improve the performance straightforwardly.\n\n[Paragraph 62; Example from Wikibio]\nTo see how we can manually control the content selection, Figure FIGREF42 shows an example from Wikibio, the model is mostly able to form a proper sentence covering all selected information. If the selector assigns very high probability to select some content and we force to remove it, the resulting text could be unnatual (as in summary 4 in Figure FIGREF42 because the model has seen very few text without containing the birthday information in the training corpus). However, thanks to the diversity of the content selector as shown in the previous section, it is able to handle most combinatorial patterns of content selection.\n\n[Paragraph 63; Posterior inference]\nFigure FIGREF41 further provides an example of how we can perform posterior inference given a provided text. Our model is able to infer which source contents are covered in the given summary. With the inferred selection, we can sample multiple paraphrases describing the same contents. As seen in Table TABREF34 and TABREF33 , the metric scores are remarkably high when decoding from the posterior inferred selections (last three rows), suggesting the posterior distribution is well trained. The posterior inference part could be beneficial for other tasks like content transfer among text BIBREF38 , BIBREF62 . The described source contents can be first predicted with the posterior inference, then transferred to a new text.",
+   "format": "json",
+   "full_sequence_tokens": 3014,
+   "previous": "{\"aim\":[\"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\"],\"data\":[\"The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.\"],\"method\":[\"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\",\"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\",\"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\",\"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\",\"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\",\"The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\",\"VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\",\"The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\",\"The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\",\"The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\",\"The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\"],\"results\":[\"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\",\"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\",\"The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\",\"The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.\",\"VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.\",\"The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.\",\"The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\",\"Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\",\"The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\",\"The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\",\"The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\"]}",
+   "target": "{\"aim\":[\"The paper proposes a method to decouple content selection from the decoder in text generation tasks, allowing for finer-grained control over the generation process.\",\"The VRS model outperforms state-of-the-art models in content selection diversity and controllability on headline and data-to-text tasks.\"],\"data\":[\"The model's hyperparameters are set based on human evaluation, with specific values for Wikibio and Gigaword to ensure fair comparison between models.\"],\"method\":[\"The selector and generator are co-trained within the same objective, leading to generations that are more faithful to the selected contents than Bottom-up methods.\",\"The model is task-agnostic and can be seamlessly inserted into any encoder-decoder architecture.\",\"The content selection is defined as a sequence labeling task, where a sequence of binary selection masks is used to indicate which content is selected.\",\"The content selector is trained to estimate the bernoulli parameter using a two-layer feedforward network on top of the source encoder.\",\"The content selection is based on token-level context-aware embeddings, which maintain information from the surrounding contexts to encourage the decoder to stay faithful to the original information.\",\"The model uses Variational Reinforce-Select (VRS) to reduce variance in the REINFORCE algorithm by applying variational inference.\",\"VRS introduces a proposal distribution for importance sampling, which allows for a tighter bound on the marginal likelihood.\",\"The model defines a mean-field distribution parameterized by global parameters to approximate the true posterior distribution.\",\"The KL divergence term in the VRS model can be computed analytically, which simplifies the training process.\",\"The VRS model allows for posterior inference, enabling the inference of which source contents are included in the generated text.\",\"The VRS model uses a single sample from the proposal distribution for efficiency, despite the potential for tighter bounds with multiple samples.\"],\"results\":[\"The model achieves a trade-off between performance and controllability by adjusting a single hyperparameter that constrains an upper bound of the conditional mutual information (CMI) between the selector and generated text.\",\"The model outperforms others regarding content-level diversity and controllability while maintaining comparable performance in data-to-text and headline generation tasks.\",\"The model's performance is evaluated on headline and data-to-text generation tasks, with results showing a trade-off between performance and controllability.\",\"The content selector's diversity is measured by entropy, unique selection masks, and the ratio of unique text and masks, with VRS showing the strongest effect on text generation.\",\"VRS outperforms other models in content-text consistency, as shown by both self-BLEU scores and human evaluations.\",\"The fluency of generated text is affected by the content selector, with VRS showing only a minor degradation compared to the standard encoder-decoder model.\",\"The performance of VRS improves as the hyperparameter INLINEFORM0 decreases, but this comes at the cost of reduced controllability.\",\"Increasing the hyperparameter INLINEFORM0 slightly reduces performance but improves the accuracy of the posterior selection.\",\"The VRS model can outperform state-of-the-art sequence-to-sequence models when the hyperparameter INLINEFORM0 is set appropriately.\",\"The content selector's effect on text generation is measured by the ratio of sampled unique text and masks, with VRS showing the highest effect.\",\"The model's performance is evaluated using ROUGE and BLEU scores, with an oracle upper bound used to measure the best possible performance.\",\"Changing the value of INLINEFORM0 affects the negative log likelihood (NLL), entropy of the selector, and self-BLEU score, which correlate with performance, diversity, and controllability.\",\"As INLINEFORM1 increases, performance decreases gradually but content selection gains more diversity and controllability.\",\"The VRS model generates text that is largely consistent with each other, only replacing one or two words with synonyms, and faithfully conveys selected contents.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 771,
+  "prose": 798
+ },
+ "teacher_valid_claims": 28,
+ "trainable": true
+}

@@ -1,0 +1,55 @@
+{
+ "end_to_end_seconds": 22.201596771000027,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1912.10806",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1912.10806-prose-003"
+ },
+ "manifest_sha256": "b0faac777981234b8cf72b336081e974341f8b0dcbce385a8af22a43a5737ef0",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 5.088636425000001,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "5b05ab65a3882c0accfed61b1c9bc145ec646c6b7db6e731a9c5b27e9531fd7a",
+ "recounts": {
+  "counts": {
+   "5b05ab65a3882c0accfed61b1c9bc145ec646c6b7db6e731a9c5b27e9531fd7a": 578
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper proposes a novel deep neural network called DP-LSTM for stock price prediction using financial news.\n[Method]\n- The DP-LSTM model incorporates financial news articles as hidden information and integrates different news sources through a differential privacy mechanism.\n- The sentiment-ARMA model is formulated by considering the information of financial news articles in the ARMA model.\n- The DP-LSTM scheme reduces prediction errors and increases the robustness of the model.\n- The DP-LSTM model uses a rule-based sentiment analysis system called VADER to extract opinions from news articles.\n- The DP-LSTM model adds noise to the training data from each of the four news sources to enhance robustness.\n- The DP-LSTM model uses a dropout rate of 0.2 to prevent overfitting during training.\n- The DP-LSTM model uses the ADAM optimizer for training due to its efficiency with large datasets.\n- The DP-LSTM model uses the mean square error (MSE) as the loss function during training.\n[Results]\n- The DP-LSTM achieves a 0.32% improvement in mean MPA of prediction results.\n- The DP-LSTM achieves up to 65.79% improvement in MSE for the prediction of the market index S&P 500.\n- The DP-LSTM model's prediction results are closer to the real S&P 500 index price line compared to other methods.\n- The DP-LSTM model's performance is consistently better than the LSTM with news across different durations.\n- The DP-LSTM model reduces investment risk based on the prediction results.\n[Data]\n- The dataset includes 451 stocks and 4 news resources (CNBC.com, Reuters.com, WSJ.com, Fortune.com).\n- The data for the project includes historical S&P 500 component stocks from Yahoo Finance from 12/07/2017 to 06/01/2018.\n- The news data consists of 306,242 financial domain articles from Webhose archived data, dating from December 2017 to June 2018.\n- The dataset is divided into 85% training data and 15% testing data.\n- The data preprocessing involves using a rolling window of size 10 to separate data for point-by-point prediction.\n- The training data is divided into 92 sets of training input data (each set length 10) and training output data (each set length 1).\n- The testing data is divided into 9 windows of input and output data.\n- The stock price data is normalized using the \"min-max\" normalization method to detect stock price patterns.\n- The compound score data is not normalized because it ranges from -1 to 1, maintaining the same scale.",
+ "stored_tokens": 578
+}

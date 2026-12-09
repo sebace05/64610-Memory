@@ -1,0 +1,574 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.",
+   "id": "c0:2274:2381:9",
+   "quote": "this paper formulates the definition modeling task as an automatic way to accelerate dictionary compilation",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2381,
+    "start": 2274
+   }
+  },
+  {
+   "claim": "The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.",
+   "id": "c0:2552:2710:0",
+   "quote": "CDM consists of 104,517 entries, where each entry contains a word, the sememes of a specific word sense, and the definition in Chinese of the same word sense.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2710,
+    "start": 2552
+   }
+  },
+  {
+   "claim": "The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.",
+   "id": "c0:3252:3478:1",
+   "quote": "We propose two novel models to incorporate sememes into Chinese definition modeling: the Adaptive-Attention Model (AAM) and the Self- and Adaptive-Attention Model (SAAM). Both models are based on the encoder-decoder framework.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3478,
+    "start": 3252
+   }
+  },
+  {
+   "claim": "The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.",
+   "id": "c0:3252:3422:6",
+   "quote": "We propose two novel models to incorporate sememes into Chinese definition modeling: the Adaptive-Attention Model (AAM) and the Self- and Adaptive-Attention Model (SAAM).",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 3422,
+    "start": 3252
+   }
+  },
+  {
+   "claim": "The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.",
+   "id": "c0:4221:4456:2",
+   "quote": "In the SAAM, we replace the LSTM-based encoder and decoder with an architecture based on self-attention. This fully attention-based model allows for more parallelization, reduces the path length between word, sememes and the definition",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4456,
+    "start": 4221
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.",
+   "id": "c0:4711:4986:3",
+   "quote": "In experiments on the CDM dataset we show that our proposed AAM and SAAM outperform the state-of-the-art approach with a large margin. By efficiently incorporating sememes, the SAAM achieves the best performance with improvement over the state-of-the-art method by +6.0 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4986,
+    "start": 4711
+   }
+  },
+  {
+   "claim": "The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.",
+   "id": "c0:5977:6114:5",
+   "quote": "Sememes can provide additional semantic information for the task. As shown in Figure 1 , sememes are highly correlated to the definition.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6114,
+    "start": 5977
+   }
+  },
+  {
+   "claim": "The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).",
+   "id": "c0:2873:3027:7",
+   "quote": "For a given word sense, CDM annotates the sememes according to HowNet BIBREF5 , and the definition according to Chinese Concept Dictionary (CCD) BIBREF6 .",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 3027,
+    "start": 2873
+   }
+  },
+  {
+   "claim": "The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.",
+   "id": "c0:4528:4681:8",
+   "quote": "To the best of our knowledge, this is the first work to introduce the attention mechanism and utilize external resource for the definition modeling task.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4681,
+    "start": 4528
+   }
+  },
+  {
+   "claim": "The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.",
+   "id": "c1:378:687:1",
+   "quote": "The probability $P(y | x, s)$ can be implemented with an adaptive attention based encoder-decoder framework, which we call Adaptive-Attention Model (AAM). The new architecture consists of a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to the sememes during decoding a definition.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 687,
+    "start": 378
+   }
+  },
+  {
+   "claim": "The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.",
+   "id": "c1:3831:3937:8",
+   "quote": "we use another attention to obtain the context vector, relying on either the sememe context or LM context.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3937,
+    "start": 3831
+   }
+  },
+  {
+   "claim": "The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.",
+   "id": "c1:3221:3439:9",
+   "quote": "However, not all words in the definition have corresponding sememes. For example, sememe \u201c\u4f4f\u4e0b\u201d (reside) could be useful when generating \u201c\u98df\u5bbf\u201d (residence), but none of the sememes is useful when generating \u201c\u63d0\u4f9b\u201d (provide).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3439,
+    "start": 3221
+   }
+  },
+  {
+   "claim": "The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.",
+   "id": "c2:3619:3816:3",
+   "quote": "Similarly to the adaptive attention layer in AAM, the adaptive multi-head attention layer can adaptivelly decide which sememes to focus on and when to attend to sememes at each time and each layer.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3816,
+    "start": 3619
+   }
+  },
+  {
+   "claim": "The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.",
+   "id": "c2:4069:4368:4",
+   "quote": "the adaptive multi-head attention layer utilizes multi-head attention to obtain both contexts. Multi-head attention performs multiple single head attentions in parallel with linearly projected keys, values and queries, and then combines the outputs of all heads to obtain the final attention result.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4368,
+    "start": 4069
+   }
+  },
+  {
+   "claim": "The CDM dataset contains 104,517 entries with 30,052 unique interpreted words.",
+   "id": "c3:915:1022:0",
+   "quote": "After processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words.",
+   "section": "data",
+   "span": {
+    "chunk_index": 3,
+    "end": 1022,
+    "start": 915
+   }
+  },
+  {
+   "claim": "The CDM dataset is divided into training, validation, and test sets with a ratio of 18:1:1.",
+   "id": "c3:1023:1157:1",
+   "quote": "We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1.",
+   "section": "data",
+   "span": {
+    "chunk_index": 3,
+    "end": 1157,
+    "start": 1023
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +6.65 BLEU improvement over the baseline on the CDM dataset.",
+   "id": "c3:3353:3454:3",
+   "quote": "With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3353
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a BLEU score of 36.36 on the CDM test set.",
+   "id": "c3:3801:3910:4",
+   "quote": "SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3910,
+    "start": 3801
+   }
+  },
+  {
+   "claim": "The incorporation of sememes improves the AAM model by +3.32 BLEU.",
+   "id": "c3:3480:3644:5",
+   "quote": "We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3644,
+    "start": 3480
+   }
+  },
+  {
+   "claim": "The SAAM model outperforms the baseline by +6.65 BLEU on the CDM test set.",
+   "id": "c3:3353:3454:6",
+   "quote": "With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3353
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +3.53 BLEU improvement over the baseline when sememes are incorporated.",
+   "id": "c3:3480:3644:7",
+   "quote": "We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3644,
+    "start": 3480
+   }
+  },
+  {
+   "claim": "The SAAM model's performance drops by 3.53 BLEU when sememes are not incorporated.",
+   "id": "c3:5384:5462:9",
+   "quote": "Without incoporating sememes, the performance drops 3.53 BLEU on the test set.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 5462,
+    "start": 5384
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The CDM dataset contains 104,517 entries with 30,052 unique interpreted words.",
+   "id": "c3:915:1022:0",
+   "quote": "After processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words.",
+   "section": "data",
+   "span": {
+    "chunk_index": 3,
+    "end": 1022,
+    "start": 915
+   }
+  },
+  {
+   "claim": "The CDM dataset is divided into training, validation, and test sets with a ratio of 18:1:1.",
+   "id": "c3:1023:1157:1",
+   "quote": "We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1.",
+   "section": "data",
+   "span": {
+    "chunk_index": 3,
+    "end": 1157,
+    "start": 1023
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +6.65 BLEU improvement over the baseline on the CDM dataset.",
+   "id": "c3:3353:3454:3",
+   "quote": "With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3353
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a BLEU score of 36.36 on the CDM test set.",
+   "id": "c3:3801:3910:4",
+   "quote": "SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3910,
+    "start": 3801
+   }
+  },
+  {
+   "claim": "The incorporation of sememes improves the AAM model by +3.32 BLEU.",
+   "id": "c3:3480:3644:5",
+   "quote": "We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3644,
+    "start": 3480
+   }
+  },
+  {
+   "claim": "The SAAM model outperforms the baseline by +6.65 BLEU on the CDM test set.",
+   "id": "c3:3353:3454:6",
+   "quote": "With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3353
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +3.53 BLEU improvement over the baseline when sememes are incorporated.",
+   "id": "c3:3480:3644:7",
+   "quote": "We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3644,
+    "start": 3480
+   }
+  },
+  {
+   "claim": "The SAAM model's performance drops by 3.53 BLEU when sememes are not incorporated.",
+   "id": "c3:5384:5462:9",
+   "quote": "Without incoporating sememes, the performance drops 3.53 BLEU on the test set.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 5462,
+    "start": 5384
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [
+    {
+     "entry": "new:9",
+     "id": "c3:5384:5462:9"
+    }
+   ],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:2274:2381:9\", \"c0:2552:2710:0\", \"c0:3252:3478:1\", \"c0:3252:3422:6\", \"c0:4221:4456:2\", \"c0:4711:4986:3\", \"c0:5977:6114:5\", \"c0:2873:3027:7\", \"c0:4528:4681:8\", \"c1:378:687:1\", \"c1:3831:3937:8\", \"c1:3221:3439:9\", \"c2:3619:3816:3\", \"c2:4069:4368:4\"],\n  \"new\": [\n    {\"claim\": \"The CDM dataset contains 104,517 entries with 30,052 unique interpreted words.\", \"section\": \"data\", \"quote\": \"After processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words.\"},\n    {\"claim\": \"The CDM dataset is divided into training, validation, and test sets with a ratio of 18:1:1.\", \"section\": \"data\", \"quote\": \"We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1.\"},\n    {\"claim\": \"The SAAM model uses an adaptive multi-head attention layer to obtain both LM context and sememe context.\", \"section\": \"method\", \"quote\": \"The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\"},\n    {\"claim\": \"The SAAM model achieves a +6.65 BLEU improvement over the baseline on the CDM dataset.\", \"section\": \"results\", \"quote\": \"With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\"},\n    {\"claim\": \"The SAAM model achieves a BLEU score of 36.36 on the CDM test set.\", \"section\": \"results\", \"quote\": \"SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set.\"},\n    {\"claim\": \"The incorporation of sememes improves the AAM model by +3.32 BLEU.\", \"section\": \"results\", \"quote\": \"We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.\"},\n    {\"claim\": \"The SAAM model outperforms the baseline by +6.65 BLEU on the CDM test set.\", \"section\": \"results\", \"quote\": \"With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\"},\n    {\"claim\": \"The SAAM model achieves a +3.53 BLEU improvement over the baseline when sememes are incorporated.\", \"section\": \"results\", \"quote\": \"We also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU.\"},\n    {\"claim\": \"The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\", \"section\": \"results\", \"quote\": \"The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\"},\n    {\"claim\": \"The SAAM model's performance drops by 3.53 BLEU when sememes are not incorporated.\", \"section\": \"results\", \"quote\": \"Without incoporating sememes, the performance drops 3.53 BLEU on the test set.\"}\n  ],\n  \"priority\": [\"c0:2274:2381:9\", \"c0:2552:2710:0\", \"c0:3252:3478:1\", \"c0:3252:3422:6\", \"c0:4221:4456:2\", \"c0:4711:4986:3\", \"c0:5977:6114:5\", \"c0:2873:3027:7\", \"c0:4528:4681:8\", \"c1:378:687:1\", \"c1:3831:3937:8\", \"c1:3221:3439:9\", \"c2:3619:3816:3\", \"c2:4069:4368:4\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\"]\n}",
+   "proposed": 24,
+   "rejections": [
+    {
+     "entry": "new:2",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The SAAM model uses an adaptive multi-head attention layer to obtain both LM context and sememe context.",
+      "quote": "The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:2"
+    }
+   ],
+   "remapped": [
+    {
+     "entry": "new:8",
+     "kept": "c0:4711:4986:3"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:2274:2381:9\", \"claim\": \"The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.\"}, {\"id\": \"c0:2552:2710:0\", \"claim\": \"The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.\"}, {\"id\": \"c0:3252:3478:1\", \"claim\": \"The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.\"}, {\"id\": \"c0:3252:3422:6\", \"claim\": \"The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.\"}, {\"id\": \"c0:4221:4456:2\", \"claim\": \"The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.\"}, {\"id\": \"c0:4711:4986:3\", \"claim\": \"The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\"}, {\"id\": \"c0:5977:6114:5\", \"claim\": \"The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.\"}, {\"id\": \"c0:2873:3027:7\", \"claim\": \"The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).\"}, {\"id\": \"c0:4528:4681:8\", \"claim\": \"The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.\"}, {\"id\": \"c1:378:687:1\", \"claim\": \"The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.\"}, {\"id\": \"c1:3831:3937:8\", \"claim\": \"The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\"}, {\"id\": \"c1:3221:3439:9\", \"claim\": \"The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.\"}, {\"id\": \"c2:3619:3816:3\", \"claim\": \"The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\"}, {\"id\": \"c2:4069:4368:4\", \"claim\": \"The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\"}], \"current_chunk\": \"[Paragraph 69; Dataset]\\nConcretely, for a common word in HowNet and CCD, we first align its definitions from CCD and sememe groups from HowNet, where each group represents one word sense. We define the sememes of a definition as the combined sememes associated with any token of the definition. Then for each definition of a word, we align it with the sememe group that has the largest number of overlapping sememes with the definition's sememes. With such aligned definition and sememe group, we add an entry that consists of the word, the sememes of the aligned sememe group and the aligned definition. Each word can have multiple entries in the dataset, especially the polysemous word. To improve the quality of the created dataset, we filter out entries that the definition contains the interpreted word, or the interpreted word is among function words, numeral words and proper nouns.\\n\\n[Paragraph 70; Dataset]\\nAfter processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words. We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1. Table 1 shows the detailed data statistics.\\n\\n[Paragraph 71; Settings]\\nWe show the effectiveness of all models on the CDM dataset. All the embeddings, including word and sememe embedding, are fixed 300 dimensional word embeddings pretrained on the Chinese Gigaword corpus (LDC2011T13). All definitions are segmented with Jiaba Chinese text segmentation tool and we use the resulting unique segments as the decoder vocabulary. To evaluate the difference between the generated results and the gold-standard definitions, we compute BLEU score using a script provided by Moses, following BIBREF3 . We implement the Baseline and AAM by modifying the code of BIBREF9 , and SAAM with fairseq-py .\\n\\n[Paragraph 72; Settings]\\nWe use two-layer LSTM network as the recurrent component. We set batch size to 128, and the dimension of the hidden state to 300 for the decoder. Adam optimizer is employed with an initial learning rate of $1\\\\times 10^{-3}$ . Since the morphemes of the word to be defined can benefit definition modeling, BIBREF3 obtain the model with the best performance by adding a trainable embedding from character-level CNN to the fixed word embedding. To obtain the state-of-the-art result as the baseline, we follow BIBREF3 and experiment with the character-level CNN with the same hyperparameters.\\n\\n[Paragraph 73; Settings]\\nTo be comparable with the baseline, we also use two-layer LSTM network as the recurrent component.We set batch size to 128, and the dimension of the hidden state to 300 for both the encoder and the decoder. Adam optimizer is employed with an initial learning rate of $1\\\\times 10^{-3}$ .\\n\\n[Paragraph 74; Settings]\\nWe have the same hyperparameters as BIBREF10 , and set these hyperparameters as $(d_{\\\\text{model}}=300, d_{\\\\text{hidden}}=2048, n_{\\\\text{head}}=5, n_{\\\\text{layer}}=6)$ . To be comparable with AAM, we use the same batch size as 128. We also employ label smoothing technique BIBREF17 with a smoothing value of 0.1 during training.\\n\\n[Paragraph 75; Results]\\nWe report the experimental results on CDM test set in Figure 3 . It shows that both of our proposed models, namely AAM and SAAM, achieve good results and outperform the baseline by a large margin. With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\\n\\n[Paragraph 76; Results]\\nWe also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU. This can be explained by that sememes help to disambiguate the word sense associated with the target definition.\\n\\n[Paragraph 77; Results]\\nAmong all models, SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set, demonstrating the effectiveness of sememes and the architecture of SAAM.\\n\\n[Paragraph 78; Results]\\nTable 2 lists some example definitions generated with different models. For each word-sememes pair, the generated three definitions are ordered according to the order: Baseline, AAM and SAAM. For AAM and SAAM, we use the model that incorporates sememes. These examples show that with sememes, the model can generate more accurate and concrete definitions. For example, for the word \u201c\u65c5\u9986\u201d (hotel), the baseline model fails to generate definition containing the token \u201c\u65c5\u884c\u8005\u201d(tourists). However, by incoporating sememes' information, especially the sememe \u201c\u65c5\u6e38\u201d (tour), AAM and SAAM successfully generate \u201c\u65c5\u884c\u8005\u201d(tourists). Manual inspection of others examples also supports our claim.\\n\\n[Paragraph 79; Results]\\nWe also conduct an ablation study to evaluate the various choices we made for SAAM. We consider three key components: position embedding, the adaptive attention layer, and the incorporated sememes. As illustrated in table 3 , we remove one of these components and report the performance of the resulting model on validation set and test set. We also list the performance of the baseline and AAM for reference.\\n\\n[Paragraph 80; Results]\\nIt demonstrates that all components benefit the SAAM. Removing position embedding is 0.31 BLEU below the SAAM on the test set. Removing the adaptive attention layer is 0.43 BLEU below the SAAM on the test set. Sememes affects the most. Without incoporating sememes, the performance drops 3.53 BLEU on the test set.\\n\\n[Paragraph 81; Definition Modeling]\\nDistributed representations of words, or word embeddings BIBREF18 were widely used in the field of NLP in recent years. Since word embeddings have been shown to capture lexical semantics, BIBREF3 proposed the definition modeling task as a more transparent and direct representation of word embeddings. This work is followed by BIBREF4 , who studied the problem of word ambiguities in definition modeling by employing latent variable modeling and soft attention mechanisms. Both works focus on evaluating and interpreting word embeddings. In contrast, we incorporate sememes to generate word sense aware word definition for dictionary compilation.\\n\\n[Paragraph 82; Knowledge Bases]\\nRecently many knowledge bases (KBs) are established in order to organize human knowledge in structural forms. By providing human experiential knowledge, KBs are playing an increasingly important role as infrastructural facilities of natural language processing.\\n\\n[Paragraph 83; Knowledge Bases]\\nHowNet BIBREF19 is a knowledge base that annotates each concept in Chinese with one or more sememes. HowNet plays an important role in understanding the semantic meanings of concepts in human languages, and has been widely used in word representation learning BIBREF7 , word similarity computation BIBREF20 and sentiment analysis BIBREF21 . For example, BIBREF7 improved word representation learning by utilizing sememes to represent various senses of each word and selecting suitable senses in contexts with an attention mechanism.\\n\\n[Paragraph 84; Knowledge Bases]\\nChinese Concept Dictionary (CCD) is a WordNet-like semantic lexicon BIBREF22 , BIBREF23 , where each concept is defined by a set of synonyms (SynSet). CCD has been widely used in many NLP tasks, such as word sense disambiguation BIBREF23 .\\n\\n[Paragraph 85; Knowledge Bases]\\nIn this work, we annotate the word with aligned sememes from HowNet and definition from CCD.\\n\\n[Paragraph 86; Self-Attention]\\nSelf-attention is a special case of attention mechanism that relates different positions of a single sequence in order to compute a representation for the sequence. Self-attention has been successfully applied to many tasks recently BIBREF24 , BIBREF25 , BIBREF26 , BIBREF10 , BIBREF12 , BIBREF11 .\\n\\n[Paragraph 87; Self-Attention]\\n BIBREF10 introduced the first transduction model based on self-attention by replacing the recurrent layers commonly used in encoder-decoder architectures with multi-head self-attention. The proposed model called Transformer achieved the state-of-the-art performance on neural machine translation with reduced training time. After that, BIBREF12 demonstrated that self-attention can improve semantic role labeling by handling structural information and long range dependencies. BIBREF11 further extended self-attention to constituency parsing and showed that the use of self-attention helped to analyze the model by making explicit the manner in which information is propagated between different locations in the sentence.\\n\\n[Paragraph 88; Self-Attention]\\nSelf-attention has many good properties. It reduces the computation complexity per layer, allows for more parallelization and reduces the path length between long-range dependencies in the network. In this paper, we use self-attention based architecture in SAAM to learn the relations of word, sememes and definition automatically.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 53.343083031000106,
+    "input_tokens": 3158,
+    "output_tokens": 1205
+   }
+  }
+ ],
+ "chunk": "[Paragraph 69; Dataset]\nConcretely, for a common word in HowNet and CCD, we first align its definitions from CCD and sememe groups from HowNet, where each group represents one word sense. We define the sememes of a definition as the combined sememes associated with any token of the definition. Then for each definition of a word, we align it with the sememe group that has the largest number of overlapping sememes with the definition's sememes. With such aligned definition and sememe group, we add an entry that consists of the word, the sememes of the aligned sememe group and the aligned definition. Each word can have multiple entries in the dataset, especially the polysemous word. To improve the quality of the created dataset, we filter out entries that the definition contains the interpreted word, or the interpreted word is among function words, numeral words and proper nouns.\n\n[Paragraph 70; Dataset]\nAfter processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words. We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1. Table 1 shows the detailed data statistics.\n\n[Paragraph 71; Settings]\nWe show the effectiveness of all models on the CDM dataset. All the embeddings, including word and sememe embedding, are fixed 300 dimensional word embeddings pretrained on the Chinese Gigaword corpus (LDC2011T13). All definitions are segmented with Jiaba Chinese text segmentation tool and we use the resulting unique segments as the decoder vocabulary. To evaluate the difference between the generated results and the gold-standard definitions, we compute BLEU score using a script provided by Moses, following BIBREF3 . We implement the Baseline and AAM by modifying the code of BIBREF9 , and SAAM with fairseq-py .\n\n[Paragraph 72; Settings]\nWe use two-layer LSTM network as the recurrent component. We set batch size to 128, and the dimension of the hidden state to 300 for the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ . Since the morphemes of the word to be defined can benefit definition modeling, BIBREF3 obtain the model with the best performance by adding a trainable embedding from character-level CNN to the fixed word embedding. To obtain the state-of-the-art result as the baseline, we follow BIBREF3 and experiment with the character-level CNN with the same hyperparameters.\n\n[Paragraph 73; Settings]\nTo be comparable with the baseline, we also use two-layer LSTM network as the recurrent component.We set batch size to 128, and the dimension of the hidden state to 300 for both the encoder and the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ .\n\n[Paragraph 74; Settings]\nWe have the same hyperparameters as BIBREF10 , and set these hyperparameters as $(d_{\\text{model}}=300, d_{\\text{hidden}}=2048, n_{\\text{head}}=5, n_{\\text{layer}}=6)$ . To be comparable with AAM, we use the same batch size as 128. We also employ label smoothing technique BIBREF17 with a smoothing value of 0.1 during training.\n\n[Paragraph 75; Results]\nWe report the experimental results on CDM test set in Figure 3 . It shows that both of our proposed models, namely AAM and SAAM, achieve good results and outperform the baseline by a large margin. With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\n\n[Paragraph 76; Results]\nWe also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU. This can be explained by that sememes help to disambiguate the word sense associated with the target definition.\n\n[Paragraph 77; Results]\nAmong all models, SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set, demonstrating the effectiveness of sememes and the architecture of SAAM.\n\n[Paragraph 78; Results]\nTable 2 lists some example definitions generated with different models. For each word-sememes pair, the generated three definitions are ordered according to the order: Baseline, AAM and SAAM. For AAM and SAAM, we use the model that incorporates sememes. These examples show that with sememes, the model can generate more accurate and concrete definitions. For example, for the word \u201c\u65c5\u9986\u201d (hotel), the baseline model fails to generate definition containing the token \u201c\u65c5\u884c\u8005\u201d(tourists). However, by incoporating sememes' information, especially the sememe \u201c\u65c5\u6e38\u201d (tour), AAM and SAAM successfully generate \u201c\u65c5\u884c\u8005\u201d(tourists). Manual inspection of others examples also supports our claim.\n\n[Paragraph 79; Results]\nWe also conduct an ablation study to evaluate the various choices we made for SAAM. We consider three key components: position embedding, the adaptive attention layer, and the incorporated sememes. As illustrated in table 3 , we remove one of these components and report the performance of the resulting model on validation set and test set. We also list the performance of the baseline and AAM for reference.\n\n[Paragraph 80; Results]\nIt demonstrates that all components benefit the SAAM. Removing position embedding is 0.31 BLEU below the SAAM on the test set. Removing the adaptive attention layer is 0.43 BLEU below the SAAM on the test set. Sememes affects the most. Without incoporating sememes, the performance drops 3.53 BLEU on the test set.\n\n[Paragraph 81; Definition Modeling]\nDistributed representations of words, or word embeddings BIBREF18 were widely used in the field of NLP in recent years. Since word embeddings have been shown to capture lexical semantics, BIBREF3 proposed the definition modeling task as a more transparent and direct representation of word embeddings. This work is followed by BIBREF4 , who studied the problem of word ambiguities in definition modeling by employing latent variable modeling and soft attention mechanisms. Both works focus on evaluating and interpreting word embeddings. In contrast, we incorporate sememes to generate word sense aware word definition for dictionary compilation.\n\n[Paragraph 82; Knowledge Bases]\nRecently many knowledge bases (KBs) are established in order to organize human knowledge in structural forms. By providing human experiential knowledge, KBs are playing an increasingly important role as infrastructural facilities of natural language processing.\n\n[Paragraph 83; Knowledge Bases]\nHowNet BIBREF19 is a knowledge base that annotates each concept in Chinese with one or more sememes. HowNet plays an important role in understanding the semantic meanings of concepts in human languages, and has been widely used in word representation learning BIBREF7 , word similarity computation BIBREF20 and sentiment analysis BIBREF21 . For example, BIBREF7 improved word representation learning by utilizing sememes to represent various senses of each word and selecting suitable senses in contexts with an attention mechanism.\n\n[Paragraph 84; Knowledge Bases]\nChinese Concept Dictionary (CCD) is a WordNet-like semantic lexicon BIBREF22 , BIBREF23 , where each concept is defined by a set of synonyms (SynSet). CCD has been widely used in many NLP tasks, such as word sense disambiguation BIBREF23 .\n\n[Paragraph 85; Knowledge Bases]\nIn this work, we annotate the word with aligned sememes from HowNet and definition from CCD.\n\n[Paragraph 86; Self-Attention]\nSelf-attention is a special case of attention mechanism that relates different positions of a single sequence in order to compute a representation for the sequence. Self-attention has been successfully applied to many tasks recently BIBREF24 , BIBREF25 , BIBREF26 , BIBREF10 , BIBREF12 , BIBREF11 .\n\n[Paragraph 87; Self-Attention]\n BIBREF10 introduced the first transduction model based on self-attention by replacing the recurrent layers commonly used in encoder-decoder architectures with multi-head self-attention. The proposed model called Transformer achieved the state-of-the-art performance on neural machine translation with reduced training time. After that, BIBREF12 demonstrated that self-attention can improve semantic role labeling by handling structural information and long range dependencies. BIBREF11 further extended self-attention to constituency parsing and showed that the use of self-attention helped to analyze the model by making explicit the manner in which information is propagated between different locations in the sentence.\n\n[Paragraph 88; Self-Attention]\nSelf-attention has many good properties. It reduces the computation complexity per layer, allows for more parallelization and reduces the path length between long-range dependencies in the network. In this paper, we use self-attention based architecture in SAAM to learn the relations of word, sememes and definition automatically.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.",
+   "id": "c0:2274:2381:9",
+   "quote": "this paper formulates the definition modeling task as an automatic way to accelerate dictionary compilation",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 2381,
+    "start": 2274
+   }
+  },
+  {
+   "claim": "The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.",
+   "id": "c0:2552:2710:0",
+   "quote": "CDM consists of 104,517 entries, where each entry contains a word, the sememes of a specific word sense, and the definition in Chinese of the same word sense.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 2710,
+    "start": 2552
+   }
+  },
+  {
+   "claim": "The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.",
+   "id": "c0:3252:3478:1",
+   "quote": "We propose two novel models to incorporate sememes into Chinese definition modeling: the Adaptive-Attention Model (AAM) and the Self- and Adaptive-Attention Model (SAAM). Both models are based on the encoder-decoder framework.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3478,
+    "start": 3252
+   }
+  },
+  {
+   "claim": "The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.",
+   "id": "c0:3252:3422:6",
+   "quote": "We propose two novel models to incorporate sememes into Chinese definition modeling: the Adaptive-Attention Model (AAM) and the Self- and Adaptive-Attention Model (SAAM).",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 3422,
+    "start": 3252
+   }
+  },
+  {
+   "claim": "The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.",
+   "id": "c0:4221:4456:2",
+   "quote": "In the SAAM, we replace the LSTM-based encoder and decoder with an architecture based on self-attention. This fully attention-based model allows for more parallelization, reduces the path length between word, sememes and the definition",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4456,
+    "start": 4221
+   }
+  },
+  {
+   "claim": "The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.",
+   "id": "c0:4711:4986:3",
+   "quote": "In experiments on the CDM dataset we show that our proposed AAM and SAAM outperform the state-of-the-art approach with a large margin. By efficiently incorporating sememes, the SAAM achieves the best performance with improvement over the state-of-the-art method by +6.0 BLEU.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4986,
+    "start": 4711
+   }
+  },
+  {
+   "claim": "The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.",
+   "id": "c0:5977:6114:5",
+   "quote": "Sememes can provide additional semantic information for the task. As shown in Figure 1 , sememes are highly correlated to the definition.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6114,
+    "start": 5977
+   }
+  },
+  {
+   "claim": "The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).",
+   "id": "c0:2873:3027:7",
+   "quote": "For a given word sense, CDM annotates the sememes according to HowNet BIBREF5 , and the definition according to Chinese Concept Dictionary (CCD) BIBREF6 .",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 3027,
+    "start": 2873
+   }
+  },
+  {
+   "claim": "The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.",
+   "id": "c0:4528:4681:8",
+   "quote": "To the best of our knowledge, this is the first work to introduce the attention mechanism and utilize external resource for the definition modeling task.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4681,
+    "start": 4528
+   }
+  },
+  {
+   "claim": "The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.",
+   "id": "c1:378:687:1",
+   "quote": "The probability $P(y | x, s)$ can be implemented with an adaptive attention based encoder-decoder framework, which we call Adaptive-Attention Model (AAM). The new architecture consists of a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to the sememes during decoding a definition.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 687,
+    "start": 378
+   }
+  },
+  {
+   "claim": "The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.",
+   "id": "c1:3831:3937:8",
+   "quote": "we use another attention to obtain the context vector, relying on either the sememe context or LM context.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3937,
+    "start": 3831
+   }
+  },
+  {
+   "claim": "The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.",
+   "id": "c1:3221:3439:9",
+   "quote": "However, not all words in the definition have corresponding sememes. For example, sememe \u201c\u4f4f\u4e0b\u201d (reside) could be useful when generating \u201c\u98df\u5bbf\u201d (residence), but none of the sememes is useful when generating \u201c\u63d0\u4f9b\u201d (provide).",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 3439,
+    "start": 3221
+   }
+  },
+  {
+   "claim": "The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.",
+   "id": "c2:3619:3816:3",
+   "quote": "Similarly to the adaptive attention layer in AAM, the adaptive multi-head attention layer can adaptivelly decide which sememes to focus on and when to attend to sememes at each time and each layer.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3816,
+    "start": 3619
+   }
+  },
+  {
+   "claim": "The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.",
+   "id": "c2:4069:4368:4",
+   "quote": "the adaptive multi-head attention layer utilizes multi-head attention to obtain both contexts. Multi-head attention performs multiple single head attentions in parallel with linearly projected keys, values and queries, and then combines the outputs of all heads to obtain the final attention result.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 4368,
+    "start": 4069
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:2274:2381:9",
+  "c0:2552:2710:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 69; Dataset]\nConcretely, for a common word in HowNet and CCD, we first align its definitions from CCD and sememe groups from HowNet, where each group represents one word sense. We define the sememes of a definition as the combined sememes associated with any token of the definition. Then for each definition of a word, we align it with the sememe group that has the largest number of overlapping sememes with the definition's sememes. With such aligned definition and sememe group, we add an entry that consists of the word, the sememes of the aligned sememe group and the aligned definition. Each word can have multiple entries in the dataset, especially the polysemous word. To improve the quality of the created dataset, we filter out entries that the definition contains the interpreted word, or the interpreted word is among function words, numeral words and proper nouns.\n\n[Paragraph 70; Dataset]\nAfter processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words. We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1. Table 1 shows the detailed data statistics.\n\n[Paragraph 71; Settings]\nWe show the effectiveness of all models on the CDM dataset. All the embeddings, including word and sememe embedding, are fixed 300 dimensional word embeddings pretrained on the Chinese Gigaword corpus (LDC2011T13). All definitions are segmented with Jiaba Chinese text segmentation tool and we use the resulting unique segments as the decoder vocabulary. To evaluate the difference between the generated results and the gold-standard definitions, we compute BLEU score using a script provided by Moses, following BIBREF3 . We implement the Baseline and AAM by modifying the code of BIBREF9 , and SAAM with fairseq-py .\n\n[Paragraph 72; Settings]\nWe use two-layer LSTM network as the recurrent component. We set batch size to 128, and the dimension of the hidden state to 300 for the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ . Since the morphemes of the word to be defined can benefit definition modeling, BIBREF3 obtain the model with the best performance by adding a trainable embedding from character-level CNN to the fixed word embedding. To obtain the state-of-the-art result as the baseline, we follow BIBREF3 and experiment with the character-level CNN with the same hyperparameters.\n\n[Paragraph 73; Settings]\nTo be comparable with the baseline, we also use two-layer LSTM network as the recurrent component.We set batch size to 128, and the dimension of the hidden state to 300 for both the encoder and the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ .\n\n[Paragraph 74; Settings]\nWe have the same hyperparameters as BIBREF10 , and set these hyperparameters as $(d_{\\text{model}}=300, d_{\\text{hidden}}=2048, n_{\\text{head}}=5, n_{\\text{layer}}=6)$ . To be comparable with AAM, we use the same batch size as 128. We also employ label smoothing technique BIBREF17 with a smoothing value of 0.1 during training.\n\n[Paragraph 75; Results]\nWe report the experimental results on CDM test set in Figure 3 . It shows that both of our proposed models, namely AAM and SAAM, achieve good results and outperform the baseline by a large margin. With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\n\n[Paragraph 76; Results]\nWe also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU. This can be explained by that sememes help to disambiguate the word sense associated with the target definition.\n\n[Paragraph 77; Results]\nAmong all models, SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set, demonstrating the effectiveness of sememes and the architecture of SAAM.\n\n[Paragraph 78; Results]\nTable 2 lists some example definitions generated with different models. For each word-sememes pair, the generated three definitions are ordered according to the order: Baseline, AAM and SAAM. For AAM and SAAM, we use the model that incorporates sememes. These examples show that with sememes, the model can generate more accurate and concrete definitions. For example, for the word \u201c\u65c5\u9986\u201d (hotel), the baseline model fails to generate definition containing the token \u201c\u65c5\u884c\u8005\u201d(tourists). However, by incoporating sememes' information, especially the sememe \u201c\u65c5\u6e38\u201d (tour), AAM and SAAM successfully generate \u201c\u65c5\u884c\u8005\u201d(tourists). Manual inspection of others examples also supports our claim.\n\n[Paragraph 79; Results]\nWe also conduct an ablation study to evaluate the various choices we made for SAAM. We consider three key components: position embedding, the adaptive attention layer, and the incorporated sememes. As illustrated in table 3 , we remove one of these components and report the performance of the resulting model on validation set and test set. We also list the performance of the baseline and AAM for reference.\n\n[Paragraph 80; Results]\nIt demonstrates that all components benefit the SAAM. Removing position embedding is 0.31 BLEU below the SAAM on the test set. Removing the adaptive attention layer is 0.43 BLEU below the SAAM on the test set. Sememes affects the most. Without incoporating sememes, the performance drops 3.53 BLEU on the test set.\n\n[Paragraph 81; Definition Modeling]\nDistributed representations of words, or word embeddings BIBREF18 were widely used in the field of NLP in recent years. Since word embeddings have been shown to capture lexical semantics, BIBREF3 proposed the definition modeling task as a more transparent and direct representation of word embeddings. This work is followed by BIBREF4 , who studied the problem of word ambiguities in definition modeling by employing latent variable modeling and soft attention mechanisms. Both works focus on evaluating and interpreting word embeddings. In contrast, we incorporate sememes to generate word sense aware word definition for dictionary compilation.\n\n[Paragraph 82; Knowledge Bases]\nRecently many knowledge bases (KBs) are established in order to organize human knowledge in structural forms. By providing human experiential knowledge, KBs are playing an increasingly important role as infrastructural facilities of natural language processing.\n\n[Paragraph 83; Knowledge Bases]\nHowNet BIBREF19 is a knowledge base that annotates each concept in Chinese with one or more sememes. HowNet plays an important role in understanding the semantic meanings of concepts in human languages, and has been widely used in word representation learning BIBREF7 , word similarity computation BIBREF20 and sentiment analysis BIBREF21 . For example, BIBREF7 improved word representation learning by utilizing sememes to represent various senses of each word and selecting suitable senses in contexts with an attention mechanism.\n\n[Paragraph 84; Knowledge Bases]\nChinese Concept Dictionary (CCD) is a WordNet-like semantic lexicon BIBREF22 , BIBREF23 , where each concept is defined by a set of synonyms (SynSet). CCD has been widely used in many NLP tasks, such as word sense disambiguation BIBREF23 .\n\n[Paragraph 85; Knowledge Bases]\nIn this work, we annotate the word with aligned sememes from HowNet and definition from CCD.\n\n[Paragraph 86; Self-Attention]\nSelf-attention is a special case of attention mechanism that relates different positions of a single sequence in order to compute a representation for the sequence. Self-attention has been successfully applied to many tasks recently BIBREF24 , BIBREF25 , BIBREF26 , BIBREF10 , BIBREF12 , BIBREF11 .\n\n[Paragraph 87; Self-Attention]\n BIBREF10 introduced the first transduction model based on self-attention by replacing the recurrent layers commonly used in encoder-decoder architectures with multi-head self-attention. The proposed model called Transformer achieved the state-of-the-art performance on neural machine translation with reduced training time. After that, BIBREF12 demonstrated that self-attention can improve semantic role labeling by handling structural information and long range dependencies. BIBREF11 further extended self-attention to constituency parsing and showed that the use of self-attention helped to analyze the model by making explicit the manner in which information is propagated between different locations in the sentence.\n\n[Paragraph 88; Self-Attention]\nSelf-attention has many good properties. It reduces the computation complexity per layer, allows for more parallelization and reduces the path length between long-range dependencies in the network. In this paper, we use self-attention based architecture in SAAM to learn the relations of word, sememes and definition automatically.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3135,
+   "previous": "[Aim]\n- The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.\n- The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.\n[Data]\n- The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.\n- The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).\n[Method]\n- The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.\n- The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.\n- The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.\n- The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.\n- The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\n- The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.\n- The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\n- The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\n[Results]\n- The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\n- The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.",
+   "target": "[Aim]\n- The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.\n- The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.\n[Data]\n- The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.\n- The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).\n- The CDM dataset contains 104,517 entries with 30,052 unique interpreted words.\n- The CDM dataset is divided into training, validation, and test sets with a ratio of 18:1:1.\n[Method]\n- The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.\n- The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.\n- The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.\n- The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.\n- The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\n- The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.\n- The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\n- The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\n[Results]\n- The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\n- The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.\n- The SAAM model achieves a +6.65 BLEU improvement over the baseline on the CDM dataset.\n- The SAAM model achieves a BLEU score of 36.36 on the CDM test set.\n- The incorporation of sememes improves the AAM model by +3.32 BLEU.\n- The SAAM model outperforms the baseline by +6.65 BLEU on the CDM test set.\n- The SAAM model achieves a +3.53 BLEU improvement over the baseline when sememes are incorporated.\n- The SAAM model's performance drops by 3.53 BLEU when sememes are not incorporated."
+  },
+  {
+   "chunk": "[Paragraph 69; Dataset]\nConcretely, for a common word in HowNet and CCD, we first align its definitions from CCD and sememe groups from HowNet, where each group represents one word sense. We define the sememes of a definition as the combined sememes associated with any token of the definition. Then for each definition of a word, we align it with the sememe group that has the largest number of overlapping sememes with the definition's sememes. With such aligned definition and sememe group, we add an entry that consists of the word, the sememes of the aligned sememe group and the aligned definition. Each word can have multiple entries in the dataset, especially the polysemous word. To improve the quality of the created dataset, we filter out entries that the definition contains the interpreted word, or the interpreted word is among function words, numeral words and proper nouns.\n\n[Paragraph 70; Dataset]\nAfter processing, we obtain the dataset that contains 104,517 entries with 30,052 unique interpreted words. We divide the dataset according to the unique interpreted words into training set, validation set and test set with a ratio of 18:1:1. Table 1 shows the detailed data statistics.\n\n[Paragraph 71; Settings]\nWe show the effectiveness of all models on the CDM dataset. All the embeddings, including word and sememe embedding, are fixed 300 dimensional word embeddings pretrained on the Chinese Gigaword corpus (LDC2011T13). All definitions are segmented with Jiaba Chinese text segmentation tool and we use the resulting unique segments as the decoder vocabulary. To evaluate the difference between the generated results and the gold-standard definitions, we compute BLEU score using a script provided by Moses, following BIBREF3 . We implement the Baseline and AAM by modifying the code of BIBREF9 , and SAAM with fairseq-py .\n\n[Paragraph 72; Settings]\nWe use two-layer LSTM network as the recurrent component. We set batch size to 128, and the dimension of the hidden state to 300 for the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ . Since the morphemes of the word to be defined can benefit definition modeling, BIBREF3 obtain the model with the best performance by adding a trainable embedding from character-level CNN to the fixed word embedding. To obtain the state-of-the-art result as the baseline, we follow BIBREF3 and experiment with the character-level CNN with the same hyperparameters.\n\n[Paragraph 73; Settings]\nTo be comparable with the baseline, we also use two-layer LSTM network as the recurrent component.We set batch size to 128, and the dimension of the hidden state to 300 for both the encoder and the decoder. Adam optimizer is employed with an initial learning rate of $1\\times 10^{-3}$ .\n\n[Paragraph 74; Settings]\nWe have the same hyperparameters as BIBREF10 , and set these hyperparameters as $(d_{\\text{model}}=300, d_{\\text{hidden}}=2048, n_{\\text{head}}=5, n_{\\text{layer}}=6)$ . To be comparable with AAM, we use the same batch size as 128. We also employ label smoothing technique BIBREF17 with a smoothing value of 0.1 during training.\n\n[Paragraph 75; Results]\nWe report the experimental results on CDM test set in Figure 3 . It shows that both of our proposed models, namely AAM and SAAM, achieve good results and outperform the baseline by a large margin. With sememes, AAM and SAAM can improve over the baseline with +3.1 BLEU and +6.65 BLEU, respectively.\n\n[Paragraph 76; Results]\nWe also find that sememes are very useful for generating the definition. The incorporation of sememes improves the AAM with +3.32 BLEU and the SAAM with +3.53 BLEU. This can be explained by that sememes help to disambiguate the word sense associated with the target definition.\n\n[Paragraph 77; Results]\nAmong all models, SAAM which incorporates sememes achieves the new state-of-the-art, with a BLEU score of 36.36 on the test set, demonstrating the effectiveness of sememes and the architecture of SAAM.\n\n[Paragraph 78; Results]\nTable 2 lists some example definitions generated with different models. For each word-sememes pair, the generated three definitions are ordered according to the order: Baseline, AAM and SAAM. For AAM and SAAM, we use the model that incorporates sememes. These examples show that with sememes, the model can generate more accurate and concrete definitions. For example, for the word \u201c\u65c5\u9986\u201d (hotel), the baseline model fails to generate definition containing the token \u201c\u65c5\u884c\u8005\u201d(tourists). However, by incoporating sememes' information, especially the sememe \u201c\u65c5\u6e38\u201d (tour), AAM and SAAM successfully generate \u201c\u65c5\u884c\u8005\u201d(tourists). Manual inspection of others examples also supports our claim.\n\n[Paragraph 79; Results]\nWe also conduct an ablation study to evaluate the various choices we made for SAAM. We consider three key components: position embedding, the adaptive attention layer, and the incorporated sememes. As illustrated in table 3 , we remove one of these components and report the performance of the resulting model on validation set and test set. We also list the performance of the baseline and AAM for reference.\n\n[Paragraph 80; Results]\nIt demonstrates that all components benefit the SAAM. Removing position embedding is 0.31 BLEU below the SAAM on the test set. Removing the adaptive attention layer is 0.43 BLEU below the SAAM on the test set. Sememes affects the most. Without incoporating sememes, the performance drops 3.53 BLEU on the test set.\n\n[Paragraph 81; Definition Modeling]\nDistributed representations of words, or word embeddings BIBREF18 were widely used in the field of NLP in recent years. Since word embeddings have been shown to capture lexical semantics, BIBREF3 proposed the definition modeling task as a more transparent and direct representation of word embeddings. This work is followed by BIBREF4 , who studied the problem of word ambiguities in definition modeling by employing latent variable modeling and soft attention mechanisms. Both works focus on evaluating and interpreting word embeddings. In contrast, we incorporate sememes to generate word sense aware word definition for dictionary compilation.\n\n[Paragraph 82; Knowledge Bases]\nRecently many knowledge bases (KBs) are established in order to organize human knowledge in structural forms. By providing human experiential knowledge, KBs are playing an increasingly important role as infrastructural facilities of natural language processing.\n\n[Paragraph 83; Knowledge Bases]\nHowNet BIBREF19 is a knowledge base that annotates each concept in Chinese with one or more sememes. HowNet plays an important role in understanding the semantic meanings of concepts in human languages, and has been widely used in word representation learning BIBREF7 , word similarity computation BIBREF20 and sentiment analysis BIBREF21 . For example, BIBREF7 improved word representation learning by utilizing sememes to represent various senses of each word and selecting suitable senses in contexts with an attention mechanism.\n\n[Paragraph 84; Knowledge Bases]\nChinese Concept Dictionary (CCD) is a WordNet-like semantic lexicon BIBREF22 , BIBREF23 , where each concept is defined by a set of synonyms (SynSet). CCD has been widely used in many NLP tasks, such as word sense disambiguation BIBREF23 .\n\n[Paragraph 85; Knowledge Bases]\nIn this work, we annotate the word with aligned sememes from HowNet and definition from CCD.\n\n[Paragraph 86; Self-Attention]\nSelf-attention is a special case of attention mechanism that relates different positions of a single sequence in order to compute a representation for the sequence. Self-attention has been successfully applied to many tasks recently BIBREF24 , BIBREF25 , BIBREF26 , BIBREF10 , BIBREF12 , BIBREF11 .\n\n[Paragraph 87; Self-Attention]\n BIBREF10 introduced the first transduction model based on self-attention by replacing the recurrent layers commonly used in encoder-decoder architectures with multi-head self-attention. The proposed model called Transformer achieved the state-of-the-art performance on neural machine translation with reduced training time. After that, BIBREF12 demonstrated that self-attention can improve semantic role labeling by handling structural information and long range dependencies. BIBREF11 further extended self-attention to constituency parsing and showed that the use of self-attention helped to analyze the model by making explicit the manner in which information is propagated between different locations in the sentence.\n\n[Paragraph 88; Self-Attention]\nSelf-attention has many good properties. It reduces the computation complexity per layer, allows for more parallelization and reduces the path length between long-range dependencies in the network. In this paper, we use self-attention based architecture in SAAM to learn the relations of word, sememes and definition automatically.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3142,
+   "previous": "{\"aim\":[\"The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.\",\"The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.\"],\"data\":[\"The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.\",\"The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).\"],\"method\":[\"The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.\",\"The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.\",\"The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.\",\"The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.\",\"The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\",\"The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.\",\"The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\",\"The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\"],\"results\":[\"The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\",\"The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.\"]}",
+   "target": "{\"aim\":[\"The paper aims to accelerate dictionary compilation by developing an automatic method for generating Chinese definitions.\",\"The paper presents two novel models, AAM and SAAM, to improve Chinese definition modeling by incorporating sememes.\"],\"data\":[\"The paper introduces the Chinese Definition Modeling Corpus (CDM), which contains 104,517 entries with word, sememes, and corresponding definitions.\",\"The CDM dataset annotates sememes according to HowNet and definitions according to the Chinese Concept Dictionary (CCD).\",\"The CDM dataset contains 104,517 entries with 30,052 unique interpreted words.\",\"The CDM dataset is divided into training, validation, and test sets with a ratio of 18:1:1.\"],\"method\":[\"The proposed models, AAM and SAAM, incorporate sememes into the definition modeling task using an adaptive attention mechanism.\",\"The SAAM model replaces recurrent connections with self-attention, reducing the path length between word, sememes, and definition.\",\"The paper argues that sememes can benefit the task of definition modeling by providing additional semantic information.\",\"The AAM model employs a bidirectional RNN as the encoder and a RNN decoder that adaptively attends to sememes during decoding a definition.\",\"The AAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\",\"The AAM model is designed to handle cases where not all words in the definition have corresponding sememes.\",\"The SAAM model uses an adaptive attention mechanism to dynamically decide whether to rely on sememe context or LM context during decoding.\",\"The SAAM model employs an adaptive multi-head attention layer to obtain both LM context and sememe context.\"],\"results\":[\"The SAAM model achieves a +6.0 BLEU improvement over the state-of-the-art method on the CDM dataset.\",\"The SAAM model is the first to introduce the attention mechanism and utilize external resources for the definition modeling task.\",\"The SAAM model achieves a +6.65 BLEU improvement over the baseline on the CDM dataset.\",\"The SAAM model achieves a BLEU score of 36.36 on the CDM test set.\",\"The incorporation of sememes improves the AAM model by +3.32 BLEU.\",\"The SAAM model outperforms the baseline by +6.65 BLEU on the CDM test set.\",\"The SAAM model achieves a +3.53 BLEU improvement over the baseline when sememes are incorporated.\",\"The SAAM model's performance drops by 3.53 BLEU when sememes are not incorporated.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 535,
+  "prose": 555
+ },
+ "teacher_valid_claims": 22,
+ "trainable": true
+}

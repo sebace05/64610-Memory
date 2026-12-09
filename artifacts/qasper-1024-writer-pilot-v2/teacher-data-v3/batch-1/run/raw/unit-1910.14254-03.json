@@ -1,0 +1,534 @@
+{
+ "accepted": [
+  {
+   "claim": "The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.",
+   "id": "c0:3312:3556:0",
+   "quote": "we investigate whether it is possible to learn such associations between cues in the linguistic signal and speaker intentions by training neural network models to predict empirically elicited inference strength ratings from the linguistic input",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 3556,
+    "start": 3312
+   }
+  },
+  {
+   "claim": "An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.",
+   "id": "c0:685:869:1",
+   "quote": "We show that an LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings is able to predict ratings with high accuracy (r=0.78).",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 869,
+    "start": 685
+   }
+  },
+  {
+   "claim": "Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.",
+   "id": "c0:6517:6609:3",
+   "quote": "On average, utterances with partitives yielded stronger inference ratings than ones without.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 6609,
+    "start": 6517
+   }
+  },
+  {
+   "claim": "The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.",
+   "id": "c0:9020:9178:4",
+   "quote": "Items with stronger some \u2013 e.g., (UNKREF19a), strength 3.3 \u2013 yielded stronger inference ratings than items with weaker some \u2013 e.g., (UNKREF19b), strength 6.7.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 9178,
+    "start": 9020
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).",
+   "id": "c0:4387:4571:5",
+   "quote": "we first compare the performance of neural models that differ in the underlying word embedding model (GloVe, ELMo, or BERT) and in the sentence embedding model (LSTM, LSTM$+$attention)",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4571,
+    "start": 4387
+   }
+  },
+  {
+   "claim": "The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.",
+   "id": "c0:210:523:7",
+   "quote": "the presence of a partitive construction increases the strength of a so-called scalar inference: humans perceive the inference that Chris did not eat all of the cookies to be stronger after hearing \"Chris ate some of the cookies\" than after hearing the same utterance without a partitive, \"Chris ate some cookies\"",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 523,
+    "start": 210
+   }
+  },
+  {
+   "claim": "The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.",
+   "id": "c0:7416:7642:9",
+   "quote": "Discourse properties also have an effect on inference strength. A some-NP with a previously mentioned embedded NP referent yields stronger inferences than a some-NP whose embedded NP referent has not been previously mentioned.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 7642,
+    "start": 7416
+   }
+  },
+  {
+   "claim": "The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.",
+   "id": "c1:7822:8299:8",
+   "quote": "As a first analysis, we investigated whether the neural network model predictions explain (some of) the variance explained by the linguistic factors that modulate inference strength. To this end, we used a slightly simplified Bayesian implementation of the linear mixed-effects model by degen2015investigating using the brms BIBREF36 and STAN BIBREF37 packages and compared this original model to an extended model that included the output of the above NN model as a predictor.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 8299,
+    "start": 7822
+   }
+  },
+  {
+   "claim": "The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.",
+   "id": "c1:6713:7177:7",
+   "quote": "Further, similarly as in the empirical data, there seem to be two clusters in the model predictions: one that includes lower ratings and one that includes higher ratings, corresponding to strong and weak scalar inferences, respectively. The only systematic deviation appears to be that the model does not predict any extreme ratings \u2013 almost all predictions are greater than 2 or less than 6, whereas the empirical ratings include some cases outside of this range.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7177,
+    "start": 6713
+   }
+  },
+  {
+   "claim": "The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.",
+   "id": "c1:6010:6177:6",
+   "quote": "We find that higher layers work better than lower layers, suggesting that word representations that are influenced by other utterance tokens are helpful for this task.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6177,
+    "start": 6010
+   }
+  },
+  {
+   "claim": "The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).",
+   "id": "c1:452:592:0",
+   "quote": "For our experiments, we randomly split the dataset into a 70% training and 30% test set, resulting in 954 training items and 408 test items.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 592,
+    "start": 452
+   }
+  },
+  {
+   "claim": "The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.",
+   "id": "c1:1035:1403:2",
+   "quote": "The model first embeds the utterance tokens using pre-trained embedding models, and then forms a sentence representation by passing the embedded tokens through a 2-layer bidirectional LSTM network (biLSTM) BIBREF27 with dropout BIBREF28 followed by a self-attention mechanisms that provides a weighted average of the hidden states of the top-most biLSTM hidden states.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1403,
+    "start": 1035
+   }
+  },
+  {
+   "claim": "Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.",
+   "id": "c1:1671:2020:3",
+   "quote": "We evaluated three word embedding models: GloVe, a static pre-trained word embedding matrix BIBREF29, and pre-trained contextual word embedding models in the form of English ELMo BIBREF30, BIBREF31 and English BERT BIBREF32, BIBREF33 models. We used the 100d GloVe embeddings, and we evaluated the 768d uncased BERT-base and 1024d BERT-large models.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 2020,
+    "start": 1671
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.",
+   "id": "c1:6403:6712:4",
+   "quote": "Figure FIGREF26 shows the correlation between the best model according to the tuning runs (now trained on all training data) and the empirical ratings on the 408 held-out test items. As this plot shows, the model predictions fall within a close range of the empirical ratings for most of the items ($r=0.78$).",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6712,
+    "start": 6403
+   }
+  },
+  {
+   "claim": "The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.",
+   "id": "c1:5293:5511:5",
+   "quote": "We find that the attention layer improves predictions; that contextual word embeddings lead to better results than the static GloVe embeddings; and that including the conversational context does not improve predictions",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5511,
+    "start": 5293
+   }
+  },
+  {
+   "claim": "The model explains variance originally explained by linguistic features such as partitive, determiner strength, and subjecthood.",
+   "id": "c2:972:1307:1",
+   "quote": "the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1307,
+    "start": 972
+   }
+  },
+  {
+   "claim": "The model captures variance from determiner strength, which is not explicitly encoded in the surface form utterance.",
+   "id": "c2:1720:1958:2",
+   "quote": "the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1958,
+    "start": 1720
+   }
+  },
+  {
+   "claim": "The model shows higher attention to the preposition of in partitive some-NPs compared to when of occurs elsewhere.",
+   "id": "c2:6024:6199:4",
+   "quote": "The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6199,
+    "start": 6024
+   }
+  },
+  {
+   "claim": "The model's predictions align with human ratings on minimal pairs manipulated for subjecthood, partitivity, and modification.",
+   "id": "c2:8639:8968:5",
+   "quote": "sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8968,
+    "start": 8639
+   }
+  },
+  {
+   "claim": "The model's performance is robust despite a train-test mismatch between noisy transcripts and clean written sentences.",
+   "id": "c2:9133:9296:6",
+   "quote": "the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 9296,
+    "start": 9133
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The model explains variance originally explained by linguistic features such as partitive, determiner strength, and subjecthood.",
+   "id": "c2:972:1307:1",
+   "quote": "the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1307,
+    "start": 972
+   }
+  },
+  {
+   "claim": "The model captures variance from determiner strength, which is not explicitly encoded in the surface form utterance.",
+   "id": "c2:1720:1958:2",
+   "quote": "the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1958,
+    "start": 1720
+   }
+  },
+  {
+   "claim": "The model shows higher attention to the preposition of in partitive some-NPs compared to when of occurs elsewhere.",
+   "id": "c2:6024:6199:4",
+   "quote": "The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6199,
+    "start": 6024
+   }
+  },
+  {
+   "claim": "The model's predictions align with human ratings on minimal pairs manipulated for subjecthood, partitivity, and modification.",
+   "id": "c2:8639:8968:5",
+   "quote": "sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 8968,
+    "start": 8639
+   }
+  },
+  {
+   "claim": "The model's performance is robust despite a train-test mismatch between noisy transcripts and clean written sentences.",
+   "id": "c2:9133:9296:6",
+   "quote": "the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 9296,
+    "start": 9133
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:3312:3556:0\", \"c0:685:869:1\", \"c0:6517:6609:3\", \"c0:9020:9178:4\", \"c0:4387:4571:5\", \"c0:210:523:7\", \"c0:7416:7642:9\", \"c1:7822:8299:8\", \"c1:6713:7177:7\", \"c1:6010:6177:6\", \"c1:452:592:0\", \"c1:1035:1403:2\", \"c1:1671:2020:3\", \"c1:6403:6712:4\", \"c1:5293:5511:5\"],\n  \"new\": [\n    {\"claim\": \"The model's predictions are made on data not seen during training through 6-fold cross-validation to ensure reliable results.\", \"section\": \"method\", \"quote\": \"we obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training.\"},\n    {\"claim\": \"The model explains variance originally explained by linguistic features such as partitive, determiner strength, and subjecthood.\", \"section\": \"results\", \"quote\": \"the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model.\"},\n    {\"claim\": \"The model captures variance from determiner strength, which is not explicitly encoded in the surface form utterance.\", \"section\": \"results\", \"quote\": \"the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance.\"},\n    {\"claim\": \"The model assigns higher attention weights to tokens within and surrounding the some-NP.\", \"section\": \"results\", \"quote\": \"the model assigns much higher weight to some. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions.\"},\n    {\"claim\": \"The model shows higher attention to the preposition of in partitive some-NPs compared to when of occurs elsewhere.\", \"section\": \"results\", \"quote\": \"the attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength.\"},\n    {\"claim\": \"The model's predictions align with human ratings on minimal pairs manipulated for subjecthood, partitivity, and modification.\", \"section\": \"results\", \"quote\": \"sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP.\"},\n    {\"claim\": \"The model's performance is robust despite a train-test mismatch between noisy transcripts and clean written sentences.\", \"section\": \"results\", \"quote\": \"the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.\"}\n  ],\n  \"priority\": [\"c0:3312:3556:0\", \"c0:685:869:1\", \"c0:6517:6609:3\", \"c0:9020:9178:4\", \"c0:4387:4571:5\", \"c0:210:523:7\", \"c0:7416:7642:9\", \"c1:7822:8299:8\", \"c1:6713:7177:7\", \"c1:6010:6177:6\", \"c1:452:592:0\", \"c1:1035:1403:2\", \"c1:1671:2020:3\", \"c1:6403:6712:4\", \"c1:5293:5511:5\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\"]\n}",
+   "proposed": 22,
+   "rejections": [
+    {
+     "entry": "new:0",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model's predictions are made on data not seen during training through 6-fold cross-validation to ensure reliable results.",
+      "quote": "we obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training.",
+      "section": "method"
+     }
+    },
+    {
+     "entry": "new:3",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model assigns higher attention weights to tokens within and surrounding the some-NP.",
+      "quote": "the model assigns much higher weight to some. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:0"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:3"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:3312:3556:0\", \"claim\": \"The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.\"}, {\"id\": \"c0:685:869:1\", \"claim\": \"An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.\"}, {\"id\": \"c0:6517:6609:3\", \"claim\": \"Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.\"}, {\"id\": \"c0:9020:9178:4\", \"claim\": \"The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.\"}, {\"id\": \"c0:4387:4571:5\", \"claim\": \"The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).\"}, {\"id\": \"c0:210:523:7\", \"claim\": \"The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.\"}, {\"id\": \"c0:7416:7642:9\", \"claim\": \"The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.\"}, {\"id\": \"c1:7822:8299:8\", \"claim\": \"The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.\"}, {\"id\": \"c1:6713:7177:7\", \"claim\": \"The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.\"}, {\"id\": \"c1:6010:6177:6\", \"claim\": \"The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.\"}, {\"id\": \"c1:452:592:0\", \"claim\": \"The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).\"}, {\"id\": \"c1:1035:1403:2\", \"claim\": \"The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.\"}, {\"id\": \"c1:1671:2020:3\", \"claim\": \"Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.\"}, {\"id\": \"c1:6403:6712:4\", \"claim\": \"The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.\"}, {\"id\": \"c1:5293:5511:5\", \"claim\": \"The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.\"}], \"current_chunk\": \"[Paragraph 62; Model behavior analyses]\\nAn issue with this analysis is that estimating the regression model only on the items in the held-out test set yields very wide credible intervals for some of the predictors\u2013in particular for some of the interactions\u2013since the model infers these values from very little data. We therefore performed this (and all subsequent) analyses on the entire data, and obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training. This did yield the same qualitative results as the analyses only performed on the held-out test items (see Appendix SECREF9) but it also provided us with narrower credible intervals that highlight the differences between the coefficient estimates of the two models.\\n\\n[Paragraph 63; Model behavior analyses]\\nFigure FIGREF27 shows the estimates of the coefficients in the original model and the extended model. We find that the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model. These results suggest that the NN model indeed learned associations between linguistic features and inference strength rather than only explaining variance caused by individual items. This is particularly true for the grammatical and lexical features; we find that the NN predictor explains most of the variance originally explained by the partitive, subjecthood, and modification predictors. More surprisingly, the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance. One potential explanation for this is that strong and weak some have different context distributions. For instance, weak some occurs in existential there constructions and with individual-level predicates, whereas strong some tends not to BIBREF23, BIBREF38, BIBREF39. Since pre-trained word embedding models capture a lot of distributional information, the NN model is presumably able to learn this association.\\n\\n[Paragraph 64; Model behavior analyses ::: Attention weight analysis.]\\nAs a second type of analysis, we analyzed the attention weights that the model used for combining the token embeddings to a sentence embedding. Attention weight analyses have been successfully used for inspecting and debugging model decisions (e.g., BIBREF40, BIBREF41, BIBREF42, BIBREF43; but see BIBREF44, and BIBREF45, for critical discussions of this approach). Based on these results, we expected the model to attend more to tokens that are relevant for making predictions. Given that many of the hand-mined features that predict inference strength occur within or in the vicinity of the some-NP, we should therefore expect the model to attend most to the some-NP.\\n\\n[Paragraph 65; Model behavior analyses ::: Attention weight analysis.]\\nTo test this, we first explored whether the model attended on average more to some than to other tokens in the same position. Further, we exploited the fact that subjects generally occur at the beginning of a sentence. If the model attends to the vicinity of the some-NP, the average attention weights should be higher on early positions for utterances with a subject some-NP compared to utterances with a non-subject some-NP, and conversely for late utterance positions. We thus compared the average attention weights for each position in the utterance across utterances with subject versus non-subject some-NPs. To make sure that any effects were not only driven by the attention weight of the some-tokens, we set the attention weights of the token corresponding to some to 0 and re-normalized the attention weights for this analysis. Further, since the attention weights are dependent on the number of tokens in the utterance, it is crucial that the average utterance length across the two compared groups be matched. We addressed this by removing outliers and limiting our analysis to utterances up to length 30 (1,028 utterances), which incidentally equalized the number of tokens across the two groups. (While these exclusions resulted in tiny quantitative difference in the average attention weights, the qualitative patterns are not affected.)\\n\\n[Paragraph 66; Model behavior analyses ::: Attention weight analysis.]\\nThe left panel of Figure FIGREF30 shows the average attention weight by position for some versus other tokens. The model assigns much higher weight to some. The center panel of Figure FIGREF30 shows the average attention weight by position for subject vs. non-subject some-NP utterances. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions. Both of these findings provide evidence that the model assigns high weight to the tokens within and surrounding the some-NP.\\n\\n[Paragraph 67; Model behavior analyses ::: Attention weight analysis.]\\nIn a more targeted analysis to assess whether the model learned to use the partitive cue, we examined whether the model assigned higher attention to the preposition of in partitive some-NPs compared to when of occurred elsewhere. As utterance length was again a potential confound, we conducted the analysis separately on the full set of utterances with raw attention weights and on a subset that included only utterances with at least two instances of of (128 utterances), in which we renormalized the weights of of-tokens to sum to 1.\\n\\n[Paragraph 68; Model behavior analyses ::: Attention weight analysis.]\\nResults are shown in the right panel of Figure FIGREF30. The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength.\\n\\n[Paragraph 69; Model behavior analyses ::: Minimal pair analysis.]\\nAs a final analysis, we constructed artificial minimal pairs that differed along several factors of interest and compared the model predictions. Such methods have been recently used to probe what kind of syntactic dependencies different types of recurrent neural network language models are capable of encoding (e.g., BIBREF12, BIBREF13, BIBREF47, BIBREF48, BIBREF14, BIBREF15), and also allow us to probe whether the model is sensitive to controlled changes in the input.\\n\\n[Paragraph 70; Model behavior analyses ::: Minimal pair analysis.]\\nWe constructed a set of 25 initial sentences with some-NPs. For each sentence, we created 32 variants that differed in the following four properties of the some-NP: subjecthood, partitive, pre-nominal modification, and post-nominal modification. For the latter three features, we either included or excluded of the or the modifier, respectively. To manipulate subjecthood of the some-NP, we created variants in which some was either the determiner in the subject NP as in (UNKREF36a) or in the object-NP as in (UNKREF36b). We also created passive versions of each of these variants (UNKREF36c-d). Each set of sentences included a unique main verb, a unique pair of NPs, and unique modifiers. The full list of sentences can be found in Appendix SECREF10.\\n\\n[Paragraph 71; Model behavior analyses ::: Minimal pair analysis.]\\n\\n\\n[Paragraph 72; Model behavior analyses ::: Minimal pair analysis.]\\nSome (of the) (organic) farmers (in the mountains) milked the brown goats who graze on the meadows.\\n\\n[Paragraph 73; Model behavior analyses ::: Minimal pair analysis.]\\nThe organic farmers in the mountains milked some (of the) (brown) goats (who graze on the meadows).\\n\\n[Paragraph 74; Model behavior analyses ::: Minimal pair analysis.]\\nThe brown goats who graze on the meadows were milked by some (of the) (organic) farmers (in the mountains).\\n\\n[Paragraph 75; Model behavior analyses ::: Minimal pair analysis.]\\nSome (of the) (brown) goats (who graze on the meadows) were milked by the organic farmers in the mountains.\\n\\n[Paragraph 76; Model behavior analyses ::: Minimal pair analysis.]\\nFigure FIGREF41 shows the model predictions for the manually constructed sentences grouped by the presence of a partitive construction, the grammatical function of the some-NP, and the presence of a modifier. As in the natural dataset from BIBREF22, sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP. All these results provide additional evidence that the model learned the correct associations. This is particularly remarkable considering the train-test mismatch: the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.\\n\\n[Paragraph 77; Context, revisited]\\nIn the tuning experiments above, we found that including the preceding conversational context in the input to the model did not improve or lowered prediction accuracy. At the same time, we found that the model is capable of making accurate predictions in most cases without taking the preceding context into account. Taken together, these results suggest either that the conversational context is not necessary and one can draw inferences from the target utterance alone, or that the model does not make adequate use of the preceding context.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 48.406778877000306,
+    "input_tokens": 3286,
+    "output_tokens": 1089
+   }
+  }
+ ],
+ "chunk": "[Paragraph 62; Model behavior analyses]\nAn issue with this analysis is that estimating the regression model only on the items in the held-out test set yields very wide credible intervals for some of the predictors\u2013in particular for some of the interactions\u2013since the model infers these values from very little data. We therefore performed this (and all subsequent) analyses on the entire data, and obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training. This did yield the same qualitative results as the analyses only performed on the held-out test items (see Appendix SECREF9) but it also provided us with narrower credible intervals that highlight the differences between the coefficient estimates of the two models.\n\n[Paragraph 63; Model behavior analyses]\nFigure FIGREF27 shows the estimates of the coefficients in the original model and the extended model. We find that the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model. These results suggest that the NN model indeed learned associations between linguistic features and inference strength rather than only explaining variance caused by individual items. This is particularly true for the grammatical and lexical features; we find that the NN predictor explains most of the variance originally explained by the partitive, subjecthood, and modification predictors. More surprisingly, the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance. One potential explanation for this is that strong and weak some have different context distributions. For instance, weak some occurs in existential there constructions and with individual-level predicates, whereas strong some tends not to BIBREF23, BIBREF38, BIBREF39. Since pre-trained word embedding models capture a lot of distributional information, the NN model is presumably able to learn this association.\n\n[Paragraph 64; Model behavior analyses ::: Attention weight analysis.]\nAs a second type of analysis, we analyzed the attention weights that the model used for combining the token embeddings to a sentence embedding. Attention weight analyses have been successfully used for inspecting and debugging model decisions (e.g., BIBREF40, BIBREF41, BIBREF42, BIBREF43; but see BIBREF44, and BIBREF45, for critical discussions of this approach). Based on these results, we expected the model to attend more to tokens that are relevant for making predictions. Given that many of the hand-mined features that predict inference strength occur within or in the vicinity of the some-NP, we should therefore expect the model to attend most to the some-NP.\n\n[Paragraph 65; Model behavior analyses ::: Attention weight analysis.]\nTo test this, we first explored whether the model attended on average more to some than to other tokens in the same position. Further, we exploited the fact that subjects generally occur at the beginning of a sentence. If the model attends to the vicinity of the some-NP, the average attention weights should be higher on early positions for utterances with a subject some-NP compared to utterances with a non-subject some-NP, and conversely for late utterance positions. We thus compared the average attention weights for each position in the utterance across utterances with subject versus non-subject some-NPs. To make sure that any effects were not only driven by the attention weight of the some-tokens, we set the attention weights of the token corresponding to some to 0 and re-normalized the attention weights for this analysis. Further, since the attention weights are dependent on the number of tokens in the utterance, it is crucial that the average utterance length across the two compared groups be matched. We addressed this by removing outliers and limiting our analysis to utterances up to length 30 (1,028 utterances), which incidentally equalized the number of tokens across the two groups. (While these exclusions resulted in tiny quantitative difference in the average attention weights, the qualitative patterns are not affected.)\n\n[Paragraph 66; Model behavior analyses ::: Attention weight analysis.]\nThe left panel of Figure FIGREF30 shows the average attention weight by position for some versus other tokens. The model assigns much higher weight to some. The center panel of Figure FIGREF30 shows the average attention weight by position for subject vs. non-subject some-NP utterances. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions. Both of these findings provide evidence that the model assigns high weight to the tokens within and surrounding the some-NP.\n\n[Paragraph 67; Model behavior analyses ::: Attention weight analysis.]\nIn a more targeted analysis to assess whether the model learned to use the partitive cue, we examined whether the model assigned higher attention to the preposition of in partitive some-NPs compared to when of occurred elsewhere. As utterance length was again a potential confound, we conducted the analysis separately on the full set of utterances with raw attention weights and on a subset that included only utterances with at least two instances of of (128 utterances), in which we renormalized the weights of of-tokens to sum to 1.\n\n[Paragraph 68; Model behavior analyses ::: Attention weight analysis.]\nResults are shown in the right panel of Figure FIGREF30. The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength.\n\n[Paragraph 69; Model behavior analyses ::: Minimal pair analysis.]\nAs a final analysis, we constructed artificial minimal pairs that differed along several factors of interest and compared the model predictions. Such methods have been recently used to probe what kind of syntactic dependencies different types of recurrent neural network language models are capable of encoding (e.g., BIBREF12, BIBREF13, BIBREF47, BIBREF48, BIBREF14, BIBREF15), and also allow us to probe whether the model is sensitive to controlled changes in the input.\n\n[Paragraph 70; Model behavior analyses ::: Minimal pair analysis.]\nWe constructed a set of 25 initial sentences with some-NPs. For each sentence, we created 32 variants that differed in the following four properties of the some-NP: subjecthood, partitive, pre-nominal modification, and post-nominal modification. For the latter three features, we either included or excluded of the or the modifier, respectively. To manipulate subjecthood of the some-NP, we created variants in which some was either the determiner in the subject NP as in (UNKREF36a) or in the object-NP as in (UNKREF36b). We also created passive versions of each of these variants (UNKREF36c-d). Each set of sentences included a unique main verb, a unique pair of NPs, and unique modifiers. The full list of sentences can be found in Appendix SECREF10.\n\n[Paragraph 71; Model behavior analyses ::: Minimal pair analysis.]\n\n\n[Paragraph 72; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (organic) farmers (in the mountains) milked the brown goats who graze on the meadows.\n\n[Paragraph 73; Model behavior analyses ::: Minimal pair analysis.]\nThe organic farmers in the mountains milked some (of the) (brown) goats (who graze on the meadows).\n\n[Paragraph 74; Model behavior analyses ::: Minimal pair analysis.]\nThe brown goats who graze on the meadows were milked by some (of the) (organic) farmers (in the mountains).\n\n[Paragraph 75; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (brown) goats (who graze on the meadows) were milked by the organic farmers in the mountains.\n\n[Paragraph 76; Model behavior analyses ::: Minimal pair analysis.]\nFigure FIGREF41 shows the model predictions for the manually constructed sentences grouped by the presence of a partitive construction, the grammatical function of the some-NP, and the presence of a modifier. As in the natural dataset from BIBREF22, sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP. All these results provide additional evidence that the model learned the correct associations. This is particularly remarkable considering the train-test mismatch: the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.\n\n[Paragraph 77; Context, revisited]\nIn the tuning experiments above, we found that including the preceding conversational context in the input to the model did not improve or lowered prediction accuracy. At the same time, we found that the model is capable of making accurate predictions in most cases without taking the preceding context into account. Taken together, these results suggest either that the conversational context is not necessary and one can draw inferences from the target utterance alone, or that the model does not make adequate use of the preceding context.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 2,
+ "prior": [
+  {
+   "claim": "The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.",
+   "id": "c0:3312:3556:0",
+   "quote": "we investigate whether it is possible to learn such associations between cues in the linguistic signal and speaker intentions by training neural network models to predict empirically elicited inference strength ratings from the linguistic input",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 3556,
+    "start": 3312
+   }
+  },
+  {
+   "claim": "An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.",
+   "id": "c0:685:869:1",
+   "quote": "We show that an LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings is able to predict ratings with high accuracy (r=0.78).",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 869,
+    "start": 685
+   }
+  },
+  {
+   "claim": "Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.",
+   "id": "c0:6517:6609:3",
+   "quote": "On average, utterances with partitives yielded stronger inference ratings than ones without.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 6609,
+    "start": 6517
+   }
+  },
+  {
+   "claim": "The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.",
+   "id": "c0:9020:9178:4",
+   "quote": "Items with stronger some \u2013 e.g., (UNKREF19a), strength 3.3 \u2013 yielded stronger inference ratings than items with weaker some \u2013 e.g., (UNKREF19b), strength 6.7.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 9178,
+    "start": 9020
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).",
+   "id": "c0:4387:4571:5",
+   "quote": "we first compare the performance of neural models that differ in the underlying word embedding model (GloVe, ELMo, or BERT) and in the sentence embedding model (LSTM, LSTM$+$attention)",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4571,
+    "start": 4387
+   }
+  },
+  {
+   "claim": "The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.",
+   "id": "c0:210:523:7",
+   "quote": "the presence of a partitive construction increases the strength of a so-called scalar inference: humans perceive the inference that Chris did not eat all of the cookies to be stronger after hearing \"Chris ate some of the cookies\" than after hearing the same utterance without a partitive, \"Chris ate some cookies\"",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 523,
+    "start": 210
+   }
+  },
+  {
+   "claim": "The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.",
+   "id": "c0:7416:7642:9",
+   "quote": "Discourse properties also have an effect on inference strength. A some-NP with a previously mentioned embedded NP referent yields stronger inferences than a some-NP whose embedded NP referent has not been previously mentioned.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 7642,
+    "start": 7416
+   }
+  },
+  {
+   "claim": "The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.",
+   "id": "c1:7822:8299:8",
+   "quote": "As a first analysis, we investigated whether the neural network model predictions explain (some of) the variance explained by the linguistic factors that modulate inference strength. To this end, we used a slightly simplified Bayesian implementation of the linear mixed-effects model by degen2015investigating using the brms BIBREF36 and STAN BIBREF37 packages and compared this original model to an extended model that included the output of the above NN model as a predictor.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 8299,
+    "start": 7822
+   }
+  },
+  {
+   "claim": "The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.",
+   "id": "c1:6713:7177:7",
+   "quote": "Further, similarly as in the empirical data, there seem to be two clusters in the model predictions: one that includes lower ratings and one that includes higher ratings, corresponding to strong and weak scalar inferences, respectively. The only systematic deviation appears to be that the model does not predict any extreme ratings \u2013 almost all predictions are greater than 2 or less than 6, whereas the empirical ratings include some cases outside of this range.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7177,
+    "start": 6713
+   }
+  },
+  {
+   "claim": "The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.",
+   "id": "c1:6010:6177:6",
+   "quote": "We find that higher layers work better than lower layers, suggesting that word representations that are influenced by other utterance tokens are helpful for this task.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6177,
+    "start": 6010
+   }
+  },
+  {
+   "claim": "The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).",
+   "id": "c1:452:592:0",
+   "quote": "For our experiments, we randomly split the dataset into a 70% training and 30% test set, resulting in 954 training items and 408 test items.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 592,
+    "start": 452
+   }
+  },
+  {
+   "claim": "The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.",
+   "id": "c1:1035:1403:2",
+   "quote": "The model first embeds the utterance tokens using pre-trained embedding models, and then forms a sentence representation by passing the embedded tokens through a 2-layer bidirectional LSTM network (biLSTM) BIBREF27 with dropout BIBREF28 followed by a self-attention mechanisms that provides a weighted average of the hidden states of the top-most biLSTM hidden states.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1403,
+    "start": 1035
+   }
+  },
+  {
+   "claim": "Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.",
+   "id": "c1:1671:2020:3",
+   "quote": "We evaluated three word embedding models: GloVe, a static pre-trained word embedding matrix BIBREF29, and pre-trained contextual word embedding models in the form of English ELMo BIBREF30, BIBREF31 and English BERT BIBREF32, BIBREF33 models. We used the 100d GloVe embeddings, and we evaluated the 768d uncased BERT-base and 1024d BERT-large models.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 2020,
+    "start": 1671
+   }
+  },
+  {
+   "claim": "The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.",
+   "id": "c1:6403:6712:4",
+   "quote": "Figure FIGREF26 shows the correlation between the best model according to the tuning runs (now trained on all training data) and the empirical ratings on the 408 held-out test items. As this plot shows, the model predictions fall within a close range of the empirical ratings for most of the items ($r=0.78$).",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6712,
+    "start": 6403
+   }
+  },
+  {
+   "claim": "The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.",
+   "id": "c1:5293:5511:5",
+   "quote": "We find that the attention layer improves predictions; that contextual word embeddings lead to better results than the static GloVe embeddings; and that including the conversational context does not improve predictions",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5511,
+    "start": 5293
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:3312:3556:0",
+  "c0:7416:7642:9"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 62; Model behavior analyses]\nAn issue with this analysis is that estimating the regression model only on the items in the held-out test set yields very wide credible intervals for some of the predictors\u2013in particular for some of the interactions\u2013since the model infers these values from very little data. We therefore performed this (and all subsequent) analyses on the entire data, and obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training. This did yield the same qualitative results as the analyses only performed on the held-out test items (see Appendix SECREF9) but it also provided us with narrower credible intervals that highlight the differences between the coefficient estimates of the two models.\n\n[Paragraph 63; Model behavior analyses]\nFigure FIGREF27 shows the estimates of the coefficients in the original model and the extended model. We find that the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model. These results suggest that the NN model indeed learned associations between linguistic features and inference strength rather than only explaining variance caused by individual items. This is particularly true for the grammatical and lexical features; we find that the NN predictor explains most of the variance originally explained by the partitive, subjecthood, and modification predictors. More surprisingly, the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance. One potential explanation for this is that strong and weak some have different context distributions. For instance, weak some occurs in existential there constructions and with individual-level predicates, whereas strong some tends not to BIBREF23, BIBREF38, BIBREF39. Since pre-trained word embedding models capture a lot of distributional information, the NN model is presumably able to learn this association.\n\n[Paragraph 64; Model behavior analyses ::: Attention weight analysis.]\nAs a second type of analysis, we analyzed the attention weights that the model used for combining the token embeddings to a sentence embedding. Attention weight analyses have been successfully used for inspecting and debugging model decisions (e.g., BIBREF40, BIBREF41, BIBREF42, BIBREF43; but see BIBREF44, and BIBREF45, for critical discussions of this approach). Based on these results, we expected the model to attend more to tokens that are relevant for making predictions. Given that many of the hand-mined features that predict inference strength occur within or in the vicinity of the some-NP, we should therefore expect the model to attend most to the some-NP.\n\n[Paragraph 65; Model behavior analyses ::: Attention weight analysis.]\nTo test this, we first explored whether the model attended on average more to some than to other tokens in the same position. Further, we exploited the fact that subjects generally occur at the beginning of a sentence. If the model attends to the vicinity of the some-NP, the average attention weights should be higher on early positions for utterances with a subject some-NP compared to utterances with a non-subject some-NP, and conversely for late utterance positions. We thus compared the average attention weights for each position in the utterance across utterances with subject versus non-subject some-NPs. To make sure that any effects were not only driven by the attention weight of the some-tokens, we set the attention weights of the token corresponding to some to 0 and re-normalized the attention weights for this analysis. Further, since the attention weights are dependent on the number of tokens in the utterance, it is crucial that the average utterance length across the two compared groups be matched. We addressed this by removing outliers and limiting our analysis to utterances up to length 30 (1,028 utterances), which incidentally equalized the number of tokens across the two groups. (While these exclusions resulted in tiny quantitative difference in the average attention weights, the qualitative patterns are not affected.)\n\n[Paragraph 66; Model behavior analyses ::: Attention weight analysis.]\nThe left panel of Figure FIGREF30 shows the average attention weight by position for some versus other tokens. The model assigns much higher weight to some. The center panel of Figure FIGREF30 shows the average attention weight by position for subject vs. non-subject some-NP utterances. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions. Both of these findings provide evidence that the model assigns high weight to the tokens within and surrounding the some-NP.\n\n[Paragraph 67; Model behavior analyses ::: Attention weight analysis.]\nIn a more targeted analysis to assess whether the model learned to use the partitive cue, we examined whether the model assigned higher attention to the preposition of in partitive some-NPs compared to when of occurred elsewhere. As utterance length was again a potential confound, we conducted the analysis separately on the full set of utterances with raw attention weights and on a subset that included only utterances with at least two instances of of (128 utterances), in which we renormalized the weights of of-tokens to sum to 1.\n\n[Paragraph 68; Model behavior analyses ::: Attention weight analysis.]\nResults are shown in the right panel of Figure FIGREF30. The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength.\n\n[Paragraph 69; Model behavior analyses ::: Minimal pair analysis.]\nAs a final analysis, we constructed artificial minimal pairs that differed along several factors of interest and compared the model predictions. Such methods have been recently used to probe what kind of syntactic dependencies different types of recurrent neural network language models are capable of encoding (e.g., BIBREF12, BIBREF13, BIBREF47, BIBREF48, BIBREF14, BIBREF15), and also allow us to probe whether the model is sensitive to controlled changes in the input.\n\n[Paragraph 70; Model behavior analyses ::: Minimal pair analysis.]\nWe constructed a set of 25 initial sentences with some-NPs. For each sentence, we created 32 variants that differed in the following four properties of the some-NP: subjecthood, partitive, pre-nominal modification, and post-nominal modification. For the latter three features, we either included or excluded of the or the modifier, respectively. To manipulate subjecthood of the some-NP, we created variants in which some was either the determiner in the subject NP as in (UNKREF36a) or in the object-NP as in (UNKREF36b). We also created passive versions of each of these variants (UNKREF36c-d). Each set of sentences included a unique main verb, a unique pair of NPs, and unique modifiers. The full list of sentences can be found in Appendix SECREF10.\n\n[Paragraph 71; Model behavior analyses ::: Minimal pair analysis.]\n\n\n[Paragraph 72; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (organic) farmers (in the mountains) milked the brown goats who graze on the meadows.\n\n[Paragraph 73; Model behavior analyses ::: Minimal pair analysis.]\nThe organic farmers in the mountains milked some (of the) (brown) goats (who graze on the meadows).\n\n[Paragraph 74; Model behavior analyses ::: Minimal pair analysis.]\nThe brown goats who graze on the meadows were milked by some (of the) (organic) farmers (in the mountains).\n\n[Paragraph 75; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (brown) goats (who graze on the meadows) were milked by the organic farmers in the mountains.\n\n[Paragraph 76; Model behavior analyses ::: Minimal pair analysis.]\nFigure FIGREF41 shows the model predictions for the manually constructed sentences grouped by the presence of a partitive construction, the grammatical function of the some-NP, and the presence of a modifier. As in the natural dataset from BIBREF22, sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP. All these results provide additional evidence that the model learned the correct associations. This is particularly remarkable considering the train-test mismatch: the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.\n\n[Paragraph 77; Context, revisited]\nIn the tuning experiments above, we found that including the preceding conversational context in the input to the model did not improve or lowered prediction accuracy. At the same time, we found that the model is capable of making accurate predictions in most cases without taking the preceding context into account. Taken together, these results suggest either that the conversational context is not necessary and one can draw inferences from the target utterance alone, or that the model does not make adequate use of the preceding context.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3272,
+   "previous": "[Aim]\n- The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.\n[Data]\n- The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.\n- The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).\n- Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.\n[Method]\n- The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).\n- The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.\n- The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.\n[Results]\n- An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.\n- Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.\n- The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.\n- The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.\n- The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.\n- The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.\n- The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.\n- The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.",
+   "target": "[Aim]\n- The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.\n[Data]\n- The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.\n- The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).\n- Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.\n[Method]\n- The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).\n- The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.\n- The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.\n[Results]\n- An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.\n- Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.\n- The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.\n- The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.\n- The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.\n- The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.\n- The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.\n- The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.\n- The model explains variance originally explained by linguistic features such as partitive, determiner strength, and subjecthood.\n- The model captures variance from determiner strength, which is not explicitly encoded in the surface form utterance.\n- The model shows higher attention to the preposition of in partitive some-NPs compared to when of occurs elsewhere.\n- The model's predictions align with human ratings on minimal pairs manipulated for subjecthood, partitivity, and modification.\n- The model's performance is robust despite a train-test mismatch between noisy transcripts and clean written sentences."
+  },
+  {
+   "chunk": "[Paragraph 62; Model behavior analyses]\nAn issue with this analysis is that estimating the regression model only on the items in the held-out test set yields very wide credible intervals for some of the predictors\u2013in particular for some of the interactions\u2013since the model infers these values from very little data. We therefore performed this (and all subsequent) analyses on the entire data, and obtained the NN predictions through 6-fold cross-validation, so that the NN model always made predictions on data that it had not seen during training. This did yield the same qualitative results as the analyses only performed on the held-out test items (see Appendix SECREF9) but it also provided us with narrower credible intervals that highlight the differences between the coefficient estimates of the two models.\n\n[Paragraph 63; Model behavior analyses]\nFigure FIGREF27 shows the estimates of the coefficients in the original model and the extended model. We find that the NN predictions explain some or all of the variance originally explained by many of the manually coded linguistic features: the estimated magnitude of the predictors for partitive, determiner strength, linguistic mention, subjecthood, modification, utterance length, and two of the interaction terms decreased in the extended model. These results suggest that the NN model indeed learned associations between linguistic features and inference strength rather than only explaining variance caused by individual items. This is particularly true for the grammatical and lexical features; we find that the NN predictor explains most of the variance originally explained by the partitive, subjecthood, and modification predictors. More surprisingly, the NN predictions also explain a lot of the variance originally explained by the determiner strength predictor, which was empirically determined by probing human interpretation and is not encoded explicitly in the surface form utterance. One potential explanation for this is that strong and weak some have different context distributions. For instance, weak some occurs in existential there constructions and with individual-level predicates, whereas strong some tends not to BIBREF23, BIBREF38, BIBREF39. Since pre-trained word embedding models capture a lot of distributional information, the NN model is presumably able to learn this association.\n\n[Paragraph 64; Model behavior analyses ::: Attention weight analysis.]\nAs a second type of analysis, we analyzed the attention weights that the model used for combining the token embeddings to a sentence embedding. Attention weight analyses have been successfully used for inspecting and debugging model decisions (e.g., BIBREF40, BIBREF41, BIBREF42, BIBREF43; but see BIBREF44, and BIBREF45, for critical discussions of this approach). Based on these results, we expected the model to attend more to tokens that are relevant for making predictions. Given that many of the hand-mined features that predict inference strength occur within or in the vicinity of the some-NP, we should therefore expect the model to attend most to the some-NP.\n\n[Paragraph 65; Model behavior analyses ::: Attention weight analysis.]\nTo test this, we first explored whether the model attended on average more to some than to other tokens in the same position. Further, we exploited the fact that subjects generally occur at the beginning of a sentence. If the model attends to the vicinity of the some-NP, the average attention weights should be higher on early positions for utterances with a subject some-NP compared to utterances with a non-subject some-NP, and conversely for late utterance positions. We thus compared the average attention weights for each position in the utterance across utterances with subject versus non-subject some-NPs. To make sure that any effects were not only driven by the attention weight of the some-tokens, we set the attention weights of the token corresponding to some to 0 and re-normalized the attention weights for this analysis. Further, since the attention weights are dependent on the number of tokens in the utterance, it is crucial that the average utterance length across the two compared groups be matched. We addressed this by removing outliers and limiting our analysis to utterances up to length 30 (1,028 utterances), which incidentally equalized the number of tokens across the two groups. (While these exclusions resulted in tiny quantitative difference in the average attention weights, the qualitative patterns are not affected.)\n\n[Paragraph 66; Model behavior analyses ::: Attention weight analysis.]\nThe left panel of Figure FIGREF30 shows the average attention weight by position for some versus other tokens. The model assigns much higher weight to some. The center panel of Figure FIGREF30 shows the average attention weight by position for subject vs. non-subject some-NP utterances. The attention weights are generally higher for tokens early in the utterance, but the attention weights of utterances with a subject some-NP are on average higher for tokens early in the utterance compared to utterances with the some-NP in non-subject positions. Both of these findings provide evidence that the model assigns high weight to the tokens within and surrounding the some-NP.\n\n[Paragraph 67; Model behavior analyses ::: Attention weight analysis.]\nIn a more targeted analysis to assess whether the model learned to use the partitive cue, we examined whether the model assigned higher attention to the preposition of in partitive some-NPs compared to when of occurred elsewhere. As utterance length was again a potential confound, we conducted the analysis separately on the full set of utterances with raw attention weights and on a subset that included only utterances with at least two instances of of (128 utterances), in which we renormalized the weights of of-tokens to sum to 1.\n\n[Paragraph 68; Model behavior analyses ::: Attention weight analysis.]\nResults are shown in the right panel of Figure FIGREF30. The attention weights were higher for of tokens in partitive some-NPs, suggesting that the model learned an association between partitive of in some-NPs and inference strength.\n\n[Paragraph 69; Model behavior analyses ::: Minimal pair analysis.]\nAs a final analysis, we constructed artificial minimal pairs that differed along several factors of interest and compared the model predictions. Such methods have been recently used to probe what kind of syntactic dependencies different types of recurrent neural network language models are capable of encoding (e.g., BIBREF12, BIBREF13, BIBREF47, BIBREF48, BIBREF14, BIBREF15), and also allow us to probe whether the model is sensitive to controlled changes in the input.\n\n[Paragraph 70; Model behavior analyses ::: Minimal pair analysis.]\nWe constructed a set of 25 initial sentences with some-NPs. For each sentence, we created 32 variants that differed in the following four properties of the some-NP: subjecthood, partitive, pre-nominal modification, and post-nominal modification. For the latter three features, we either included or excluded of the or the modifier, respectively. To manipulate subjecthood of the some-NP, we created variants in which some was either the determiner in the subject NP as in (UNKREF36a) or in the object-NP as in (UNKREF36b). We also created passive versions of each of these variants (UNKREF36c-d). Each set of sentences included a unique main verb, a unique pair of NPs, and unique modifiers. The full list of sentences can be found in Appendix SECREF10.\n\n[Paragraph 71; Model behavior analyses ::: Minimal pair analysis.]\n\n\n[Paragraph 72; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (organic) farmers (in the mountains) milked the brown goats who graze on the meadows.\n\n[Paragraph 73; Model behavior analyses ::: Minimal pair analysis.]\nThe organic farmers in the mountains milked some (of the) (brown) goats (who graze on the meadows).\n\n[Paragraph 74; Model behavior analyses ::: Minimal pair analysis.]\nThe brown goats who graze on the meadows were milked by some (of the) (organic) farmers (in the mountains).\n\n[Paragraph 75; Model behavior analyses ::: Minimal pair analysis.]\nSome (of the) (brown) goats (who graze on the meadows) were milked by the organic farmers in the mountains.\n\n[Paragraph 76; Model behavior analyses ::: Minimal pair analysis.]\nFigure FIGREF41 shows the model predictions for the manually constructed sentences grouped by the presence of a partitive construction, the grammatical function of the some-NP, and the presence of a modifier. As in the natural dataset from BIBREF22, sentences with a partitive received higher predicted ratings than sentences without a partitive; sentences with subject some-NPs received higher predicted ratings than sentences with non-subject some-NPs; and sentences with a modified head noun in the some-NP received lower predictions than sentences with an unmodified some-NP. All these results provide additional evidence that the model learned the correct associations. This is particularly remarkable considering the train-test mismatch: the model was trained on noisy transcripts of spoken language that contained many disfluencies and repairs, and was subsequently tested on clean written sentences.\n\n[Paragraph 77; Context, revisited]\nIn the tuning experiments above, we found that including the preceding conversational context in the input to the model did not improve or lowered prediction accuracy. At the same time, we found that the model is capable of making accurate predictions in most cases without taking the preceding context into account. Taken together, these results suggest either that the conversational context is not necessary and one can draw inferences from the target utterance alone, or that the model does not make adequate use of the preceding context.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3283,
+   "previous": "{\"aim\":[\"The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.\"],\"data\":[\"The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.\",\"The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).\",\"Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.\"],\"method\":[\"The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).\",\"The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.\",\"The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.\"],\"results\":[\"An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.\",\"Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.\",\"The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.\",\"The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.\",\"The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.\",\"The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.\",\"The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.\",\"The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.\"]}",
+   "target": "{\"aim\":[\"The paper explores the ability of neural network models to learn associations between linguistic cues and inference strength ratings without direct supervision.\"],\"data\":[\"The dataset includes discourse properties such as previous mention of the embedded NP referent, which influence inference strength.\",\"The dataset is split into a 70% training set (954 items) and a 30% test set (408 items).\",\"Three word embedding models (GloVe, ELMo, BERT) are evaluated, with GloVe using 100d embeddings and BERT using 768d base and 1024d large models.\"],\"method\":[\"The model's performance is evaluated by comparing different word embedding models (GloVe, ELMo, BERT) and sentence embedding models (LSTM, LSTM+attention).\",\"The model's predictions are compared to a linear mixed-effects model to assess whether it captures variance explained by linguistic cues.\",\"The model uses a 2-layer bidirectional LSTM network with dropout followed by a self-attention mechanism to form a sentence representation.\"],\"results\":[\"An LSTM-based sentence encoder with an attention mechanism trained on a dataset of human inference strength ratings achieves high accuracy in predicting ratings with r=0.78.\",\"Utterances with partitive some-NPs yield stronger inference ratings on average compared to those without partitives.\",\"The strength of the determiner some influences inference strength, with stronger some yielding higher inference ratings.\",\"The presence of a partitive construction increases the strength of scalar inferences, as demonstrated by higher inference ratings for utterances with partitives.\",\"The model's predictions show two clusters corresponding to strong and weak scalar inferences, but do not predict extreme ratings as frequently as human ratings.\",\"The model is relatively insensitive to hyperparameter settings, with the exception of BERT and ELMo layer choices, where higher layers yield better results.\",\"The model's performance is evaluated using the correlation $r$ with human inference strength ratings, achieving $r=0.78$ on the test set.\",\"The attention layer improves model predictions, and contextual word embeddings (BERT and ELMo) outperform static GloVe embeddings.\",\"The model explains variance originally explained by linguistic features such as partitive, determiner strength, and subjecthood.\",\"The model captures variance from determiner strength, which is not explicitly encoded in the surface form utterance.\",\"The model shows higher attention to the preposition of in partitive some-NPs compared to when of occurs elsewhere.\",\"The model's predictions align with human ratings on minimal pairs manipulated for subjecthood, partitivity, and modification.\",\"The model's performance is robust despite a train-test mismatch between noisy transcripts and clean written sentences.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 548,
+  "prose": 565
+ },
+ "teacher_valid_claims": 20,
+ "trainable": true
+}

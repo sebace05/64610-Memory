@@ -1,0 +1,598 @@
+{
+ "accepted": [
+  {
+   "claim": "The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.",
+   "id": "c2:5357:5692:9",
+   "quote": "In Table 1 , we show examples of polysemous words and their nearest neighbors in the embedding space to demonstrate that our trained embeddings capture multiple word senses. For instance, a word such as `rock' that could mean either `stone' or `rock music' should have each of its meanings represented by a distinct Gaussian component.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5692,
+    "start": 5357
+   }
+  },
+  {
+   "claim": "The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.",
+   "id": "c0:7840:7997:6",
+   "quote": "We represent each word $w$ in a dictionary as a Gaussian mixture with $K$ components. Specifically, the distribution of $w$ , $f_w$ , is given by the density",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7997,
+    "start": 7840
+   }
+  },
+  {
+   "claim": "The model is capable of training on a corpus with billions of words in days.",
+   "id": "c0:3560:3696:3",
+   "quote": "resulting in a robust, straightforward, and scalable learning procedure, capable of training on a corpus with billions of words in days.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3696,
+    "start": 3560
+   }
+  },
+  {
+   "claim": "The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.",
+   "id": "c0:6894:7119:5",
+   "quote": "We use a Gaussian mixture model which allows for a highly expressive distributions over words. At the same time, we retain scalability and analytic tractability with an expected likelihood kernel energy function for training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7119,
+    "start": 6894
+   }
+  },
+  {
+   "claim": "The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.",
+   "id": "c0:143:290:0",
+   "quote": "We introduce multimodal word distributions formed from Gaussian mixtures, for multiple word meanings, entailment, and rich uncertainty information.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 290,
+    "start": 143
+   }
+  },
+  {
+   "claim": "The mean vectors of the Gaussian components represent the location of the word's distinct meanings.",
+   "id": "c0:8448:8629:7",
+   "quote": "The mean vectors $\\vec{\\mu }_{w,i}$ represent the location of the $i^{th}$ component of word $w$ , and are akin to the point embeddings provided by popular approaches like word2vec.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8629,
+    "start": 8448
+   }
+  },
+  {
+   "claim": "The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.",
+   "id": "c0:8630:8786:8",
+   "quote": "$p_{w,i}$ represents the component probability (mixture weight), and $\\Sigma _{w,i}$ is the component covariance matrix, containing uncertainty information.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8786,
+    "start": 8630
+   }
+  },
+  {
+   "claim": "The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.",
+   "id": "c0:4023:4143:9",
+   "quote": "We have made code available at http://github.com/benathi/word2gm, where we implement our model in Tensorflow tensorflow.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4143,
+    "start": 4023
+   }
+  },
+  {
+   "claim": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "id": "c1:26:302:0",
+   "quote": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ draws inspiration from the continuous skip-gram model BIBREF0 , where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 302,
+    "start": 26
+   }
+  },
+  {
+   "claim": "The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.",
+   "id": "c1:1424:1754:1",
+   "quote": "The objective is to maximize the energy between words that occur near each other, $w$ and $c$ , and minimize the energy between $w$ and its negative context $c^{\\prime }$ . This approach is similar to negative sampling BIBREF0 , BIBREF4 , which contrasts the dot product between positive context pairs with negative context pairs.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1754,
+    "start": 1424
+   }
+  },
+  {
+   "claim": "The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".",
+   "id": "c1:1755:1876:2",
+   "quote": "The energy function is a measure of similarity between distributions and will be discussed in Section \"Energy Function\" .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1876,
+    "start": 1755
+   }
+  },
+  {
+   "claim": "The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.",
+   "id": "c1:4223:4386:3",
+   "quote": "We propose to use the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions BIBREF3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4386,
+    "start": 4223
+   }
+  },
+  {
+   "claim": "The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.",
+   "id": "c2:3519:3627:5",
+   "quote": "Models used for evaluation have dimension $D=50$ and use context window $\\ell = 10$ unless stated otherwise.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3627,
+    "start": 3519
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.",
+   "id": "c2:4095:4385:6",
+   "quote": "A natural choice for a similarity score is the expected likelihood kernel, an inner product between distributions, which we discussed in Section \"Energy Function\" . This metric incorporates the uncertainty from the covariance matrices in addition to the similarity between the mean vectors.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4385,
+    "start": 4095
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.",
+   "id": "c2:4423:4833:7",
+   "quote": "This metric measures the maximum similarity of mean vectors among all pairs of mixture components between distributions $f$ and $g$ . That is, $\\displaystyle d(f,g) = \\max _{i,j= 1, \\hdots , K} \\frac{ \\langle \\mathbf {\\mu }_{f,i}, \\mathbf {\\mu }_{g,j} \\rangle }{ ||\\mathbf {\\mu }_{f,i}|| \\cdot || \\mathbf {\\mu }_{g,j} || }$ , which corresponds to matching the meanings of $f$ and $g$ that are the most similar.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4833,
+    "start": 4423
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.",
+   "id": "c2:5169:5316:8",
+   "quote": "we also consider the Euclidean metric: $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} [ || \\mathbf {\\mu }_{f,i} - \\mathbf {\\mu }_{g,j} || ] $ .",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5316,
+    "start": 5169
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.",
+   "id": "c3:6052:6321:9",
+   "quote": "Table 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 6321,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.",
+   "id": "c3:4185:4523:8",
+   "quote": "We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ).",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4523,
+    "start": 4185
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.",
+   "id": "c3:3233:3454:7",
+   "quote": "Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3233
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.",
+   "id": "c3:2181:2312:6",
+   "quote": "our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2312,
+    "start": 2181
+   }
+  },
+  {
+   "claim": "The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.",
+   "id": "c3:1871:2001:5",
+   "quote": "our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2001,
+    "start": 1871
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.",
+   "id": "c3:1275:1436:4",
+   "quote": "Our multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1436,
+    "start": 1275
+   }
+  },
+  {
+   "claim": "The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.",
+   "id": "c0:3004:3107:1",
+   "quote": "We learn all the parameters of this mixture model using a maximum margin energy-based ranking objective",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3107,
+    "start": 3004
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.",
+   "id": "c3:6052:6321:9",
+   "quote": "Table 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 6321,
+    "start": 6052
+   }
+  },
+  {
+   "claim": "The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.",
+   "id": "c3:4185:4523:8",
+   "quote": "We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ).",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 4523,
+    "start": 4185
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.",
+   "id": "c3:3233:3454:7",
+   "quote": "Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 3454,
+    "start": 3233
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.",
+   "id": "c3:2181:2312:6",
+   "quote": "our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2312,
+    "start": 2181
+   }
+  },
+  {
+   "claim": "The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.",
+   "id": "c3:1871:2001:5",
+   "quote": "our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 2001,
+    "start": 1871
+   }
+  },
+  {
+   "claim": "The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.",
+   "id": "c3:1275:1436:4",
+   "quote": "Our multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW.",
+   "section": "results",
+   "span": {
+    "chunk_index": 3,
+    "end": 1436,
+    "start": 1275
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [
+    {
+     "entry": "c0:3004:3107:1",
+     "id": "c0:3004:3107:1"
+    }
+   ],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:143:290:0\", \"c0:3004:3107:1\", \"c0:3560:3696:3\", \"c0:6894:7119:5\", \"c0:7840:7997:6\", \"c0:8448:8629:7\", \"c0:8630:8786:8\", \"c0:4023:4143:9\", \"c1:26:302:0\", \"c1:1424:1754:1\", \"c1:1755:1876:2\", \"c1:4223:4386:3\", \"c2:3519:3627:5\", \"c2:4095:4385:6\", \"c2:4423:4833:7\", \"c2:5169:5316:8\", \"c2:5357:5692:9\"],\n  \"new\": [\n    {\"claim\": \"The model's performance on word similarity datasets is evaluated using Spearman correlation between human scores and embedding scores.\", \"section\": \"results\", \"quote\": \"We calculate the Spearman correlation between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.\"},\n    {\"claim\": \"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\", \"section\": \"method\", \"quote\": \"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\"},\n    {\"claim\": \"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\", \"section\": \"method\", \"quote\": \"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\"},\n    {\"claim\": \"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\", \"section\": \"method\", \"quote\": \"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\"},\n    {\"claim\": \"The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.\", \"section\": \"results\", \"quote\": \"Our multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW.\"},\n    {\"claim\": \"The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\", \"section\": \"results\", \"quote\": \"Our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed.\"},\n    {\"claim\": \"The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\", \"section\": \"results\", \"quote\": \"Our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\"},\n    {\"claim\": \"The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\", \"section\": \"results\", \"quote\": \"Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype.\"},\n    {\"claim\": \"The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\", \"section\": \"results\", \"quote\": \"We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\\\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\\\approx 0.82$ ).\"},\n    {\"claim\": \"The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\", \"section\": \"results\", \"quote\": \"Table 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.\"}\n  ],\n  \"priority\": [\"c2:5357:5692:9\", \"c0:7840:7997:6\", \"c0:3560:3696:3\", \"c0:6894:7119:5\", \"c0:143:290:0\", \"c0:8448:8629:7\", \"c0:8630:8786:8\", \"c0:4023:4143:9\", \"c1:26:302:0\", \"c1:1424:1754:1\", \"c1:1755:1876:2\", \"c1:4223:4386:3\", \"c2:3519:3627:5\", \"c2:4095:4385:6\", \"c2:4423:4833:7\", \"c2:5169:5316:8\", \"new:9\", \"new:8\", \"new:7\", \"new:6\", \"new:5\", \"new:4\", \"new:3\", \"new:2\", \"new:1\"]\n}",
+   "proposed": 27,
+   "rejections": [
+    {
+     "entry": "new:0",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The model's performance on word similarity datasets is evaluated using Spearman correlation between human scores and embedding scores.",
+      "quote": "We calculate the Spearman correlation between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.",
+      "section": "results"
+     }
+    }
+   ],
+   "remapped": [
+    {
+     "entry": "new:1",
+     "kept": "c2:4095:4385:6"
+    },
+    {
+     "entry": "new:2",
+     "kept": "c2:4423:4833:7"
+    },
+    {
+     "entry": "new:3",
+     "kept": "c2:5169:5316:8"
+    }
+   ],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:143:290:0\", \"claim\": \"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"}, {\"id\": \"c0:3004:3107:1\", \"claim\": \"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\"}, {\"id\": \"c0:3560:3696:3\", \"claim\": \"The model is capable of training on a corpus with billions of words in days.\"}, {\"id\": \"c0:6894:7119:5\", \"claim\": \"The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\"}, {\"id\": \"c0:7840:7997:6\", \"claim\": \"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\"}, {\"id\": \"c0:8448:8629:7\", \"claim\": \"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\"}, {\"id\": \"c0:8630:8786:8\", \"claim\": \"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\"}, {\"id\": \"c0:4023:4143:9\", \"claim\": \"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\"}, {\"id\": \"c1:26:302:0\", \"claim\": \"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\"}, {\"id\": \"c1:1424:1754:1\", \"claim\": \"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\"}, {\"id\": \"c1:1755:1876:2\", \"claim\": \"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\"}, {\"id\": \"c1:4223:4386:3\", \"claim\": \"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\"}, {\"id\": \"c2:3519:3627:5\", \"claim\": \"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\"}, {\"id\": \"c2:4095:4385:6\", \"claim\": \"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\"}, {\"id\": \"c2:4423:4833:7\", \"claim\": \"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\"}, {\"id\": \"c2:5169:5316:8\", \"claim\": \"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\"}, {\"id\": \"c2:5357:5692:9\", \"claim\": \"The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\"}], \"current_chunk\": \"[Paragraph 49; Word Similarity]\\nWe evaluate our embeddings on several standard word similarity datasets, namely, SimLex BIBREF22 , WS or WordSim-353, WS-S (similarity), WS-R (relatedness) BIBREF23 , MEN BIBREF24 , MC BIBREF25 , RG BIBREF26 , YP BIBREF27 , MTurk(-287,-771) BIBREF28 , BIBREF29 , and RW BIBREF30 . Each dataset contains a list of word pairs with a human score of how related or similar the two words are.\\n\\n[Paragraph 50; Word Similarity]\\nWe calculate the Spearman correlation BIBREF31 between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.\\n\\n[Paragraph 51; Word Similarity]\\nThe correlation results are shown in Table 2 using the scores generated from the expected likelihood kernel, maximum cosine similarity, and maximum Euclidean distance.\\n\\n[Paragraph 52; Word Similarity]\\nWe show the results of our Gaussian mixture model and compare the performance with that of word2vec and the original Gaussian embedding by BIBREF1 . We note that our model of a unimodal Gaussian embedding w2g also outperforms the original model, which differs in model hyperparameters and initialization, for most datasets.\\n\\n[Paragraph 53; Word Similarity]\\nOur multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW. The maximum cosine similarity yields the best performance on most datasets; however, the minimum Euclidean distance is a better metric for the datasets MC and RW. These results are consistent for both the single-prototype and the multi-prototype models.\\n\\n[Paragraph 54; Word Similarity]\\nWe also compare out results on WordSim-353 with the multi-prototype embedding method by BIBREF16 and BIBREF18 , shown in Table 3 . We observe that our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed. This could be due to the auto-calibration of importance via the covariance learning which decrease the importance of very frequent words such as `the', `to', `a', etc. Moreover, our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\\n\\n[Paragraph 55; Word Similarity for Polysemous Words]\\nWe use the dataset SCWS introduced by BIBREF16 , where word pairs are chosen to have variations in meanings of polysemous and homonymous words.\\n\\n[Paragraph 56; Word Similarity for Polysemous Words]\\nWe compare our method with multiprototype models by Huang BIBREF16 , Tian BIBREF17 , Chen BIBREF32 , and MSSG model by BIBREF18 . We note that Chen model uses an external lexical source WordNet that gives it an extra advantage.\\n\\n[Paragraph 57; Word Similarity for Polysemous Words]\\nWe use many metrics to calculate the scores for the Spearman correlation. MaxSim refers to the maximum cosine similarity. AveSim is the average of cosine similarities with respect to the component probabilities.\\n\\n[Paragraph 58; Word Similarity for Polysemous Words]\\nIn Table 4 , the model w2g performs the best among all single-prototype models for either 50 or 200 vector dimensions. Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype. In most other examples, we see w2gm surpass w2g, where the multi-prototype structure is just as important for good performance as the probabilistic representation. Note that other models also use AvgSimC metric which uses context information which can yield better correlation BIBREF16 , BIBREF32 . We report the numbers using AvgSim or MaxSim from the existing models which are more comparable to our performance with MaxSim.\\n\\n[Paragraph 59; Reduction in Variance of Polysemous Words]\\nOne motivation for our Gaussian mixture embedding is to model word uncertainty more accurately than Gaussian embeddings, which can have overly large variances for polysemous words (in order to assign some mass to all of the distinct meanings). We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\\\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\\\approx 0.82$ ). We also see, in the next section, that w2gm has desirable quantitative behavior for word entailment.\\n\\n[Paragraph 60; Word Entailment]\\nWe evaluate our embeddings on the word entailment dataset from BIBREF33 . The lexical entailment between words is denoted by $w_1 \\\\models w_2$ which means that all instances of $w_1$ are $w_2$ . The entailment dataset contains positive pairs such as aircraft $\\\\models $ vehicle and negative pairs such as aircraft $\\\\lnot \\\\models $ insect.\\n\\n[Paragraph 61; Word Entailment]\\nWe generate entailment scores of word pairs and find the best threshold, measured by Average Precision (AP) or F1 score, which identifies negative versus positive entailment. We use the maximum cosine similarity and the minimum KL divergence, $\\\\displaystyle d(f,g) = \\\\min _{i,j= 1, \\\\hdots , K} KL(f || g)$ , for entailment scores. The minimum KL divergence is similar to the maximum cosine similarity, but also incorporates the embedding uncertainty. In addition, KL divergence is an asymmetric measure, which is more suitable for certain tasks such as word entailment where a relationship is unidirectional. For instance, $w_1 \\\\models w_2$ does not imply $w_2 \\\\models w_1$ . Indeed, aircraft $\\\\models $ vehicle does not imply vehicle $\\\\models $ aircraft, since all aircraft are vehicles but not all vehicles are aircraft. The difference between $KL(w_1 || w_2)$ versus $KL(w_2 || w_1)$ distinguishes which word distribution encompasses another distribution, as demonstrated in Figure 1 .\\n\\n[Paragraph 62; Word Entailment]\\nTable 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.\\n\\n[Paragraph 63; Word Entailment]\\nThe multi-prototype model estimates the meaning uncertainty better since it is no longer constrained to be unimodal, leading to better characterizations of entailment. On the other hand, the Gaussian embedding model suffers from overestimatating variances of polysemous words, which results in less informative word distributions and reduced entailment scores.\\n\\n[Paragraph 64; Discussion]\\nWe introduced a model that represents words with expressive multimodal distributions formed from Gaussian mixtures. To learn the properties of each mixture, we proposed an analytic energy function for combination with a maximum margin objective. The resulting embeddings capture different semantics of polysemous words, uncertainty, and entailment, and also perform favorably on word similarity benchmarks.\\n\\n[Paragraph 65; Discussion]\\nElsewhere, latent probabilistic representations are proving to be exceptionally valuable, able to capture nuances such as face angles with variational autoencoders BIBREF34 or subtleties in painting strokes with the InfoGAN BIBREF35 . Moreover, classically deterministic deep learning architectures are actively being generalized to probabilistic deep models, for full predictive distributions instead of point estimates, and significantly more expressive representations BIBREF36 , BIBREF37 , BIBREF38 , BIBREF39 , BIBREF40 .\\n\\n[Paragraph 66; Discussion]\\nSimilarly, probabilistic word embeddings can capture a range of subtle meanings, and advance the state of the art. Multimodal word distributions naturally represent our belief that words do not have single precise meanings: indeed, the shape of a word distribution can express much more semantic information than any point representation.\\n\\n[Paragraph 67; Discussion]\\nIn the future, multimodal word distributions could open the doors to a new suite of applications in language modelling, where whole word distributions are used as inputs to new probabilistic LSTMs, or in decision functions where uncertainty matters. As part of this effort, we can explore different metrics between distributions, such as KL divergences, which would be a natural choice for order embeddings that model entailment properties. It would also be informative to explore inference over the number of components in mixture models for word distributions. Such an approach could potentially discover an unbounded number of distinct meanings for words, but also distribute the support of each word distribution to express highly nuanced meanings. Alternatively, we could imagine a dependent mixture model where the distributions over words are evolving with time and other covariates. One could also build new types of supervised language models, constructed to more fully leverage the rich information provided by word distributions.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 64.12881414699996,
+    "input_tokens": 3380,
+    "output_tokens": 1411
+   }
+  }
+ ],
+ "chunk": "[Paragraph 49; Word Similarity]\nWe evaluate our embeddings on several standard word similarity datasets, namely, SimLex BIBREF22 , WS or WordSim-353, WS-S (similarity), WS-R (relatedness) BIBREF23 , MEN BIBREF24 , MC BIBREF25 , RG BIBREF26 , YP BIBREF27 , MTurk(-287,-771) BIBREF28 , BIBREF29 , and RW BIBREF30 . Each dataset contains a list of word pairs with a human score of how related or similar the two words are.\n\n[Paragraph 50; Word Similarity]\nWe calculate the Spearman correlation BIBREF31 between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.\n\n[Paragraph 51; Word Similarity]\nThe correlation results are shown in Table 2 using the scores generated from the expected likelihood kernel, maximum cosine similarity, and maximum Euclidean distance.\n\n[Paragraph 52; Word Similarity]\nWe show the results of our Gaussian mixture model and compare the performance with that of word2vec and the original Gaussian embedding by BIBREF1 . We note that our model of a unimodal Gaussian embedding w2g also outperforms the original model, which differs in model hyperparameters and initialization, for most datasets.\n\n[Paragraph 53; Word Similarity]\nOur multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW. The maximum cosine similarity yields the best performance on most datasets; however, the minimum Euclidean distance is a better metric for the datasets MC and RW. These results are consistent for both the single-prototype and the multi-prototype models.\n\n[Paragraph 54; Word Similarity]\nWe also compare out results on WordSim-353 with the multi-prototype embedding method by BIBREF16 and BIBREF18 , shown in Table 3 . We observe that our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed. This could be due to the auto-calibration of importance via the covariance learning which decrease the importance of very frequent words such as `the', `to', `a', etc. Moreover, our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n\n[Paragraph 55; Word Similarity for Polysemous Words]\nWe use the dataset SCWS introduced by BIBREF16 , where word pairs are chosen to have variations in meanings of polysemous and homonymous words.\n\n[Paragraph 56; Word Similarity for Polysemous Words]\nWe compare our method with multiprototype models by Huang BIBREF16 , Tian BIBREF17 , Chen BIBREF32 , and MSSG model by BIBREF18 . We note that Chen model uses an external lexical source WordNet that gives it an extra advantage.\n\n[Paragraph 57; Word Similarity for Polysemous Words]\nWe use many metrics to calculate the scores for the Spearman correlation. MaxSim refers to the maximum cosine similarity. AveSim is the average of cosine similarities with respect to the component probabilities.\n\n[Paragraph 58; Word Similarity for Polysemous Words]\nIn Table 4 , the model w2g performs the best among all single-prototype models for either 50 or 200 vector dimensions. Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype. In most other examples, we see w2gm surpass w2g, where the multi-prototype structure is just as important for good performance as the probabilistic representation. Note that other models also use AvgSimC metric which uses context information which can yield better correlation BIBREF16 , BIBREF32 . We report the numbers using AvgSim or MaxSim from the existing models which are more comparable to our performance with MaxSim.\n\n[Paragraph 59; Reduction in Variance of Polysemous Words]\nOne motivation for our Gaussian mixture embedding is to model word uncertainty more accurately than Gaussian embeddings, which can have overly large variances for polysemous words (in order to assign some mass to all of the distinct meanings). We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ). We also see, in the next section, that w2gm has desirable quantitative behavior for word entailment.\n\n[Paragraph 60; Word Entailment]\nWe evaluate our embeddings on the word entailment dataset from BIBREF33 . The lexical entailment between words is denoted by $w_1 \\models w_2$ which means that all instances of $w_1$ are $w_2$ . The entailment dataset contains positive pairs such as aircraft $\\models $ vehicle and negative pairs such as aircraft $\\lnot \\models $ insect.\n\n[Paragraph 61; Word Entailment]\nWe generate entailment scores of word pairs and find the best threshold, measured by Average Precision (AP) or F1 score, which identifies negative versus positive entailment. We use the maximum cosine similarity and the minimum KL divergence, $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} KL(f || g)$ , for entailment scores. The minimum KL divergence is similar to the maximum cosine similarity, but also incorporates the embedding uncertainty. In addition, KL divergence is an asymmetric measure, which is more suitable for certain tasks such as word entailment where a relationship is unidirectional. For instance, $w_1 \\models w_2$ does not imply $w_2 \\models w_1$ . Indeed, aircraft $\\models $ vehicle does not imply vehicle $\\models $ aircraft, since all aircraft are vehicles but not all vehicles are aircraft. The difference between $KL(w_1 || w_2)$ versus $KL(w_2 || w_1)$ distinguishes which word distribution encompasses another distribution, as demonstrated in Figure 1 .\n\n[Paragraph 62; Word Entailment]\nTable 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.\n\n[Paragraph 63; Word Entailment]\nThe multi-prototype model estimates the meaning uncertainty better since it is no longer constrained to be unimodal, leading to better characterizations of entailment. On the other hand, the Gaussian embedding model suffers from overestimatating variances of polysemous words, which results in less informative word distributions and reduced entailment scores.\n\n[Paragraph 64; Discussion]\nWe introduced a model that represents words with expressive multimodal distributions formed from Gaussian mixtures. To learn the properties of each mixture, we proposed an analytic energy function for combination with a maximum margin objective. The resulting embeddings capture different semantics of polysemous words, uncertainty, and entailment, and also perform favorably on word similarity benchmarks.\n\n[Paragraph 65; Discussion]\nElsewhere, latent probabilistic representations are proving to be exceptionally valuable, able to capture nuances such as face angles with variational autoencoders BIBREF34 or subtleties in painting strokes with the InfoGAN BIBREF35 . Moreover, classically deterministic deep learning architectures are actively being generalized to probabilistic deep models, for full predictive distributions instead of point estimates, and significantly more expressive representations BIBREF36 , BIBREF37 , BIBREF38 , BIBREF39 , BIBREF40 .\n\n[Paragraph 66; Discussion]\nSimilarly, probabilistic word embeddings can capture a range of subtle meanings, and advance the state of the art. Multimodal word distributions naturally represent our belief that words do not have single precise meanings: indeed, the shape of a word distribution can express much more semantic information than any point representation.\n\n[Paragraph 67; Discussion]\nIn the future, multimodal word distributions could open the doors to a new suite of applications in language modelling, where whole word distributions are used as inputs to new probabilistic LSTMs, or in decision functions where uncertainty matters. As part of this effort, we can explore different metrics between distributions, such as KL divergences, which would be a natural choice for order embeddings that model entailment properties. It would also be informative to explore inference over the number of components in mixture models for word distributions. Such an approach could potentially discover an unbounded number of distinct meanings for words, but also distribute the support of each word distribution to express highly nuanced meanings. Alternatively, we could imagine a dependent mixture model where the distributions over words are evolving with time and other covariates. One could also build new types of supervised language models, constructed to more fully leverage the rich information provided by word distributions.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 3,
+ "prior": [
+  {
+   "claim": "The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.",
+   "id": "c0:143:290:0",
+   "quote": "We introduce multimodal word distributions formed from Gaussian mixtures, for multiple word meanings, entailment, and rich uncertainty information.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 290,
+    "start": 143
+   }
+  },
+  {
+   "claim": "The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.",
+   "id": "c0:3004:3107:1",
+   "quote": "We learn all the parameters of this mixture model using a maximum margin energy-based ranking objective",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3107,
+    "start": 3004
+   }
+  },
+  {
+   "claim": "The model is capable of training on a corpus with billions of words in days.",
+   "id": "c0:3560:3696:3",
+   "quote": "resulting in a robust, straightforward, and scalable learning procedure, capable of training on a corpus with billions of words in days.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3696,
+    "start": 3560
+   }
+  },
+  {
+   "claim": "The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.",
+   "id": "c0:6894:7119:5",
+   "quote": "We use a Gaussian mixture model which allows for a highly expressive distributions over words. At the same time, we retain scalability and analytic tractability with an expected likelihood kernel energy function for training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7119,
+    "start": 6894
+   }
+  },
+  {
+   "claim": "The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.",
+   "id": "c0:7840:7997:6",
+   "quote": "We represent each word $w$ in a dictionary as a Gaussian mixture with $K$ components. Specifically, the distribution of $w$ , $f_w$ , is given by the density",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7997,
+    "start": 7840
+   }
+  },
+  {
+   "claim": "The mean vectors of the Gaussian components represent the location of the word's distinct meanings.",
+   "id": "c0:8448:8629:7",
+   "quote": "The mean vectors $\\vec{\\mu }_{w,i}$ represent the location of the $i^{th}$ component of word $w$ , and are akin to the point embeddings provided by popular approaches like word2vec.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8629,
+    "start": 8448
+   }
+  },
+  {
+   "claim": "The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.",
+   "id": "c0:8630:8786:8",
+   "quote": "$p_{w,i}$ represents the component probability (mixture weight), and $\\Sigma _{w,i}$ is the component covariance matrix, containing uncertainty information.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 8786,
+    "start": 8630
+   }
+  },
+  {
+   "claim": "The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.",
+   "id": "c0:4023:4143:9",
+   "quote": "We have made code available at http://github.com/benathi/word2gm, where we implement our model in Tensorflow tensorflow.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 4143,
+    "start": 4023
+   }
+  },
+  {
+   "claim": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "id": "c1:26:302:0",
+   "quote": "The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ draws inspiration from the continuous skip-gram model BIBREF0 , where word embeddings are trained to maximize the probability of observing a word given another nearby word.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 302,
+    "start": 26
+   }
+  },
+  {
+   "claim": "The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.",
+   "id": "c1:1424:1754:1",
+   "quote": "The objective is to maximize the energy between words that occur near each other, $w$ and $c$ , and minimize the energy between $w$ and its negative context $c^{\\prime }$ . This approach is similar to negative sampling BIBREF0 , BIBREF4 , which contrasts the dot product between positive context pairs with negative context pairs.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1754,
+    "start": 1424
+   }
+  },
+  {
+   "claim": "The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".",
+   "id": "c1:1755:1876:2",
+   "quote": "The energy function is a measure of similarity between distributions and will be discussed in Section \"Energy Function\" .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 1876,
+    "start": 1755
+   }
+  },
+  {
+   "claim": "The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.",
+   "id": "c1:4223:4386:3",
+   "quote": "We propose to use the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions BIBREF3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 4386,
+    "start": 4223
+   }
+  },
+  {
+   "claim": "The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.",
+   "id": "c2:3519:3627:5",
+   "quote": "Models used for evaluation have dimension $D=50$ and use context window $\\ell = 10$ unless stated otherwise.",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 3627,
+    "start": 3519
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.",
+   "id": "c2:4095:4385:6",
+   "quote": "A natural choice for a similarity score is the expected likelihood kernel, an inner product between distributions, which we discussed in Section \"Energy Function\" . This metric incorporates the uncertainty from the covariance matrices in addition to the similarity between the mean vectors.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4385,
+    "start": 4095
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.",
+   "id": "c2:4423:4833:7",
+   "quote": "This metric measures the maximum similarity of mean vectors among all pairs of mixture components between distributions $f$ and $g$ . That is, $\\displaystyle d(f,g) = \\max _{i,j= 1, \\hdots , K} \\frac{ \\langle \\mathbf {\\mu }_{f,i}, \\mathbf {\\mu }_{g,j} \\rangle }{ ||\\mathbf {\\mu }_{f,i}|| \\cdot || \\mathbf {\\mu }_{g,j} || }$ , which corresponds to matching the meanings of $f$ and $g$ that are the most similar.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 4833,
+    "start": 4423
+   }
+  },
+  {
+   "claim": "The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.",
+   "id": "c2:5169:5316:8",
+   "quote": "we also consider the Euclidean metric: $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} [ || \\mathbf {\\mu }_{f,i} - \\mathbf {\\mu }_{g,j} || ] $ .",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5316,
+    "start": 5169
+   }
+  },
+  {
+   "claim": "The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.",
+   "id": "c2:5357:5692:9",
+   "quote": "In Table 1 , we show examples of polysemous words and their nearest neighbors in the embedding space to demonstrate that our trained embeddings capture multiple word senses. For instance, a word such as `rock' that could mean either `stone' or `rock music' should have each of its meanings represented by a distinct Gaussian component.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 5692,
+    "start": 5357
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:143:290:0"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 49; Word Similarity]\nWe evaluate our embeddings on several standard word similarity datasets, namely, SimLex BIBREF22 , WS or WordSim-353, WS-S (similarity), WS-R (relatedness) BIBREF23 , MEN BIBREF24 , MC BIBREF25 , RG BIBREF26 , YP BIBREF27 , MTurk(-287,-771) BIBREF28 , BIBREF29 , and RW BIBREF30 . Each dataset contains a list of word pairs with a human score of how related or similar the two words are.\n\n[Paragraph 50; Word Similarity]\nWe calculate the Spearman correlation BIBREF31 between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.\n\n[Paragraph 51; Word Similarity]\nThe correlation results are shown in Table 2 using the scores generated from the expected likelihood kernel, maximum cosine similarity, and maximum Euclidean distance.\n\n[Paragraph 52; Word Similarity]\nWe show the results of our Gaussian mixture model and compare the performance with that of word2vec and the original Gaussian embedding by BIBREF1 . We note that our model of a unimodal Gaussian embedding w2g also outperforms the original model, which differs in model hyperparameters and initialization, for most datasets.\n\n[Paragraph 53; Word Similarity]\nOur multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW. The maximum cosine similarity yields the best performance on most datasets; however, the minimum Euclidean distance is a better metric for the datasets MC and RW. These results are consistent for both the single-prototype and the multi-prototype models.\n\n[Paragraph 54; Word Similarity]\nWe also compare out results on WordSim-353 with the multi-prototype embedding method by BIBREF16 and BIBREF18 , shown in Table 3 . We observe that our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed. This could be due to the auto-calibration of importance via the covariance learning which decrease the importance of very frequent words such as `the', `to', `a', etc. Moreover, our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n\n[Paragraph 55; Word Similarity for Polysemous Words]\nWe use the dataset SCWS introduced by BIBREF16 , where word pairs are chosen to have variations in meanings of polysemous and homonymous words.\n\n[Paragraph 56; Word Similarity for Polysemous Words]\nWe compare our method with multiprototype models by Huang BIBREF16 , Tian BIBREF17 , Chen BIBREF32 , and MSSG model by BIBREF18 . We note that Chen model uses an external lexical source WordNet that gives it an extra advantage.\n\n[Paragraph 57; Word Similarity for Polysemous Words]\nWe use many metrics to calculate the scores for the Spearman correlation. MaxSim refers to the maximum cosine similarity. AveSim is the average of cosine similarities with respect to the component probabilities.\n\n[Paragraph 58; Word Similarity for Polysemous Words]\nIn Table 4 , the model w2g performs the best among all single-prototype models for either 50 or 200 vector dimensions. Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype. In most other examples, we see w2gm surpass w2g, where the multi-prototype structure is just as important for good performance as the probabilistic representation. Note that other models also use AvgSimC metric which uses context information which can yield better correlation BIBREF16 , BIBREF32 . We report the numbers using AvgSim or MaxSim from the existing models which are more comparable to our performance with MaxSim.\n\n[Paragraph 59; Reduction in Variance of Polysemous Words]\nOne motivation for our Gaussian mixture embedding is to model word uncertainty more accurately than Gaussian embeddings, which can have overly large variances for polysemous words (in order to assign some mass to all of the distinct meanings). We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ). We also see, in the next section, that w2gm has desirable quantitative behavior for word entailment.\n\n[Paragraph 60; Word Entailment]\nWe evaluate our embeddings on the word entailment dataset from BIBREF33 . The lexical entailment between words is denoted by $w_1 \\models w_2$ which means that all instances of $w_1$ are $w_2$ . The entailment dataset contains positive pairs such as aircraft $\\models $ vehicle and negative pairs such as aircraft $\\lnot \\models $ insect.\n\n[Paragraph 61; Word Entailment]\nWe generate entailment scores of word pairs and find the best threshold, measured by Average Precision (AP) or F1 score, which identifies negative versus positive entailment. We use the maximum cosine similarity and the minimum KL divergence, $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} KL(f || g)$ , for entailment scores. The minimum KL divergence is similar to the maximum cosine similarity, but also incorporates the embedding uncertainty. In addition, KL divergence is an asymmetric measure, which is more suitable for certain tasks such as word entailment where a relationship is unidirectional. For instance, $w_1 \\models w_2$ does not imply $w_2 \\models w_1$ . Indeed, aircraft $\\models $ vehicle does not imply vehicle $\\models $ aircraft, since all aircraft are vehicles but not all vehicles are aircraft. The difference between $KL(w_1 || w_2)$ versus $KL(w_2 || w_1)$ distinguishes which word distribution encompasses another distribution, as demonstrated in Figure 1 .\n\n[Paragraph 62; Word Entailment]\nTable 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.\n\n[Paragraph 63; Word Entailment]\nThe multi-prototype model estimates the meaning uncertainty better since it is no longer constrained to be unimodal, leading to better characterizations of entailment. On the other hand, the Gaussian embedding model suffers from overestimatating variances of polysemous words, which results in less informative word distributions and reduced entailment scores.\n\n[Paragraph 64; Discussion]\nWe introduced a model that represents words with expressive multimodal distributions formed from Gaussian mixtures. To learn the properties of each mixture, we proposed an analytic energy function for combination with a maximum margin objective. The resulting embeddings capture different semantics of polysemous words, uncertainty, and entailment, and also perform favorably on word similarity benchmarks.\n\n[Paragraph 65; Discussion]\nElsewhere, latent probabilistic representations are proving to be exceptionally valuable, able to capture nuances such as face angles with variational autoencoders BIBREF34 or subtleties in painting strokes with the InfoGAN BIBREF35 . Moreover, classically deterministic deep learning architectures are actively being generalized to probabilistic deep models, for full predictive distributions instead of point estimates, and significantly more expressive representations BIBREF36 , BIBREF37 , BIBREF38 , BIBREF39 , BIBREF40 .\n\n[Paragraph 66; Discussion]\nSimilarly, probabilistic word embeddings can capture a range of subtle meanings, and advance the state of the art. Multimodal word distributions naturally represent our belief that words do not have single precise meanings: indeed, the shape of a word distribution can express much more semantic information than any point representation.\n\n[Paragraph 67; Discussion]\nIn the future, multimodal word distributions could open the doors to a new suite of applications in language modelling, where whole word distributions are used as inputs to new probabilistic LSTMs, or in decision functions where uncertainty matters. As part of this effort, we can explore different metrics between distributions, such as KL divergences, which would be a natural choice for order embeddings that model entailment properties. It would also be informative to explore inference over the number of components in mixture models for word distributions. Such an approach could potentially discover an unbounded number of distinct meanings for words, but also distribute the support of each word distribution to express highly nuanced meanings. Alternatively, we could imagine a dependent mixture model where the distributions over words are evolving with time and other covariates. One could also build new types of supervised language models, constructed to more fully leverage the rich information provided by word distributions.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3364,
+   "previous": "[Aim]\n- The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\n[Method]\n- The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\n- The model is capable of training on a corpus with billions of words in days.\n- The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\n- The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\n- The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\n- The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\n- The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\n- The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\n- The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\n- The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".\n- The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\n- The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.\n[Results]\n- The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\n- The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\n- The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\n- The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.",
+   "target": "[Aim]\n- The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\n[Method]\n- The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\n- The model is capable of training on a corpus with billions of words in days.\n- The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\n- The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\n- The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\n- The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\n- The training objective for learning $\\theta = \\lbrace \\vec{\\mu }_{w,i}, p_{w,i}, \\Sigma _{w,i}\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\n- The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\n- The energy function is a measure of similarity between distributions and is discussed in the section \"Energy Function\".\n- The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\n- The model's training uses a context window of $\\ell = 10$ and a dimension $D=50$ for the embeddings.\n- The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\n[Results]\n- The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\n- The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\n- The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\n- The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\n- The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\n- The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\n- The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\n- The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n- The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\n- The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets."
+  },
+  {
+   "chunk": "[Paragraph 49; Word Similarity]\nWe evaluate our embeddings on several standard word similarity datasets, namely, SimLex BIBREF22 , WS or WordSim-353, WS-S (similarity), WS-R (relatedness) BIBREF23 , MEN BIBREF24 , MC BIBREF25 , RG BIBREF26 , YP BIBREF27 , MTurk(-287,-771) BIBREF28 , BIBREF29 , and RW BIBREF30 . Each dataset contains a list of word pairs with a human score of how related or similar the two words are.\n\n[Paragraph 50; Word Similarity]\nWe calculate the Spearman correlation BIBREF31 between the labels and our scores generated by the embeddings. The Spearman correlation is a rank-based correlation measure that assesses how well the scores describe the true labels.\n\n[Paragraph 51; Word Similarity]\nThe correlation results are shown in Table 2 using the scores generated from the expected likelihood kernel, maximum cosine similarity, and maximum Euclidean distance.\n\n[Paragraph 52; Word Similarity]\nWe show the results of our Gaussian mixture model and compare the performance with that of word2vec and the original Gaussian embedding by BIBREF1 . We note that our model of a unimodal Gaussian embedding w2g also outperforms the original model, which differs in model hyperparameters and initialization, for most datasets.\n\n[Paragraph 53; Word Similarity]\nOur multi-prototype model w2gm also performs better than skip-gram or Gaussian embedding methods on many datasets, namely, WS, WS-R, MEN, MC, RG, YP, MT-287, RW. The maximum cosine similarity yields the best performance on most datasets; however, the minimum Euclidean distance is a better metric for the datasets MC and RW. These results are consistent for both the single-prototype and the multi-prototype models.\n\n[Paragraph 54; Word Similarity]\nWe also compare out results on WordSim-353 with the multi-prototype embedding method by BIBREF16 and BIBREF18 , shown in Table 3 . We observe that our single-prototype model w2g is competitive compared to models by BIBREF16 , even without using a corpus with stop words removed. This could be due to the auto-calibration of importance via the covariance learning which decrease the importance of very frequent words such as `the', `to', `a', etc. Moreover, our multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\n\n[Paragraph 55; Word Similarity for Polysemous Words]\nWe use the dataset SCWS introduced by BIBREF16 , where word pairs are chosen to have variations in meanings of polysemous and homonymous words.\n\n[Paragraph 56; Word Similarity for Polysemous Words]\nWe compare our method with multiprototype models by Huang BIBREF16 , Tian BIBREF17 , Chen BIBREF32 , and MSSG model by BIBREF18 . We note that Chen model uses an external lexical source WordNet that gives it an extra advantage.\n\n[Paragraph 57; Word Similarity for Polysemous Words]\nWe use many metrics to calculate the scores for the Spearman correlation. MaxSim refers to the maximum cosine similarity. AveSim is the average of cosine similarities with respect to the component probabilities.\n\n[Paragraph 58; Word Similarity for Polysemous Words]\nIn Table 4 , the model w2g performs the best among all single-prototype models for either 50 or 200 vector dimensions. Our model w2gm performs competitively compared to other multi-prototype models. In SCWS, the gain in flexibility in moving to a probability density approach appears to dominate over the effects of using a multi-prototype. In most other examples, we see w2gm surpass w2g, where the multi-prototype structure is just as important for good performance as the probabilistic representation. Note that other models also use AvgSimC metric which uses context information which can yield better correlation BIBREF16 , BIBREF32 . We report the numbers using AvgSim or MaxSim from the existing models which are more comparable to our performance with MaxSim.\n\n[Paragraph 59; Reduction in Variance of Polysemous Words]\nOne motivation for our Gaussian mixture embedding is to model word uncertainty more accurately than Gaussian embeddings, which can have overly large variances for polysemous words (in order to assign some mass to all of the distinct meanings). We see that our Gaussian mixture model does indeed reduce the variances of each component for such words. For instance, we observe that the word rock in w2g has much higher variance per dimension ( $e^{-1.8} \\approx 1.65 $ ) compared to that of Gaussian components of rock in w2gm (which has variance of roughly $e^{-2.5} \\approx 0.82$ ). We also see, in the next section, that w2gm has desirable quantitative behavior for word entailment.\n\n[Paragraph 60; Word Entailment]\nWe evaluate our embeddings on the word entailment dataset from BIBREF33 . The lexical entailment between words is denoted by $w_1 \\models w_2$ which means that all instances of $w_1$ are $w_2$ . The entailment dataset contains positive pairs such as aircraft $\\models $ vehicle and negative pairs such as aircraft $\\lnot \\models $ insect.\n\n[Paragraph 61; Word Entailment]\nWe generate entailment scores of word pairs and find the best threshold, measured by Average Precision (AP) or F1 score, which identifies negative versus positive entailment. We use the maximum cosine similarity and the minimum KL divergence, $\\displaystyle d(f,g) = \\min _{i,j= 1, \\hdots , K} KL(f || g)$ , for entailment scores. The minimum KL divergence is similar to the maximum cosine similarity, but also incorporates the embedding uncertainty. In addition, KL divergence is an asymmetric measure, which is more suitable for certain tasks such as word entailment where a relationship is unidirectional. For instance, $w_1 \\models w_2$ does not imply $w_2 \\models w_1$ . Indeed, aircraft $\\models $ vehicle does not imply vehicle $\\models $ aircraft, since all aircraft are vehicles but not all vehicles are aircraft. The difference between $KL(w_1 || w_2)$ versus $KL(w_2 || w_1)$ distinguishes which word distribution encompasses another distribution, as demonstrated in Figure 1 .\n\n[Paragraph 62; Word Entailment]\nTable 5 shows the results of our w2gm model versus the Gaussian embedding model w2g. We observe a trend for both models with window size 5 and 10 that the KL metric yields improvement (both AP and F1) over cosine similarity. In addition, w2gm generally outperforms w2g.\n\n[Paragraph 63; Word Entailment]\nThe multi-prototype model estimates the meaning uncertainty better since it is no longer constrained to be unimodal, leading to better characterizations of entailment. On the other hand, the Gaussian embedding model suffers from overestimatating variances of polysemous words, which results in less informative word distributions and reduced entailment scores.\n\n[Paragraph 64; Discussion]\nWe introduced a model that represents words with expressive multimodal distributions formed from Gaussian mixtures. To learn the properties of each mixture, we proposed an analytic energy function for combination with a maximum margin objective. The resulting embeddings capture different semantics of polysemous words, uncertainty, and entailment, and also perform favorably on word similarity benchmarks.\n\n[Paragraph 65; Discussion]\nElsewhere, latent probabilistic representations are proving to be exceptionally valuable, able to capture nuances such as face angles with variational autoencoders BIBREF34 or subtleties in painting strokes with the InfoGAN BIBREF35 . Moreover, classically deterministic deep learning architectures are actively being generalized to probabilistic deep models, for full predictive distributions instead of point estimates, and significantly more expressive representations BIBREF36 , BIBREF37 , BIBREF38 , BIBREF39 , BIBREF40 .\n\n[Paragraph 66; Discussion]\nSimilarly, probabilistic word embeddings can capture a range of subtle meanings, and advance the state of the art. Multimodal word distributions naturally represent our belief that words do not have single precise meanings: indeed, the shape of a word distribution can express much more semantic information than any point representation.\n\n[Paragraph 67; Discussion]\nIn the future, multimodal word distributions could open the doors to a new suite of applications in language modelling, where whole word distributions are used as inputs to new probabilistic LSTMs, or in decision functions where uncertainty matters. As part of this effort, we can explore different metrics between distributions, such as KL divergences, which would be a natural choice for order embeddings that model entailment properties. It would also be informative to explore inference over the number of components in mixture models for word distributions. Such an approach could potentially discover an unbounded number of distinct meanings for words, but also distribute the support of each word distribution to express highly nuanced meanings. Alternatively, we could imagine a dependent mixture model where the distributions over words are evolving with time and other covariates. One could also build new types of supervised language models, constructed to more fully leverage the rich information provided by word distributions.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3374,
+   "previous": "{\"aim\":[\"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"],\"method\":[\"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\",\"The model is capable of training on a corpus with billions of words in days.\",\"The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\",\"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\",\"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\",\"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\",\"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\",\"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\",\"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\",\"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\",\"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\",\"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\"],\"results\":[\"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\",\"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\",\"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\",\"The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\"]}",
+   "target": "{\"aim\":[\"The paper introduces multimodal word distributions formed from Gaussian mixtures to capture multiple word meanings, entailment, and uncertainty information.\"],\"method\":[\"The model represents each word as a Gaussian mixture with $K$ components, where each component corresponds to a distinct meaning.\",\"The model is capable of training on a corpus with billions of words in days.\",\"The Gaussian mixture model allows for highly expressive distributions over words while retaining scalability.\",\"The mean vectors of the Gaussian components represent the location of the word's distinct meanings.\",\"The model's parameters include component probabilities, mean vectors, and covariance matrices for each Gaussian component.\",\"The model is implemented in TensorFlow and the code is available at http://github.com/benathi/word2gm.\",\"The training objective for learning $\\\\theta = \\\\lbrace \\\\vec{\\\\mu }_{w,i}, p_{w,i}, \\\\Sigma _{w,i}\\\\rbrace $ is inspired by the continuous skip-gram model, where word embeddings are trained to maximize the probability of observing a word given another nearby word.\",\"The objective is to maximize the energy between words that occur near each other and minimize the energy between a word and its negative context by a margin $m$.\",\"The energy function is a measure of similarity between distributions and is discussed in the section \\\"Energy Function\\\".\",\"The energy function is defined as the expected likelihood kernel, which is a generalization of an inner product between vectors to an inner product between distributions.\",\"The model's training uses a context window of $\\\\ell = 10$ and a dimension $D=50$ for the embeddings.\",\"The proposed method uses an energy-based max-margin objective to learn the parameters of the Gaussian mixture model.\"],\"results\":[\"The model's qualitative evaluation shows that it captures multiple word senses, such as `rock' representing `stone' and `rock music' through distinct Gaussian components.\",\"The model's similarity measures include the expected likelihood kernel, which incorporates uncertainty from covariance matrices.\",\"The model's similarity measures include the maximum similarity of mean vectors among all pairs of mixture components between distributions.\",\"The model's similarity measures include the Euclidean metric, which measures the minimum distance between mean vectors of mixture components.\",\"The model's multi-prototype model w2gm outperforms the single-prototype model w2g on the word entailment dataset.\",\"The model's Gaussian mixture model reduces the variances of each component for polysemous words compared to the single-prototype model.\",\"The model's multi-prototype model w2gm performs competitively compared to other multi-prototype models on the SCWS dataset.\",\"The model's multi-prototype model substantially outperforms the model of BIBREF16 and the MSSG model of BIBREF18 on the WordSim-353 dataset.\",\"The model's single-prototype model w2g is competitive compared to models by BIBREF16, even without using a corpus with stop words removed.\",\"The model's multi-prototype model w2gm performs better than skip-gram or Gaussian embedding methods on many datasets.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 615,
+  "prose": 633
+ },
+ "teacher_valid_claims": 23,
+ "trainable": true
+}

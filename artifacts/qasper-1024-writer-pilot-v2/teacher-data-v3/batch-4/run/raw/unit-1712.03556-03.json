@@ -1,0 +1,606 @@
+{
+ "accepted": [
+  {
+   "claim": "The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.",
+   "id": "c0:7343:7544:9",
+   "quote": "We construct the working memory, a summary of information from both $Q$ and $P$ . First, a dot-product attention is adopted like in BIBREF7 to measure the similarity between the tokens in $Q$ and $P$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7544,
+    "start": 7343
+   }
+  },
+  {
+   "claim": "The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.",
+   "id": "c0:6428:6582:7",
+   "quote": "Both passage and question use a shared two-layers BiLSTM as the contextual encoding layer, which projects the lexicon embeddings to contextual embeddings.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6582,
+    "start": 6428
+   }
+  },
+  {
+   "claim": "The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.",
+   "id": "c0:5892:6130:6",
+   "quote": "we employ an idea inspired by BIBREF7 : use two separate two-layer position-wise Feed-Forward Networks (FFN), $FFN(x)=W_2 ReLU(W_1 x +b_1) + b_2$ , to map both the passage and question lexical encodings into the same number of dimensions.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6130,
+    "start": 5892
+   }
+  },
+  {
+   "claim": "The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.",
+   "id": "c0:5181:5289:5",
+   "quote": "For word embeddings, we use the pre-trained 300-dimensional GloVe vectors BIBREF5 for the both $Q$ and $P$ .",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 5289,
+    "start": 5181
+   }
+  },
+  {
+   "claim": "The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.",
+   "id": "c0:6907:7012:8",
+   "quote": "To reduce the parameter size, we use a maxout layer BIBREF9 at each BiLSTM layer to shrink its dimension.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7012,
+    "start": 6907
+   }
+  },
+  {
+   "claim": "The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.",
+   "id": "c0:3297:3556:4",
+   "quote": "Intuitively this works because while the model successively refines its prediction over multiple steps, each step is still trained to generate the same answer; we are performing a kind of stochastic ensemble over the model's successive prediction refinements.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3556,
+    "start": 3297
+   }
+  },
+  {
+   "claim": "The SAN model generates answers based on the average of predictions in all steps during decoding.",
+   "id": "c0:2968:3082:3",
+   "quote": "During decoding, we generate answers based on the average of predictions in all steps, rather than the final step.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3082,
+    "start": 2968
+   }
+  },
+  {
+   "claim": "The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.",
+   "id": "c0:323:473:1",
+   "quote": "the unique feature is the use of a kind of stochastic prediction dropout on the answer module (final layer) of the neural network during the training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 473,
+    "start": 323
+   }
+  },
+  {
+   "claim": "The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.",
+   "id": "c0:79:211:0",
+   "quote": "We propose a simple yet robust stochastic answer network (SAN) that simulates multi-step reasoning in machine reading comprehension.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 211,
+    "start": 79
+   }
+  },
+  {
+   "claim": "The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).",
+   "id": "c0:474:724:2",
+   "quote": "We show that this simple trick improves robustness and achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft MAchine Reading COmprehension Dataset (MS MARCO).",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 724,
+    "start": 474
+   }
+  },
+  {
+   "claim": "The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.",
+   "id": "c1:2342:2458:2",
+   "quote": "Finally, a bilinear function is used to find the begin and end point of answer spans at each reasoning step $s_0$3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2458,
+    "start": 2342
+   }
+  },
+  {
+   "claim": "The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.",
+   "id": "c1:6238:6323:5",
+   "quote": "We observe that SAN achieves 76.235 EM and 84.056 F1, outperforming all other models.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6323,
+    "start": 6238
+   }
+  },
+  {
+   "claim": "The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.",
+   "id": "c1:6428:6643:6",
+   "quote": "SAN also outperforms a 5-step memory net with averaging, which implies averaging predictions is not the only thing that led to SAN's superior results; indeed, stochastic prediction dropout is an effective technique.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6643,
+    "start": 6428
+   }
+  },
+  {
+   "claim": "The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.",
+   "id": "c1:6993:7079:7",
+   "quote": "Impressively, these models achieve human performance at $K=2$ for EM and $K=3$ for F1.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7079,
+    "start": 6993
+   }
+  },
+  {
+   "claim": "The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.",
+   "id": "c1:7246:7361:8",
+   "quote": "We see that SAN is very competitive in both single and ensemble settings (ranked in second) despite its simplicity.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7361,
+    "start": 7246
+   }
+  },
+  {
+   "claim": "The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.",
+   "id": "c1:5642:5742:9",
+   "quote": "We set the dropout rate for all the hidden units of LSTM, and the answer module output layer to 0.4.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5742,
+    "start": 5642
+   }
+  },
+  {
+   "claim": "The SAN model achieves an EM score of 76.131 and a lowest EM score of 75.922 on the development set, outperforming the Dynamic step ReasoNet's EM score of 75.355.",
+   "id": "c2:367:514:0",
+   "quote": "the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 514,
+    "start": 367
+   }
+  },
+  {
+   "claim": "The SAN model's performance is stable across different random initializations, with a standard deviation of 0.142 and a spread of 0.426 for EM scores.",
+   "id": "c2:1063:1173:1",
+   "quote": "the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM)",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1173,
+    "start": 1063
+   }
+  },
+  {
+   "claim": "The SAN model achieves new state-of-the-art performance on the AddSent and AddOneSent adversarial SQuAD datasets, with improvements of +1.2 on AddSent and +0.7 on AddOneSent in F1 score.",
+   "id": "c2:2135:2400:3",
+   "quote": "SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2400,
+    "start": 2135
+   }
+  },
+  {
+   "claim": "The SAN model achieves an average training time of 24 minutes per epoch on a GTX Titan X, which is comparable to other models like the 5-step memory net (22 minutes) and ReasoNet (30 minutes).",
+   "id": "c2:3190:3369:5",
+   "quote": "The average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3369,
+    "start": 3190
+   }
+  },
+  {
+   "claim": "The SAN model outperforms the V-Net model on the MS MARCO dataset and becomes the new state of the art.",
+   "id": "c2:6039:6139:6",
+   "quote": "The results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6139,
+    "start": 6039
+   }
+  },
+  {
+   "claim": "The SAN model is extended to handle multiple passages per query by combining the scores of candidate answer spans from each passage with a passage ranker.",
+   "id": "c2:5358:5518:9",
+   "quote": "we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5518,
+    "start": 5358
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "The SAN model achieves an EM score of 76.131 and a lowest EM score of 75.922 on the development set, outperforming the Dynamic step ReasoNet's EM score of 75.355.",
+   "id": "c2:367:514:0",
+   "quote": "the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 514,
+    "start": 367
+   }
+  },
+  {
+   "claim": "The SAN model's performance is stable across different random initializations, with a standard deviation of 0.142 and a spread of 0.426 for EM scores.",
+   "id": "c2:1063:1173:1",
+   "quote": "the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM)",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 1173,
+    "start": 1063
+   }
+  },
+  {
+   "claim": "The SAN model achieves new state-of-the-art performance on the AddSent and AddOneSent adversarial SQuAD datasets, with improvements of +1.2 on AddSent and +0.7 on AddOneSent in F1 score.",
+   "id": "c2:2135:2400:3",
+   "quote": "SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2400,
+    "start": 2135
+   }
+  },
+  {
+   "claim": "The SAN model achieves an average training time of 24 minutes per epoch on a GTX Titan X, which is comparable to other models like the 5-step memory net (22 minutes) and ReasoNet (30 minutes).",
+   "id": "c2:3190:3369:5",
+   "quote": "The average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 3369,
+    "start": 3190
+   }
+  },
+  {
+   "claim": "The SAN model outperforms the V-Net model on the MS MARCO dataset and becomes the new state of the art.",
+   "id": "c2:6039:6139:6",
+   "quote": "The results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 6139,
+    "start": 6039
+   }
+  },
+  {
+   "claim": "The SAN model is extended to handle multiple passages per query by combining the scores of candidate answer spans from each passage with a passage ranker.",
+   "id": "c2:5358:5518:9",
+   "quote": "we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$",
+   "section": "method",
+   "span": {
+    "chunk_index": 2,
+    "end": 5518,
+    "start": 5358
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:7343:7544:9\", \"c0:6428:6582:7\", \"c0:5892:6130:6\", \"c0:5181:5289:5\", \"c0:6907:7012:8\", \"c0:3297:3556:4\", \"c0:2968:3082:3\", \"c0:323:473:1\", \"c0:79:211:0\", \"c0:474:724:2\", \"c1:2342:2458:2\", \"c1:6238:6323:5\", \"c1:6428:6643:6\", \"c1:6993:7079:7\", \"c1:7246:7361:8\", \"c1:5642:5742:9\"],\n  \"new\": [\n    {\"claim\": \"The SAN model achieves an EM score of 76.131 and a lowest EM score of 75.922 on the development set, outperforming the Dynamic step ReasoNet's EM score of 75.355.\", \"section\": \"results\", \"quote\": \"the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1\"},\n    {\"claim\": \"The SAN model's performance is stable across different random initializations, with a standard deviation of 0.142 and a spread of 0.426 for EM scores.\", \"section\": \"results\", \"quote\": \"the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM)\"},\n    {\"claim\": \"The SAN model achieves a gradual improvement in EM/F1 scores as the number of reasoning steps increases from $T=1$ to $T=5$, but the improvements saturate after $T=5$.\", \"section\": \"results\", \"quote\": \"there is a gradual improvement as we increase $T=1$ to $T=5$, but after 5 steps the improvements have saturated\"},\n    {\"claim\": \"The SAN model achieves new state-of-the-art performance on the AddSent and AddOneSent adversarial SQuAD datasets, with improvements of +1.2 on AddSent and +0.7 on AddOneSent in F1 score.\", \"section\": \"results\", \"quote\": \"SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent\"},\n    {\"claim\": \"The SAN model trained with $T=5$ steps and tested with $T=1$ steps achieves an EM score of 75.58, outperforming the standard 1-step model's EM score of 75.14.\", \"section\": \"results\", \"quote\": \"prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time\"},\n    {\"claim\": \"The SAN model achieves an average training time of 24 minutes per epoch on a GTX Titan X, which is comparable to other models like the 5-step memory net (22 minutes) and ReasoNet (30 minutes).\", \"section\": \"results\", \"quote\": \"the average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN\"},\n    {\"claim\": \"The SAN model outperforms the V-Net model on the MS MARCO dataset and becomes the new state of the art.\", \"section\": \"results\", \"quote\": \"The results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art\"},\n    {\"claim\": \"The MS MARCO dataset contains 100,100 (100K) queries, with 82,430 training, 10,047 development, and 9,650 test tuples.\", \"section\": \"data\", \"quote\": \"MS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine\"},\n    {\"claim\": \"The MS MARCO dataset uses BLEU and ROUGE-L as evaluation metrics, with an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.\", \"section\": \"data\", \"quote\": \"The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set\"},\n    {\"claim\": \"The SAN model is extended to handle multiple passages per query by combining the scores of candidate answer spans from each passage with a passage ranker.\", \"section\": \"method\", \"quote\": \"we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$\"}\n  ],\n  \"priority\": [\"c0:7343:7544:9\", \"c0:6428:6582:7\", \"c0:5892:6130:6\", \"c0:5181:5289:5\", \"c0:6907:7012:8\", \"c0:3297:3556:4\", \"c0:2968:3082:3\", \"c0:323:473:1\", \"c0:79:211:0\", \"c0:474:724:2\", \"c1:2342:2458:2\", \"c1:6238:6323:5\", \"c1:6428:6643:6\", \"c1:6993:7079:7\", \"c1:7246:7361:8\", \"c1:5642:5742:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\", \"new:5\", \"new:6\", \"new:7\", \"new:8\", \"new:9\"]\n}",
+   "proposed": 26,
+   "rejections": [
+    {
+     "entry": "new:2",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The SAN model achieves a gradual improvement in EM/F1 scores as the number of reasoning steps increases from $T=1$ to $T=5$, but the improvements saturate after $T=5$.",
+      "quote": "there is a gradual improvement as we increase $T=1$ to $T=5$, but after 5 steps the improvements have saturated",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "new:4",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The SAN model trained with $T=5$ steps and tested with $T=1$ steps achieves an EM score of 75.58, outperforming the standard 1-step model's EM score of 75.14.",
+      "quote": "prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "new:7",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The MS MARCO dataset contains 100,100 (100K) queries, with 82,430 training, 10,047 development, and 9,650 test tuples.",
+      "quote": "MS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine",
+      "section": "data"
+     }
+    },
+    {
+     "entry": "new:8",
+     "reason": "quote_not_found",
+     "value": {
+      "claim": "The MS MARCO dataset uses BLEU and ROUGE-L as evaluation metrics, with an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.",
+      "quote": "The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set",
+      "section": "data"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:2"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:4"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:7"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:8"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:7343:7544:9\", \"claim\": \"The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.\"}, {\"id\": \"c0:6428:6582:7\", \"claim\": \"The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.\"}, {\"id\": \"c0:5892:6130:6\", \"claim\": \"The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.\"}, {\"id\": \"c0:5181:5289:5\", \"claim\": \"The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.\"}, {\"id\": \"c0:6907:7012:8\", \"claim\": \"The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.\"}, {\"id\": \"c0:3297:3556:4\", \"claim\": \"The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.\"}, {\"id\": \"c0:2968:3082:3\", \"claim\": \"The SAN model generates answers based on the average of predictions in all steps during decoding.\"}, {\"id\": \"c0:323:473:1\", \"claim\": \"The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.\"}, {\"id\": \"c0:79:211:0\", \"claim\": \"The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.\"}, {\"id\": \"c0:474:724:2\", \"claim\": \"The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).\"}, {\"id\": \"c1:2342:2458:2\", \"claim\": \"The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.\"}, {\"id\": \"c1:6238:6323:5\", \"claim\": \"The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.\"}, {\"id\": \"c1:6428:6643:6\", \"claim\": \"The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.\"}, {\"id\": \"c1:6993:7079:7\", \"claim\": \"The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.\"}, {\"id\": \"c1:7246:7361:8\", \"claim\": \"The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.\"}, {\"id\": \"c1:5642:5742:9\", \"claim\": \"The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.\"}], \"current_chunk\": \"[Paragraph 38; How robust are the results?]\\nWe are interested in whether the proposed model is sensitive to different random initial conditions. Table 3 shows the development set scores of SAN trained from initialization with different random seeds. We observe that the SAN results are consistently strong regardless of the 10 different initializations. For example, the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1 .\\n\\n[Paragraph 39; How robust are the results?]\\nWe are also interested in how sensitive are the results to the number of reasoning steps, which is a fixed hyper-parameter. Since we are using dropout, a natural question is whether we can extend the number of steps to an extremely large number. Table 4 shows the development set scores for $T=1$ to $T=10$ . We observe that there is a gradual improvement as we increase $T=1$ to $T=5$ , but after 5 steps the improvements have saturated. In fact, the EM/F1 scores drop slightly, but considering that the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM), we believe that the $T=10$ result does not statistically differ from the $T=5$ result. In summary, we think it is useful to perform some approximate hyper-parameter tuning for the number of steps, but it is not necessary to find the exact optimal value.\\n\\n[Paragraph 40; How robust are the results?]\\nFinally, we test SAN on two Adversarial SQuAD datasets, AddSent and AddOneSent BIBREF22 , where the passages contain auto-generated adversarial distracting sentences to fool computer systems that are developed to answer questions about the passages. For example, AddSent is constructed by adding sentences that look similar to the question, but do not actually contradict the correct answer. AddOneSent is constructed by appending a random human-approved sentence to the passage.\\n\\n[Paragraph 41; How robust are the results?]\\nWe evaluate the single SAN model (i.e., the one presented in Table 2 ) on both AddSent and AddOneSent. The results in Table 5 show that SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent.\\n\\n[Paragraph 42; Is it possible to use different numbers of steps in test vs. train?]\\nFor practical deployment scenarios, prediction speed at test time is an important criterion. Therefore, one question is whether SAN can train with, e.g. $T=5$ steps but test with $T=1$ steps. Table 6 shows the results of a SAN trained on $T=5$ steps, but tested with different number of steps. As expected, the results are best when $T$ matches during training and test; however, it is important to note that small numbers of steps $T=1$ and $T=2$ nevertheless achieve strong results. For example, prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time.\\n\\n[Paragraph 43; How does the training time compare?]\\nThe average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN. The learning curve is shown in Figure 4 . We observe that all systems improve at approximately the same rate up to 10 or 15 epochs. However, SAN continues to improve afterwards as other models start to saturate. This observation is consistent with previous works using dropout BIBREF11 . We believe that while training time per epoch is similar between SAN and other models, it is recommended to train SAN for more epochs in order to achieve gains in EM/F1.\\n\\n[Paragraph 44; How does SAN perform by question type?]\\nTo see whether SAN performs well on a particular type of question, we divided the development set by questions type based on their respective Wh-word, such as \u201cwho\\\" and \u201cwhere\\\". The score breakdown by F1 is shown in Figure 5 . We observe that SAN seems to outperform other models uniformly across all types. The only exception is the Why questions, but there is too little data to derive strong conclusions.\\n\\n[Paragraph 45; Experiments results on MS MARCO]\\nMS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine. The characteristic of MS MARCO is that all the questions are real user queries and passages are extracted from real web documents. For each query, approximate 10 passages are extracted from public web documents. The answers are generated by humans. The data is partitioned into a 82,430 training, a 10,047 development and 9,650 test tuples. The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. To apply the same RC model, we search for a span in MS MARCO's passages that maximizes the ROUGE-L score with the raw free-form answer. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.\\n\\n[Paragraph 46; Experiments results on MS MARCO]\\nThe MS MARCO dataset contains multiple passages per query. Our model as shown in Figure 2 is developed to generate answer from a single passage. Thus, we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$ . First, we run SAN on every ( $P^j, Q$ ) pair, generating $J$ candidate answer spans, one from each passage. Then, we multiply the SAN score of each candidate answer span with its relevance score $r(P^j, Q)$ assigned by a passage ranker, and output the span with the maximum score as the answer. In our experiments, we use the passage ranker described in BIBREF30 . The ranker is trained on the same MS MARCO training data, and achieves 37.1 p@1 on the development set.\\n\\n[Paragraph 47; Experiments results on MS MARCO]\\nThe results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art.\\n\\n[Paragraph 48; Related Work]\\nThe recent big progress on MRC is largely due to the availability of the large-scale datasets BIBREF0 , BIBREF27 , BIBREF32 , BIBREF1 , since it is possible to train large end-to-end neural network models. In spite of the variety of model structures and attenion types BIBREF33 , BIBREF34 , BIBREF35 , BIBREF21 , BIBREF13 , BIBREF19 , a typical neural network MRC model first maps the symbolic representation of the documents and questions into a neural space, then search answers on top of it. We categorize these models into two groups based on the difference of the answer module: single-step and multi-step reasoning. The key difference between the two is what strategies are applied to search the final answers in the neural space.\\n\\n[Paragraph 49; Related Work]\\nA single-step model matches the question and document only once and produce the final answers. It is simple yet efficient and can be trained using the classical back-propagation algorithm, thus it is adopted by most systems BIBREF34 , BIBREF21 , BIBREF19 , BIBREF18 , BIBREF36 , BIBREF37 , BIBREF17 . However, since humans often solve question answering tasks by re-reading and re-digesting the document multiple times before reaching the final answers (this may be based on the complexity of the questions/documents), it is natural to devise an iterative way to find answers as multi-step reasoning.\\n\\n[Paragraph 50; Related Work]\\nPioneered by BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , who used a predetermined fixed number of reasoning steps, Shen et al shen2016reasonet, shen2017empirical showed that multi-step reasoning outperforms single-step ones and dynamic multi-step reasoning further outperforms the fixed multi-step ones on two distinct MRC datasets (SQuAD and MS MARCO). But these models have to be trained using reinforcement learning methods, e.g., policy gradient, which are tricky to implement due to the instability issue. Our model is different in that we fix the number of reasoning steps, but perform stochastic dropout to prevent step bias. Further, our model can also be trained by using the back-propagation algorithm, which is simple and yet efficient.\\n\\n\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 71.52395079700005,
+    "input_tokens": 3275,
+    "output_tokens": 1599
+   }
+  }
+ ],
+ "chunk": "[Paragraph 38; How robust are the results?]\nWe are interested in whether the proposed model is sensitive to different random initial conditions. Table 3 shows the development set scores of SAN trained from initialization with different random seeds. We observe that the SAN results are consistently strong regardless of the 10 different initializations. For example, the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1 .\n\n[Paragraph 39; How robust are the results?]\nWe are also interested in how sensitive are the results to the number of reasoning steps, which is a fixed hyper-parameter. Since we are using dropout, a natural question is whether we can extend the number of steps to an extremely large number. Table 4 shows the development set scores for $T=1$ to $T=10$ . We observe that there is a gradual improvement as we increase $T=1$ to $T=5$ , but after 5 steps the improvements have saturated. In fact, the EM/F1 scores drop slightly, but considering that the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM), we believe that the $T=10$ result does not statistically differ from the $T=5$ result. In summary, we think it is useful to perform some approximate hyper-parameter tuning for the number of steps, but it is not necessary to find the exact optimal value.\n\n[Paragraph 40; How robust are the results?]\nFinally, we test SAN on two Adversarial SQuAD datasets, AddSent and AddOneSent BIBREF22 , where the passages contain auto-generated adversarial distracting sentences to fool computer systems that are developed to answer questions about the passages. For example, AddSent is constructed by adding sentences that look similar to the question, but do not actually contradict the correct answer. AddOneSent is constructed by appending a random human-approved sentence to the passage.\n\n[Paragraph 41; How robust are the results?]\nWe evaluate the single SAN model (i.e., the one presented in Table 2 ) on both AddSent and AddOneSent. The results in Table 5 show that SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent.\n\n[Paragraph 42; Is it possible to use different numbers of steps in test vs. train?]\nFor practical deployment scenarios, prediction speed at test time is an important criterion. Therefore, one question is whether SAN can train with, e.g. $T=5$ steps but test with $T=1$ steps. Table 6 shows the results of a SAN trained on $T=5$ steps, but tested with different number of steps. As expected, the results are best when $T$ matches during training and test; however, it is important to note that small numbers of steps $T=1$ and $T=2$ nevertheless achieve strong results. For example, prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time.\n\n[Paragraph 43; How does the training time compare?]\nThe average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN. The learning curve is shown in Figure 4 . We observe that all systems improve at approximately the same rate up to 10 or 15 epochs. However, SAN continues to improve afterwards as other models start to saturate. This observation is consistent with previous works using dropout BIBREF11 . We believe that while training time per epoch is similar between SAN and other models, it is recommended to train SAN for more epochs in order to achieve gains in EM/F1.\n\n[Paragraph 44; How does SAN perform by question type?]\nTo see whether SAN performs well on a particular type of question, we divided the development set by questions type based on their respective Wh-word, such as \u201cwho\" and \u201cwhere\". The score breakdown by F1 is shown in Figure 5 . We observe that SAN seems to outperform other models uniformly across all types. The only exception is the Why questions, but there is too little data to derive strong conclusions.\n\n[Paragraph 45; Experiments results on MS MARCO]\nMS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine. The characteristic of MS MARCO is that all the questions are real user queries and passages are extracted from real web documents. For each query, approximate 10 passages are extracted from public web documents. The answers are generated by humans. The data is partitioned into a 82,430 training, a 10,047 development and 9,650 test tuples. The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. To apply the same RC model, we search for a span in MS MARCO's passages that maximizes the ROUGE-L score with the raw free-form answer. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.\n\n[Paragraph 46; Experiments results on MS MARCO]\nThe MS MARCO dataset contains multiple passages per query. Our model as shown in Figure 2 is developed to generate answer from a single passage. Thus, we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$ . First, we run SAN on every ( $P^j, Q$ ) pair, generating $J$ candidate answer spans, one from each passage. Then, we multiply the SAN score of each candidate answer span with its relevance score $r(P^j, Q)$ assigned by a passage ranker, and output the span with the maximum score as the answer. In our experiments, we use the passage ranker described in BIBREF30 . The ranker is trained on the same MS MARCO training data, and achieves 37.1 p@1 on the development set.\n\n[Paragraph 47; Experiments results on MS MARCO]\nThe results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art.\n\n[Paragraph 48; Related Work]\nThe recent big progress on MRC is largely due to the availability of the large-scale datasets BIBREF0 , BIBREF27 , BIBREF32 , BIBREF1 , since it is possible to train large end-to-end neural network models. In spite of the variety of model structures and attenion types BIBREF33 , BIBREF34 , BIBREF35 , BIBREF21 , BIBREF13 , BIBREF19 , a typical neural network MRC model first maps the symbolic representation of the documents and questions into a neural space, then search answers on top of it. We categorize these models into two groups based on the difference of the answer module: single-step and multi-step reasoning. The key difference between the two is what strategies are applied to search the final answers in the neural space.\n\n[Paragraph 49; Related Work]\nA single-step model matches the question and document only once and produce the final answers. It is simple yet efficient and can be trained using the classical back-propagation algorithm, thus it is adopted by most systems BIBREF34 , BIBREF21 , BIBREF19 , BIBREF18 , BIBREF36 , BIBREF37 , BIBREF17 . However, since humans often solve question answering tasks by re-reading and re-digesting the document multiple times before reaching the final answers (this may be based on the complexity of the questions/documents), it is natural to devise an iterative way to find answers as multi-step reasoning.\n\n[Paragraph 50; Related Work]\nPioneered by BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , who used a predetermined fixed number of reasoning steps, Shen et al shen2016reasonet, shen2017empirical showed that multi-step reasoning outperforms single-step ones and dynamic multi-step reasoning further outperforms the fixed multi-step ones on two distinct MRC datasets (SQuAD and MS MARCO). But these models have to be trained using reinforcement learning methods, e.g., policy gradient, which are tricky to implement due to the instability issue. Our model is different in that we fix the number of reasoning steps, but perform stochastic dropout to prevent step bias. Further, our model can also be trained by using the back-propagation algorithm, which is simple and yet efficient.\n\n",
+ "dropped": [],
+ "empty_target": false,
+ "index": 2,
+ "prior": [
+  {
+   "claim": "The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.",
+   "id": "c0:7343:7544:9",
+   "quote": "We construct the working memory, a summary of information from both $Q$ and $P$ . First, a dot-product attention is adopted like in BIBREF7 to measure the similarity between the tokens in $Q$ and $P$ .",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7544,
+    "start": 7343
+   }
+  },
+  {
+   "claim": "The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.",
+   "id": "c0:6428:6582:7",
+   "quote": "Both passage and question use a shared two-layers BiLSTM as the contextual encoding layer, which projects the lexicon embeddings to contextual embeddings.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6582,
+    "start": 6428
+   }
+  },
+  {
+   "claim": "The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.",
+   "id": "c0:5892:6130:6",
+   "quote": "we employ an idea inspired by BIBREF7 : use two separate two-layer position-wise Feed-Forward Networks (FFN), $FFN(x)=W_2 ReLU(W_1 x +b_1) + b_2$ , to map both the passage and question lexical encodings into the same number of dimensions.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6130,
+    "start": 5892
+   }
+  },
+  {
+   "claim": "The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.",
+   "id": "c0:5181:5289:5",
+   "quote": "For word embeddings, we use the pre-trained 300-dimensional GloVe vectors BIBREF5 for the both $Q$ and $P$ .",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 5289,
+    "start": 5181
+   }
+  },
+  {
+   "claim": "The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.",
+   "id": "c0:6907:7012:8",
+   "quote": "To reduce the parameter size, we use a maxout layer BIBREF9 at each BiLSTM layer to shrink its dimension.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7012,
+    "start": 6907
+   }
+  },
+  {
+   "claim": "The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.",
+   "id": "c0:3297:3556:4",
+   "quote": "Intuitively this works because while the model successively refines its prediction over multiple steps, each step is still trained to generate the same answer; we are performing a kind of stochastic ensemble over the model's successive prediction refinements.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3556,
+    "start": 3297
+   }
+  },
+  {
+   "claim": "The SAN model generates answers based on the average of predictions in all steps during decoding.",
+   "id": "c0:2968:3082:3",
+   "quote": "During decoding, we generate answers based on the average of predictions in all steps, rather than the final step.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 3082,
+    "start": 2968
+   }
+  },
+  {
+   "claim": "The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.",
+   "id": "c0:323:473:1",
+   "quote": "the unique feature is the use of a kind of stochastic prediction dropout on the answer module (final layer) of the neural network during the training.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 473,
+    "start": 323
+   }
+  },
+  {
+   "claim": "The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.",
+   "id": "c0:79:211:0",
+   "quote": "We propose a simple yet robust stochastic answer network (SAN) that simulates multi-step reasoning in machine reading comprehension.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 211,
+    "start": 79
+   }
+  },
+  {
+   "claim": "The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).",
+   "id": "c0:474:724:2",
+   "quote": "We show that this simple trick improves robustness and achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft MAchine Reading COmprehension Dataset (MS MARCO).",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 724,
+    "start": 474
+   }
+  },
+  {
+   "claim": "The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.",
+   "id": "c1:2342:2458:2",
+   "quote": "Finally, a bilinear function is used to find the begin and end point of answer spans at each reasoning step $s_0$3 .",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 2458,
+    "start": 2342
+   }
+  },
+  {
+   "claim": "The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.",
+   "id": "c1:6238:6323:5",
+   "quote": "We observe that SAN achieves 76.235 EM and 84.056 F1, outperforming all other models.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6323,
+    "start": 6238
+   }
+  },
+  {
+   "claim": "The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.",
+   "id": "c1:6428:6643:6",
+   "quote": "SAN also outperforms a 5-step memory net with averaging, which implies averaging predictions is not the only thing that led to SAN's superior results; indeed, stochastic prediction dropout is an effective technique.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6643,
+    "start": 6428
+   }
+  },
+  {
+   "claim": "The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.",
+   "id": "c1:6993:7079:7",
+   "quote": "Impressively, these models achieve human performance at $K=2$ for EM and $K=3$ for F1.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7079,
+    "start": 6993
+   }
+  },
+  {
+   "claim": "The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.",
+   "id": "c1:7246:7361:8",
+   "quote": "We see that SAN is very competitive in both single and ensemble settings (ranked in second) despite its simplicity.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 7361,
+    "start": 7246
+   }
+  },
+  {
+   "claim": "The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.",
+   "id": "c1:5642:5742:9",
+   "quote": "We set the dropout rate for all the hidden units of LSTM, and the answer module output layer to 0.4.",
+   "section": "method",
+   "span": {
+    "chunk_index": 1,
+    "end": 5742,
+    "start": 5642
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:79:211:0",
+  "c0:5181:5289:5"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 38; How robust are the results?]\nWe are interested in whether the proposed model is sensitive to different random initial conditions. Table 3 shows the development set scores of SAN trained from initialization with different random seeds. We observe that the SAN results are consistently strong regardless of the 10 different initializations. For example, the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1 .\n\n[Paragraph 39; How robust are the results?]\nWe are also interested in how sensitive are the results to the number of reasoning steps, which is a fixed hyper-parameter. Since we are using dropout, a natural question is whether we can extend the number of steps to an extremely large number. Table 4 shows the development set scores for $T=1$ to $T=10$ . We observe that there is a gradual improvement as we increase $T=1$ to $T=5$ , but after 5 steps the improvements have saturated. In fact, the EM/F1 scores drop slightly, but considering that the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM), we believe that the $T=10$ result does not statistically differ from the $T=5$ result. In summary, we think it is useful to perform some approximate hyper-parameter tuning for the number of steps, but it is not necessary to find the exact optimal value.\n\n[Paragraph 40; How robust are the results?]\nFinally, we test SAN on two Adversarial SQuAD datasets, AddSent and AddOneSent BIBREF22 , where the passages contain auto-generated adversarial distracting sentences to fool computer systems that are developed to answer questions about the passages. For example, AddSent is constructed by adding sentences that look similar to the question, but do not actually contradict the correct answer. AddOneSent is constructed by appending a random human-approved sentence to the passage.\n\n[Paragraph 41; How robust are the results?]\nWe evaluate the single SAN model (i.e., the one presented in Table 2 ) on both AddSent and AddOneSent. The results in Table 5 show that SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent.\n\n[Paragraph 42; Is it possible to use different numbers of steps in test vs. train?]\nFor practical deployment scenarios, prediction speed at test time is an important criterion. Therefore, one question is whether SAN can train with, e.g. $T=5$ steps but test with $T=1$ steps. Table 6 shows the results of a SAN trained on $T=5$ steps, but tested with different number of steps. As expected, the results are best when $T$ matches during training and test; however, it is important to note that small numbers of steps $T=1$ and $T=2$ nevertheless achieve strong results. For example, prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time.\n\n[Paragraph 43; How does the training time compare?]\nThe average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN. The learning curve is shown in Figure 4 . We observe that all systems improve at approximately the same rate up to 10 or 15 epochs. However, SAN continues to improve afterwards as other models start to saturate. This observation is consistent with previous works using dropout BIBREF11 . We believe that while training time per epoch is similar between SAN and other models, it is recommended to train SAN for more epochs in order to achieve gains in EM/F1.\n\n[Paragraph 44; How does SAN perform by question type?]\nTo see whether SAN performs well on a particular type of question, we divided the development set by questions type based on their respective Wh-word, such as \u201cwho\" and \u201cwhere\". The score breakdown by F1 is shown in Figure 5 . We observe that SAN seems to outperform other models uniformly across all types. The only exception is the Why questions, but there is too little data to derive strong conclusions.\n\n[Paragraph 45; Experiments results on MS MARCO]\nMS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine. The characteristic of MS MARCO is that all the questions are real user queries and passages are extracted from real web documents. For each query, approximate 10 passages are extracted from public web documents. The answers are generated by humans. The data is partitioned into a 82,430 training, a 10,047 development and 9,650 test tuples. The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. To apply the same RC model, we search for a span in MS MARCO's passages that maximizes the ROUGE-L score with the raw free-form answer. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.\n\n[Paragraph 46; Experiments results on MS MARCO]\nThe MS MARCO dataset contains multiple passages per query. Our model as shown in Figure 2 is developed to generate answer from a single passage. Thus, we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$ . First, we run SAN on every ( $P^j, Q$ ) pair, generating $J$ candidate answer spans, one from each passage. Then, we multiply the SAN score of each candidate answer span with its relevance score $r(P^j, Q)$ assigned by a passage ranker, and output the span with the maximum score as the answer. In our experiments, we use the passage ranker described in BIBREF30 . The ranker is trained on the same MS MARCO training data, and achieves 37.1 p@1 on the development set.\n\n[Paragraph 47; Experiments results on MS MARCO]\nThe results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art.\n\n[Paragraph 48; Related Work]\nThe recent big progress on MRC is largely due to the availability of the large-scale datasets BIBREF0 , BIBREF27 , BIBREF32 , BIBREF1 , since it is possible to train large end-to-end neural network models. In spite of the variety of model structures and attenion types BIBREF33 , BIBREF34 , BIBREF35 , BIBREF21 , BIBREF13 , BIBREF19 , a typical neural network MRC model first maps the symbolic representation of the documents and questions into a neural space, then search answers on top of it. We categorize these models into two groups based on the difference of the answer module: single-step and multi-step reasoning. The key difference between the two is what strategies are applied to search the final answers in the neural space.\n\n[Paragraph 49; Related Work]\nA single-step model matches the question and document only once and produce the final answers. It is simple yet efficient and can be trained using the classical back-propagation algorithm, thus it is adopted by most systems BIBREF34 , BIBREF21 , BIBREF19 , BIBREF18 , BIBREF36 , BIBREF37 , BIBREF17 . However, since humans often solve question answering tasks by re-reading and re-digesting the document multiple times before reaching the final answers (this may be based on the complexity of the questions/documents), it is natural to devise an iterative way to find answers as multi-step reasoning.\n\n[Paragraph 50; Related Work]\nPioneered by BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , who used a predetermined fixed number of reasoning steps, Shen et al shen2016reasonet, shen2017empirical showed that multi-step reasoning outperforms single-step ones and dynamic multi-step reasoning further outperforms the fixed multi-step ones on two distinct MRC datasets (SQuAD and MS MARCO). But these models have to be trained using reinforcement learning methods, e.g., policy gradient, which are tricky to implement due to the instability issue. Our model is different in that we fix the number of reasoning steps, but perform stochastic dropout to prevent step bias. Further, our model can also be trained by using the back-propagation algorithm, which is simple and yet efficient.\n\n",
+   "format": "prose",
+   "full_sequence_tokens": 3375,
+   "previous": "[Aim]\n- The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.\n[Data]\n- The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.\n[Method]\n- The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.\n- The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.\n- The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.\n- The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.\n- The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.\n- The SAN model generates answers based on the average of predictions in all steps during decoding.\n- The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.\n- The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.\n- The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.\n[Results]\n- The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).\n- The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.\n- The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.\n- The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.\n- The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.",
+   "target": "[Aim]\n- The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.\n[Data]\n- The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.\n[Method]\n- The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.\n- The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.\n- The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.\n- The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.\n- The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.\n- The SAN model generates answers based on the average of predictions in all steps during decoding.\n- The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.\n- The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.\n- The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.\n- The SAN model is extended to handle multiple passages per query by combining the scores of candidate answer spans from each passage with a passage ranker.\n[Results]\n- The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).\n- The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.\n- The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.\n- The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.\n- The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.\n- The SAN model achieves an EM score of 76.131 and a lowest EM score of 75.922 on the development set, outperforming the Dynamic step ReasoNet's EM score of 75.355.\n- The SAN model's performance is stable across different random initializations, with a standard deviation of 0.142 and a spread of 0.426 for EM scores.\n- The SAN model achieves new state-of-the-art performance on the AddSent and AddOneSent adversarial SQuAD datasets, with improvements of +1.2 on AddSent and +0.7 on AddOneSent in F1 score.\n- The SAN model achieves an average training time of 24 minutes per epoch on a GTX Titan X, which is comparable to other models like the 5-step memory net (22 minutes) and ReasoNet (30 minutes).\n- The SAN model outperforms the V-Net model on the MS MARCO dataset and becomes the new state of the art."
+  },
+  {
+   "chunk": "[Paragraph 38; How robust are the results?]\nWe are interested in whether the proposed model is sensitive to different random initial conditions. Table 3 shows the development set scores of SAN trained from initialization with different random seeds. We observe that the SAN results are consistently strong regardless of the 10 different initializations. For example, the mean EM score is 76.131 and the lowest EM score is 75.922, both of which still outperform the 75.355 EM of the Dynamic step ReasoNet in Table 1 .\n\n[Paragraph 39; How robust are the results?]\nWe are also interested in how sensitive are the results to the number of reasoning steps, which is a fixed hyper-parameter. Since we are using dropout, a natural question is whether we can extend the number of steps to an extremely large number. Table 4 shows the development set scores for $T=1$ to $T=10$ . We observe that there is a gradual improvement as we increase $T=1$ to $T=5$ , but after 5 steps the improvements have saturated. In fact, the EM/F1 scores drop slightly, but considering that the random initialization results in Table 3 show a standard deviation of 0.142 and a spread of 0.426 (for EM), we believe that the $T=10$ result does not statistically differ from the $T=5$ result. In summary, we think it is useful to perform some approximate hyper-parameter tuning for the number of steps, but it is not necessary to find the exact optimal value.\n\n[Paragraph 40; How robust are the results?]\nFinally, we test SAN on two Adversarial SQuAD datasets, AddSent and AddOneSent BIBREF22 , where the passages contain auto-generated adversarial distracting sentences to fool computer systems that are developed to answer questions about the passages. For example, AddSent is constructed by adding sentences that look similar to the question, but do not actually contradict the correct answer. AddOneSent is constructed by appending a random human-approved sentence to the passage.\n\n[Paragraph 41; How robust are the results?]\nWe evaluate the single SAN model (i.e., the one presented in Table 2 ) on both AddSent and AddOneSent. The results in Table 5 show that SAN achieves the new state-of-the-art performance and SAN's superior result is mainly attributed to the multi-step answer module, which leads to significant improvement in F1 score over the Standard 1-step answer module, i.e., +1.2 on AddSent and +0.7 on AddOneSent.\n\n[Paragraph 42; Is it possible to use different numbers of steps in test vs. train?]\nFor practical deployment scenarios, prediction speed at test time is an important criterion. Therefore, one question is whether SAN can train with, e.g. $T=5$ steps but test with $T=1$ steps. Table 6 shows the results of a SAN trained on $T=5$ steps, but tested with different number of steps. As expected, the results are best when $T$ matches during training and test; however, it is important to note that small numbers of steps $T=1$ and $T=2$ nevertheless achieve strong results. For example, prediction at $T=1$ achieves 75.58, which outperforms a standard 1-step model (75.14 EM) as in Table 1 that has approximate equivalent prediction time.\n\n[Paragraph 43; How does the training time compare?]\nThe average training time per epoch is comparable: our implementation running on a GTX Titan X is 22 minutes for 5-step memory net, 30 minutes for ReasoNet, and 24 minutes for SAN. The learning curve is shown in Figure 4 . We observe that all systems improve at approximately the same rate up to 10 or 15 epochs. However, SAN continues to improve afterwards as other models start to saturate. This observation is consistent with previous works using dropout BIBREF11 . We believe that while training time per epoch is similar between SAN and other models, it is recommended to train SAN for more epochs in order to achieve gains in EM/F1.\n\n[Paragraph 44; How does SAN perform by question type?]\nTo see whether SAN performs well on a particular type of question, we divided the development set by questions type based on their respective Wh-word, such as \u201cwho\" and \u201cwhere\". The score breakdown by F1 is shown in Figure 5 . We observe that SAN seems to outperform other models uniformly across all types. The only exception is the Why questions, but there is too little data to derive strong conclusions.\n\n[Paragraph 45; Experiments results on MS MARCO]\nMS MARCO BIBREF27 is a large scale real-word RC dataset which contains 100,100 (100K) queries collected from anonymized user logs from the Bing search engine. The characteristic of MS MARCO is that all the questions are real user queries and passages are extracted from real web documents. For each query, approximate 10 passages are extracted from public web documents. The answers are generated by humans. The data is partitioned into a 82,430 training, a 10,047 development and 9,650 test tuples. The evaluation metrics are BLEU BIBREF28 and ROUGE-L BIBREF29 due to its free-form text answer style. To apply the same RC model, we search for a span in MS MARCO's passages that maximizes the ROUGE-L score with the raw free-form answer. It has an upper bound of 93.45 BLEU and 93.82 ROUGE-L on the development set.\n\n[Paragraph 46; Experiments results on MS MARCO]\nThe MS MARCO dataset contains multiple passages per query. Our model as shown in Figure 2 is developed to generate answer from a single passage. Thus, we need to extend it to handle multiple passages. Following BIBREF13 , we take two steps to generate an answer to a query $Q$ from $J$ passages, $P^1, ..., P^J$ . First, we run SAN on every ( $P^j, Q$ ) pair, generating $J$ candidate answer spans, one from each passage. Then, we multiply the SAN score of each candidate answer span with its relevance score $r(P^j, Q)$ assigned by a passage ranker, and output the span with the maximum score as the answer. In our experiments, we use the passage ranker described in BIBREF30 . The ranker is trained on the same MS MARCO training data, and achieves 37.1 p@1 on the development set.\n\n[Paragraph 47; Experiments results on MS MARCO]\nThe results in Table 7 show that SAN outperforms V-Net BIBREF31 and becomes the new state of the art.\n\n[Paragraph 48; Related Work]\nThe recent big progress on MRC is largely due to the availability of the large-scale datasets BIBREF0 , BIBREF27 , BIBREF32 , BIBREF1 , since it is possible to train large end-to-end neural network models. In spite of the variety of model structures and attenion types BIBREF33 , BIBREF34 , BIBREF35 , BIBREF21 , BIBREF13 , BIBREF19 , a typical neural network MRC model first maps the symbolic representation of the documents and questions into a neural space, then search answers on top of it. We categorize these models into two groups based on the difference of the answer module: single-step and multi-step reasoning. The key difference between the two is what strategies are applied to search the final answers in the neural space.\n\n[Paragraph 49; Related Work]\nA single-step model matches the question and document only once and produce the final answers. It is simple yet efficient and can be trained using the classical back-propagation algorithm, thus it is adopted by most systems BIBREF34 , BIBREF21 , BIBREF19 , BIBREF18 , BIBREF36 , BIBREF37 , BIBREF17 . However, since humans often solve question answering tasks by re-reading and re-digesting the document multiple times before reaching the final answers (this may be based on the complexity of the questions/documents), it is natural to devise an iterative way to find answers as multi-step reasoning.\n\n[Paragraph 50; Related Work]\nPioneered by BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , who used a predetermined fixed number of reasoning steps, Shen et al shen2016reasonet, shen2017empirical showed that multi-step reasoning outperforms single-step ones and dynamic multi-step reasoning further outperforms the fixed multi-step ones on two distinct MRC datasets (SQuAD and MS MARCO). But these models have to be trained using reinforcement learning methods, e.g., policy gradient, which are tricky to implement due to the instability issue. Our model is different in that we fix the number of reasoning steps, but perform stochastic dropout to prevent step bias. Further, our model can also be trained by using the back-propagation algorithm, which is simple and yet efficient.\n\n",
+   "format": "json",
+   "full_sequence_tokens": 3382,
+   "previous": "{\"aim\":[\"The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.\"],\"data\":[\"The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.\"],\"method\":[\"The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.\",\"The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.\",\"The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.\",\"The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.\",\"The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.\",\"The SAN model generates answers based on the average of predictions in all steps during decoding.\",\"The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.\",\"The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.\",\"The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.\"],\"results\":[\"The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).\",\"The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.\",\"The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.\",\"The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.\",\"The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.\"]}",
+   "target": "{\"aim\":[\"The proposed stochastic answer network (SAN) simulates multi-step reasoning in machine reading comprehension.\"],\"data\":[\"The SAN model uses pre-trained 300-dimensional GloVe vectors for both the question and passage.\"],\"method\":[\"The SAN model constructs a working memory by using a dot-product attention mechanism to measure the similarity between the tokens in the question and passage.\",\"The SAN model uses a shared two-layers BiLSTM as the contextual encoding layer for both passage and question.\",\"The SAN model uses a two-layer position-wise Feed-Forward Network (FFN) to map both the passage and question lexical encodings into the same number of dimensions.\",\"The SAN model uses a maxout layer at each BiLSTM layer to reduce the parameter size.\",\"The SAN model performs a kind of stochastic ensemble over the model's successive prediction refinements.\",\"The SAN model generates answers based on the average of predictions in all steps during decoding.\",\"The SAN model uses stochastic prediction dropout on the answer module during training to improve robustness.\",\"The SAN model computes the begin and end probabilities of answer spans using a bilinear function at each reasoning step.\",\"The SAN model uses a dropout rate of 0.4 for all hidden units of LSTM and the answer module output layer.\",\"The SAN model is extended to handle multiple passages per query by combining the scores of candidate answer spans from each passage with a passage ranker.\"],\"results\":[\"The SAN model achieves results competitive to the state-of-the-art on the Stanford Question Answering Dataset (SQuAD), the Adversarial SQuAD, and the Microsoft Machine Reading COmprehension Dataset (MS MARCO).\",\"The SAN model achieves an Exact Match (EM) score of 76.235 and a Macro-averaged F1 score of 84.056 on the SQuAD dataset.\",\"The SAN model outperforms a 5-step memory network with averaging, indicating that stochastic prediction dropout is an effective technique.\",\"The SAN model achieves human performance at $K=2$ for EM and $K=3$ for F1 using K-best oracle scores.\",\"The SAN model is competitive with the best-performing model on the SQuAD dataset, ranking second in both single and ensemble settings.\",\"The SAN model achieves an EM score of 76.131 and a lowest EM score of 75.922 on the development set, outperforming the Dynamic step ReasoNet's EM score of 75.355.\",\"The SAN model's performance is stable across different random initializations, with a standard deviation of 0.142 and a spread of 0.426 for EM scores.\",\"The SAN model achieves new state-of-the-art performance on the AddSent and AddOneSent adversarial SQuAD datasets, with improvements of +1.2 on AddSent and +0.7 on AddOneSent in F1 score.\",\"The SAN model achieves an average training time of 24 minutes per epoch on a GTX Titan X, which is comparable to other models like the 5-step memory net (22 minutes) and ReasoNet (30 minutes).\",\"The SAN model outperforms the V-Net model on the MS MARCO dataset and becomes the new state of the art.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 672,
+  "prose": 691
+ },
+ "teacher_valid_claims": 22,
+ "trainable": true
+}

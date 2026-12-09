@@ -1,0 +1,548 @@
+{
+ "accepted": [
+  {
+   "claim": "Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.",
+   "id": "c0:89:482:0",
+   "quote": "automatic differentiation (AD) is a set of techniques to evaluate the derivative of a function specified by a computer program. AD exploits the fact that every computer program, no matter how complicated, executes a sequence of elementary arithmetic operations (addition, subtraction, multiplication, division, etc.), elementary functions (exp, log, sin, cos, etc.) and control flow statements",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 482,
+    "start": 89
+   }
+  },
+  {
+   "claim": "The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.",
+   "id": "c0:828:1093:1",
+   "quote": "This paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through implementing source code transformation and employing the chain rule of differential calculus in both forward mode and reverse mode.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 1093,
+    "start": 828
+   }
+  },
+  {
+   "claim": "The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.",
+   "id": "c0:4318:4453:2",
+   "quote": "This implementation is based on Clad BIBREF4, BIBREF5, which is an automatic differentiation plugin for computation expressed in C/C++.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 4453,
+    "start": 4318
+   }
+  },
+  {
+   "claim": "Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\cdot c_{F} \\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.",
+   "id": "c0:5724:6207:3",
+   "quote": "A single evaluation of the forward mode can only compute partial derivatives with respect to a single input variable. Thus, when the whole gradient is required, forward mode must be invoked once per every input variable, leading to $m \\cdot c_{F} \\cdot n$ runtime complexity, where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function and $c_{F} < 3 $ is a small constant factor overhead of a single invocation of the forward mode BIBREF2.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6207,
+    "start": 5724
+   }
+  },
+  {
+   "claim": "Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead.",
+   "id": "c0:6497:6826:4",
+   "quote": "Note that, independently on the number of input variables $N$, a single evaluation of the reverse mode is sufficient to get the whole gradient of a function's output, leading to $c_{R} \\cdot n$ runtime complexity, where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead BIBREF2.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6826,
+    "start": 6497
+   }
+  },
+  {
+   "claim": "AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.",
+   "id": "c0:7393:7705:5",
+   "quote": "AD techniques have been implemented in a variety of programming languages and paradigms, ranging from classical tools for Fortran BIBREF6 and C BIBREF7, to recent active work on tools specific to machine-learning applications BIBREF8, BIBREF9, and modern general-purpose programming languages BIBREF10, BIBREF11.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 7705,
+    "start": 7393
+   }
+  },
+  {
+   "claim": "Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.",
+   "id": "c0:9534:10036:6",
+   "quote": "Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function. Such techniques typically accept and generate any code using built-in features of the original language and do not require custom libraries. On the other hand, they require an additional pass over the source file to analyze and generate derivative code. Source transformation can fully utilize source-level optimizations and has reasonably good performance.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 10036,
+    "start": 9534
+   }
+  },
+  {
+   "claim": "The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.",
+   "id": "c0:1167:1256:7",
+   "quote": "We demonstrate the correctness and performance improvements in ROOT's fitting algorithms.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 1256,
+    "start": 1167
+   }
+  },
+  {
+   "claim": "Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.",
+   "id": "c0:4018:4114:8",
+   "quote": "Automatic differentiation largely avoids the problems of numerical and symbolic differentiation.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4114,
+    "start": 4018
+   }
+  },
+  {
+   "claim": "Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.",
+   "id": "c0:6827:7019:9",
+   "quote": "This is a huge advantage in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$ that makes the forward mode infeasible.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7019,
+    "start": 6827
+   }
+  },
+  {
+   "claim": "Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.",
+   "id": "c1:509:682:1",
+   "quote": "Clad supports both forward and reverse mode. It is available as a standalone Clang plugin that, when attached to the compiler, produces derivatives in the compilation phase.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 682,
+    "start": 509
+   }
+  },
+  {
+   "claim": "Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.",
+   "id": "c1:1219:1356:3",
+   "quote": "Clad operates on Clang AST (abstract syntax tree) by analyzing the AST of the original function and generating the AST of the derivative.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1356,
+    "start": 1219
+   }
+  },
+  {
+   "claim": "Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.",
+   "id": "c1:1357:1548:4",
+   "quote": "Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1548,
+    "start": 1357
+   }
+  },
+  {
+   "claim": "The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.",
+   "id": "c1:3202:3450:5",
+   "quote": "TFormula::GenerateGradientPar method uses Clad to differentiate the underlying code of the formula with respect to its parameters and generate the code for the gradient. TFormula::GradientPar method then evaluates the gradient at a specified point.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 3450,
+    "start": 3202
+   }
+  },
+  {
+   "claim": "Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.",
+   "id": "c1:3660:3766:6",
+   "quote": "We show that AD can drastically improve accuracy and performance of derivative evaluation, compared to ND.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 3766,
+    "start": 3660
+   }
+  },
+  {
+   "claim": "Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.",
+   "id": "c1:3999:4067:7",
+   "quote": "AD provides exact result while ND suffers from the loss of accuracy.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 4067,
+    "start": 3999
+   }
+  },
+  {
+   "claim": "Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\cdot n$ compared to $2 \\cdot dim \\cdot n$ for numerical differentiation.",
+   "id": "c1:5289:5947:8",
+   "quote": "Section SECREF2 showed that reverse mode AD computes gradients in a single pass with a runtime complexity of at most $4 \\cdot n$, which depends only on the complexity $n$ and not the dimensionality $dim$ of the original function. On the other hand, numerical differentiation requires a separate evaluation of the original function for every dimension to compute the entire gradient, making the overall the run-time complexity of gradient evaluation via central finite difference method $2 \\cdot dim \\cdot n$. Hence, in theory, reverse mode achieves an asymptotic speedup of $O(dim)$ over the numerical differentiation and can be up to $dim / 2$ times faster.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5947,
+    "start": 5289
+   }
+  },
+  {
+   "claim": "The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.",
+   "id": "c1:6200:6746:9",
+   "quote": "We use the two functions in Listing SECREF21: sum, which computes the sum of all values in a vector; and mvn, which implements the PDF of a multivariate normal distribution. Both functions have a parameter dim which defines the dimension, and gradients are taken with respect to dim-dimensional vector p. While closed-form expressions of these gradients are well-known, these functions make a good basis of a benchmark as they perform typical operations that are commonly found inside more complicated functions (e.g. +, *, pow, exp inside loop).",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6746,
+    "start": 6200
+   }
+  },
+  {
+   "claim": "Reverse mode automatic differentiation achieves a speedup of $~dim/4$ times for the sum function and $~dim/25$ times for the mvn function compared to numerical differentiation.",
+   "id": "c2:227:381:0",
+   "quote": "AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 381,
+    "start": 227
+   }
+  },
+  {
+   "claim": "Automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation, as demonstrated through empirical comparisons.",
+   "id": "c2:2132:2259:4",
+   "quote": "automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2259,
+    "start": 2132
+   }
+  }
+ ],
+ "added": [
+  {
+   "claim": "Reverse mode automatic differentiation achieves a speedup of $~dim/4$ times for the sum function and $~dim/25$ times for the mvn function compared to numerical differentiation.",
+   "id": "c2:227:381:0",
+   "quote": "AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 381,
+    "start": 227
+   }
+  },
+  {
+   "claim": "Automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation, as demonstrated through empirical comparisons.",
+   "id": "c2:2132:2259:4",
+   "quote": "automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation.",
+   "section": "results",
+   "span": {
+    "chunk_index": 2,
+    "end": 2259,
+    "start": 2132
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "appended": [],
+   "attempt": 1,
+   "output": "{\n  \"retained\": [\"c0:89:482:0\", \"c0:828:1093:1\", \"c0:4318:4453:2\", \"c0:5724:6207:3\", \"c0:6497:6826:4\", \"c0:7393:7705:5\", \"c0:9534:10036:6\", \"c0:1167:1256:7\", \"c0:4018:4114:8\", \"c0:6827:7019:9\", \"c1:509:682:1\", \"c1:1219:1356:3\", \"c1:1357:1548:4\", \"c1:3202:3450:5\", \"c1:3660:3766:6\", \"c1:3999:4067:7\", \"c1:5289:5947:8\", \"c1:6200:6746:9\"],\n  \"new\": [\n    {\"claim\": \"Reverse mode automatic differentiation achieves a speedup of $~dim/4$ times for the sum function and $~dim/25$ times for the mvn function compared to numerical differentiation.\", \"section\": \"results\", \"quote\": \"AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).\"},\n    {\"claim\": \"Automatic differentiation in ROOT provides speedups of approximately 10 times over numerical differentiation for TFormula's built-in probability density functions, despite low dimensionality ($dim \\\\le 5$).\", \"section\": \"results\", \"quote\": \"AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.\"},\n    {\"claim\": \"AD-based TF1 fitting in ROOT outperforms numerical fitting in the Hist package, demonstrating better scalability with problem dimensionality (number of histogram bins).\", \"section\": \"results\", \"quote\": \"AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\"},\n    {\"claim\": \"The integration of Clad into TFormula enables the use of automatic differentiation for fitting in ROOT, as demonstrated through the comparison of AD-based TF1 fitting with numerical fitting in the Hist package.\", \"section\": \"results\", \"quote\": \"The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\"},\n    {\"claim\": \"Automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation, as demonstrated through empirical comparisons.\", \"section\": \"results\", \"quote\": \"automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation.\"}\n  ],\n  \"priority\": [\"c0:89:482:0\", \"c0:828:1093:1\", \"c0:4318:4453:2\", \"c0:5724:6207:3\", \"c0:6497:6826:4\", \"c0:7393:7705:5\", \"c0:9534:10036:6\", \"c0:1167:1256:7\", \"c0:4018:4114:8\", \"c0:6827:7019:9\", \"c1:509:682:1\", \"c1:1219:1356:3\", \"c1:1357:1548:4\", \"c1:3202:3450:5\", \"c1:3660:3766:6\", \"c1:3999:4067:7\", \"c1:5289:5947:8\", \"c1:6200:6746:9\", \"new:0\", \"new:1\", \"new:2\", \"new:3\", \"new:4\"]\n}",
+   "proposed": 23,
+   "rejections": [
+    {
+     "entry": "new:1",
+     "reason": "claim unit missing verbatim from its cited span",
+     "value": {
+      "claim": "Automatic differentiation in ROOT provides speedups of approximately 10 times over numerical differentiation for TFormula's built-in probability density functions, despite low dimensionality ($dim \\le 5$).",
+      "quote": "AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "new:2",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "AD-based TF1 fitting in ROOT outperforms numerical fitting in the Hist package, demonstrating better scalability with problem dimensionality (number of histogram bins).",
+      "quote": "AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "new:3",
+     "reason": "claim number missing verbatim from its cited span",
+     "value": {
+      "claim": "The integration of Clad into TFormula enables the use of automatic differentiation for fitting in ROOT, as demonstrated through the comparison of AD-based TF1 fitting with numerical fitting in the Hist package.",
+      "quote": "The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.",
+      "section": "results"
+     }
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:1"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:2"
+    },
+    {
+     "entry": "priority",
+     "reason": "priority_id_has_no_valid_fact",
+     "value": "new:3"
+    }
+   ],
+   "remapped": [],
+   "request": [
+    {
+     "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+     "role": "system"
+    },
+    {
+     "content": "{\"previous_facts\": [{\"id\": \"c0:89:482:0\", \"claim\": \"Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.\"}, {\"id\": \"c0:828:1093:1\", \"claim\": \"The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.\"}, {\"id\": \"c0:4318:4453:2\", \"claim\": \"The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.\"}, {\"id\": \"c0:5724:6207:3\", \"claim\": \"Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\\\cdot c_{F} \\\\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.\"}, {\"id\": \"c0:6497:6826:4\", \"claim\": \"Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\\\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\\\le 4$ is a small constant factor overhead.\"}, {\"id\": \"c0:7393:7705:5\", \"claim\": \"AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.\"}, {\"id\": \"c0:9534:10036:6\", \"claim\": \"Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.\"}, {\"id\": \"c0:1167:1256:7\", \"claim\": \"The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.\"}, {\"id\": \"c0:4018:4114:8\", \"claim\": \"Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.\"}, {\"id\": \"c0:6827:7019:9\", \"claim\": \"Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.\"}, {\"id\": \"c1:509:682:1\", \"claim\": \"Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.\"}, {\"id\": \"c1:1219:1356:3\", \"claim\": \"Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.\"}, {\"id\": \"c1:1357:1548:4\", \"claim\": \"Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.\"}, {\"id\": \"c1:3202:3450:5\", \"claim\": \"The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.\"}, {\"id\": \"c1:3660:3766:6\", \"claim\": \"Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.\"}, {\"id\": \"c1:3999:4067:7\", \"claim\": \"Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.\"}, {\"id\": \"c1:5289:5947:8\", \"claim\": \"Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\\\cdot n$ compared to $2 \\\\cdot dim \\\\cdot n$ for numerical differentiation.\"}, {\"id\": \"c1:6200:6746:9\", \"claim\": \"The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.\"}], \"current_chunk\": \"[Paragraph 42; Results ::: Performance]\\nWe perform the evaluation for values of dim between 5 and 20480. Figure FIGREF22 shows the comparison for (a) sum; (b) mvn and confirms the expected theoretical speedup of $O(dim)$, with AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).\\n\\n[Paragraph 43; Results ::: Performance]\\n\\n\\n[Paragraph 44; Results ::: Performance]\\n\\n\\n[Paragraph 45; Results ::: Performance in TFormula]\\nFigure FIGREF26 shows the performance comparisons of reverse-mode AD and ND for the task of evaluating gradients of TFormula's builtin primitive probability density functions. The functions are gaus ($dim=3$), expo ($dim=2$), crystalball ($dim=5$), breitwigner ($dim=5$) and cheb2 ($dim=4$). Despite the low dimensionality ($dim \\\\le 5$), AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.\\n\\n[Paragraph 46; Results ::: Performance in TFormula]\\nIn Figure FIGREF26, we perform fitting of a Gaussian distribution to a histogram of random samples via gradient-based optimization. In ROOT, this functionality is implemented in TFormula-based TF1 class. We can therefore use AD due to the integration of Clad into TFormula. Figure FIGREF26 compares the performance of the AD-based TF1 fitting with the numerical fitting in the Hist package. As in previous experiments, we show that AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\\n\\n[Paragraph 47; Conclusion]\\nWe discussed our implementation of automatic differentiation in ROOT based on Clad. We demonstrated that Clad is integrated into ROOT and can be easily used in various contexts inside ROOT (e.g. histogram fitting). Furthermore, we showed that automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation. The performance and accuracy are promising and encourage further work in the development of Clad and its integration in ROOT.\\n\\n[Paragraph 48; Conclusion]\\nPossible further improvements for Clad include optimizations to code transformation and design of a consistent interface for derivatives and gradients computation. This functionality can be further extended, including the computation of Jacobians and higher-order derivatives. In order to achieve optimal performance, the evaluation of individual derivatives could be executed in parallel. Besides, the Clad API should enable a flexible execution method based on the needs of its user.\\n\\n[Paragraph 49; Acknowledgments]\\nThis work has been supported by U.S. NSF grants PHY-1450377 and 1450323.\"}",
+     "role": "user"
+    }
+   ],
+   "usage": {
+    "finish": "eos",
+    "generation_seconds": 44.4718051169998,
+    "input_tokens": 2183,
+    "output_tokens": 1032
+   }
+  }
+ ],
+ "chunk": "[Paragraph 42; Results ::: Performance]\nWe perform the evaluation for values of dim between 5 and 20480. Figure FIGREF22 shows the comparison for (a) sum; (b) mvn and confirms the expected theoretical speedup of $O(dim)$, with AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).\n\n[Paragraph 43; Results ::: Performance]\n\n\n[Paragraph 44; Results ::: Performance]\n\n\n[Paragraph 45; Results ::: Performance in TFormula]\nFigure FIGREF26 shows the performance comparisons of reverse-mode AD and ND for the task of evaluating gradients of TFormula's builtin primitive probability density functions. The functions are gaus ($dim=3$), expo ($dim=2$), crystalball ($dim=5$), breitwigner ($dim=5$) and cheb2 ($dim=4$). Despite the low dimensionality ($dim \\le 5$), AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.\n\n[Paragraph 46; Results ::: Performance in TFormula]\nIn Figure FIGREF26, we perform fitting of a Gaussian distribution to a histogram of random samples via gradient-based optimization. In ROOT, this functionality is implemented in TFormula-based TF1 class. We can therefore use AD due to the integration of Clad into TFormula. Figure FIGREF26 compares the performance of the AD-based TF1 fitting with the numerical fitting in the Hist package. As in previous experiments, we show that AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\n\n[Paragraph 47; Conclusion]\nWe discussed our implementation of automatic differentiation in ROOT based on Clad. We demonstrated that Clad is integrated into ROOT and can be easily used in various contexts inside ROOT (e.g. histogram fitting). Furthermore, we showed that automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation. The performance and accuracy are promising and encourage further work in the development of Clad and its integration in ROOT.\n\n[Paragraph 48; Conclusion]\nPossible further improvements for Clad include optimizations to code transformation and design of a consistent interface for derivatives and gradients computation. This functionality can be further extended, including the computation of Jacobians and higher-order derivatives. In order to achieve optimal performance, the evaluation of individual derivatives could be executed in parallel. Besides, the Clad API should enable a flexible execution method based on the needs of its user.\n\n[Paragraph 49; Acknowledgments]\nThis work has been supported by U.S. NSF grants PHY-1450377 and 1450323.",
+ "dropped": [],
+ "empty_target": false,
+ "index": 2,
+ "prior": [
+  {
+   "claim": "Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.",
+   "id": "c0:89:482:0",
+   "quote": "automatic differentiation (AD) is a set of techniques to evaluate the derivative of a function specified by a computer program. AD exploits the fact that every computer program, no matter how complicated, executes a sequence of elementary arithmetic operations (addition, subtraction, multiplication, division, etc.), elementary functions (exp, log, sin, cos, etc.) and control flow statements",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 482,
+    "start": 89
+   }
+  },
+  {
+   "claim": "The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.",
+   "id": "c0:828:1093:1",
+   "quote": "This paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through implementing source code transformation and employing the chain rule of differential calculus in both forward mode and reverse mode.",
+   "section": "aim",
+   "span": {
+    "chunk_index": 0,
+    "end": 1093,
+    "start": 828
+   }
+  },
+  {
+   "claim": "The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.",
+   "id": "c0:4318:4453:2",
+   "quote": "This implementation is based on Clad BIBREF4, BIBREF5, which is an automatic differentiation plugin for computation expressed in C/C++.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 4453,
+    "start": 4318
+   }
+  },
+  {
+   "claim": "Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\cdot c_{F} \\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.",
+   "id": "c0:5724:6207:3",
+   "quote": "A single evaluation of the forward mode can only compute partial derivatives with respect to a single input variable. Thus, when the whole gradient is required, forward mode must be invoked once per every input variable, leading to $m \\cdot c_{F} \\cdot n$ runtime complexity, where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function and $c_{F} < 3 $ is a small constant factor overhead of a single invocation of the forward mode BIBREF2.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6207,
+    "start": 5724
+   }
+  },
+  {
+   "claim": "Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead.",
+   "id": "c0:6497:6826:4",
+   "quote": "Note that, independently on the number of input variables $N$, a single evaluation of the reverse mode is sufficient to get the whole gradient of a function's output, leading to $c_{R} \\cdot n$ runtime complexity, where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead BIBREF2.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 6826,
+    "start": 6497
+   }
+  },
+  {
+   "claim": "AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.",
+   "id": "c0:7393:7705:5",
+   "quote": "AD techniques have been implemented in a variety of programming languages and paradigms, ranging from classical tools for Fortran BIBREF6 and C BIBREF7, to recent active work on tools specific to machine-learning applications BIBREF8, BIBREF9, and modern general-purpose programming languages BIBREF10, BIBREF11.",
+   "section": "data",
+   "span": {
+    "chunk_index": 0,
+    "end": 7705,
+    "start": 7393
+   }
+  },
+  {
+   "claim": "Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.",
+   "id": "c0:9534:10036:6",
+   "quote": "Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function. Such techniques typically accept and generate any code using built-in features of the original language and do not require custom libraries. On the other hand, they require an additional pass over the source file to analyze and generate derivative code. Source transformation can fully utilize source-level optimizations and has reasonably good performance.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 10036,
+    "start": 9534
+   }
+  },
+  {
+   "claim": "The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.",
+   "id": "c0:1167:1256:7",
+   "quote": "We demonstrate the correctness and performance improvements in ROOT's fitting algorithms.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 1256,
+    "start": 1167
+   }
+  },
+  {
+   "claim": "Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.",
+   "id": "c0:4018:4114:8",
+   "quote": "Automatic differentiation largely avoids the problems of numerical and symbolic differentiation.",
+   "section": "results",
+   "span": {
+    "chunk_index": 0,
+    "end": 4114,
+    "start": 4018
+   }
+  },
+  {
+   "claim": "Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.",
+   "id": "c0:6827:7019:9",
+   "quote": "This is a huge advantage in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$ that makes the forward mode infeasible.",
+   "section": "method",
+   "span": {
+    "chunk_index": 0,
+    "end": 7019,
+    "start": 6827
+   }
+  },
+  {
+   "claim": "Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.",
+   "id": "c1:509:682:1",
+   "quote": "Clad supports both forward and reverse mode. It is available as a standalone Clang plugin that, when attached to the compiler, produces derivatives in the compilation phase.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 682,
+    "start": 509
+   }
+  },
+  {
+   "claim": "Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.",
+   "id": "c1:1219:1356:3",
+   "quote": "Clad operates on Clang AST (abstract syntax tree) by analyzing the AST of the original function and generating the AST of the derivative.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1356,
+    "start": 1219
+   }
+  },
+  {
+   "claim": "Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.",
+   "id": "c1:1357:1548:4",
+   "quote": "Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 1548,
+    "start": 1357
+   }
+  },
+  {
+   "claim": "The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.",
+   "id": "c1:3202:3450:5",
+   "quote": "TFormula::GenerateGradientPar method uses Clad to differentiate the underlying code of the formula with respect to its parameters and generate the code for the gradient. TFormula::GradientPar method then evaluates the gradient at a specified point.",
+   "section": "data",
+   "span": {
+    "chunk_index": 1,
+    "end": 3450,
+    "start": 3202
+   }
+  },
+  {
+   "claim": "Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.",
+   "id": "c1:3660:3766:6",
+   "quote": "We show that AD can drastically improve accuracy and performance of derivative evaluation, compared to ND.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 3766,
+    "start": 3660
+   }
+  },
+  {
+   "claim": "Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.",
+   "id": "c1:3999:4067:7",
+   "quote": "AD provides exact result while ND suffers from the loss of accuracy.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 4067,
+    "start": 3999
+   }
+  },
+  {
+   "claim": "Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\cdot n$ compared to $2 \\cdot dim \\cdot n$ for numerical differentiation.",
+   "id": "c1:5289:5947:8",
+   "quote": "Section SECREF2 showed that reverse mode AD computes gradients in a single pass with a runtime complexity of at most $4 \\cdot n$, which depends only on the complexity $n$ and not the dimensionality $dim$ of the original function. On the other hand, numerical differentiation requires a separate evaluation of the original function for every dimension to compute the entire gradient, making the overall the run-time complexity of gradient evaluation via central finite difference method $2 \\cdot dim \\cdot n$. Hence, in theory, reverse mode achieves an asymptotic speedup of $O(dim)$ over the numerical differentiation and can be up to $dim / 2$ times faster.",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 5947,
+    "start": 5289
+   }
+  },
+  {
+   "claim": "The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.",
+   "id": "c1:6200:6746:9",
+   "quote": "We use the two functions in Listing SECREF21: sum, which computes the sum of all values in a vector; and mvn, which implements the PDF of a multivariate normal distribution. Both functions have a parameter dim which defines the dimension, and gradients are taken with respect to dim-dimensional vector p. While closed-form expressions of these gradients are well-known, these functions make a good basis of a benchmark as they perform typical operations that are commonly found inside more complicated functions (e.g. +, *, pow, exp inside loop).",
+   "section": "results",
+   "span": {
+    "chunk_index": 1,
+    "end": 6746,
+    "start": 6200
+   }
+  }
+ ],
+ "prior_fallback": false,
+ "protected_ids": [
+  "c0:89:482:0",
+  "c0:4318:4453:2"
+ ],
+ "rows": [
+  {
+   "chunk": "[Paragraph 42; Results ::: Performance]\nWe perform the evaluation for values of dim between 5 and 20480. Figure FIGREF22 shows the comparison for (a) sum; (b) mvn and confirms the expected theoretical speedup of $O(dim)$, with AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).\n\n[Paragraph 43; Results ::: Performance]\n\n\n[Paragraph 44; Results ::: Performance]\n\n\n[Paragraph 45; Results ::: Performance in TFormula]\nFigure FIGREF26 shows the performance comparisons of reverse-mode AD and ND for the task of evaluating gradients of TFormula's builtin primitive probability density functions. The functions are gaus ($dim=3$), expo ($dim=2$), crystalball ($dim=5$), breitwigner ($dim=5$) and cheb2 ($dim=4$). Despite the low dimensionality ($dim \\le 5$), AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.\n\n[Paragraph 46; Results ::: Performance in TFormula]\nIn Figure FIGREF26, we perform fitting of a Gaussian distribution to a histogram of random samples via gradient-based optimization. In ROOT, this functionality is implemented in TFormula-based TF1 class. We can therefore use AD due to the integration of Clad into TFormula. Figure FIGREF26 compares the performance of the AD-based TF1 fitting with the numerical fitting in the Hist package. As in previous experiments, we show that AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\n\n[Paragraph 47; Conclusion]\nWe discussed our implementation of automatic differentiation in ROOT based on Clad. We demonstrated that Clad is integrated into ROOT and can be easily used in various contexts inside ROOT (e.g. histogram fitting). Furthermore, we showed that automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation. The performance and accuracy are promising and encourage further work in the development of Clad and its integration in ROOT.\n\n[Paragraph 48; Conclusion]\nPossible further improvements for Clad include optimizations to code transformation and design of a consistent interface for derivatives and gradients computation. This functionality can be further extended, including the computation of Jacobians and higher-order derivatives. In order to achieve optimal performance, the evaluation of individual derivatives could be executed in parallel. Besides, the Clad API should enable a flexible execution method based on the needs of its user.\n\n[Paragraph 49; Acknowledgments]\nThis work has been supported by U.S. NSF grants PHY-1450377 and 1450323.",
+   "format": "prose",
+   "full_sequence_tokens": 2292,
+   "previous": "[Aim]\n- Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.\n- The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.\n[Data]\n- The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.\n- AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.\n- Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.\n- Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.\n- Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.\n- The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.\n[Method]\n- Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\cdot c_{F} \\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.\n- Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead.\n- Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.\n- Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.\n[Results]\n- The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.\n- Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.\n- Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.\n- Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.\n- Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\cdot n$ compared to $2 \\cdot dim \\cdot n$ for numerical differentiation.\n- The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.",
+   "target": "[Aim]\n- Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.\n- The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.\n[Data]\n- The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.\n- AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.\n- Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.\n- Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.\n- Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.\n- The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.\n[Method]\n- Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\cdot c_{F} \\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.\n- Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\le 4$ is a small constant factor overhead.\n- Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.\n- Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.\n[Results]\n- The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.\n- Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.\n- Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.\n- Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.\n- Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\cdot n$ compared to $2 \\cdot dim \\cdot n$ for numerical differentiation.\n- The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.\n- Reverse mode automatic differentiation achieves a speedup of $~dim/4$ times for the sum function and $~dim/25$ times for the mvn function compared to numerical differentiation.\n- Automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation, as demonstrated through empirical comparisons."
+  },
+  {
+   "chunk": "[Paragraph 42; Results ::: Performance]\nWe perform the evaluation for values of dim between 5 and 20480. Figure FIGREF22 shows the comparison for (a) sum; (b) mvn and confirms the expected theoretical speedup of $O(dim)$, with AD-generated gradient being $~dim/4$ times faster for sum and $~dim/25$ times faster for mvn (slowdown is due to more expensive operations like pow, exp).\n\n[Paragraph 43; Results ::: Performance]\n\n\n[Paragraph 44; Results ::: Performance]\n\n\n[Paragraph 45; Results ::: Performance in TFormula]\nFigure FIGREF26 shows the performance comparisons of reverse-mode AD and ND for the task of evaluating gradients of TFormula's builtin primitive probability density functions. The functions are gaus ($dim=3$), expo ($dim=2$), crystalball ($dim=5$), breitwigner ($dim=5$) and cheb2 ($dim=4$). Despite the low dimensionality ($dim \\le 5$), AD gives significant (approx. 10x) speedups. The speedups are even larger than expected factor of $dim/2$ that follows from theoretical results, apparently due to additional overhead of the implementation of numerical differentiation in ROOT, which tries to find the optimal step size for its finite difference method to improve accuracy.\n\n[Paragraph 46; Results ::: Performance in TFormula]\nIn Figure FIGREF26, we perform fitting of a Gaussian distribution to a histogram of random samples via gradient-based optimization. In ROOT, this functionality is implemented in TFormula-based TF1 class. We can therefore use AD due to the integration of Clad into TFormula. Figure FIGREF26 compares the performance of the AD-based TF1 fitting with the numerical fitting in the Hist package. As in previous experiments, we show that AD scales better with problem dimensionality (number of histogram bins) on this task. The integration of Clad into TFormula makes it straightforward to use AD for fitting in ROOT.\n\n[Paragraph 47; Conclusion]\nWe discussed our implementation of automatic differentiation in ROOT based on Clad. We demonstrated that Clad is integrated into ROOT and can be easily used in various contexts inside ROOT (e.g. histogram fitting). Furthermore, we showed that automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation. The performance and accuracy are promising and encourage further work in the development of Clad and its integration in ROOT.\n\n[Paragraph 48; Conclusion]\nPossible further improvements for Clad include optimizations to code transformation and design of a consistent interface for derivatives and gradients computation. This functionality can be further extended, including the computation of Jacobians and higher-order derivatives. In order to achieve optimal performance, the evaluation of individual derivatives could be executed in parallel. Besides, the Clad API should enable a flexible execution method based on the needs of its user.\n\n[Paragraph 49; Acknowledgments]\nThis work has been supported by U.S. NSF grants PHY-1450377 and 1450323.",
+   "format": "json",
+   "full_sequence_tokens": 2296,
+   "previous": "{\"aim\":[\"Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.\",\"The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.\"],\"data\":[\"The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.\",\"AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.\",\"Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.\",\"Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.\",\"Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.\",\"The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.\"],\"method\":[\"Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\\\cdot c_{F} \\\\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.\",\"Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\\\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\\\le 4$ is a small constant factor overhead.\",\"Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.\",\"Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.\"],\"results\":[\"The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.\",\"Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.\",\"Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.\",\"Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.\",\"Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\\\cdot n$ compared to $2 \\\\cdot dim \\\\cdot n$ for numerical differentiation.\",\"The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.\"]}",
+   "target": "{\"aim\":[\"Automatic differentiation (AD) is a technique that evaluates the derivative of a function specified by a computer program by applying the chain rule to elementary operations and control flow statements.\",\"The paper presents AD techniques available in ROOT, supported by Cling, to produce derivatives of arbitrary C/C++ functions through source code transformation and the chain rule of differential calculus in both forward and reverse mode.\"],\"data\":[\"The implementation of AD in ROOT is based on Clad, an automatic differentiation plugin for computation expressed in C/C++.\",\"AD techniques have been implemented in a variety of programming languages, including Fortran, C, and modern general-purpose programming languages.\",\"Clad supports both forward and reverse mode of automatic differentiation and can be used as a standalone Clang plugin to produce derivatives during the compilation phase.\",\"Clad operates on the Clang abstract syntax tree (AST) by analyzing the AST of the original function and generating the AST of the derivative.\",\"Clad provides two API functions: clad::differentiate for forward mode and clad::gradient for reverse mode, which can be used directly in the source code to mark a function for differentiation.\",\"The TFormula class in ROOT integrates Clad to differentiate functions available in the interpreter, generating code for the gradient and evaluating it at a specified point.\"],\"method\":[\"Forward mode of AD computes the derivative of every intermediate result with respect to a single selected input variable, leading to a runtime complexity of $m \\\\cdot c_{F} \\\\cdot n$ where $m$ is the number of input variables, $n$ is the algorithmic complexity of the original function, and $c_{F} < 3$ is a small constant factor overhead.\",\"Reverse mode of AD computes the derivative of a function's output with respect to every intermediate result, leading to a runtime complexity of $c_{R} \\\\cdot n$ where $n$ is the complexity of the original function and $c_{R} \\\\le 4$ is a small constant factor overhead.\",\"Tools based on source transformation analyze the source code of the original function and build another source code for the derivative function, allowing full utilization of source-level optimizations and reasonably good performance.\",\"Reverse mode of AD is more advantageous in settings with a single scalar output and many inputs, which is often the case in machine-learning problems where $N >> 10^6$.\"],\"results\":[\"The paper demonstrates the correctness and performance improvements in ROOT's fitting algorithms through the implementation of automatic differentiation.\",\"Automatic differentiation avoids the problems of numerical and symbolic differentiation, particularly in computing gradients of functions with many input variables and higher-order derivatives.\",\"Automatic differentiation (AD) in ROOT outperforms numerical differentiation (ND) in both accuracy and performance, as demonstrated through empirical comparisons.\",\"Automatic differentiation computes derivatives exactly, while numerical differentiation may suffer from loss of accuracy, as shown in the Breit-Wigner distribution example.\",\"Reverse mode automatic differentiation achieves an asymptotic speedup of $O(dim)$ over numerical differentiation, with a runtime complexity of $4 \\\\cdot n$ compared to $2 \\\\cdot dim \\\\cdot n$ for numerical differentiation.\",\"The sum and mvn functions were used as benchmarks to compare the performance of reverse mode automatic differentiation against numerical differentiation, showing the efficiency of AD in handling complex operations.\",\"Reverse mode automatic differentiation achieves a speedup of $~dim/4$ times for the sum function and $~dim/25$ times for the mvn function compared to numerical differentiation.\",\"Automatic differentiation in ROOT achieves significant improvements in accuracy and performance over numerical differentiation, as demonstrated through empirical comparisons.\"]}"
+  }
+ ],
+ "stored_tokens": {
+  "json": 715,
+  "prose": 734
+ },
+ "teacher_valid_claims": 20,
+ "trainable": true
+}

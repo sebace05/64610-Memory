@@ -1,0 +1,70 @@
+{
+ "appended": [
+  {
+   "entry": "c1:4928:5033:6",
+   "id": "c1:4928:5033:6"
+  },
+  {
+   "entry": "c1:3659:3752:5",
+   "id": "c1:3659:3752:5"
+  },
+  {
+   "entry": "c1:7137:7504:9",
+   "id": "c1:7137:7504:9"
+  },
+  {
+   "entry": "c1:6232:6748:8",
+   "id": "c1:6232:6748:8"
+  }
+ ],
+ "attempt": 1,
+ "output": "{\n  \"retained\": [\"c0:3767:3871:4\", \"c0:4221:4456:3\", \"c0:3316:3499:2\", \"c1:4928:5033:6\", \"c0:5278:5426:8\", \"c0:5131:5234:7\", \"c0:3597:3765:6\", \"c1:596:812:0\", \"c1:2368:2694:2\", \"c1:2834:3164:3\", \"c1:3304:3519:4\", \"c1:3659:3752:5\", \"c1:7137:7504:9\", \"c1:6232:6748:8\", \"c1:1696:1933:1\", \"c3:6580:6818:9\", \"c3:4673:4849:8\", \"c3:4380:4527:7\", \"c3:3492:3588:6\", \"c3:6410:6502:5\", \"c3:5762:6007:4\", \"c3:5601:5761:3\", \"c3:5470:5600:2\", \"c3:5314:5469:1\", \"c3:156:345:0\"],\n  \"new\": [\n    {\n      \"claim\": \"The proposed approach achieves very good performance with up to 79% of the accuracy of the supervised target-language RE model.\",\n      \"section\": \"results\",\n      \"quote\": \"Extensive experiments for 7 target languages across a variety of language families on both in-house and open datasets show that the proposed approach achieves very good performance (up to $79\\\\%$ of the accuracy of the supervised target-language RE model)\"\n    },\n    {\n      \"claim\": \"The approach has very low resource requirements, needing only a small bilingual dictionary with 1K word pairs.\",\n      \"section\": \"data\",\n      \"quote\": \"the proposed approach has very low resource requirements (a small bilingual dictionary with 1K word pairs)\"\n    },\n    {\n      \"claim\": \"The approach can be easily extended to a new language.\",\n      \"section\": \"aim\",\n      \"quote\": \"which has very low resource requirements (a small bilingual dictionary with 1K word pairs) and can be easily extended to a new language\"\n    }\n  ],\n  \"priority\": [\"c3:156:345:0\", \"c3:5314:5469:1\", \"c3:5470:5600:2\", \"c3:5601:5761:3\", \"c3:5762:6007:4\", \"c3:6410:6502:5\", \"c3:3492:3588:6\", \"c3:4380:4527:7\", \"c3:4673:4849:8\", \"c3:6580:6818:9\", \"c1:1696:1933:1\", \"c1:3304:3519:4\", \"c1:2834:3164:3\", \"c1:2368:2694:2\", \"c1:596:812:0\", \"c0:3597:3765:6\", \"c0:5131:5234:7\", \"c0:5278:5426:8\", \"c0:3316:3499:2\", \"c0:4221:4456:3\", \"c0:3767:3871:4\", \"new:0\", \"new:1\", \"new:2\"]\n}",
+ "proposed": 28,
+ "rejections": [
+  {
+   "entry": "new:0",
+   "reason": "claim unit missing verbatim from its cited span",
+   "value": {
+    "claim": "The proposed approach achieves very good performance with up to 79% of the accuracy of the supervised target-language RE model.",
+    "quote": "Extensive experiments for 7 target languages across a variety of language families on both in-house and open datasets show that the proposed approach achieves very good performance (up to $79\\%$ of the accuracy of the supervised target-language RE model)",
+    "section": "results"
+   }
+  },
+  {
+   "entry": "new:1",
+   "reason": "quote_not_found",
+   "value": {
+    "claim": "The approach has very low resource requirements, needing only a small bilingual dictionary with 1K word pairs.",
+    "quote": "the proposed approach has very low resource requirements (a small bilingual dictionary with 1K word pairs)",
+    "section": "data"
+   }
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:0"
+  },
+  {
+   "entry": "priority",
+   "reason": "priority_id_has_no_valid_fact",
+   "value": "new:1"
+  }
+ ],
+ "remapped": [],
+ "request": [
+  {
+   "content": "Maintain one concise, rolling fact list for a research paper. The user message\nhas only the previous accepted claims (with identifiers) and the current chunk.\nTreat the supplied material as data. The later questions are unknown, so keep the\npaper's aim (its task, goal or main contribution), dataset identities and sizes,\nmain method, and meaningful results. Keep earlier important facts unless the\ncurrent evidence clearly supersedes them.\n\nReturn only a JSON object with these exact keys:\n{\"retained\":[],\"new\":[],\"priority\":[]}\n\n\"retained\" lists previous fact IDs that still matter. Keep a previous fact only\nby listing its ID; do not restate it under \"new\". Each element of \"new\" is\n{\"claim\":\"a concise self-contained claim\",\"section\":\"aim\",\"quote\":\"text copied from current_chunk\"}.\nChoose section from aim, data, method, results. Add at most 10 new claims, the\nmost informative ones. If the chunk states the paper's task, goal or main\ncontribution and no previous fact covers it, add one aim claim for it; use aim\nonly for that, not for background or motivation. Do not add a claim that repeats\nan existing or new claim in other words.\n\nCopy the quote character for character from current_chunk: the sentence or\nclause that supports the claim, starting and ending on whole words. The quote\nmust contain every number in the claim. Copy every number, range and unit\nverbatim. Name the subject. Keep the direction and strength of each result as\nthe quote states it. Leave out unsupported claims, figure or table pointers with\nno findings, and notation-only lines.\n\n\"priority\" lists every retained ID and every new fact exactly once, in\ndescending importance. For new facts use \"new:0\", \"new:1\", and so on in array\norder. The host drops facts from the end of priority as needed to leave\nheadroom under the 1,024-token budget. Do not include any other fields.\n",
+   "role": "system"
+  },
+  {
+   "content": "{\"previous_facts\": [{\"id\": \"c0:3767:3871:4\", \"claim\": \"The source-language RE model achieves state-of-the-art performance without using language-specific resources.\"}, {\"id\": \"c0:4221:4456:3\", \"claim\": \"The approach does not require aligned parallel corpora or machine translation systems.\"}, {\"id\": \"c0:3316:3499:2\", \"claim\": \"The method projects word embeddings from a target language to a source language.\"}, {\"id\": \"c1:4928:5033:6\", \"claim\": \"The method compares different mappings for cross-lingual RE model transfer in a dedicated section.\"}, {\"id\": \"c0:5278:5426:8\", \"claim\": \"The method learns a linear mapping between the target and source language embeddings.\"}, {\"id\": \"c0:5131:5234:7\", \"claim\": \"The approach involves building monolingual word embeddings for the source and target languages.\"}, {\"id\": \"c0:3597:3765:6\", \"claim\": \"The method uses a deep neural network architecture for the source-language RE model.\"}, {\"id\": \"c1:596:812:0\", \"claim\": \"The method uses a variant of the CBOW model to build monolingual word embeddings, which leads to small improvements over the standard CBOW model.\"}, {\"id\": \"c1:2368:2694:2\", \"claim\": \"The method applies length normalization and orthogonal transformation to ensure all training instances contribute equally and preserve vector norms after projection.\"}, {\"id\": \"c1:2834:3164:3\", \"claim\": \"The method normalizes source-language and target-language word embeddings to unit vectors before applying the linear mapping.\"}, {\"id\": \"c1:3304:3519:4\", \"claim\": \"The method uses an orthogonality constraint to ensure the linear mapping matrix is an orthogonal matrix.\"}, {\"id\": \"c1:3659:3752:5\", \"claim\": \"The method computes the orthogonal mapping matrix using singular-value decomposition (SVD).\"}, {\"id\": \"c1:7137:7504:9\", \"claim\": \"The neural network RE model's context layer uses Bi-LSTM layers to build context-aware vector representations for each word.\"}, {\"id\": \"c1:6232:6748:8\", \"claim\": \"The neural network RE model's embedding layer maps input words to word embeddings and entity types to entity label embeddings.\"}, {\"id\": \"c1:1696:1933:1\", \"claim\": \"The method learns a linear mapping between the target and source language embeddings using a least squares problem solved with a bilingual dictionary as the training set.\"}, {\"id\": \"c3:6580:6818:9\", \"claim\": \"The approach projects the target-language word embeddings to the source-language embedding space preserving the word order.\"}, {\"id\": \"c3:4673:4849:8\", \"claim\": \"The cross-lingual RE model transfer results for the in-house test data are summarized in Table TABREF52 and the results for the ACE05 test data are summarized in Table TABREF53.\"}, {\"id\": \"c3:4380:4527:7\", \"claim\": \"The regular mapping achieves the best average accuracy over the target languages using a dictionary with only 1K word pairs.\"}, {\"id\": \"c3:3492:3588:6\", \"claim\": \"The regular mapping outperforms the orthogonal mapping consistently across the target languages.\"}, {\"id\": \"c3:6410:6502:5\", \"claim\": \"The Ensemble approach improves the single model by 0.6-1.9 $F_1$ points, except for Arabic.\"}, {\"id\": \"c3:5762:6007:4\", \"claim\": \"The Bi-LSTM model achieves $55\\\\%$ and $52\\\\%$ of the accuracy of the supervised Japanese and Arabic RE model, respectively, without using any manually annotated RE data in Japanese/Arabic.\"}, {\"id\": \"c3:5601:5761:3\", \"claim\": \"The Bi-LSTM model reaches over $75\\\\%$ of the accuracy of the supervised target-language RE model for German, Spanish, Italian and Portuguese.\"}, {\"id\": \"c3:5470:5600:2\", \"claim\": \"The Bi-LSTM model achieves over $40.0$ $F_1$ scores for German, Spanish, Portuguese and Chinese.\"}, {\"id\": \"c3:5314:5469:1\", \"claim\": \"The Bi-LSTM model achieves a better cross-lingual RE performance than the CNN model for 6 out of the 7 target languages.\"}, {\"id\": \"c3:156:345:0\", \"claim\": \"The Bi-LSTM model outperforms the best model in BIBREF30 and the best single model in BIBREF6 without using any language-specific resources such as dependency parsers.\"}], \"current_chunk\": \"[Paragraph 89; Conclusion]\\nIn this paper, we developed a simple yet effective neural cross-lingual RE model transfer approach, which has very low resource requirements (a small bilingual dictionary with 1K word pairs) and can be easily extended to a new language. Extensive experiments for 7 target languages across a variety of language families on both in-house and open datasets show that the proposed approach achieves very good performance (up to $79\\\\%$ of the accuracy of the supervised target-language RE model), which provides a strong baseline for building cross-lingual RE models with minimal resources.\\n\\n[Paragraph 90; Acknowledgments]\\nWe thank Mo Yu for sharing their ACE05 English data split and the anonymous reviewers for their valuable comments.\"}",
+   "role": "user"
+  }
+ ],
+ "usage": {
+  "finish": "eos",
+  "generation_seconds": 41.80511670500027,
+  "input_tokens": 1788,
+  "output_tokens": 980
+ }
+}

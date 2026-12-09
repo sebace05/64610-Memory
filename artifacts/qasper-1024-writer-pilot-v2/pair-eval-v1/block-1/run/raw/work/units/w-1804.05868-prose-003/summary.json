@@ -1,0 +1,55 @@
+{
+ "end_to_end_seconds": 34.01579488699997,
+ "job": {
+  "chunk_index": 3,
+  "context_key": "1804.05868",
+  "format": "prose",
+  "kind": "writer",
+  "unit_id": "w-1804.05868-prose-003"
+ },
+ "manifest_sha256": "b0faac777981234b8cf72b336081e974341f8b0dcbce385a8af22a43a5737ef0",
+ "model": {
+  "adapter_sha256": "7859b0eb076b430952fb10d6c3a49217d3c313cb117a7a5da4533b302d7c01a9",
+  "attention_implementation": "sdpa",
+  "context_limit": 65536,
+  "cuda_version": "12.8",
+  "device": "cuda",
+  "do_sample": false,
+  "dtype": "float16",
+  "effective_context_limit": 65536,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "generation_seed": 0,
+  "gpu": "NVIDIA A10",
+  "huggingface_hub_version": "0.36.0",
+  "implementation": "TransformersModel",
+  "is_fake": false,
+  "latency_scope": "synchronized_generate_excludes_tokenization_transfer_decode",
+  "load_seconds": 6.184954018,
+  "local_files_only": true,
+  "memory_max_new_tokens": 10240,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_beams": 1,
+  "pad_token_id": 151643,
+  "python_version": "3.12.10",
+  "reader_max_new_tokens": 128,
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "safetensors_version": "0.6.2",
+  "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizers_version": "0.22.1",
+  "torch_version": "2.8.0",
+  "transformers_version": "4.57.6",
+  "use_model_defaults": false
+ },
+ "predecessor_sha256": "1483a57b859f5103295d943478842e3b9c8d69ff4924ad31284382f74ddd111b",
+ "recounts": {
+  "counts": {
+   "1483a57b859f5103295d943478842e3b9c8d69ff4924ad31284382f74ddd111b": 917
+  },
+  "evidence": "independent_cached_tokenizer"
+ },
+ "state": "[Aim]\n- The paper investigates syntactic parsing of Hindi-English code-switching data from Twitter.\n- The paper proposes a neural stacking model for dependency parsing that leverages part-of-speech tag and syntactic tree annotations.\n- The paper presents a treebank of Hindi-English code-switching tweets under the Universal Dependencies scheme.\n- The paper proposes normalization and back-transliteration models with a decoding process tailored for code-switching data.\n[Data]\n- The paper presents a treebank of Hindi-English code-switching tweets under the Universal Dependencies scheme.\n- The paper uses a multilingual dataset of Hindi-English code-switching tweets from Twitter.\n- The paper extends the bhat-EtAl:2017:EACLshort dataset by annotating 1,448 additional sentences.\n- The paper manually selects 1,448 tweets for annotation based on a minimum 30:70 code-switching ratio.\n- The paper uses Version 2 of Universal Dependency guidelines for POS tagging and dependency annotation.\n- The paper assigns language tags based on a tag set defined in BIBREF22 and BIBREF23.\n- The paper ensures inter-annotator agreement with 96.20% accuracy for POS tagging and 95.94% UAS and 92.65% LAS for dependency parsing.\n[Methods]\n- The paper proposes a neural stacking model for dependency parsing that leverages part-of-speech tag and syntactic tree annotations.\n- The paper uses a multilayer perceptron (MLP) stacked on top of a recurrent bidirectional LSTM (Bi-LSTM) network for language identification.\n- The paper uses an attention-based encoder-decoder model for normalization and back-transliteration of Romanized Hindi words.\n- The paper uses simple rules to generate synthetic data for normalization of noisy English words.\n- The paper uses a 3-step decoding process for normalization and back-transliteration of code-switching data.\n- The paper uses exact search over n-best normalizations from the respective models extracted using beam-search decoding.\n- The paper uses Viterbi decoding over $b^n$ word sequences scored by a trigram language model to select the best word sequence.\n- The paper trains language models on monolingual data of Hindi and English using the KenLM toolkit.\n- The paper extracts five best normalizations ($b$ = 5) for each word.\n- The paper applies decoding on individual language fragments in a CS sentence to address the lack of normalized and back-transliterated CS data for training a language model.\n- The paper uses a bilingual lexicon to replace first-best back-transliterated forms of Hindi words with their translation equivalents.\n- The paper uses a stack-propagation model for the base model of the neural stacking parser.\n- The paper uses the arc-eager transition system for dependency parsing.\n- The paper uses the training by exploration method to mitigate error propagation at evaluation time.\n- The paper uses pseudo-projective transformations to handle a higher percentage of non-projective arcs in the CS data.\n- The paper uses the head+path scheme to store transformation information.\n- The paper augments the input layer of the CS tagger with the MLP layer of the source tagger.\n- The paper augments the input layer of the CS parser with hidden representations from the parser specific Bi-LSTM of the source parser.\n- The paper adds the MLP layer of the source parser to the MLP layer of the CS parser.\n- The paper uses the projection algorithm of artetxe2016learning to transform the Hindi and English monolingual embeddings into the same semantic space using a bilingual lexicon.\n- The paper uses a bilingual lexicon extracted from ILCI and Bojar Hindi-English parallel corpora for the transformation of monolingual embeddings.\n[Results]\n- The neural stacking parser is 1.5% LAS points better than the augmented parsing model.\n- The decoding process improves results by 3.8% LAS points over the first-best normalization and/or back-transliteration.\n- The 3-step decoding process outperforms first-best and fragment-wise decoding in terms of normalization accuracy.\n- The Bilingual model achieves better or near state-of-the-art results on the Hindi and English evaluation sets.\n- The CS model trained only on the CS training data is slightly more accurate than the Bilingual model.\n- The average improvements of around $\\sim $ 5% LAS clearly show the complementary nature of CS data and monolingual data.",
+ "stored_tokens": 917
+}
