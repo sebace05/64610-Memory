@@ -4,9 +4,11 @@ The [stock LongBench Qasper review index](longbench-qasper-stock-notebooks/READM
 links all 200 public questions to the full-article answer, the four other stock
 conditions, every notebook update and the original model calls.
 
-The [fine-tuned LongBench notebook review index](longbench-qasper-tuned-notebooks/README.md)
-links each public question to the source passages, intermediate paragraph and
-JSON notebooks, cited evidence, reader predictions and scores.
+The [completed fine-tuned LongBench evaluations](longbench-qasper-tuned-notebooks/README.md)
+cover all 200 questions at 512, 1,024 and 2,048 tokens. Each case includes the
+source, all notebook updates, cited evidence and reader answers. The
+[combined prediction table](longbench-qasper-tuned-notebooks/predictions.csv)
+joins the tuned conditions to their stock and full-article controls.
 
 The [QASPER v4 notebook handoff](qasper-v4-notebooks/README.md) contains the
 final prose and JSON notebooks and every intermediate update, with source-chunk

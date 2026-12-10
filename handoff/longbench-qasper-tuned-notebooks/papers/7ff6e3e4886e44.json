@@ -63,7 +63,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -145,6 +169,62 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The Agatha project develops a pipeline to automatically extract and represent information from texts in Portuguese, Spanish, or English, focusing on criminal law events. It transforms textual content into a structured knowledge base using a specialized ontology that models events through actors, actions, places, time, objects, and organizations. This enables complex queries and pattern detection for criminal behavior.  \n\nThe framework processes Portuguese text through multiple NLP stages: part-of-speech tagging using Freeling’s Hidden Markov Model, named entity recognition identifying PERSON, LOCATION, ORGANIZATION, DATE/TIME, and CURRENCY, and dependency parsing to establish syntactic relationships. A custom Portuguese dependency parser was trained on the System-T dataset, involving 589 tag conversions to align with Freeling’s tagging system.  \n\nSemantic Role Labeling (SRL) assigns roles like actor (A0), object (A1), time (AM-TMP), and location (AM-LOC) to sentence constituents, relying on dependency parsing and adapted from Spanish co-reference modules—253 word equivalents were adjusted for Portuguese. SVO triples are then extracted from SRL output, linking subjects, verbs, and objects to populate the event ontology.  \n\nA lexicon matching module connects extracted terms to the Eurovoc criminal law micro-thesaurus, which is categorized into actor, event, place, and object. Two matching strategies are used: exact string matching and Levenshtein distance for near-matches, enabling robust term alignment.  \n\nThe ontology is based on the Simple Event Model (SEM), expanded to include currency and organization as event-related entities. It supports multi-language documents from legal police cases, allowing integration across cases and languages. The resulting linked data knowledge base enables automated inference, pattern recognition, and retrieval of criminal activity patterns.",
+          "stored_tokens": 359,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4818d0ffaf185f941d186010547151ac83f0d42419b1db6812486c8357e52b9f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 153, \"rendered_sha256\": \"4818d0ffaf185f941d186010547151ac83f0d42419b1db6812486c8357e52b9f\", \"stored_tokens\": 359, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "The Agatha project develops a fully automated pipeline for extracting and structuring criminal law information from Portuguese, Spanish, and English texts. It transforms unstructured legal documents into a rich, interconnected knowledge base using a specialized ontology that models events through actors, actions, places, time, objects, and organizations. This enables advanced querying, pattern detection, and automated inference of criminal behavior across cases and languages.\n\nThe pipeline processes Portuguese text through a series of NLP stages: part-of-speech tagging with Freeling’s Hidden Markov Model, named entity recognition for PERSON, LOCATION, ORGANIZATION, DATE/TIME, and CURRENCY, and dependency parsing using a custom-trained parser on the System-T dataset. This parser aligns 589 tag conversions to Freeling’s system. Semantic Role Labeling (SRL) assigns roles like actor (A0), object (A1), time (AM-TMP), and location (AM-LOC), adapted from Spanish modules with 253 word-level adjustments for Portuguese. SVO triples are extracted from SRL output to populate the event ontology.\n\nThe ontology, built using Protege and populated via GraphDB—a W3C-compliant semantic graph database—contains 3,121 event entries from 51 documents. GraphDB supports SPARQL queries including SELECT, CONSTRUCT, ASK, DESCRIBE, INSERT, and DELETE, enabling flexible data exploration and integration. The ontology is extended to link extracted terms with Eurovoc (criminal law) and IATE (EU terminology) databases, enhancing standardization and cross-domain relevance. Subclasses for Actor, Event, Object, and Place are detailed in Table TABREF30.\n\nA key design principle is modularity, allowing the system to operate independently of specific language rules and enabling easy adaptation to other languages by swapping modules. Unlike existing tools like Rembrandt or LinguaKit—both of which lack full pipelines—the Agatha framework offers a complete, end-to-end solution for Portuguese texts. It performs NLP tasks, SRL, triple extraction, and ontology matching, producing a structured, linked knowledge base.\n\nThe system’s main contributions include the development of a domain-specific criminal law ontology, alignment with Eurovoc and IATE, and representation of events in a queryable knowledge graph. Results validate its effectiveness as a foundation for Portuguese information extraction. Future work includes automatic event timeline generation and integrating visual data from videos or images relevant to criminal investigations.",
+          "stored_tokens": 497,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "802c5134265534596779f2f823e654a13d9efc30e1af0419f4bcd1ad52fd5dea",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 15, \"rendered_sha256\": \"802c5134265534596779f2f823e654a13d9efc30e1af0419f4bcd1ad52fd5dea\", \"stored_tokens\": 497, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"applications\":[\"social media monitoring\",\"author profiling\",\"aggression detection\",\"hate speech detection\",\"statute law retrieval\"],\"core_task\":\"automatic extraction and representation of events from texts\",\"domain\":\"criminal law text analysis\",\"entity_categories\":{\"actor\":\"person involved\",\"event\":\"action performed\",\"object\":\"item acted upon\",\"place\":\"location\"},\"event_representation\":\"structured as actions with agents, elements, places, and time\",\"innovation\":\"first integrated NLP pipeline for Portuguese language processing in criminal law context\",\"key_output\":\"populated event ontology\",\"language_support\":[\"Portuguese\",\"Spanish\",\"English\"],\"linked_data_creation\":\"entities linked to external referents via Eurovoc and IATE\",\"matching_algorithms\":[\"exact string match\",\"Levenshtein distance\"],\"ontology_basis\":\"Simple Event Model (SEM) with modifications\",\"ontology_entities\":[\"Actor\",\"Place\",\"Time\",\"Object\",\"Organization\",\"Currency\"],\"processing_pipeline\":[\"POS tagging\",\"named entity recognition\",\"dependency parsing\",\"semantic role labeling\",\"SVO extraction\",\"lexicon matching\"],\"query_capability\":\"enables complex queries and pattern detection in criminal actions\",\"tools_used\":[\"Freeling (POS, NER, dependency parsing)\",\"System-T dataset (for SRL training)\",\"Eurovoc (criminal law micro-thesaurus)\",\"IATE (EU terminology database)\"]}",
+          "stored_tokens": 258,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "81ae968853a531d8bc2ebe8cb1c1626ac40bd42618bb8f183aea03f02884f96c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 254, \"rendered_sha256\": \"81ae968853a531d8bc2ebe8cb1c1626ac40bd42618bb8f183aea03f02884f96c\", \"stored_tokens\": 258, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"applications\":[\"social media monitoring\",\"author profiling\",\"aggression detection\",\"hate speech detection\",\"statute law retrieval\"],\"core_task\":\"automatic extraction and representation of events from texts\",\"domain\":\"criminal law text analysis\",\"entity_categories\":{\"actor\":\"person involved\",\"event\":\"action performed\",\"object\":\"item acted upon\",\"place\":\"location\"},\"evaluation\":\"outperforms Rembrandt and LinguaKit in Portuguese NLP pipeline\",\"event_representation\":\"structured as actions with agents, elements, places, and time\",\"framework_principle\":\"modular design enables language independence and easy extension\",\"future_work\":[\"automatic event timeline creation\",\"integration of video/image data from criminal scenes\"],\"innovation\":\"first integrated NLP pipeline for Portuguese language processing in criminal law context\",\"key_output\":\"populated event ontology with 3,121 entries from 51 documents\",\"language_support\":[\"Portuguese\",\"Spanish\",\"English\"],\"linked_data_creation\":\"entities linked to Eurovoc and IATE via extended ontology\",\"matching_algorithms\":[\"exact string match\",\"Levenshtein distance\"],\"ontology_basis\":\"Simple Event Model (SEM) with modifications\",\"ontology_entities\":[\"Actor\",\"Place\",\"Time\",\"Object\",\"Organization\",\"Currency\"],\"processing_pipeline\":[\"POS tagging\",\"named entity recognition\",\"dependency parsing\",\"semantic role labeling\",\"SVO extraction\",\"lexicon matching\"],\"project\":\"Agatha Project (SI & IDT 18022)\",\"query_capability\":\"supports complex queries and pattern detection via SPARQL\",\"query_languages\":[\"SPARQL (SELECT, CONSTRUCT, ASK, DESCRIBE, INSERT, DELETE)\"],\"tools_used\":[\"Freeling (POS, NER, dependency parsing)\",\"System-T dataset (for SRL training)\",\"Eurovoc (criminal law micro-thesaurus)\",\"IATE (EU terminology database)\",\"Protege (ontology creation)\",\"GraphDB (RDF triplestore for storage and querying)\"]}",
+          "stored_tokens": 379,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f9c4bce3fdb0c39224bf67a38104f6601ddcc2a51bbd2beb533ac701e67cb4aa",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 133, \"rendered_sha256\": \"f9c4bce3fdb0c39224bf67a38104f6601ddcc2a51bbd2beb533ac701e67cb4aa\", \"stored_tokens\": 379, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -195,6 +275,62 @@
           "state_sha256": "26463b856df5521252063aec0b8aeedfdf5a36bd36a120c7fa4cdc7f588aec5b",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 443, \"rendered_sha256\": \"26463b856df5521252063aec0b8aeedfdf5a36bd36a120c7fa4cdc7f588aec5b\", \"stored_tokens\": 581, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The automatic extraction and representation of information from texts is increasingly vital, especially with the rise of social media and the need to analyze open-access content like blogs, news, and social networks. In legal and judicial domains, this capability enables the analysis of unstructured text—such as social media posts or public reports—to extract relevant data and represent it in structured knowledge bases, supporting inferences and reasoning.  \n\nThe Agatha project developed a pipeline that processes texts in Portuguese, Spanish, or English and populates a specialized ontology focused on criminal law. This ontology represents events through structured objects containing actions, agents, elements, places, and time. The system enables complex queries and pattern detection, such as identifying recurring criminal behaviors.  \n\nA key innovation is the integration of Natural Language Processing (NLP) modules specifically for Portuguese, combining multiple steps—part-of-speech tagging, named entity recognition, dependency parsing, semantic role labeling, and subject-verb-object (SVO) extraction—into a unified pipeline. While several tools exist for Portuguese NLP, this work presents the first fully integrated solution for criminal law event extraction.  \n\nThe pipeline begins with part-of-speech tagging using the Freeling library, which applies a Hidden Markov Model to assign syntactic roles like noun, verb, adjective, or adverb. Named entity recognition follows, identifying entities such as persons, organizations, locations, dates, and currencies based on POS tags. Dates are tagged as \"W\" and currencies as \"Zm\".  \n\nDependency parsing is performed using a custom-trained Portuguese model, adapted from the System-T dataset. Over 589 tag conversions across 14 categories were made to align with Freeling’s tagging system. This model supports the subsequent semantic role labeling module, which assigns roles like actor (A0), object (A1), time (AM-TMP), or location (AM-LOC) to syntactic constituents relative to a verb.  \n\nTo handle references across sentences, the system adapted Spanish co-reference resolution modules for Portuguese, modifying 253 equivalent terms. From the SRL output, the SVO extraction algorithm identifies subject-verb-object triples, which are then inserted into a structured event ontology.  \n\nLexicon matching links extracted terms to the Eurovoc thesaurus and IATE terminology database, focusing on the criminal law micro-thesaurus. Terms are classified into actor, event, place, or object. Two matching algorithms are used: exact string matching and Levenshtein distance-based near-matches, allowing flexibility in term recognition.  \n\nThe ontology is based on the Simple Event Model (SEM), expanded to include actors, places, time, objects, organizations, and currency. It is designed to integrate data from multiple documents across different languages, supporting cross-case analysis in legal investigations. This enables the linking of events across cases and documents, forming a linked data knowledge base that supports automated reasoning and pattern detection in criminal law.",
+          "stored_tokens": 590,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "73b64fb78158fa302e33d065cc01955309e4ff450a1e7e82bd2248352eb6eff0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1458, \"rendered_sha256\": \"73b64fb78158fa302e33d065cc01955309e4ff450a1e7e82bd2248352eb6eff0\", \"stored_tokens\": 590, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "The Agatha project developed a fully integrated end-to-end natural language processing pipeline for Portuguese, enabling the automatic extraction and representation of criminal law events from unstructured texts. This system processes documents in Portuguese, Spanish, or English, transforming them into structured event data through a modular architecture designed for flexibility and language independence. The pipeline performs core NLP tasks—part-of-speech tagging, named entity recognition, dependency parsing, semantic role labeling, and subject-verb-object (SVO) extraction—using specialized tools like Freeling for tagging and a custom-trained Portuguese dependency parser adapted from the System-T dataset. Over 589 tag conversions were made to align with Freeling’s system, ensuring consistency across steps.\n\nNamed entities such as persons, organizations, locations, dates (tagged as \"W\"), and currencies (tagged as \"Zm\") are identified, with dates and currencies handled through dedicated tagging rules. Semantic role labeling assigns roles like actor (A0), object (A1), time (AM-TMP), or location (AM-LOC) to syntactic elements relative to a verb, enabling precise event structuring. To manage references across sentences, Spanish co-reference resolution modules were adapted for Portuguese, with 253 terms modified to ensure coherence. SVO triples are then extracted and inserted into a specialized criminal law ontology based on the Simple Event Model (SEM), expanded to include actors, places, time, objects, organizations, and currency.\n\nThe ontology was built using the Protege tool and populated and queried via GraphDB, an enterprise-grade semantic graph database compliant with W3C standards. GraphDB supports SPARQL queries including SELECT, CONSTRUCT, ASK, DESCRIBE, INSERT, and DELETE, enabling flexible data exploration, integration, and management. The system was evaluated on a corpus of 200 documents, resulting in 3,121 event entries from 51 documents, forming a detailed and well-connected knowledge base. The ontology is extended to link extracted terms with Eurovoc’s criminal law micro-thesaurus and IATE, the EU’s general terminology database, using both exact string matching and Levenshtein distance-based near-matches to improve term recognition.\n\nThis work presents the first fully integrated Portuguese NLP pipeline for criminal law event extraction, outperforming existing tools like Rembrandt and LinguaKit, which lack full processing capabilities or perform poorly. The modular design allows easy adaptation to other languages by replacing specific components. Key contributions include the development of a domain-specific criminal law ontology, alignment with Eurovoc and IATE, and the creation of a linked knowledge base for cross-case event analysis. Future work includes automatic event timeline generation and integrating visual data such as videos and images from crime scenes. The system is part of the Agatha project (SI & IDT 18022), supported by COMPETE 2020, PORTUGAL 2020, the European Union, and ALENTEJO 2020.",
+          "stored_tokens": 613,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fa5ac163b3c7f47adf9b23eda70ce5dc98c90f179731c9fd2ead6ee9cfd90f46",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1435, \"rendered_sha256\": \"fa5ac163b3c7f47adf9b23eda70ce5dc98c90f179731c9fd2ead6ee9cfd90f46\", \"stored_tokens\": 613, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"NLP_innovation\":\"first integrated Portuguese NLP pipeline for full sentence processing to ontology\",\"core_task\":\"automatic extraction and representation of events from texts\",\"data_sources\":[\"social networks (Twitter, Facebook)\",\"blogs\",\"online newspapers\"],\"domain\":\"criminal law text analysis\",\"event_representation\":\"structured as actions with agents, elements, places, and time\",\"github_resources\":[\"tag conversion rules\",\"modified training/development datasets\"],\"inference_capabilities\":\"detects patterns of criminal actions through ontological queries\",\"key_domains\":[\"juridical\",\"legal\",\"social media\"],\"knowledge_base\":\"supports complex queries and inferences on criminal events\",\"languages\":[\"Portuguese\",\"Spanish\",\"English\"],\"lexicon_matching\":[\"exact string match\",\"Levenshtein distance (for near-matches)\"],\"linked_data\":\"connects extracted entities to external referents via Eurovoc and IATE\",\"ontology\":\"event-based ontology derived from Simple Event Model (SEM)\",\"ontology_entities\":[\"Actor\",\"Place\",\"Time\",\"Object\",\"Organization\",\"Currency\"],\"processing_pipeline\":[\"POS tagging\",\"named entity recognition\",\"dependency parsing\",\"semantic role labeling\",\"SVO extraction\",\"lexicon matching\"],\"project_name\":\"Agatha\",\"related_research\":[\"author profiling\",\"aggression identification\",\"hate-speech detection\",\"statute law retrieval\",\"Japanese entailment\"],\"target_output\":\"specialized knowledge base for criminal law events\",\"term_classification\":[\"actor\",\"event\",\"place\",\"object\"],\"tools_used\":[\"Freeling (POS, NER, dependency parsing)\",\"System-T dataset (for SRL training)\",\"Eurovoc (criminal law micro-thesaurus)\",\"IATE (EU terminology database)\"],\"training_details\":\"589 tag conversions from System-T dataset; 253 word adaptations for co-reference resolution\"}",
+          "stored_tokens": 345,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8241e9e2dc00af6dbef66a965db2a06b4e3492b13821f4137cd63a0f8ca602b0",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1703, \"rendered_sha256\": \"8241e9e2dc00af6dbef66a965db2a06b4e3492b13821f4137cd63a0f8ca602b0\", \"stored_tokens\": 345, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"core_task\":\"automatic extraction and representation of events from texts\",\"data_sources\":[\"social networks (Twitter, Facebook)\",\"blogs\",\"online newspapers\"],\"design_principle\":\"modular architecture to enable language independence\",\"domain\":\"criminal law text analysis\",\"evaluation\":\"outperforms Rembrandt and LinguaKit in full pipeline performance\",\"event_representation\":\"structured as actions with agents, elements, places, and time\",\"future_work\":[\"automatic creation of event timelines\",\"incorporation of video and image data from criminal scenes\"],\"github_resources\":[\"tag conversion rules\",\"modified training/development datasets\"],\"graphdb_queries\":[\"SELECT (tabular results)\",\"CONSTRUCT (creates new RDF graph)\",\"ASK (returns YES/NO)\",\"DESCRIBE (returns RDF about resource)\",\"INSERT (adds triples)\",\"DELETE (removes triples)\"],\"inference_capabilities\":\"detects patterns of criminal actions through ontological queries\",\"key_domains\":[\"juridical\",\"legal\",\"social media\"],\"knowledge_base\":\"specialized knowledge base with 3121 event entries from 51 documents\",\"languages\":[\"Portuguese\",\"Spanish\",\"English\"],\"linked_data\":\"connects extracted entities to Eurovoc and IATE via ontology alignment\",\"ontology\":\"event-based ontology derived from Simple Event Model (SEM)\",\"ontology_entities\":[\"Actor\",\"Place\",\"Time\",\"Object\",\"Organization\",\"Currency\"],\"ontology_extensions\":[\"extended with Eurovoc criminal law terms\",\"extended with IATE EU terminology\"],\"processing_pipeline\":[\"POS tagging\",\"named entity recognition\",\"dependency parsing\",\"semantic role labeling\",\"SVO extraction\",\"lexicon matching\"],\"project_funding\":\"supported by COMPETE 2020, PORTUGAL 2020, EU, and ALENTEJO 2020 (Agatha Project SI & IDT 18022)\",\"project_name\":\"Agatha\",\"term_classification\":[\"actor\",\"event\",\"place\",\"object\"],\"tools_used\":[\"Freeling (POS, NER, dependency parsing)\",\"System-T dataset (for SRL training)\",\"Protege (ontology creation)\",\"GraphDB (data population and querying)\",\"Eurovoc (criminal law micro-thesaurus)\",\"IATE (EU terminology database)\"],\"training_details\":\"589 tag conversions from System-T dataset; 253 word adaptations for co-reference resolution\"}",
+          "stored_tokens": 457,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e63e9ef02c157bf3de0e236f880a503f9041bfac4a43910e9b76c0d213f0c093",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1591, \"rendered_sha256\": \"e63e9ef02c157bf3de0e236f880a503f9041bfac4a43910e9b76c0d213f0c093\", \"stored_tokens\": 457, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

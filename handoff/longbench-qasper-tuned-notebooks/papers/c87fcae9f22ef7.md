@@ -19,8 +19,12 @@ Question ID `6ceab4edd1d0e37d217958e7e962697124ccb6a4f449f4af`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 0.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | 0.7033 | 100.00 |
 | 1,024 original reader, JSON | 0.7033 | 100.00 |
+| 2,048 original reader, paragraphs | 0.7033 | 100.00 |
+| 2,048 original reader, JSON | unanswerable | 0.00 |
 | 1,024 selected reader, paragraphs | 0.7033 | 100.00 |
 | 1,024 selected reader, JSON | 0.7033 | 100.00 |
 | Full paper, 1024 reader | 0.7033 | 100.00 |
@@ -62,8 +66,12 @@ Question ID `160075b535e7b0c17c873ce4ffc5bfc9735ba43fcff32757`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | 0.6103 | 100.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | unanswerable | 0.00 |
 | 1,024 original reader, JSON | unanswerable | 0.00 |
+| 2,048 original reader, paragraphs | 0.6103 | 100.00 |
+| 2,048 original reader, JSON | 0.6103 | 100.00 |
 | 1,024 selected reader, paragraphs | unanswerable | 0.00 |
 | 1,024 selected reader, JSON | 0.6103 | 100.00 |
 | Full paper, 1024 reader | 0.6103 | 100.00 |
@@ -123,6 +131,30 @@ Figure or table citation
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 383 stored · 1 attempt(s) · accepted</summary>
+
+> BioASQ is a seven-year biomedical question answering competition featuring document classification, retrieval, and answer generation. In Phase B, systems receive questions and must generate exact and ideal answers. Our submission used a fine-tuned BioBERT model, pretrained on Wikipedia, PMC, and PubMed, offering better biomedical text understanding than standard BERT. The model leverages contextual embeddings, where word representations depend on surrounding context, unlike static word embeddings like word2vec. BioBERT’s architecture mirrors BERT-Base with 12 layers and 768-dimensional embeddings, though BERT-Large achieves higher performance with more layers and dimensions. Despite this, BioBERT’s word-piece vocabulary remains unchanged from original BERT, missing key biomedical jargon, limiting its effectiveness for medical language. We fine-tuned the model on aggregated training data from BioASQ versions 1 to 5, cleaning it to retain only 530 valid question-answer pairs, split 94:6 into training and test sets. For factoid questions, the model outputs n-best answers ranked by confidence, with the top answer used as the final prediction. In the third test batch, our system achieved the highest MRR (Mean Reciprocal Rank) for factoid questions, outperforming prior results. In the fourth batch, it achieved the highest recall for list-type questions. In the final test batch, we placed 4th in list-type and 3rd in factoid-type question answering. Our approach outperformed prior methods, including those using Metamap and supervised classifiers, achieving an MRR of 0.6103 in one batch—significantly higher than the best prior MRR of 0.4325 in BioASQ 6. Future work includes building a custom pre-trained BERT model from scratch using biomedical corpora to include domain-specific jargon and improve performance.
+
+</details>
+
+<details><summary>512 tokens · JSON · 273 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert": "Bidirectional Encoder Representations from Transformers; learns context-aware word embeddings; fine-tuned for QA with softmax layer to predict answer spans.",
+  "bio_bert": "Similar to BERT but trained on biomedical corpora; BERT-Base (12 layers, 768-dim) used; word-piece vocab same as BERT, lacks biomedical jargon.",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "evaluation": "Factoid: strict/lenient accuracy, MRR; List: precision, recall, F-measure.",
+  "future_work": "Build custom BERT from scratch using PubMed, PMC, and Wikipedia to include biomedical jargon and improve performance.",
+  "limitation": "Missing biomedical jargon in vocab; no ideal answer submission this year.",
+  "performance": "Top MRR in 3rd test batch (Factoid); highest recall in 4th batch (List-type); 4th place (List), 3rd place (Factoid) in final batch.",
+  "system": "BioBERT-BERT-based model fine-tuned for biomedical QA; uses contextual embeddings from BioBERT pre-trained on PubMed, PMC, and Wikipedia.",
+  "task": "Factoid and list-type questions; exact answers required for factoid, list, and yes/no."
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 488 stored · 1 attempt(s) · accepted</summary>
 
 > BioASQ is a biomedical question answering competition now in its seventh year, featuring tasks in document classification, retrieval, and semantic question answering. In Phase B, systems are given biomedical questions and must generate both exact and ideal answers. Our submission used a fine-tuned BioBERT-based model, leveraging contextual word embeddings to improve performance on biomedical text. BioBERT, derived from BERT, is pretrained on Wikipedia, PubMed, and PMC, making it better suited for biomedical domains than standard BERT, which uses general web text. While both models share the same architecture, BioBERT’s domain-specific pretraining enhances its ability to understand medical terminology and context.
@@ -154,6 +186,37 @@ Figure or table citation
     "list_type": "evaluated via precision, recall, F-measure; placed 4th in last batch, 3rd in factoid"
   },
   "training_setup": "Aggregated training data from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)"
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 546 stored · 1 attempt(s) · accepted</summary>
+
+> BioASQ is a biomedical question answering competition now in its seventh year, featuring tasks in document classification, retrieval, and semantic question answering. In Phase B, systems are given biomedical questions and must generate both exact and ideal answers. Our submission used a fine-tuned BioBERT model, a variant of BERT pretrained on biomedical corpora including PubMed, PMC, and Wikipedia. This model leverages contextual word embeddings, allowing it to better understand biomedical language compared to standard BERT. The system achieved top-tier performance in factoid question answering, particularly in the third test batch, where it secured the highest MRR (Mean Reciprocal Rank) score. In the fourth batch, it also achieved the highest recall for list-type questions. In the final test batch, it placed 4th in list-type and 3rd in factoid-type question answering.
+>
+> The task is split into two phases: Phase A retrieves relevant documents, snippets, and concepts, while Phase B generates exact and ideal answers. For factoid questions, exact answers are evaluated using strict accuracy (top answer), lenient accuracy (top five), and MRR. List-type answers are assessed via precision, recall, and F-measure. Our system fine-tuned BioBERT on aggregated training data from BioASQ versions 1 to 5, resulting in 530 cleaned question-answer pairs. The dataset was split 94:6 into training (495) and testing (35) sets. To prepare inputs for BioBERT, we converted the data into a format where the model predicts the start index of the answer within the context paragraph. We used Python’s `find()` function to locate the first occurrence of the answer text, returning -1 if not found. When multiple instances exist, the correct instance is selected based on contextual match with the question.
+>
+> Compared to standard BERT, BioBERT is better suited for biomedical text due to its pretraining on domain-specific sources. However, its word-piece vocabulary remains identical to original BERT, lacking biomedical jargon. This limits its ability to handle specialized terminology. Future work includes building a custom pre-trained BERT model from scratch using PubMed, PMC, and Wikipedia, enabling a tailored vocabulary that includes biomedical terms. This could improve performance by better capturing domain-specific language. Current results show strong performance in factoid and list-type tasks, with MRR reaching 0.6103 in one test batch—outperforming prior state-of-the-art systems like Dimitriadis et al.’s, which achieved 0.4325 in the 6th edition. Our approach combines neural modeling with contextual understanding, offering a robust foundation for future biomedical QA systems.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 340 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_vs_bio_bert": "BioBERT pretrained on PubMed, PMC, Wikipedia; better for biomedical text; shares same word-piece vocab as BERT, lacking biomedical jargon",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "future_work": "Build custom BERT from scratch using PubMed, PMC, Wikipedia; modify vocab to include biomedical jargon; improve performance with domain-specific language support",
+  "model_architecture": "Input: question and context with [CLS] and [SEP]; output: softmax layer predicts answer span indices; generates n-best answers (top answer = highest confidence)",
+  "performance": "Top MRR in factoid QA (batch 3); highest recall in list-type QA (batch 4); placed 3rd in factoid, 4th in list-type in final batch",
+  "start_index": "Found via Python's find() function; returns lowest index of answer in context; -1 if not found; prioritizes context matching with question",
+  "system": "BioBERT-based neural model fine-tuned for biomedical QA; uses contextual embeddings from BERT architecture",
+  "task_types": {
+    "factoid": "evaluated by strict/lenient accuracy and MRR; top MRR score 0.6103 in test batch 3",
+    "list_type": "evaluated by precision, recall, F-measure; 4th place in last batch, 3rd in factoid"
+  },
+  "training_data": "Aggregated from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)"
 }
 ~~~~
 
@@ -199,6 +262,36 @@ Figure or table citation
 > (...) In the example, LATs are "he", "clerk", and "poet".
 > For example in the question "Which plant does oleuropein originate from?" (BIBREF8). The LAT here is ‘plant’. For the BioAsq task we did not need to explicitly distinguish between the focus and the LAT concepts. In this example, the expectation is that answer returned by the model is a plant. Thus it is conceivable that the cosine distance between contextual embedding of word 'plant' in the question and contextual embedding for the answer present in the paragraph(context) is comparatively low. As a result model learns to adjust its weights during training phase and returns answers with low cosine distance with the LAT.
 > We used Stanford CoreNLP BIBREF12 library to write rules for extracting lexical answer type present in the question, both 'parts of speech'(POS) and dependency parsing functionality was used. We incorporated the Lexical Answer Type into one of our systems,
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 466 stored · 2 attempt(s) · accepted</summary>
+
+> BioASQ is a seven-year biomedical QA competition with phases for classification, retrieval, and answer generation. Our system uses a fine-tuned BioBERT model pretrained on Wikipedia, PMC, and PubMed, leveraging contextual embeddings for better biomedical understanding. The model has 12 layers and 768-dim embeddings; BERT-Large performs better but is not used. BioBERT’s vocabulary lacks key medical jargon, limiting effectiveness. We trained on 530 cleaned QA pairs from BioASQ 1–5, split 94:6. For factoid questions, the model returns ranked n-best answers, selecting the top one. In test batch 3, it achieved highest MRR; in batch 4, highest recall for list-type questions. Final batch: 4th in list-type, 3rd in factoid. MRR reached 0.6103—higher than prior best of 0.4325.
+>
+> Training showed overfitting: 50 epochs gave 99.3% train, 4% test accuracy. Reducing epochs to 12 improved test accuracy to 23.3%. At 11 epochs, test accuracy reached 22%. We removed 70% of training cases where answer start index was 0 (25% of data), leaving 411 instances. Test accuracy rose to 26% at 11 epochs. Batch size was reduced from 400 to 32, improving answer conciseness and reducing wrong answers. SQuAD training boosted test accuracy to 44% and 47% when trained alone. Combining SQuAD and BioASQ degraded performance due to inaccurate start indices.
+>
+> We tested Lexical Answer Type (LAT) to guide answers. In one case, model returned "alanine aminotransferase" instead of "liver". Using Stanford CoreNLP, we extracted LATs via POS and dependency parsing. The feature reduced some errors but had mixed results. Future work includes building a custom pre-trained BERT model with biomedical jargon and tools to identify correct answer start indices, such as distinguishing "Flumazenil" from "Flu-mazenil" in clinical texts.
+
+</details>
+
+<details><summary>512 tokens · JSON · 371 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert": "Bidirectional Encoder Representations from Transformers; learns context-aware word embeddings; fine-tuned for QA with softmax layer to predict answer spans.",
+  "bio_bert": "BERT trained on biomedical texts; uses PubMed, PMC, Wikipedia; word-piece vocab lacks biomedical jargon.",
+  "bioasq": "Biomedical QA competition with retrieval and answer generation phases.",
+  "error_analysis": "25% of training data has start_index:0; removed 70% to balance data; model often returns first words of context; LAT feature failed to consistently improve answers; returned 'alanine aminotransferase' for 'Liver' question; 'Flumazenil' identified via context match, no automated tool available.",
+  "evaluation": "Factoid: strict/lenient accuracy, MRR; List: precision, recall, F-measure.",
+  "experiments": "Optimal epochs: 12; batch size reduced from 400 to 32; training on SQuAD improves accuracy; combined training failed due to inaccurate start_index.",
+  "future_work": "Build custom BERT with biomedical jargon; improve start_index detection in context; explore LAT and feature engineering with more data.",
+  "limitation": "Vocab lacks biomedical jargon; inaccurate start_index in BioASQ data; model returns early context answers; LAT feature had mixed results.",
+  "performance": "2nd place in BioASQ test batch-2 (strict accuracy 32%); test accuracy 26% at 12 epochs; batch size 32 improves answer quality; SQuAD training boosts accuracy to 44% or 47%.",
+  "system": "BioBERT-based model fine-tuned for biomedical QA; uses contextual embeddings; trained on BioASQ and SQuAD; incorporates LAT feature.",
+  "task": "Factoid and list-type questions; exact answers required."
+}
+~~~~
 
 </details>
 
@@ -265,6 +358,77 @@ Figure or table citation
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 704 stored · 1 attempt(s) · accepted</summary>
+
+> BioASQ is a biomedical question answering competition in its seventh year, featuring tasks in document classification, retrieval, and semantic question answering. In Phase A, systems retrieve relevant documents, snippets, and concepts; in Phase B, they generate exact and ideal answers. Our system uses a fine-tuned BioBERT model, pretrained on biomedical corpora including PubMed, PMC, and Wikipedia, which provides better contextual understanding of biomedical language than standard BERT. Despite sharing the same word-piece vocabulary, BioBERT’s domain-specific pretraining improves performance in biomedical contexts. However, its lack of specialized terminology limits handling of niche biomedical jargon. Future work includes building a custom pre-trained BERT model with a tailored vocabulary to better capture domain-specific language.
+>
+> The system achieved top-tier performance in factoid question answering, particularly in the third test batch with the highest MRR (0.6103), outperforming prior state-of-the-art systems like Dimitriadis et al. (0.4325). In the fourth batch, it achieved the highest recall for list-type questions. In the final batch, it placed 4th in list-type and 3rd in factoid-type tasks. Training used 530 cleaned question-answer pairs from BioASQ versions 1–5, split 94:6 into training (495) and testing (35) sets. Inputs were formatted to predict the start index of the answer within the context paragraph. The `find()` function was used to locate the first occurrence of the answer text, with -1 returned if not found. When multiple instances exist, the correct one is selected based on contextual match with the question.
+>
+> Error analysis revealed that the model often returned answers from the beginning of the context, with 25% of training data (120 instances) having start_index:0. To improve balance, 70% of these were removed, leaving 411 instances. After retraining, test accuracy reached 26% at 11 epochs, with 12 epochs yielding 23.3% test accuracy. Optimal performance was achieved at 12 epochs. Batch size was initially set to 400, then tuned to 32, where accuracy remained stable but answers became more concise and closer to expected responses. For example, a model trained at batch size 32 correctly returned “lysosomal trafficking regulator” for a Chediak-Higashi Syndrome question, while the batch size 400 version returned a longer, incorrect phrase.
+>
+> We experimented with training on both BioASQ and SQuAD datasets. Training only on SQuAD achieved 47% test accuracy, while training on both led to lower performance due to inaccurate start_index annotations in BioASQ data. A feature engineering approach using Lexical Answer Type (LAT) was tested to improve answer relevance. LATs identify the type of entity being asked—such as “organ” or “gene”—and help guide the model to return answers matching the expected type. For example, in the question “Hy’s law measures failure of which organ?”, the model without LAT returned “alanine aminotransferase” (an enzyme), while LAT-based systems were designed to prioritize organ-level answers. Using Stanford CoreNLP, we extracted LATs via POS and dependency parsing. While the LAT feature showed mixed results, it demonstrated potential for future improvements with more data and refined rules.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 847 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_vs_bio_bert": "BioBERT pretrained on PubMed, PMC, Wikipedia; better for biomedical text; shares same word-piece vocab as BERT, lacking biomedical jargon",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "future_work": [
+    "Build custom BERT from scratch using PubMed, PMC, Wikipedia; modify vocab to include biomedical jargon; improve performance with domain-specific language support",
+    "Handle cases where answer appears as 'Flu-mazenil' or similar variants; identify correct instance matching context",
+    "Explore feature engineering with LAT (Lexical Answer Type) and focus words; improve answer relevance",
+    "Tune hyperparameters for better generalization and answer quality"
+  ],
+  "model_architecture": "Input: question and context with [CLS] and [SEP]; output: softmax layer predicts answer span indices; generates n-best answers (top answer = highest confidence)",
+  "performance": {
+    "error_analysis": "Model tends to return answers from start of context; 25% of train data has start_index:0; removed 70% to balance data; improved test accuracy to 26%",
+    "example_answers": {
+      "autonomous_recessive_complicated_spastic_paraplegia": "Autosomal-recessive complicated spastic paraplegia with a novel lysosomal trafficking regulator",
+      "flumazenil": "Flumazenil",
+      "liver": "liver",
+      "lysosomal_trafficking_regulator": "lysosomal trafficking regulator"
+    },
+    "factoid": {
+      "batch_3": "0.6103",
+      "batch_4": "4th",
+      "final_batch": "3rd",
+      "mrr": "0.6103 (batch 3)",
+      "strict_accuracy": "32% (batch 2)",
+      "test_accuracy": "26% (11 epochs)",
+      "top_place": "2nd (batch 2)"
+    },
+    "lat_feature": "Introduced to improve answer relevance; extracts lexical answer type (LAT) using Stanford CoreNLP; e.g., in 'Hy's law measures failure of which organ?' LAT is 'organ'; model learns to return answers with low cosine distance to LAT; slightly negative impact in some cases; e.g., returned 'alanine aminotransferase' instead of 'liver'",
+    "list_type": "4th place in final batch, 3rd in factoid",
+    "start_index": "Found via Python's find() function; returns lowest index of answer in context; -1 if not found; prioritizes context matching with question; requires identifying correct instance (e.g., 'Flumazenil' vs 'Flu-mazenil')",
+    "system": "BioBERT-based neural model fine-tuned for biomedical QA; uses contextual embeddings from BERT architecture",
+    "task_types": {
+      "factoid": {
+        "evaluation": "strict/lenient accuracy and MRR",
+        "final_place": "3rd",
+        "top_mrr": "0.6103 (batch 3)"
+      },
+      "list_type": {
+        "evaluation": "precision, recall, F-measure",
+        "final_place": "4th"
+      }
+    },
+    "training_data": {
+      "batch_size_tuning": "initially 400, tuned to 32; improved answer conciseness and relevance",
+      "epochs": "optimal at 12; accuracy: 57.7% train, 23.3% test; 11 epochs: 57.7% train, 22% test; 9 epochs: 48% train, 15% test",
+      "final_train_size": "411 (after removing 70% of start_index:0 cases)",
+      "learning_rate": "3e-5 (BioBERT baseline), 3e-3 (SQuAD)",
+      "source": "Aggregated from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)",
+      "squad_training": "trained on SQuAD v2.0 with 3e-3 LR and 3 epochs; test accuracy 44%; trained only on SQuAD: 47% accuracy; performance drop when combined with BioASQ due to inaccurate start_index in BioASQ data"
+    }
+  }
+}
+~~~~
+
+</details>
+
 ### Update 3 of 5
 
 <details><summary>Source passage 3</summary>
@@ -320,6 +484,40 @@ Figure or table citation
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 453 stored · 2 attempt(s) · accepted</summary>
+
+> Our system uses fine-tuned BioBERT (12 layers, 768-dim) pretrained on Wikipedia, PMC, PubMed. Achieved MRR of 0.6103—best prior was 0.4325. Final batch: 3rd in factoid, 4th in list-type. Overfitting at 50 epochs (99.3% train, 4% test); reduced to 12 epochs, test accuracy 23.3%. Removed 70% of cases with zero answer start index (originally 25%), accuracy rose to 26%. Batch size reduced from 400 to 32, improved conciseness. SQuAD training boosted accuracy to 44–47%. Combining SQuAD and BioASQ degraded performance due to inaccurate start indices.
+>
+> LAT feature used via POS and dependency parsing. For ‘Which’, ‘What’, ‘When’, LAT is a noun after question word; if not, scan next 3–5 words for noun+subject. For ‘How’, use adjective if present; else use ‘How’. For ‘Who’, ‘Why’, LAT is the question word. LAT accuracy: 75%. Errors include wrong enzymes or misidentifying cell types (e.g., neuron vs. adipocyte). Simple rules limit robustness.
+>
+> Training on BioASQ caused overfitting: Batch 1 MRR 18%, Batch 2 40% (still below best). Batch 3 system (BioASQ + SQuAD) underperformed by ~2% vs. UNCC_QA1 (trained only on SQuAD). Using URLs for context reduced performance by 6% (Batch 5), 9% vs. top performer.
+>
+> Yes/No: entailment strategy (check for contradictions) improved macro F1 by ~13% in Batch 4. List-type: post-processing removed long tokens (&gt;100 chars) and duplicates. Recall 0.7033, precision 0.1119.
+>
+> Future work: build custom biomedical BERT with jargon and better start index detection.
+
+</details>
+
+<details><summary>512 tokens · JSON · 371 stored · 3 attempt(s) · carried forward after failed attempts</summary>
+
+~~~~json
+{
+  "bert": "Bidirectional Encoder Representations from Transformers; learns context-aware word embeddings; fine-tuned for QA with softmax layer to predict answer spans.",
+  "bio_bert": "BERT trained on biomedical texts; uses PubMed, PMC, Wikipedia; word-piece vocab lacks biomedical jargon.",
+  "bioasq": "Biomedical QA competition with retrieval and answer generation phases.",
+  "error_analysis": "25% of training data has start_index:0; removed 70% to balance data; model often returns first words of context; LAT feature failed to consistently improve answers; returned 'alanine aminotransferase' for 'Liver' question; 'Flumazenil' identified via context match, no automated tool available.",
+  "evaluation": "Factoid: strict/lenient accuracy, MRR; List: precision, recall, F-measure.",
+  "experiments": "Optimal epochs: 12; batch size reduced from 400 to 32; training on SQuAD improves accuracy; combined training failed due to inaccurate start_index.",
+  "future_work": "Build custom BERT with biomedical jargon; improve start_index detection in context; explore LAT and feature engineering with more data.",
+  "limitation": "Vocab lacks biomedical jargon; inaccurate start_index in BioASQ data; model returns early context answers; LAT feature had mixed results.",
+  "performance": "2nd place in BioASQ test batch-2 (strict accuracy 32%); test accuracy 26% at 12 epochs; batch size 32 improves answer quality; SQuAD training boosts accuracy to 44% or 47%.",
+  "system": "BioBERT-based model fine-tuned for biomedical QA; uses contextual embeddings; trained on BioASQ and SQuAD; incorporates LAT feature.",
+  "task": "Factoid and list-type questions; exact answers required."
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 949 stored · 1 attempt(s) · accepted</summary>
 
 > Our system competed in the seventh year of BioASQ, focusing on factoid and list-type question answering. We used a fine-tuned BioBERT model, pretrained on Wikipedia, PubMed, and PMC, which outperformed standard BERT due to its domain-specific medical knowledge. In Phase B, systems generate both exact and ideal answers, with our model achieving top-tier results in factoid tasks, especially in the third test batch with the highest Mean Reciprocal Rank (MRR). In the final batch, it placed third in factoid questions and fourth in list-type questions, achieving the highest recall in list-type questions during the fourth batch.
@@ -366,6 +564,75 @@ Figure or table citation
   "training_setup": {
     "data": "530 QA pairs; 94:6 split; cleaned BioASQ v1–5",
     "error_analysis": "25% train data has start_index:0; removed 70% to balance; overfitting in BioASQ training; context from URLs reduced performance (Batch 5: ~6% MRR drop vs best)"
+  }
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 843 stored · 1 attempt(s) · accepted</summary>
+
+> Our system, built on a fine-tuned BioBERT model pretrained on PubMed, PMC, and Wikipedia, achieved top-tier performance in factoid question answering, particularly in Batch 3 with an MRR of 0.6103—outperforming prior state-of-the-art systems like Dimitriadis et al. (0.4325). In Batch 4, it achieved the highest recall for list-type questions, and in the final batch, placed 4th in list-type and 3rd in factoid-type tasks. Training used 530 cleaned question-answer pairs from BioASQ versions 1–5, split 94:6 into training and testing sets. The model predicts the start index of the answer within the context paragraph using a `find()` function, returning -1 if not found. When multiple instances exist, the correct one is selected based on contextual match with the question. A key issue was 25% of training data having start_index:0, which was mitigated by removing 70% of these instances, leaving 411. Retraining at 12 epochs achieved optimal test accuracy of 23.3%, with batch size tuned from 400 to 32, improving answer conciseness and alignment with expected responses—e.g., correctly returning “lysosomal trafficking regulator” for a Chediak-Higashi Syndrome query.
+>
+> We experimented with training on both BioASQ and SQuAD, but found that BioASQ’s inaccurate start_index annotations degraded performance. Training only on SQuAD yielded 47% test accuracy, while combining datasets led to lower results. To improve answer relevance, we introduced a Lexical Answer Type (LAT) feature derived via POS and dependency parsing using Stanford CoreNLP. LAT identifies the type of entity—such as “organ” or “gene”—to guide the model. For example, in “Hy’s law measures failure of which organ?”, LAT-based systems prioritize organ-level answers over enzymes like “alanine aminotransferase.” Rules for LAT derivation vary by question type: for “which,” “what,” and “when,” a noun immediately following the question word is typically the LAT; if not, a window of 3–5 words is scanned for a noun and subject. For “how,” the LAT is often an adjective; for “who” or “why,” the LAT is the question word itself. Despite a 75% accuracy rate in LAT identification, 25% of cases were misclassified, leading to errors such as selecting “neuron” instead of “adipocytes” when the latter was the correct answer. These errors suggest that while LAT improves answer type alignment, it introduces type-specific misclassifications.
+>
+> Training on BioASQ data showed signs of overfitting: Batch 1 achieved only 18% MRR, Batch 2 slightly better at 40%, and Batch 3 saw a 2% drop in MRR compared to UNCC_QA1, which was trained only on SQuAD. We suspect this stems from the simplistic `find()` function, which fails to identify the best contextual match. Using full document URLs in testing also underperformed—by 6% in Batch 5 and 9% compared to the top performer—indicating that context from snippets is more effective. For Yes/No questions, we improved accuracy by using entailment: if any candidate sentence contradicts the question with confidence &gt;50%, the answer is “No”; otherwise, “Yes.” This boosted macro F1 by ~13% in Batch 4. For list-type questions, post-processing reduced long, overlong snippets (over 100 characters) and removed duplicates, improving recall to 0.7033 in Batch 4 but leaving precision low at 0.1119. Despite mixed results, we observed that contextual embeddings and feature engineering like LAT offer value, though their integration remains suboptimal. Future work includes refining LAT rules, using larger datasets, and developing better entity matching algorithms.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 847 stored · 3 attempt(s) · carried forward after failed attempts</summary>
+
+~~~~json
+{
+  "bert_vs_bio_bert": "BioBERT pretrained on PubMed, PMC, Wikipedia; better for biomedical text; shares same word-piece vocab as BERT, lacking biomedical jargon",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "future_work": [
+    "Build custom BERT from scratch using PubMed, PMC, Wikipedia; modify vocab to include biomedical jargon; improve performance with domain-specific language support",
+    "Handle cases where answer appears as 'Flu-mazenil' or similar variants; identify correct instance matching context",
+    "Explore feature engineering with LAT (Lexical Answer Type) and focus words; improve answer relevance",
+    "Tune hyperparameters for better generalization and answer quality"
+  ],
+  "model_architecture": "Input: question and context with [CLS] and [SEP]; output: softmax layer predicts answer span indices; generates n-best answers (top answer = highest confidence)",
+  "performance": {
+    "error_analysis": "Model tends to return answers from start of context; 25% of train data has start_index:0; removed 70% to balance data; improved test accuracy to 26%",
+    "example_answers": {
+      "autonomous_recessive_complicated_spastic_paraplegia": "Autosomal-recessive complicated spastic paraplegia with a novel lysosomal trafficking regulator",
+      "flumazenil": "Flumazenil",
+      "liver": "liver",
+      "lysosomal_trafficking_regulator": "lysosomal trafficking regulator"
+    },
+    "factoid": {
+      "batch_3": "0.6103",
+      "batch_4": "4th",
+      "final_batch": "3rd",
+      "mrr": "0.6103 (batch 3)",
+      "strict_accuracy": "32% (batch 2)",
+      "test_accuracy": "26% (11 epochs)",
+      "top_place": "2nd (batch 2)"
+    },
+    "lat_feature": "Introduced to improve answer relevance; extracts lexical answer type (LAT) using Stanford CoreNLP; e.g., in 'Hy's law measures failure of which organ?' LAT is 'organ'; model learns to return answers with low cosine distance to LAT; slightly negative impact in some cases; e.g., returned 'alanine aminotransferase' instead of 'liver'",
+    "list_type": "4th place in final batch, 3rd in factoid",
+    "start_index": "Found via Python's find() function; returns lowest index of answer in context; -1 if not found; prioritizes context matching with question; requires identifying correct instance (e.g., 'Flumazenil' vs 'Flu-mazenil')",
+    "system": "BioBERT-based neural model fine-tuned for biomedical QA; uses contextual embeddings from BERT architecture",
+    "task_types": {
+      "factoid": {
+        "evaluation": "strict/lenient accuracy and MRR",
+        "final_place": "3rd",
+        "top_mrr": "0.6103 (batch 3)"
+      },
+      "list_type": {
+        "evaluation": "precision, recall, F-measure",
+        "final_place": "4th"
+      }
+    },
+    "training_data": {
+      "batch_size_tuning": "initially 400, tuned to 32; improved answer conciseness and relevance",
+      "epochs": "optimal at 12; accuracy: 57.7% train, 23.3% test; 11 epochs: 57.7% train, 22% test; 9 epochs: 48% train, 15% test",
+      "final_train_size": "411 (after removing 70% of start_index:0 cases)",
+      "learning_rate": "3e-5 (BioBERT baseline), 3e-3 (SQuAD)",
+      "source": "Aggregated from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)",
+      "squad_training": "trained on SQuAD v2.0 with 3e-3 LR and 3 epochs; test accuracy 44%; trained only on SQuAD: 47% accuracy; performance drop when combined with BioASQ due to inaccurate start_index in BioASQ data"
+    }
   }
 }
 ~~~~
@@ -424,6 +691,39 @@ Figure or table citation
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 456 stored · 2 attempt(s) · accepted</summary>
+
+> Our system uses fine-tuned BioBERT (12 layers, 768-dim) pretrained on Wikipedia, PMC, PubMed, achieving MRR of 0.6103—best prior was 0.4325. Ranked 3rd in factoid, 4th in list-type. Overfitting at 50 epochs (99.3% train, 4% test); reduced to 12 epochs, test accuracy 23.3%. Removed 70% of zero-start cases (originally 25%), accuracy rose to 26%. Batch size reduced from 400 to 32, improved conciseness. SQuAD training boosted accuracy to 44–47%. Combining SQuAD and BioASQ degraded performance due to inaccurate start indices.
+>
+> LAT feature uses POS and dependency parsing: for ‘Which’, ‘What’, ‘When’, LAT is a noun after question word; else scans next 3–5 words for noun+subject. For ‘How’, uses adjective if present; else uses ‘How’. For ‘Who’, ‘Why’, LAT is the question word. Accuracy: 75%. Errors include wrong enzymes or misidentifying cell types (e.g., neuron vs. adipocyte). Simple rules limit robustness.
+>
+> Training on BioASQ caused overfitting: Batch 1 MRR 18%, Batch 2 40%. Batch 3 (BioASQ + SQuAD) underperformed by ~2% vs. UNCC_QA1. Using URLs for context reduced performance by 6% (Batch 5), 9% vs. top performer.
+>
+> Yes/No: entailment strategy improved macro F1 by ~13%. List-type: post-processing removed long tokens (&gt;100 chars) and duplicates; recall 0.7033, precision low.
+>
+> Future work: build dense neural network with contextual embeddings from BioBERT’s final layer, feed to softmax span predictor. Add refined LAT feature as input, preserving BioBERT quality. Explore MedNLI, clinical BERT, domain knowledge, and discourse representations. All data and code available on GitHub.
+
+</details>
+
+<details><summary>512 tokens · JSON · 412 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert": "Bidirectional Encoder Representations from Transformers; learns context-aware word embeddings; fine-tuned with softmax layer for answer span prediction.",
+  "bio_bert": "BERT trained on biomedical texts (PubMed, PMC, Wikipedia); word-piece vocab lacks biomedical jargon.",
+  "bioasq": "Biomedical QA competition with retrieval and answer generation phases.",
+  "evaluation": "Factoid: strict/lenient accuracy, MRR; List: precision, recall, F-measure; Yes/No: accuracy via entailment.",
+  "experiments": "Optimal epochs: 12; batch size reduced to 32; SQuAD training improves accuracy; combined training failed due to inaccurate start_index; LAT feature added in QA1 and UNCC_QA1 systems; fine-tuned on SQuAD 2.0; context generated from test snippets or documents (with URLs); post-processing used for list questions in later batches.",
+  "future_work": "Build dense neural network with softmax layer using contextual embeddings from BioBERT and question/paragraph; add improved LAT feature as input; explore domain-specific inference (e.g., MedNLI, clinical BERT); incorporate domain knowledge and deeper discourse representations; improve start_index detection and context generation.",
+  "limitation": "Vocab lacks biomedical jargon; inaccurate start_index; model returns early context answers; LAT feature had mixed results; list-type questions never achieved competitive precision despite good recall.",
+  "performance": "2nd place in BioASQ test batch-2 (strict accuracy 32%); test accuracy 26% at 12 epochs; SQuAD training boosts accuracy to 44–47%; list F-measure improved from 0.0786 to 0.2862 with post-processing; yes/no questions show improvement with entailment (weak baseline).",
+  "system": "BioBERT-based model fine-tuned for biomedical QA; uses contextual embeddings; trained on BioASQ and SQuAD; incorporates LAT feature.",
+  "task": "Factoid, list, and yes/no questions; exact answers required."
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 972 stored · 1 attempt(s) · accepted</summary>
 
 > Our system competed in the seventh year of BioASQ, focusing on factoid and list-type question answering. We used a fine-tuned BioBERT model, pretrained on Wikipedia, PubMed, and PMC, which outperformed standard BERT due to its domain-specific medical knowledge. In Phase B, systems generate both exact and ideal answers, with our model achieving top-tier results in factoid tasks, especially in the third test batch with the highest Mean Reciprocal Rank (MRR). In the final batch, it placed third in factoid questions and fourth in list-type questions, achieving the highest recall in list-type questions during the fourth batch.
@@ -479,6 +779,92 @@ Figure or table citation
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 1010 stored · 1 attempt(s) · accepted</summary>
+
+> Our system, built on a fine-tuned BioBERT model pretrained on PubMed, PMC, and Wikipedia, achieved strong performance in factoid question answering, particularly in Batch 3 with an MRR of 0.6103—outperforming prior state-of-the-art systems like Dimitriadis et al. (0.4325). In Batch 4, it achieved the highest recall for list-type questions, and in the final batch, placed 4th in list-type and 3rd in factoid-type tasks. Training used 530 cleaned question-answer pairs from BioASQ versions 1–5, split 94:6 into training and testing sets. The model predicts the start index of the answer using a `find()` function, returning -1 if not found; when multiple instances exist, the correct one is selected based on contextual match with the question. A key issue was 25% of training data having start_index:0, which was mitigated by removing 70% of these instances, leaving 411. Retraining at 12 epochs achieved optimal test accuracy of 23.3%, with batch size tuned from 400 to 32, improving answer conciseness and alignment with expected responses—e.g., correctly returning “lysosomal trafficking regulator” for a Chediak-Higashi Syndrome query.
+>
+> We experimented with training on both BioASQ and SQuAD, but found that BioASQ’s inaccurate start_index annotations degraded performance. Training only on SQuAD yielded 47% test accuracy, while combining datasets led to lower results. To improve answer relevance, we introduced a Lexical Answer Type (LAT) feature derived via POS and dependency parsing using Stanford CoreNLP. LAT identifies the type of entity—such as “organ” or “gene”—to guide the model. For example, in “Hy’s law measures failure of which organ?”, LAT-based systems prioritize organ-level answers over enzymes like “alanine aminotransferase.” Rules vary by question type: for “which,” “what,” and “when,” a noun immediately following the question word is typically the LAT; if not, a window of 3–5 words is scanned for a noun and subject. For “how,” the LAT is often an adjective; for “who” or “why,” the LAT is the question word itself. Despite a 75% accuracy rate in LAT identification, 25% of cases were misclassified, leading to errors such as selecting “neuron” instead of “adipocytes.” These errors suggest that while LAT improves answer type alignment, it introduces type-specific misclassifications.
+>
+> Training on BioASQ data showed signs of overfitting: Batch 1 achieved only 18% MRR, Batch 2 slightly better at 40%, and Batch 3 saw a 2% drop in MRR compared to UNCC_QA1, which was trained only on SQuAD. This stems from the simplistic `find()` function, which fails to identify the best contextual match. Using full document URLs in testing underperformed—by 6% in Batch 5 and 9% compared to the top performer—indicating that context from snippets is more effective. For Yes/No questions, we improved accuracy by using entailment: if any candidate sentence contradicts the question with confidence &gt;50%, the answer is “No”; otherwise, “Yes.” This boosted macro F1 by ~13% in Batch 4. For list-type questions, post-processing reduced long, overlong snippets (over 100 characters) and removed duplicates, improving recall to 0.7033 in Batch 4 but leaving precision low at 0.1119. Despite mixed results, we observed that contextual embeddings and feature engineering like LAT offer value, though their integration remains suboptimal.
+>
+> In Batch 5, we tested variants including UNCC_QA1 (fine-tuned on SQuAD 2.0 with snippets), QA1 (with LAT feature and snippets), and UNCC_QA3 (with snippets or full documents based on URLs). For list-type questions, post-processing improved recall but precision remained poor across all batches. For Yes/No questions, entailment showed measurable gains, even with a weak baseline. We concluded that reasoning—such as entailment—can significantly influence performance. Future work includes replacing the shallow neural network with a dense question-answering architecture that uses contextual word embeddings from BioBERT, feeding them into a dense layer for better generalization. We also plan to integrate a refined LAT feature as a contextual embedding input, preserving BioBERT’s quality while enhancing answer prediction. Additionally, we explore incorporating domain-specific knowledge via MedNLI, clinical BERT embeddings, and deeper discourse representations to improve performance in medical QA. All data and code are available on GitHub.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 1236 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_vs_bio_bert": "BioBERT pretrained on PubMed, PMC, Wikipedia; better for biomedical text; shares same word-piece vocab as BERT, lacking biomedical jargon",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "future_work": [
+    "Build custom BERT from scratch using PubMed, PMC, Wikipedia; modify vocab to include biomedical jargon; improve performance with domain-specific language support",
+    "Handle cases where answer appears as 'Flu-mazenil' or similar variants; identify correct instance matching context",
+    "Explore feature engineering with LAT (Lexical Answer Type) and focus words; improve answer relevance",
+    "Tune hyperparameters for better generalization and answer quality"
+  ],
+  "model_architecture": "Input: question and context with [CLS] and [SEP]; output: softmax layer predicts answer span indices; generates n-best answers (top answer = highest confidence)",
+  "performance": {
+    "data_preprocessing": "Context/paragraph generated from relevant test snippets or documents (with URLs); varies by system and batch; used in all systems for factoid, list, and yes/no questions",
+    "error_analysis": "Model tends to return answers from start of context; 25% of train data has start_index:0; removed 70% to balance data; improved test accuracy to 26%",
+    "example_answers": {
+      "autonomous_recessive_complicated_spastic_paraplegia": "Autosomal-recessive complicated spastic paraplegia with a novel lysosomal trafficking regulator",
+      "flumazenil": "Flumazenil",
+      "liver": "liver",
+      "lysosomal_trafficking_regulator": "lysosomal trafficking regulator"
+    },
+    "factoid": {
+      "batch_3": "0.6103",
+      "batch_4": "4th",
+      "final_batch": "3rd",
+      "mrr": "0.6103 (batch 3)",
+      "strict_accuracy": "32% (batch 2)",
+      "test_accuracy": "26% (11 epochs)",
+      "top_place": "2nd (batch 2)"
+    },
+    "future_experiments": [
+      "Develop dense neural network with softmax layer for answer span prediction; use contextual embeddings from BioBERT for question and context; tune hyperparameters for better generalization",
+      "Add improved LAT contextual embeddings as feature input to dense network; test if LAT improves accuracy without degrading BioBERT embeddings",
+      "Explore domain-specific inference using MedNLI dataset; incorporate clinical BERT embeddings; add domain knowledge and deeper discourse representations"
+    ],
+    "lat_feature": "Introduced to improve answer relevance; extracts lexical answer type (LAT) using Stanford CoreNLP; e.g., in 'Hy's law measures failure of which organ?' LAT is 'organ'; model learns to return answers with low cosine distance to LAT; slightly negative impact in some cases; e.g., returned 'alanine aminotransferase' instead of 'liver'",
+    "list_type": "4th place in final batch, 3rd in factoid; F-measure improved from 0.0786 (batch 2) to 0.2862 (final batch); post-processing used in batches 3–5; context from snippets or documents with URLs",
+    "post_processing": "Applied in list-type questions from batch 3 onward; used to improve F-measure; top 20 answers in batch 2, top 5 in batches 4–5",
+    "start_index": "Found via Python's find() function; returns lowest index of answer in context; -1 if not found; prioritizes context matching with question; requires identifying correct instance (e.g., 'Flu-mazenil' vs 'Flu-mazenil')",
+    "system": "BioBERT-based neural model fine-tuned for biomedical QA; uses contextual embeddings from BERT architecture",
+    "systems": {
+      "factoids": "Fine-tuned on SQuAD 2.0; context from test snippets",
+      "qa1": "Fine-tuned on SQuAD 2.0; LAT feature added; context from test snippets; batch 2: F-measure 0.0786",
+      "uncc_qa1": "Fine-tuned on SQuAD 2.0; context from test snippets",
+      "uncc_qa2": "Fine-tuned on SQuAD 2.0; context from documents with URLs; achieved top MRR in batch 3",
+      "uncc_qa3": "Fine-tuned on SQuAD 2.0 and BioASQ; context from documents with URLs"
+    },
+    "task_types": {
+      "factoid": {
+        "evaluation": "strict/lenient accuracy and MRR",
+        "final_place": "3rd",
+        "top_mrr": "0.6103 (batch 3)"
+      },
+      "list_type": {
+        "evaluation": "precision, recall, F-measure",
+        "final_place": "4th"
+      }
+    },
+    "training_data": {
+      "batch_size_tuning": "initially 400, tuned to 32; improved answer conciseness and relevance",
+      "epochs": "optimal at 12; accuracy: 57.7% train, 23.3% test; 11 epochs: 57.7% train, 22% test; 9 epochs: 48% train, 15% test",
+      "final_train_size": "411 (after removing 70% of start_index:0 cases)",
+      "learning_rate": "3e-5 (BioBERT baseline), 3e-3 (SQuAD)",
+      "source": "Aggregated from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)",
+      "squad_training": "trained on SQuAD v2.0 with 3e-3 LR and 3 epochs; test accuracy 44%; trained only on SQuAD: 47% accuracy; performance drop when combined with BioASQ due to inaccurate start_index in BioASQ data"
+    },
+    "yes_no": "Used entailment (AllenNLP BIBREF13) to improve performance; weak baseline results shown in Table 3; reasoning has measurable impact"
+  }
+}
+~~~~
+
+</details>
+
 ### Update 5 of 5
 
 <details><summary>Source passage 5</summary>
@@ -514,6 +900,37 @@ Figure or table citation
 > In the current model, we have a shallow neural network with a softmax layer for predicting answer span. Shallow networks however are not good at generalizations. In our future experiments we would like to create dense question answering neural network with a softmax layer for predicting answer span. The main idea is to get contextual word embedding for the words present in the question and paragraph (Context) and feed the contextual word embeddings retrieved from the last layer of BioBERT to the dense question answering network. The mentioned dense layered question answering Neural network need to be tuned for finding right hyper parameters. An example of such architecture is shown in Fig.FIGREF30.
 > In another experiment we would like to only feed contextual word embeddings for Focus word/ ‘LAT’, paragraph/ Context as input to the question answering neural network. In this experiment we would neglect all embeddings for the question text except that of Focus word/ ‘LAT’. Our assumption and idea for considering focus word and neglecting remaining words in the question is that during training phase it would make more precise for the model to identify the focus of the question and map answers against the question’s focus. To validate our assumption, we would like to take sample question answering data and find the cosine distance between contextual embedding of Focus word and that of the actual answer and verify if the cosine distance is comparatively low in most of the cases.
 > In one more experiment, we would like to add a better version of ‘LAT’ contextual word embedding as a feature, along with the actual contextual word embeddings for question text, and Context and feed them as input to the dense question answering neural network. By this experiment, we would like to find if ‘LAT’ feature is improving overall answer prediction accuracy. Adding ‘LAT’ feature this way instead of feeding Focus word’s word piece embedding directly (as we did in our above experiments) to the BioBERT would not downgrade the quality of contextual word embeddings generated form ‘BioBERT'. Quality contextual word embeddings would lead to efficient transfer learning and chances are that it would improve the model's answer prediction accuracy.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 408 stored · 2 attempt(s) · accepted</summary>
+
+> Our system uses fine-tuned BioBERT (12 layers, 768-dim) pretrained on Wikipedia, PMC, PubMed, achieving MRR 0.6103—best prior was 0.4325. Ranked 3rd in factoid, 4th in list-type. Overfitting at 50 epochs (99.3% train, 4% test); reduced to 12 epochs, test accuracy 23.3%. Removed 70% of zero-start cases (originally 25%), accuracy rose to 26%. Batch size reduced from 400 to 32, improved conciseness. SQuAD training boosted accuracy to 44–47%. Combining SQuAD and BioASQ degraded performance due to inaccurate start indices.
+>
+> LAT feature uses POS and dependency parsing: for ‘Which’, ‘What’, ‘When’, ‘Who’, ‘Why’, LAT is the question word; for ‘How’, uses adjective (JJ) if present, else ‘How’. If next word is noun, scan next 3 words; if not, scan next 5 words for noun+subject (nsubj/nsubjpass). Accuracy: 75%. Errors include wrong enzymes or misidentifying cell types (e.g., neuron vs. adipocyte). Simple rules limit robustness.
+>
+> Yes/No: entailment strategy improves macro F1 by ~13%. Algorithm checks candidate sentences for contradiction; if found, returns "No," else "Yes," with 50% confidence. Applied in test batches 4 and 5 via UNCC_QA1 and UNCC_QA3.
+>
+> Future work: build dense neural network using BioBERT’s final layer embeddings, fed to softmax span predictor. Test feeding only LAT’s embeddings, excluding other question words. Add refined LAT embeddings as feature to improve accuracy. Validate cosine distance between LAT and answer embeddings. All data and code available on GitHub.
+
+</details>
+
+<details><summary>512 tokens · JSON · 451 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert": "Bidirectional Encoder Representations from Transformers; learns context-aware word embeddings; fine-tuned with softmax layer for answer span prediction.",
+  "bio_bert": "BERT trained on biomedical texts (PubMed, PMC, Wikipedia); word-piece vocab lacks biomedical jargon.",
+  "bioasq": "Biomedical QA competition with retrieval and answer generation phases.",
+  "evaluation": "Factoid: strict/lenient accuracy, MRR; List: precision, recall, F-measure; Yes/No: accuracy via entailment.",
+  "experiments": "Optimal epochs: 12; batch size 32; SQuAD training boosts accuracy to 44–47%; LAT feature added in QA1 and UNCC_QA1; post-processing for list questions; Sentence Entailment used in batch-4 and 5; contradiction threshold 50%; LAT derivation accuracy 75%; rules based on POS (WDT, WRB, WP); for 'How', adjective (JJ) is LAT if present, else 'How'; for 'Which', 'What', window size 3 or 5; focus word is noun or question word (When/Who/Why); subject identified via nsubj/nsubjpass; closest subject to question word selected.",
+  "future_work": "Build dense neural network with contextual embeddings from BioBERT and question/paragraph; improve LAT feature; test focus word-only embeddings; add LAT embeddings as feature; validate via cosine distance between LAT and answer embeddings; explore MedNLI, clinical BERT; improve start_index and context generation.",
+  "limitation": "Vocab lacks biomedical jargon; inaccurate start_index; model returns early context answers; LAT feature mixed results; list questions poor precision despite good recall.",
+  "performance": "2nd in BioASQ batch-2 (32% strict accuracy); 26% test accuracy at 12 epochs; list F-measure 0.2862 with post-processing; yes/no improved with entailment; LAT accuracy 75%",
+  "system": "BioBERT-based model fine-tuned for biomedical QA; uses contextual embeddings; trained on BioASQ and SQuAD; incorporates LAT feature.",
+  "task": "Factoid, list, and yes/no questions; exact answers required."
+}
+~~~~
 
 </details>
 
@@ -568,6 +985,94 @@ Figure or table citation
   "training_setup": {
     "data": "530 QA pairs; 94:6 split; cleaned BioASQ v1–5; SQuAD 2.0 used for fine-tuning; preprocessing: context from snippets or documents (URLs provided)",
     "error_analysis": "25% train data has start_index:0; removed 70% to balance; overfitting in BioASQ training; context from URLs reduced performance (Batch 5: ~6% MRR drop vs best)"
+  }
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 1108 stored · 1 attempt(s) · accepted</summary>
+
+> Our system, built on a fine-tuned BioBERT model pretrained on PubMed, PMC, and Wikipedia, achieved strong performance in factoid and list-type question answering. In Batch 3, it reached an MRR of 0.6103—outperforming prior state-of-the-art systems like Dimitriadis et al. (0.4325). It achieved the highest recall for list-type questions in Batch 4 and placed 4th in list-type and 3rd in factoid-type tasks in the final batch. Training used 530 cleaned question-answer pairs from BioASQ versions 1–5, split 94:6 into training and testing sets. The model predicts answer start indices using a `find()` function, returning -1 if not found; when multiple instances exist, the correct one is selected based on contextual match with the question. A key issue was 25% of training data having start_index:0, which was mitigated by removing 70% of these instances, leaving 411. Retraining at 12 epochs achieved optimal test accuracy of 23.3%, with batch size tuned from 400 to 32, improving answer conciseness and alignment with expected responses—e.g., correctly returning “lysosomal trafficking regulator” for a Chediak-Higashi Syndrome query.
+>
+> We experimented with training on both BioASQ and SQuAD, but found that BioASQ’s inaccurate start_index annotations degraded performance. Training only on SQuAD yielded 47% test accuracy, while combining datasets led to lower results. To improve answer relevance, we introduced a Lexical Answer Type (LAT) feature derived via POS and dependency parsing using Stanford CoreNLP. LAT identifies the type of entity—such as “organ” or “gene”—to guide the model. For “which,” “what,” and “when,” a noun immediately following the question word is typically the LAT; if not, a window of 3–5 words is scanned for a noun and subject. For “how,” the LAT is often an adjective; for “who” or “why,” the LAT is the question word itself. Despite a 75% accuracy rate in LAT identification, 25% of cases were misclassified, leading to errors such as selecting “neuron” instead of “adipocytes.” These errors suggest that while LAT improves answer type alignment, it introduces type-specific misclassifications.
+>
+> Training on BioASQ data showed signs of overfitting: Batch 1 achieved only 18% MRR, Batch 2 slightly better at 40%, and Batch 3 saw a 2% drop in MRR compared to UNCC_QA1, which was trained only on SQuAD. This stems from the simplistic `find()` function, which fails to identify the best contextual match. Using full document URLs in testing underperformed—by 6% in Batch 5 and 9% compared to the top performer—indicating that context from snippets is more effective. For Yes/No questions, we improved accuracy using entailment: if any candidate sentence contradicts the question with confidence &gt;50%, the answer is “No”; otherwise, “Yes.” This boosted macro F1 by ~13% in Batch 4. For list-type questions, post-processing reduced long, overlong snippets (over 100 characters) and removed duplicates, improving recall to 0.7033 in Batch 4 but leaving precision low at 0.1119.
+>
+> In Batch 5, we tested variants including UNCC_QA1, QA1 (with LAT and snippets), and UNCC_QA3 (with snippets or full documents). For list-type questions, post-processing improved recall but precision remained poor. For Yes/No questions, entailment showed measurable gains, even with a weak baseline. We used a simple entailment algorithm: for each candidate sentence, we checked for contradiction with the question; if any contradiction was found with confidence &gt;50%, the answer was “No,” otherwise “Yes.” This was implemented using the AllenNLP BIBREF13 entailment library. The logic flow for LAT derivation is based on question type: for “how,” the LAT is an adjective following the question word (or “how” itself if no adjective); for “which,” “what,” “when,” if the next word is a noun and subject, it is the LAT; if not, a window of 3 or 5 words is scanned for a noun and subject. For “who” or “why,” the LAT is the question word itself. The rules assume that the LAT is a noun and subject, and when multiple subjects exist, the one closest to the question word is selected. Despite 75% accuracy, misclassifications remain, suggesting room for improvement in parsing logic.
+>
+> Future work includes replacing the shallow neural network with a dense question-answering architecture that uses contextual word embeddings from BioBERT, feeding them into a dense layer for better generalization. We also plan to integrate a refined LAT feature as a contextual embedding input, preserving BioBERT’s quality while enhancing answer prediction. Additionally, we explore incorporating domain-specific knowledge via MedNLI, clinical BERT embeddings, and deeper discourse representations to improve performance in medical QA. All data and code are available on GitHub.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 1236 stored · 3 attempt(s) · carried forward after failed attempts</summary>
+
+~~~~json
+{
+  "bert_vs_bio_bert": "BioBERT pretrained on PubMed, PMC, Wikipedia; better for biomedical text; shares same word-piece vocab as BERT, lacking biomedical jargon",
+  "bioasq": "7th-year biomedical QA competition with two phases: Phase A (retrieval) and Phase B (exact/ideal answer generation).",
+  "future_work": [
+    "Build custom BERT from scratch using PubMed, PMC, Wikipedia; modify vocab to include biomedical jargon; improve performance with domain-specific language support",
+    "Handle cases where answer appears as 'Flu-mazenil' or similar variants; identify correct instance matching context",
+    "Explore feature engineering with LAT (Lexical Answer Type) and focus words; improve answer relevance",
+    "Tune hyperparameters for better generalization and answer quality"
+  ],
+  "model_architecture": "Input: question and context with [CLS] and [SEP]; output: softmax layer predicts answer span indices; generates n-best answers (top answer = highest confidence)",
+  "performance": {
+    "data_preprocessing": "Context/paragraph generated from relevant test snippets or documents (with URLs); varies by system and batch; used in all systems for factoid, list, and yes/no questions",
+    "error_analysis": "Model tends to return answers from start of context; 25% of train data has start_index:0; removed 70% to balance data; improved test accuracy to 26%",
+    "example_answers": {
+      "autonomous_recessive_complicated_spastic_paraplegia": "Autosomal-recessive complicated spastic paraplegia with a novel lysosomal trafficking regulator",
+      "flumazenil": "Flumazenil",
+      "liver": "liver",
+      "lysosomal_trafficking_regulator": "lysosomal trafficking regulator"
+    },
+    "factoid": {
+      "batch_3": "0.6103",
+      "batch_4": "4th",
+      "final_batch": "3rd",
+      "mrr": "0.6103 (batch 3)",
+      "strict_accuracy": "32% (batch 2)",
+      "test_accuracy": "26% (11 epochs)",
+      "top_place": "2nd (batch 2)"
+    },
+    "future_experiments": [
+      "Develop dense neural network with softmax layer for answer span prediction; use contextual embeddings from BioBERT for question and context; tune hyperparameters for better generalization",
+      "Add improved LAT contextual embeddings as feature input to dense network; test if LAT improves accuracy without degrading BioBERT embeddings",
+      "Explore domain-specific inference using MedNLI dataset; incorporate clinical BERT embeddings; add domain knowledge and deeper discourse representations"
+    ],
+    "lat_feature": "Introduced to improve answer relevance; extracts lexical answer type (LAT) using Stanford CoreNLP; e.g., in 'Hy's law measures failure of which organ?' LAT is 'organ'; model learns to return answers with low cosine distance to LAT; slightly negative impact in some cases; e.g., returned 'alanine aminotransferase' instead of 'liver'",
+    "list_type": "4th place in final batch, 3rd in factoid; F-measure improved from 0.0786 (batch 2) to 0.2862 (final batch); post-processing used in batches 3–5; context from snippets or documents with URLs",
+    "post_processing": "Applied in list-type questions from batch 3 onward; used to improve F-measure; top 20 answers in batch 2, top 5 in batches 4–5",
+    "start_index": "Found via Python's find() function; returns lowest index of answer in context; -1 if not found; prioritizes context matching with question; requires identifying correct instance (e.g., 'Flu-mazenil' vs 'Flu-mazenil')",
+    "system": "BioBERT-based neural model fine-tuned for biomedical QA; uses contextual embeddings from BERT architecture",
+    "systems": {
+      "factoids": "Fine-tuned on SQuAD 2.0; context from test snippets",
+      "qa1": "Fine-tuned on SQuAD 2.0; LAT feature added; context from test snippets; batch 2: F-measure 0.0786",
+      "uncc_qa1": "Fine-tuned on SQuAD 2.0; context from test snippets",
+      "uncc_qa2": "Fine-tuned on SQuAD 2.0; context from documents with URLs; achieved top MRR in batch 3",
+      "uncc_qa3": "Fine-tuned on SQuAD 2.0 and BioASQ; context from documents with URLs"
+    },
+    "task_types": {
+      "factoid": {
+        "evaluation": "strict/lenient accuracy and MRR",
+        "final_place": "3rd",
+        "top_mrr": "0.6103 (batch 3)"
+      },
+      "list_type": {
+        "evaluation": "precision, recall, F-measure",
+        "final_place": "4th"
+      }
+    },
+    "training_data": {
+      "batch_size_tuning": "initially 400, tuned to 32; improved answer conciseness and relevance",
+      "epochs": "optimal at 12; accuracy: 57.7% train, 23.3% test; 11 epochs: 57.7% train, 22% test; 9 epochs: 48% train, 15% test",
+      "final_train_size": "411 (after removing 70% of start_index:0 cases)",
+      "learning_rate": "3e-5 (BioBERT baseline), 3e-3 (SQuAD)",
+      "source": "Aggregated from BioASQ versions 1–5; cleaned to 530 QA pairs; split 94:6 (495 train, 35 test)",
+      "squad_training": "trained on SQuAD v2.0 with 3e-3 LR and 3 epochs; test accuracy 44%; trained only on SQuAD: 47% accuracy; performance drop when combined with BioASQ due to inaccurate start_index in BioASQ data"
+    },
+    "yes_no": "Used entailment (AllenNLP BIBREF13) to improve performance; weak baseline results shown in Table 3; reasoning has measurable impact"
   }
 }
 ~~~~

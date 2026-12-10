@@ -19,8 +19,12 @@ Question ID `3bb91d7f22ae15ff9fc6475233052ad0981ad7e812f7eaa7`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 100.00 |
+| 512 original reader, JSON | unanswerable | 100.00 |
 | 1,024 original reader, paragraphs | unanswerable | 100.00 |
 | 1,024 original reader, JSON | unanswerable | 100.00 |
+| 2,048 original reader, paragraphs | unanswerable | 100.00 |
+| 2,048 original reader, JSON | unanswerable | 100.00 |
 | 1,024 selected reader, paragraphs | unanswerable | 100.00 |
 | 1,024 selected reader, JSON | unanswerable | 100.00 |
 | Full paper, 1024 reader | unanswerable | 100.00 |
@@ -62,8 +66,12 @@ Question ID `168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 0.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | BERT_BASE | 0.00 |
 | 1,024 original reader, JSON | BERT base | 50.00 |
+| 2,048 original reader, paragraphs | BERT base | 50.00 |
+| 2,048 original reader, JSON | unanswerable | 0.00 |
 | 1,024 selected reader, paragraphs | BERT_BASE | 0.00 |
 | 1,024 selected reader, JSON | BERT BASE | 50.00 |
 | Full paper, 1024 reader | small BERT | 100.00 |
@@ -140,6 +148,63 @@ Question ID `168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33`
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 452 stored · 1 attempt(s) · accepted</summary>
+
+> Word Sense Disambiguation (WSD) identifies the correct meaning of an ambiguous word in context. It is a core challenge in NLP, traditionally approached through knowledge-based methods—like using WordNet glosses or semantic graph structures—and supervised methods that train classifiers on manually crafted features. While supervised methods often outperform knowledge-based ones, they lack flexibility in all-words WSD tasks. Recent neural approaches, such as Bi-LSTM models and memory networks, have improved performance by incorporating gloss information, but gains remain limited. This paper proposes a novel method to better leverage gloss data in supervised neural WSD using pre-trained BERT.
+>
+> The approach transforms WSD into a sentence-pair classification problem by constructing context-gloss pairs from all senses of a target word in WordNet. Each pair includes a context sentence and a gloss sentence derived from WordNet’s sense definitions, with [CLS] and [SEP] tokens added for BERT input. A weak supervision signal highlights the target word in both context and gloss, improving alignment. Three BERT-based models are developed: GlossBERT(Token-CLS), which focuses on the target token; GlossBERT(Sent-CLS), which uses the [CLS] token for full sequence representation; and GlossBERT(Sent-CLS-WS), which combines [CLS] with weak supervision.
+>
+> Experiments use SemCor3.0 as the training dataset and evaluate on five standard English WSD benchmarks: Senseval-2, Senseval-3, SemEval-2007, SemEval-2013, and SemEval-2015. The development set is SE07, the smallest and most consistent. Glosses are extracted from WordNet 3.0. The model is fine-tuned on uncased BERT_BASE (12 layers, 768 hidden units, 12 heads, 110M parameters) with a learning rate of 2e-5, 4 epochs, and dropout at 0.1. Results show significant improvements over prior state-of-the-art systems, especially on fine-grained all-words WSD tasks. The method demonstrates that integrating gloss information through context-gloss pairs enhances neural WSD performance.
+
+</details>
+
+<details><summary>512 tokens · JSON · 408 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_use": "Pre-trained BERT model fine-tuned for WSD; uses masked language modeling and next sentence prediction during pre-training.",
+  "context_gloss_pairs": "Each target word generates N pairs (N = number of senses), with [CLS] and [SEP] tokens; pairs include context and gloss sentences.",
+  "datasets": [
+    "SemCor3.0 (training)",
+    "SE07, SE3, SE13, SE15 (evaluation)",
+    "all from Senseval/SemEval competitions"
+  ],
+  "gloss_role": "Defines word senses; used in Lesk algorithm and graph-based methods; incorporated in neural models to improve sense prediction.",
+  "glossbert_method": "Constructs context-gloss pairs from all WordNet senses of a target word; treats WSD as sentence-pair classification.",
+  "glossbert_models": [
+    "Token-CLS: uses target token's hidden state with classification layer",
+    "Sent-CLS: uses [CLS] token representation",
+    "Sent-CLS-WS: uses [CLS] with weak supervision to highlight target"
+  ],
+  "key_contributions": [
+    "Construct context-gloss pairs for all senses",
+    "Propose three BERT-based GlossBERT models",
+    "Achieve state-of-the-art performance on all-words WSD benchmarks"
+  ],
+  "model_settings": {
+    "bert_variant": "uncased BERT_BASE",
+    "dev_set": "SE07",
+    "dropout": 0.1,
+    "epochs": 4,
+    "heads": 12,
+    "hidden_size": 768,
+    "layers": 12,
+    "learning_rate": "2e-5",
+    "params": "110M"
+  },
+  "performance": "Outperforms previous state-of-the-art systems on English all-words WSD datasets",
+  "weak_supervision": "Adds signals in gloss and context to highlight target word; improves focus during training and testing.",
+  "wordnet_version": "3.0",
+  "wsd_approaches": [
+    "knowledge-based (uses lexical resources like WordNet, relies on gloss and semantic graph structures)",
+    "supervised (uses classifiers trained on features, including word experts)"
+  ],
+  "wsd_definition": "Task of identifying the correct sense of an ambiguous word in context."
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 673 stored · 1 attempt(s) · accepted</summary>
 
 > Word Sense Disambiguation (WSD) is a core challenge in Natural Language Processing, aiming to identify the correct meaning of an ambiguous word in a given context. It is traditionally approached through knowledge-based methods, which use lexical resources like WordNet, and supervised methods, which rely on manually designed features and classifiers. Knowledge-based approaches leverage two types of lexical knowledge: glosses—definitions of word senses—used in algorithms like Lesk, and structural properties of semantic graphs in graph-based models. Supervised methods, especially those using classifiers such as Bi-LSTM, have shown better performance but lack flexibility in handling all-words WSD tasks. Recent neural methods have attempted to improve this by incorporating gloss information, such as in memory networks and co-attention models, but improvements remain limited due to inefficient use of gloss data.
@@ -204,6 +269,59 @@ Question ID `168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33`
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 567 stored · 1 attempt(s) · accepted</summary>
+
+> Word Sense Disambiguation (WSD) identifies the correct meaning of an ambiguous word in context. It is a core challenge in natural language processing, traditionally approached through knowledge-based and supervised methods. Knowledge-based methods use lexical resources like WordNet, leveraging glosses—definitions of word senses—to guide disambiguation, as seen in the Lesk algorithm. They also exploit semantic graph structures in graph-based models. Supervised methods, especially those using manually designed features and classifiers (word experts), often outperform knowledge-based approaches but lack flexibility in handling all words uniformly. Recent neural methods, such as Bi-LSTM models, share parameters across word types to build unified systems, though they still fall short of the best word expert models. Incorporating gloss information into supervised neural WSD has shown promise, but prior efforts have not fully exploited gloss potential.
+>
+> This paper proposes a novel approach to better leverage gloss information using pre-trained BERT. It transforms the WSD task into a sentence-pair classification problem by constructing context-gloss pairs from all possible WordNet senses of a target word. Each pair consists of a context sentence and a gloss sentence derived from the target’s senses, with [CLS] and [SEP] markers added for BERT input. A weak supervision signal is introduced to highlight the target word in both context and gloss, improving alignment. Three BERT-based models are developed: GlossBERT(Token-CLS), which focuses on the target token’s hidden state; GlossBERT(Sent-CLS), which uses the [CLS] token for full sequence representation; and GlossBERT(Sent-CLS-WS), which combines [CLS] representation with weak supervision. These models are fine-tuned on the pre-trained BERT base model, which has 12 layers, 768 hidden units, and 12 attention heads, with 110 million parameters.
+>
+> Experiments are conducted on five standard English all-words WSD datasets from Senseval and SemEval: SE2, SE3, SE07, SE13, and SE15. The training data comes from SemCor3.0, the largest manually annotated corpus linking words to WordNet senses. The development set is SE07, chosen for its size and representativeness. All glosses are extracted from WordNet 3.0. Fine-tuning uses a learning rate of 2e-5, 4 epochs, and a dropout rate of 0.1, with hyperparameters optimized on SE07. Results show that the proposed method significantly outperforms existing state-of-the-art systems, particularly on fine-grained disambiguation tasks. The integration of gloss information through context-gloss pairs, combined with weak supervision, enables more effective modeling of semantic relationships, leading to improved accuracy across benchmarks.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 398 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_in_wsd": "BERT is fine-tuned for WSD by treating it as a sentence-pair classification task using context-gloss pairs.",
+  "context_gloss_pairs": "For each target word, all its WordNet senses generate a gloss sentence; paired with context to form input for BERT.",
+  "datasets": [
+    "SemCor3.0 (training)",
+    "SE07, SE3, SE13, SE15 (evaluation)",
+    "all from Senseval/SemEval competitions"
+  ],
+  "gloss_usage": "Glosses from WordNet define word senses and are used to model context-sense relationships in supervised neural models.",
+  "glossbert_models": [
+    "GlossBERT(Token-CLS): uses target token's hidden state with classification layer",
+    "GlossBERT(Sent-CLS): uses [CLS] token representation",
+    "GlossBERT(Sent-CLS-WS): uses [CLS] with weak supervision to highlight target"
+  ],
+  "key_contribution": "Proposes GlossBERT to fully leverage gloss knowledge via context-gloss pairs and weak supervision in BERT-based WSD.",
+  "model_settings": {
+    "dev_set": "SE07",
+    "dropout": 0.1,
+    "epochs": 4,
+    "heads": 12,
+    "hidden_size": 768,
+    "layers": 12,
+    "lr": "2e-5",
+    "model": "uncased BERT_BASE",
+    "params": "110M"
+  },
+  "performance": "Our approach achieves state-of-the-art results on all-words WSD benchmarks, outperforming prior neural and supervised methods.",
+  "weak_supervision": "Adds signals in context and gloss to highlight target word, improving focus during training and testing.",
+  "wordnet_version": "WordNet 3.0 used for gloss extraction",
+  "wsd_approaches": [
+    "knowledge-based (e.g., WordNet glosses, semantic graphs)",
+    "supervised (manual features + classifier)",
+    "neural-based (e.g., Bi-LSTM, BERT)"
+  ],
+  "wsd_definition": "Task of identifying the correct sense of an ambiguous word in context using lexical or contextual cues."
+}
+~~~~
+
+</details>
+
 ### Update 2 of 2
 
 <details><summary>Source passage 2</summary>
@@ -224,6 +342,65 @@ Question ID `168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33`
 > In this paper, we seek to better leverage gloss knowledge in a supervised neural WSD system. We propose a new solution to WSD by constructing context-gloss pairs and then converting WSD to a sentence-pair classification task. We fine-tune the pre-trained BERT model and achieve new state-of-the-art results on WSD task.
 > Acknowledgments
 > We would like to thank the anonymous reviewers for their valuable comments. The research work is supported by National Natural Science Foundation of China (No. 61751201 and 61672162), Shanghai Municipal Science and Technology Commission (16JC1420401 and 17JC1404100), Shanghai Municipal Science and Technology Major Project (No.2018SHZDZX01) and ZJLab.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 328 stored · 2 attempt(s) · accepted</summary>
+
+> Word Sense Disambiguation (WSD) identifies correct word meanings in context. This paper improves supervised neural WSD by using gloss data via context-gloss pairs from WordNet. Each pair includes a context sentence and a gloss sentence, with [CLS] and [SEP] tokens. A weak supervision signal highlights the target word in both, improving alignment. Three BERT models are built: GlossBERT(Token-CLS), GlossBERT(Sent-CLS), and GlossBERT(Sent-CLS-WS). Experiments use SemCor3.0, evaluate on five WSD benchmarks, and test on SE07 (development set). Training uses uncased BERT_BASE (12 layers, 768 units, 12 heads, 110M params) with batch size 64, learning rate 2e-5, 4 epochs, dropout 0.1. Results show significant gains over MFS, Lesk_ext+emb, Babelfy, IMS, IMS+emb, Bi-LSTM, Bi-LSTM+att+LEX+POS, GAS_ext, CAN^s, and HCAN. GlossBERT(Token-CLS) outperforms Sent-CLS, proving target highlighting matters. Sent-CLS-WS performs best overall, combining strengths. Improvements come from converting WSD to a sentence-pair task, expanding effective corpus, and leveraging BERT’s strength in sentence-level reasoning. The method avoids per-lemma classifier training, reducing feature engineering. It surpasses traditional and recent neural methods, achieving top results on SE07 and Verb, the most ambiguous datasets.
+
+</details>
+
+<details><summary>512 tokens · JSON · 427 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "bert_use": "Fine-tuned BERT for WSD using masked LM and next sentence prediction",
+  "comparison": "Token-CLS > Sent-CLS; Sent-CLS-WS best overall; gloss integration key",
+  "conclusion": "GlossBERT improves WSD via gloss pairs and BERT fine-tuning",
+  "context_gloss_pairs": "Built per sense; form context-gloss sentence pairs; convert WSD to sentence-pair classification",
+  "datasets": [
+    "SemCor3.0 (training)",
+    "SE07, SE3, SE13, SE15 (evaluation)"
+  ],
+  "gloss_role": "Defines senses; used in Lesk, graph methods; enhances neural models",
+  "glossbert_method": "Creates pairs from all WordNet senses; treats WSD as sentence-pair task",
+  "glossbert_models": [
+    "Token-CLS: target token hidden state",
+    "Sent-CLS: [CLS] token",
+    "Sent-CLS-WS: [CLS] with weak supervision"
+  ],
+  "key_contributions": [
+    "Build context-gloss pairs for all senses",
+    "Propose three BERT-based models",
+    "Achieve state-of-the-art on all-words WSD"
+  ],
+  "model_settings": {
+    "batch_size": 64,
+    "bert_variant": "uncased BERT_BASE",
+    "dev_set": "SE07",
+    "dropout": 0.1,
+    "epochs": 4,
+    "heads": 12,
+    "hidden_size": 768,
+    "layers": 12,
+    "learning_rate": "2e-5",
+    "params": "110M"
+  },
+  "performance": "Outperforms MFS, Lesk, Babelfy, IMS, Bi-LSTM, GAS, CAN$^s$, HCAN; best on SE07 and Verb",
+  "reasons_for_improvement": [
+    "Converts WSD to sentence-pair task (like NLI)",
+    "Leverages BERT's strength in sentence-pair classification"
+  ],
+  "weak_supervision": "Highlights target word; Sent-CLS-WS performs best",
+  "wordnet_version": "3.0",
+  "wsd_approaches": [
+    "knowledge-based (WordNet, gloss, graphs)",
+    "supervised (feature-based classifiers)"
+  ],
+  "wsd_definition": "Identify correct sense of ambiguous word in context"
+}
+~~~~
 
 </details>
 
@@ -296,6 +473,68 @@ Question ID `168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33`
     "neural-based (e.g., Bi-LSTM, BERT)"
   ],
   "wsd_definition": "Task of identifying the correct sense of an ambiguous word in context using lexical or contextual cues"
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 759 stored · 1 attempt(s) · accepted</summary>
+
+> Word Sense Disambiguation (WSD) identifies the correct meaning of an ambiguous word in context, a core challenge in natural language processing. Traditional approaches rely on knowledge-based methods, such as the Lesk algorithm, which uses WordNet glosses and semantic overlap, or supervised models like word experts that leverage manually designed features and classifiers. While supervised methods often outperform knowledge-based ones, they require extensive feature engineering and are not scalable across all word forms. Recent neural models, including Bi-LSTM and attention-based frameworks, have improved performance but still fall short of the best word expert systems. This paper introduces a novel method that better leverages gloss information by transforming WSD into a sentence-pair classification task using pre-trained BERT.
+>
+> The approach constructs context-gloss pairs from all possible WordNet senses of a target word, combining a context sentence with a gloss sentence derived from the sense, and adding [CLS] and [SEP] markers for BERT input. A weak supervision signal highlights the target word in both sentences, improving alignment. Three BERT-based models are developed: GlossBERT(Token-CLS), which focuses on the target token’s hidden state; GlossBERT(Sent-CLS), which uses the [CLS] token for full sequence representation; and GlossBERT(Sent-CLS-WS), which combines both with weak supervision. These models are fine-tuned on BERT base, a 12-layer model with 768 hidden units, 12 attention heads, and 110 million parameters, using a batch size of 64, a learning rate of 2e-5, 4 epochs, and a dropout rate of 0.1.
+>
+> Experiments are conducted on five standard English all-words WSD datasets—SE2, SE3, SE07, SE13, and SE15—using SemCor3.0 for training and SE07 for development. Results show that the proposed method significantly outperforms prior state-of-the-art systems, especially on fine-grained disambiguation. The MFS baseline selects the most frequent sense in training, while knowledge-based systems like Lesk$_{ext+emb}$ and Babelfy use gloss-context overlap or semantic graph structures. Traditional word expert systems such as IMS and IMS$_{+emb}$ use SVM classifiers with local features, while neural methods like Bi-LSTM, Bi-LSTM$_{+att.+LEX+POS}$, GAS$_{ext}$, CAN$^s$, and HCAN incorporate gloss knowledge through various mechanisms. Our method, starting with BERT(Token-CLS) as a baseline, performs slightly worse than existing methods, proving that raw BERT alone does not yield performance gains. However, the gloss-informed variants—especially GlossBERT(Sent-CLS-WS)—outperform all others, demonstrating that leveraging gloss information through context-gloss pairs and weak supervision leads to substantial improvements.
+>
+> Notably, the method achieves significant gains on SE07 and Verb, datasets with the highest ambiguity levels in terms of sense diversity and POS complexity. GlossBERT(Token-CLS) outperforms GlossBERT(Sent-CLS), showing that highlighting the target word is important, while GlossBERT(Sent-CLS-WS) performs best overall, combining the strengths of both. The improvements stem from two key factors: first, converting WSD into a sentence-pair classification task—similar to natural language inference—effectively expands the training corpus by creating more diverse examples; second, BERT’s strong performance in sentence-level tasks enables better modeling of gloss-context relationships. This approach eliminates the need for per-lemma classifier training, reducing feature engineering effort and demonstrating that neural models can surpass traditional word expert systems in both performance and scalability.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 557 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "advantages": "Reduces feature engineering effort, avoids per-lemma classifier training, more intuitive than neural baselines, better uses gloss knowledge",
+  "bert_in_wsd": "BERT is fine-tuned for WSD as a sentence-pair classification task using context-gloss pairs, improving gloss exploitation and performance.",
+  "comparison": "GlossBERT outperforms MFS, Lesk$_{ext+emb}$, Babelfy, IMS, IMS$_{+emb}$, Bi-LSTM, Bi-LSTM$_{+att.+LEX+POS}$, GAS$_{ext}$, CAN$^s$, HCAN; BERT(Token-CLS) performs worse than traditional and neural methods, proving gloss integration is critical.",
+  "context_gloss_pairs": "Each target word's WordNet senses generate gloss sentences paired with context to form input for BERT.",
+  "datasets": [
+    "SemCor3.0 (training)",
+    "SE07, SE3, SE13, SE15 (evaluation)",
+    "all from Senseval/SemEval competitions"
+  ],
+  "gloss_usage": "WordNet glosses define word senses and are used to model context-sense relationships in supervised neural models.",
+  "glossbert_models": [
+    "GlossBERT(Token-CLS): uses target token's hidden state",
+    "GlossBERT(Sent-CLS): uses [CLS] token representation",
+    "GlossBERT(Sent-CLS-WS): uses [CLS] with weak supervision"
+  ],
+  "improvement_reasons": [
+    "Converts WSD to sentence-pair classification (like NLI), expanding effective corpus",
+    "Leverages BERT's strength in sentence-pair tasks via unsupervised prediction tasks"
+  ],
+  "key_contribution": "Proposes GlossBERT to fully leverage gloss knowledge via context-gloss pairs and weak supervision in BERT-based WSD.",
+  "model_settings": {
+    "batch_size": 64,
+    "dev_set": "SE07",
+    "dropout": 0.1,
+    "epochs": 4,
+    "heads": 12,
+    "hidden_size": 768,
+    "layers": 12,
+    "lr": "2e-5",
+    "model": "uncased BERT_BASE",
+    "params": "110M"
+  },
+  "performance": "Outperforms all prior methods, especially on SE07 and Verb (highest ambiguity datasets), achieving state-of-the-art results.",
+  "weak_supervision": "Weak supervision in GlossBERT(Sent-CLS-WS) combines strengths of other methods and yields best performance in most cases.",
+  "wordnet_version": "WordNet 3.0 used for gloss extraction",
+  "wsd_approaches": [
+    "knowledge-based (e.g., WordNet glosses, semantic graphs)",
+    "supervised (manual features + classifier)",
+    "neural-based (e.g., Bi-LSTM, BERT)"
+  ],
+  "wsd_definition": "Task of identifying the correct sense of an ambiguous word in context using lexical or contextual cues."
 }
 ~~~~
 

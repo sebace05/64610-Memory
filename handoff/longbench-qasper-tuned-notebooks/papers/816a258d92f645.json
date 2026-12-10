@@ -53,7 +53,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Apertium",
+            "f1": 0.33333333333333337,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Apertium",
+            "f1": 0.33333333333333337,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -161,7 +185,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "second in EI-Reg, EI-Oc; fourth in V-Reg; fifth in V-Oc",
+            "f1": 0.125,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -243,6 +291,72 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This study detects emotion intensity and sentiment in Spanish tweets. Four tasks: EI-Reg, EI-Oc, V-Reg, V-Oc, were evaluated. Models ranked second in EI-Reg and EI-Oc, fourth in V-Reg, fifth in V-Oc. Training data includes labeled tweets with URLs and usernames replaced by URL and @username. All text is lowercased; emojis are single tokens. A corpus of 58.7 million tweets (1.1 billion tokens) was scraped from 2017–2018 and combined with DISC and 4.1 million older tweets. Word embeddings were generated using word2vec (CBOW, window 40, min count 5). Features were created with AffectiveTweets WEKA package. English lexicons were translated to Spanish using Apertium; SentiStrength was replaced by a Spanish version. Optimal lexicon sets were selected by adding lexicons until performance plateaued, yielding gains of 0.01–0.05. English datasets were translated and added to training to augment data. Three models were used: feed-forward, LSTM, SVM. All implemented in Keras. Hyperparameters were tuned via 10-fold cross-validation. 10 runs per model were averaged. SVM used RBF kernel with epsilon tuned. A semi-supervised method used DISC to generate silver data by detecting emotion words. Ten models predicted labels; instances with consistent predictions (within threshold) were retained. Applied only to EI tasks. Ensemble combined SVM, LSTM, feed-forward models. Three neural variants trained: original, translated, silver. SVM used only original and translated. Predictions were averaged; models were removed stepwise if removal improved score by >0.002. Final ensembles boosted performance, especially in emotion intensity.",
+          "stored_tokens": 374,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "a4c6fb7d20b20479a3a07f9be559c0330bb14ce7e38e24e5c6d2e74c27498a76",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 17, \"reason\": \"over_budget:529>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"827b7880ea08f2f77125624adabad8d2b52e151c236d7d06d5e26b533c4f0b44\", \"stored_tokens\": 529, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:529>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 138, \"rendered_sha256\": \"a4c6fb7d20b20479a3a07f9be559c0330bb14ce7e38e24e5c6d2e74c27498a76\", \"stored_tokens\": 374, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study evaluates emotion intensity and sentiment in Spanish tweets across four subtasks: EI-Reg, EI-Oc, V-Reg, V-Oc. Models ranked second in EI-Reg and EI-Oc, fourth in V-Reg, fifth in V-Oc. Training: 58.7M tweets (1.1B tokens), 2017–2018, URLs/username replaced; text lowercased; emojis as single tokens. Word embeddings from word2vec (CBOW, window 40, min count 5). Features from AffectiveTweets WEKA. English lexicons translated via Apertium; SentiStrength replaced. Optimal lexicon sets added until plateau, gains 0.01–0.05. English data translated and added. Three models: feed-forward, LSTM, SVM in Keras. Hyperparameters tuned via 10-fold CV; 10 runs averaged. SVM with RBF kernel, epsilon tuned. Semi-supervised method used DISC for silver data in EI tasks. Ten models predicted; consistent predictions retained. Ensemble combined SVM, LSTM, feed-forward. Three variants: original, translated, silver. SVM used only original and translated. Models removed stepwise if removal improved score by >0.002. Final ensembles boosted performance, especially in emotion intensity.  \n\nDev set: translated and semi-supervised models outperformed regular ones—22/30 cases improved for all algorithms; 15/16 for semi-supervised. Feed-forward best in 8/10 subtasks. Averaging 8 models improved in 8/10 subtasks. Ensembling beat all individual models and averaging. Test set: stepwise ensembling showed only minor gains over averaging. Official scores: second in EI-Reg, EI-Oc; fourth in V-Reg; fifth in V-Oc. Test scores for anger in EI-Reg and EI-Oc were lower than dev scores, indicating overfitting. Error analysis of 50 high-error cases showed issues with capitalization, named entities (e.g., \"Imperator Furiosa\"), and figurative language (e.g., \"me infla la vena\"). Lowercasing missed emotional nuance and named entities. These reflect NLU limitations. Translation and semi-supervised learning improved emotion intensity in Spanish. Stepwise ensembling did not outperform simple averaging. Future work: apply methods to other low-resource languages and tasks.",
+          "stored_tokens": 511,
+          "attempts": 3,
+          "fallback": false,
+          "state_sha256": "8c383ae9de4625dfe77cb5f63d600805206c7da4b5a2cdd29e1f189820fddd24",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 176, \"reason\": \"over_budget:688>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e60654d7cc1186e0ac9db775037cfb14b611f77b3e859035c94a3f336eb48060\", \"stored_tokens\": 688, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:688>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 21, \"reason\": \"over_budget:533>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"5abad40d84591a165dc61c10ffb01150662c4dd95cb3164b83fe60b6e77ee321\", \"stored_tokens\": 533, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:533>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1, \"rendered_sha256\": \"8c383ae9de4625dfe77cb5f63d600805206c7da4b5a2cdd29e1f189820fddd24\", \"stored_tokens\": 511, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"contributions\":[\"ranked 2nd in EI-Reg, 2nd in EI-Oc, 4th in V-Reg, 5th in V-Oc\",\"demonstrated accuracy in emotion and sentiment intensity detection for Spanish tweets\"],\"data_augmentation\":\"English datasets translated to Spanish using Apertium and added to training set\",\"data_processing\":[\"links/usernames replaced with URL/@username\",\"lowercased\",\"emojis tokenized as single tokens\"],\"datasets\":[\"training data from organizers\",\"scraped Spanish tweets (Nov 2017–Jan 2018)\",\"Affect in Tweets Distant Supervision Corpus (DISC)\",\"4.1M tweets from 2015\"],\"emotions\":[\"anger\",\"fear\",\"joy\",\"sadness\"],\"ensembling\":{\"SVM\":\"only regular and translated models used\",\"ensemble_process\":\"average predictions across 10 runs, combine models, iteratively remove if score drops <0.002\",\"models_per_task\":8,\"training_sets\":[\"regular\",\"translated\",\"silver (for LSTM/FFN)\"]},\"final_performance\":\"ensemble improved accuracy across all subtasks\",\"lexicon_selection\":\"best lexicons added until score no longer improved (0.01–0.05 gain on dev set)\",\"lexicon_translation\":[\"AffectiveTweets lexicons translated using Apertium\",\"SentiStrength replaced with Spanish variant from BIBREF6\"],\"model_params\":{\"LSTM/FFN\":\"parameter search for layers, nodes, dropout per subtask\",\"SVM\":\"RBF kernel, epsilon tuned via 10-fold CV\"},\"models\":[\"feed-forward neural network\",\"LSTM\",\"SVM regressor\"],\"semi_supervised\":{\"method\":\"use DISC corpus to create silver data via emotion-word matching\",\"quality_check\":\"10 models predict labels; silver instance kept only if max-min prediction ≤ threshold\",\"tasks\":[\"only applicable to EI tasks\",\"small subset of silver data used\"]},\"sentiment_tasks\":[\"EI-Reg\",\"EI-Oc\",\"V-Reg\",\"V-Oc\"],\"word_embeddings\":{\"method\":\"word2vec via gensim\",\"model\":\"CBOW\",\"params\":{\"min_count\":5,\"window\":40}}}",
+          "stored_tokens": 447,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8ffe1c4459750e7c74c598b00a6a32b63297a61ef6466f17cce874546548b896",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 65, \"rendered_sha256\": \"8ffe1c4459750e7c74c598b00a6a32b63297a61ef6466f17cce874546548b896\", \"stored_tokens\": 447, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":[\"2nd in EI-Reg, EI-Oc; 4th in V-Reg; 5th in V-Oc\",\"best models use translated or semi-supervised training\"],\"data_augmentation\":\"English datasets translated to Spanish via Apertium\",\"data_processing\":[\"URLs/@usernames preserved\",\"lowercased\",\"emojis as single tokens\"],\"datasets\":[\"organizers' data\",\"scraped tweets (Nov 2017–Jan 2018)\",\"DISC\",\"4.1M tweets (2015)\"],\"emotions\":[\"anger\",\"fear\",\"joy\",\"sadness\"],\"ensembling\":{\"dev_vs_test\":\"test scores lower, especially EI-Reg-anger\",\"final_ensemble\":\"best on dev set\",\"models_per_task\":8,\"process\":\"average predictions across 10 runs; stop if no model improves; subtask-specific models\",\"stepwise_vs_average\":\"averaging outperforms stepwise on test set\"},\"error_analysis\":[\"missed capitalization\",\"misread named entities\",\"failed to detect irony\",\"misunderstood figurative language\"],\"final_performance\":\"ensemble improves accuracy; averaging better on test set\",\"future_work\":\"apply methods to other low-resource languages and tasks\",\"key_findings\":[\"translation and semi-supervised learning boost performance\",\"averaging better than stepwise ensembling\",\"dev-test gap in anger tasks\"],\"lexicon_selection\":\"added until dev gain <0.01–0.05\",\"lexicon_translation\":[\"AffectiveTweets translated via Apertium\",\"SentiStrength replaced with Spanish variant\"],\"model_params\":{\"LSTM/FFN\":\"layer/node/dropout tuned per subtask\",\"SVM\":\"RBF kernel, epsilon via 10-fold CV\"},\"models\":[\"feed-forward network\",\"LSTM\",\"SVM\"],\"semi_supervised\":{\"best_model\":\"translated or semi-supervised\",\"improvement\":\"15/16 cases improved\",\"method\":\"DISC-based silver data via emotion-word matching\",\"quality_check\":\"keep if max-min prediction ≤ threshold\"},\"sentiment_tasks\":[\"EI-Reg\",\"EI-Oc\",\"V-Reg\",\"V-Oc\"],\"word_embeddings\":{\"method\":\"word2vec via gensim\",\"model\":\"CBOW\",\"params\":{\"min_count\":5,\"window\":40}}}",
+          "stored_tokens": 462,
+          "attempts": 3,
+          "fallback": false,
+          "state_sha256": "1699ba57cbe80e337db7f3125e9d912f4943bc4afff17fbfd3245f51286a34e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 163, \"reason\": \"over_budget:675>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"7f058535ca5f2eb37eff27e3085ebd69cc1153ce0909dc7b39b7573dea93bb96\", \"stored_tokens\": 675, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:675>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 50, \"rendered_sha256\": \"1699ba57cbe80e337db7f3125e9d912f4943bc4afff17fbfd3245f51286a34e5\", \"stored_tokens\": 462, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -293,6 +407,62 @@
           "state_sha256": "6e0fab1d83f4299a70fb6a7df676d4fa19b0a21f0ad502d622b6dfe026ffbfa7",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 452, \"rendered_sha256\": \"6e0fab1d83f4299a70fb6a7df676d4fa19b0a21f0ad502d622b6dfe026ffbfa7\", \"stored_tokens\": 572, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This study focuses on automatically detecting emotion intensity (EI) and sentiment valence in Spanish tweets. Emotion intensity and sentiment strength are critical because mild emotions may not drive action, while strong negative emotions—like anger—can demand urgent attention. The research evaluates four tasks: EI-Reg, EI-Oc, V-Reg, and V-Oc, where models predict either continuous intensity scores or ordinal categories for emotions or sentiment. The system achieved second place in EI-Reg and EI-Oc, fourth in V-Reg, and fifth in V-Oc, showing strong performance in Spanish sentiment analysis.\n\nThe training data consists of curated tweets with emotion or sentiment labels, processed by replacing URLs and usernames with generic tokens, converting text to lowercase, and tokenizing using TweetTokenizer. Emojis are treated as single tokens. To build domain-specific word embeddings, 58.7 million Spanish tweets were scraped from November 2017 to January 2018, combined with 4.1 million older tweets and the Affect in Tweets Distant Supervision Corpus (DISC). After removing duplicates and short tweets, the dataset contains 1.1 billion tokens. Word2Vec with CBOW, a window size of 40, and a minimum count of 5 was used to generate embeddings. Feature vectors were then created using the AffectiveTweets WEKA package.\n\nTo leverage English sentiment lexicons, all were translated into Spanish using Apertium, except SentiStrength, which was replaced with a Spanish version from a public source. For each subtask, the optimal lexicon combination was selected by testing individual additions until performance plateaued—only beneficial lexicons were retained. This improved performance on the development set by 0.01 to 0.05 points. To expand training data, English datasets were translated into Spanish using Apertium and merged with the original training set.\n\nThree core models were used: feed-forward neural networks, LSTM networks, and SVM regressors. Neural networks were inspired by prior work and optimized via parameter search for layers, nodes, and dropout, with Keras used for implementation. Each model ran 10 times, and predictions were averaged. For SVM, an RBF kernel with epsilon tuned via 10-fold cross-validation was used. A semi-supervised approach leveraged the DISC corpus to generate \"silver\" labeled data by identifying emotion-related words and assigning tweets based on their presence. Ten models were trained to predict silver labels; only instances with predictions within a fixed threshold were retained. This method was applied to both LSTM and feed-forward models and improved performance slightly, though only for EI tasks due to lack of emotion labels in valence tasks.\n\nAn ensemble of models boosted accuracy: for LSTM and feed-forward networks, three variants were trained—on original data, translated data, and silver data—resulting in eight models per subtask. For SVM, only original and translated data were used. Predictions from all models were averaged, and models were iteratively removed if removal increased the average score by more than 0.002. This stepwise pruning refined the ensemble, improving final performance. The final system demonstrates robustness in handling emotion and sentiment intensity in Spanish social media text.",
+          "stored_tokens": 658,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5128dbb705fe5f284d19b467f852c0cc30bd012591fe1275a4fac314b25f3f86",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1390, \"rendered_sha256\": \"5128dbb705fe5f284d19b467f852c0cc30bd012591fe1275a4fac314b25f3f86\", \"stored_tokens\": 658, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study focuses on detecting emotion intensity and sentiment valence in Spanish tweets, with a strong emphasis on handling mild and strong emotional expressions. Strong negative emotions like anger are particularly important because they often demand urgent attention, while mild emotions may not trigger action. The research evaluates four tasks: emotion intensity regression (EI-Reg), emotion intensity classification (EI-Oc), sentiment valence regression (V-Reg), and sentiment valence classification (V-Oc). The system achieved second place in EI-Reg and EI-Oc, fourth in V-Reg, and fifth in V-Oc, demonstrating strong performance in Spanish sentiment analysis.\n\nTraining data was built from 58.7 million Spanish tweets scraped between November 2017 and January 2018, combined with 4.1 million older tweets and the Affect in Tweets Distant Supervision Corpus (DISC). After removing duplicates and short texts, the dataset contains 1.1 billion tokens. Text preprocessing includes lowercasing, URL and username replacement with generic tokens, and emoji treatment as single tokens. Word embeddings were generated using Word2Vec with CBOW, a window size of 40, and a minimum count of 5. Feature vectors were created using the AffectiveTweets WEKA package.\n\nTo enhance performance, English sentiment lexicons were translated into Spanish using Apertium, except for SentiStrength, which was replaced with a public Spanish version. Only lexicons that improved performance on the development set by 0.01 to 0.05 points were retained. English datasets were translated and merged with the original training set to expand data. Three core models were used: feed-forward neural networks, LSTM networks, and SVM regressors. Neural networks were optimized through parameter search for layers, nodes, and dropout using Keras. Each model was run 10 times, and predictions were averaged. SVM used an RBF kernel with epsilon tuned via 10-fold cross-validation.\n\nA semi-supervised approach generated \"silver\" labels by identifying emotion-related words and assigning tweets based on their presence. Ten models were trained to predict these silver labels, and only instances within a fixed threshold were retained. This method improved performance slightly, especially in EI tasks due to the lack of emotion labels in valence tasks. For ensembling, three variants of each model were trained on original, translated, and silver data, resulting in eight models per subtask. For SVM, only original and translated data were used. Predictions were averaged, and models were iteratively removed if removal increased the average score by more than 0.002. This stepwise pruning refined the ensemble, though it did not outperform simple averaging on the test set.\n\nResults show that translated or semi-supervised models consistently outperformed regular training in 22 out of 30 cases and 15 out of 16 semi-supervised cases. The feed-forward network achieved the best results in 8 out of 10 subtasks. Averaging the eight models improved performance on 8 out of 10 subtasks, and ensembling surpassed both individual models and averages. However, test set performance showed only minor gains from stepwise ensembling, suggesting that simple averaging is sufficient. Notably, on the anger subtask, test scores were significantly lower than development scores, indicating potential overfitting. Error analysis revealed that the system failed to recognize capitalization, named entities like \"Imperator Furiosa,\" and figurative language such as \"me infla la vena.\" These issues stem from preprocessing limitations and deeper natural language understanding gaps. Future work will apply translation and semi-supervised learning to other low-resource languages and tasks.",
+          "stored_tokens": 752,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "bc1ff3c4d6f60c8c47ff0fe8918ee561bea90a94e176b83220c3d8be4f826853",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1296, \"rendered_sha256\": \"bc1ff3c4d6f60c8c47ff0fe8918ee561bea90a94e176b83220c3d8be4f826853\", \"stored_tokens\": 752, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"data_processing\":\"tweets preprocessed: URLs and usernames replaced with URL/@username, lowercased, emojis tokenized as single tokens\",\"datasets\":[\"training tweets with emotion intensity labels\",\"DISC corpus (semi-supervised)\",\"4.1M tweets from 2015\"],\"emotions\":\"anger, fear, joy, sadness\",\"ensembling\":\"8 models per subtask (LSTM/FFN: regular, translated, silver; SVM: regular, translated); predictions averaged; models removed stepwise if score increases by >0.002\",\"lexicons\":[\"AffectiveTweets translated via Apertium (all except SentiStrength)\",\"SentiStrength replaced with Spanish variant\"],\"models\":[\"feed-forward neural network\",\"LSTM network\",\"SVM regressor (RBF kernel)\"],\"parameter_tuning\":\"10-fold cross-validation for hyperparameter search; tuned for layers, nodes, dropout, epsilon\",\"performance\":\"modest gains (0.01–0.05) on dev set from lexicon addition; ensemble improves accuracy over individual models\",\"semi_supervised\":\"silver data generated by matching DISC query terms to tweets; only used for EI tasks; 10 models trained; silver instances retained only if prediction variance ≤ threshold\",\"sentiment\":\"valence\",\"tasks\":{\"EI-Oc\":\"second\",\"EI-Reg\":\"second\",\"V-Oc\":\"fifth\",\"V-Reg\":\"fourth\"},\"translation\":\"English datasets translated to Spanish using Apertium to augment training data\",\"word_embeddings\":\"created from 58.7M tweets (1.1B tokens) using word2vec (CBOW, window=40, min_count=5) in gensim\"}",
+          "stored_tokens": 344,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "176fc9dec97889e489811a4e92e308701c01519b02e470bf41fc23079c701b3d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1704, \"rendered_sha256\": \"176fc9dec97889e489811a4e92e308701c01519b02e470bf41fc23079c701b3d\", \"stored_tokens\": 344, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"translation and semi-supervised learning improve performance; best models use translated or semi-supervised training; stepwise ensembling not superior to averaging; overfitting signs on dev set; future work: apply methods to other low-resource languages and tasks\",\"data_processing\":\"tweets preprocessed: URLs and usernames replaced with URL/@username, lowercased, emojis tokenized as single tokens\",\"datasets\":[\"training tweets with emotion intensity labels\",\"DISC corpus (semi-supervised)\",\"4.1M tweets from 2015\"],\"emotions\":\"anger, fear, joy, sadness\",\"ensembling\":\"8 models per subtask (LSTM/FFN: regular, translated, silver; SVM: regular, translated); predictions averaged; stepwise removal stopped if score increases by >0.002; averaging outperforms stepwise ensembling on dev and test sets\",\"error_analysis\":\"large dev-test gap on anger subtasks; errors due to: (1) ignoring capitalization (e.g., 'IMPERATOR' intensifies emotion), (2) failing to recognize named entities (e.g., 'Imperator Furiosa'), (3) misinterpreting irony (e.g., anger causing laughter), (4) misunderstanding figurative language (e.g., 'me infla la vena'); capitalization and NER features could help, but NLU issues remain hard to fix\",\"lexicons\":[\"AffectiveTweets translated via Apertium (all except SentiStrength)\",\"SentiStrength replaced with Spanish variant\"],\"models\":[\"feed-forward neural network\",\"LSTM network\",\"SVM regressor (RBF kernel)\"],\"parameter_tuning\":\"10-fold cross-validation for hyperparameter search; tuned for layers, nodes, dropout, epsilon\",\"performance\":\"modest gains (0.01–0.05) on dev set from lexicon addition; ensemble improves accuracy over individual models; best individual models are translated or semi-supervised; feed-forward network best on 8/10 subtasks\",\"semi_supervised\":\"silver data generated by matching DISC query terms to tweets; only used for EI tasks; 10 models trained; silver instances retained only if prediction variance ≤ threshold\",\"sentiment\":\"valence\",\"tasks\":{\"EI-Oc\":\"second\",\"EI-Reg\":\"second\",\"V-Oc\":\"fifth\",\"V-Reg\":\"fourth\"},\"translation\":\"English datasets translated to Spanish using Apertium to augment training data\",\"word_embeddings\":\"created from 58.7M tweets (1.1B tokens) using word2vec (CBOW, window=40, min_count=5) in gensim\"}",
+          "stored_tokens": 538,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fad28b1d6a984a84d18f3f8a32146a3188f14cc56ec2b2201e0abe29fa664452",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1510, \"rendered_sha256\": \"fad28b1d6a984a84d18f3f8a32146a3188f14cc56ec2b2201e0abe29fa664452\", \"stored_tokens\": 538, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

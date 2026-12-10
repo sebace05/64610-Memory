@@ -44,7 +44,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -126,6 +150,87 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Pretrained language models like BERT have driven progress in NLP, typically trained on general-domain text such as Wikipedia or Common Crawl. To adapt them to specific domains, models like BioBERT are often pretrained on target-domain data—such as biomedical literature—though this is computationally expensive, requiring ten days on eight GPUs and being inaccessible to small labs or students. A faster, CPU-only alternative is proposed: train Word2Vec on target-domain text and align its word vectors with a general-domain model’s wordpiece vectors via a linear transformation. This adds domain-specific lexical knowledge without altering the model’s deeper layers or requiring full pretraining.\n\nThe method begins by training Word2Vec on target data, then aligns vectors using the intersection of the model’s wordpiece vocabulary and Word2Vec’s word list. A linear transformation maps Word2Vec vectors to resemble the model’s native vectors, improving lexical relevance. Instead of replacing existing wordpiece vectors, the method preserves them and adds new ones, avoiding disruption to syntactic understanding. The tokenizer is updated to treat certain words as single tokens, improving precision for medical terms like “tachycardia” by preserving orthographic cues when beneficial, while avoiding misleading splits like “euthymia” being misclassified as a disease.\n\nThis approach improves general-domain BERT on eight out of eight biomedical NER tasks when adapted to PubMed+PMC or CORD-19, using minimal compute. It also enables rapid adaptation of QA models to Covid-19 text without any pretraining or fine-tuning. The method is efficient, scalable, and accessible, offering a practical way to enhance domain-specific performance with minimal resources.",
+          "stored_tokens": 337,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "61972d21b33aba8446130fa83f20b966de5168cf033a31736d99e3ac7c89ae93",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 175, \"rendered_sha256\": \"61972d21b33aba8446130fa83f20b966de5168cf033a31736d99e3ac7c89ae93\", \"stored_tokens\": 337, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Pretrained language models like BERT have advanced NLP, but domain adaptation remains costly and resource-heavy. To address this, a CPU-only method adapts general-domain models to specific domains by training Word2Vec on target data and aligning its vectors with the model’s wordpiece space via a linear transformation. This preserves the original model’s syntax and deeper layers while adding domain-specific lexical knowledge. The approach is applied to biomedical NER and Covid-19 QA tasks, using PubMed+PMC, CORD-19, and SQuADBERT as datasets. On eight biomedical NER tasks, GreenBioBERT improves over general-domain BERT on all tasks, covering 52% to 60% of the BioBERT–BERT F1 gap—54% for BioBERTv1.0, 60% for BioBERTv1.1, and 52% in reproduction experiments. Vector alignment is critical: removing or replacing aligned vectors drops performance across all tasks. For Covid-19 QA, GreenCovidSQuADBERT outperforms SQuADBERT, with most gains achieved using only CORD-19 data. The method requires less than an hour on CORD-19 and no GPU, making it accessible and scalable. It reduces domain adaptation’s environmental impact by 95% in compute and CO₂ footprint compared to BioBERT. The technique enables rapid, low-cost adaptation of existing models to new domains without pretraining or fine-tuning, offering a practical, sustainable alternative for researchers with limited resources.",
+          "stored_tokens": 317,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2a3a33b162d21fd7c2b8bcc5bdcfcbeb5eec5fcc7f8a3221ab0e2afd4e7cedf8",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 195, \"rendered_sha256\": \"2a3a33b162d21fd7c2b8bcc5bdcfcbeb5eec5fcc7f8a3221ab0e2afd4e7cedf8\", \"stored_tokens\": 317, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "A CPU-only method adapts general-domain language models to specific domains by training Word2Vec on target data and aligning its vectors with the model’s wordpiece space via linear transformation. This preserves syntax and deeper layers while adding domain-specific lexical knowledge. Applied to biomedical NER and Covid-19 QA, it improves performance without fine-tuning or pretraining. On eight biomedical NER tasks, GreenBioBERT outperforms general BERT, closing 52% to 60% of the BioBERT–BERT F1 gap—54% for BioBERTv1.0, 60% for v1.1, and 52% in reproduction. Vector alignment is essential: removing or replacing aligned vectors degrades performance across all tasks. For Covid-19 QA, GreenCovidSQuADBERT surpasses SQuADBERT, with most gains from just CORD-19 data. The method takes under an hour on CORD-19 and requires no GPU, making it accessible and scalable. It reduces compute and CO₂ costs by 95% compared to BioBERT, offering a sustainable, low-resource alternative. The Deepset-AI Covid-QA dataset contains 1,380 questions and gold answer spans from 98 research papers, treated as a test set. Unlike SQuAD, contexts are full documents, and answers may appear multiple times with slight variations—only one is annotated. Gold answers are often longer and include non-essential context, such as full sentences or phrases. To handle long contexts, a sliding window of width and stride N is applied, centered within the input to maintain context integrity. Logits from wordpiece-level predictions are mapped back to the word level using mean pooling, enabling consistent answer extraction regardless of tokenization differences. The final answer span is selected to maximize start and end logits, constrained by length (≤500 characters) and proper ordering.",
+          "stored_tokens": 395,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a70413895aa2256aa57c1fc7e71f045244000e92b9162e731858486fc8226730",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 117, \"rendered_sha256\": \"a70413895aa2256aa57c1fc7e71f045244000e92b9162e731858486fc8226730\", \"stored_tokens\": 395, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"domain_adaptation\":\"achieved by pretraining on target-domain text; costly and resource-intensive\",\"key_steps\":[\"train Word2Vec on target corpus\",\"intersect PTLM and Word2Vec vocabularies\",\"align vectors using least squares transformation\",\"update embedding layer by adding new vectors only\",\"update tokenizer to treat target words as single tokens when beneficial\"],\"performance_impact\":\"retains syntactic abilities by preserving original wordpiece vectors; improves precision on -ia diseases by avoiding misleading splits like e##uth##ym##ia\",\"pretrained_models\":\"BERT, BioBERT, SciBERT, ClinicalBERT, ClinicalXLNet, AdaptaBERT\",\"proposed_method\":\"train Word2Vec on target-domain text, align vectors with PTLM's wordpiece vectors via linear transformation, add new vectors without replacing existing ones\",\"results\":\"improves general-domain BERT on 8/8 biomedical NER tasks; enables quick adaptation for Covid-19 QA without pretraining or fine-tuning\",\"vocabulary_update\":\"new words added via Word2Vec; tokenizer updated to merge single-word tokens for better precision on disease suffixes like -ia\"}",
+          "stored_tokens": 252,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a3199f5d9bb19e8db78e78245409b0ac61d08216d97be7ae62f4970fcb3ca139",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 260, \"rendered_sha256\": \"a3199f5d9bb19e8db78e78245409b0ac61d08216d97be7ae62f4970fcb3ca139\", \"stored_tokens\": 252, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"domain_adaptation\":\"achieved by training Word2Vec on target-domain text (e.g., PubMed+PMC, CORD-19) and aligning vectors with PTLM's wordpiece space via linear transformation; avoids costly pretraining or fine-tuning\",\"environmental_benefit\":\"5% of BioBERT's CO₂ footprint and 2% of cloud cost; no GPU required; runs on CPU only\",\"key_steps\":[\"train Word2Vec on target corpus with vector size matching PTLM (768 or 1024)\",\"align Word2Vec vectors to PTLM wordpiece vectors using least squares\",\"update embedding layer by adding new vectors without replacing\",\"update tokenizer to merge single tokens for better precision on disease suffixes like -ia\",\"finetune on target task using standard setup (e.g., NER, QA)\"],\"performance_impact\":\"improves over general-domain BERT on all 8 biomedical NER tasks; covers 52–60% of BioBERT–BERT F1 delta; outperforms general-domain SQuADBERT in Covid-19 QA with only CORD-19 data\",\"pretrained_models\":\"BERT, BioBERT, SQuADBERT, ClinicalBERT, ClinicalXLNet, AdaptaBERT\",\"proposed_method\":\"train Word2Vec on target data, align vectors via linear transformation, update embedding and tokenizer, then finetune on task\",\"results\":\"on 8 NER tasks: 52–60% of BioBERT–BERT F1 gain; on Covid-19 QA: outperforms SQuADBERT with just CORD-19; achieves 90%+ of gains with minimal data\",\"use_cases\":\"biomedical NER, rapid adaptation to emerging domains like Covid-19\",\"vocabulary_update\":\"new words added via Word2Vec; tokenizer updated to treat target words as single tokens for better precision on -ia diseases\"}",
+          "stored_tokens": 421,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e8503f676a31135fa96a0fa39af5d2127508dd272dd90ae9d9a54f7c379cc1d3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 91, \"rendered_sha256\": \"e8503f676a31135fa96a0fa39af5d2127508dd272dd90ae9d9a54f7c379cc1d3\", \"stored_tokens\": 421, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"covid_qa_dataset\":\"Deepset-AI Covid-QA dataset with 1380 questions and 98 research papers; contexts are full documents, not single paragraphs; gold answers may appear multiple times with different wording; answers are longer and include non-essential context; answers are extracted via sliding window (N=509) and mean-pooling across wordpieces; final answer span selected to maximize start+end logits, constrained to ≤500 characters\",\"domain_adaptation\":\"train Word2Vec on target text (e.g., CORD-19, Covid-QA), align vectors with PTLM via linear transformation; avoids costly pretraining or fine-tuning\",\"environmental_benefit\":\"5% of BioBERT's CO₂ footprint and 2% of cloud cost; no GPU required; runs on CPU only\",\"key_steps\":[\"train Word2Vec on target corpus with 768/1024 vector size\",\"align Word2Vec vectors to PTLM wordpiece space via least squares\",\"update embedding layer by adding new vectors\",\"update tokenizer to merge single tokens for better precision on -ia diseases\",\"finetune on task using standard setup (e.g., NER, QA)\"],\"performance_impact\":\"outperforms general-domain SQuADBERT in Covid-19 QA with only CORD-19; achieves 90%+ of gains with minimal data; improves over BioBERT on 8 NER tasks by 52–60% F1\",\"pretrained_models\":\"BERT, BioBERT, SQuADBERT, ClinicalBERT, ClinicalXLNet, AdaptaBERT\",\"proposed_method\":\"train Word2Vec on target data, align via linear transformation, update embedding and tokenizer, then finetune\",\"results\":\"52–60% F1 gain on 8 NER tasks; outperforms SQuADBERT in Covid-QA with CORD-19 alone; achieves 90%+ of performance gains with minimal data\",\"use_cases\":\"biomedical NER, rapid adaptation to emerging domains like Covid-19\",\"vocabulary_update\":\"add new words via Word2Vec; update tokenizer to treat target words as single tokens for better precision on -ia diseases\"}",
+          "stored_tokens": 485,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "45db8e67c8dc320d6690d0b35d92bd07cd31fb5bca1e0a1a415073548ef5ce62",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 27, \"rendered_sha256\": \"45db8e67c8dc320d6690d0b35d92bd07cd31fb5bca1e0a1a415073548ef5ce62\", \"stored_tokens\": 485, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -201,6 +306,86 @@
           "state_sha256": "c7794d580a0a334028c4bd1ce87ed05c57a9a8fac0669f059e06d7f14a14232a",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 235, \"rendered_sha256\": \"c7794d580a0a334028c4bd1ce87ed05c57a9a8fac0669f059e06d7f14a14232a\", \"stored_tokens\": 789, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Pretrained language models like BERT have driven progress in natural language processing by learning from large volumes of unlabeled text. To adapt these models to specific domains—such as biomedicine—researchers often retrain them on target-domain data, as seen in models like BioBERT, which uses PubMed and PMC texts. However, such pretraining is computationally expensive, requiring days of training on powerful GPUs, making it impractical for small labs or students.\n\nTo address this, a new method enables fast, CPU-only domain adaptation by training Word2Vec on target-domain text and aligning its word vectors with those of a general-domain model like BERT. This alignment uses a linear transformation to make Word2Vec vectors resemble the model’s native wordpiece vectors, without altering the deeper layers of the model. The process is efficient, scalable, and environmentally friendly.\n\nThe method begins by training Word2Vec on target data, then aligns vectors through a least-squares fit on shared wordpieces—mostly standalone words. Instead of replacing the original wordpiece embeddings, the method adds new vectors to the model, preserving existing ones to avoid disrupting syntactic understanding. This ensures that function words and grammatical structures remain intact.\n\nThe tokenizer is also updated to treat certain words as single tokens. For example, words ending in \"-ia\" like tachycardia are better recognized as whole units when tokenized this way, improving recall in disease recognition. However, some words like euthymia—non-disease terms—can be misclassified if split into fragments. The new tokenizer uses a 50/50 mix of original and updated tokenization to balance precision and recall.\n\nExperiments show that this approach outperforms general-domain BERT on eight out of eight biomedical NER tasks when applied to PubMed+PMC or CORD-19 data. It also enables rapid adaptation of question-answering models to Covid-19 texts without any fine-tuning or full pretraining. The method is simple, fast, and accessible, offering a practical alternative to costly domain adaptation.",
+          "stored_tokens": 420,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2c112cc2d5ec3241e0872a4ed96beccaab7ab7f132ebe901dda7c08114713644",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1628, \"rendered_sha256\": \"2c112cc2d5ec3241e0872a4ed96beccaab7ab7f132ebe901dda7c08114713644\", \"stored_tokens\": 420, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Pretrained language models like BERT have advanced natural language processing, but adapting them to domains such as biomedicine is costly and resource-intensive. To address this, a new method enables fast, CPU-only domain adaptation by training Word2Vec on target-domain text and aligning its vectors with a general-domain model’s wordpiece embeddings via a linear transformation. This alignment preserves the original model’s structure, avoiding disruption to syntax and grammatical understanding. The process requires no GPU, takes under an hour for CORD-19 or a day for PubMed+PMC, and is environmentally friendly, using just 2% of BioBERT’s cloud compute cost and 5% of its CO₂ footprint.\n\nThe method begins by training Word2Vec with vector size matching the model’s embedding dimension—768 for biomedical NER and 1024 for Covid-19 QA—on target data. Word2Vec vectors are then aligned through a least-squares fit on shared wordpieces, primarily standalone words. New vectors are added to the model’s embedding layer without replacing existing ones, maintaining syntactic integrity. The tokenizer is updated to treat certain words—like tachycardia—entirely as single tokens, improving disease recognition. A 50/50 mix of original and updated tokenization balances precision and recall, though rare cases like euthymia may be misclassified.\n\nGreenBioBERT, created by applying this method to PubMed+PMC, outperforms general-domain BERT on all eight biomedical NER tasks, covering 52% to 60% of the BioBERT–BERT F1 gap. The improvement is due to vector space alignment: replacing aligned vectors with random or unaligned ones drops performance across all tasks. In a Covid-19 QA experiment, GreenCovidSQuADBERT adapts SQuADBERT to CORD-19 data without any fine-tuning or pretraining, achieving better results than the base model—even with just the CORD-19 corpus. At test time, both tokenizers are used, and outputs are mean-pooled from word-initial wordpieces to ensure consistent evaluation.\n\nThis approach offers a practical, accessible alternative for researchers with limited resources. It enables rapid adaptation to emerging domains like the pandemic, without requiring large datasets or expensive hardware. By combining simple vector alignment with smart tokenization, the method delivers strong performance while reducing environmental impact and computational cost.",
+          "stored_tokens": 493,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d6c2221bd94a7b1e131b7aa73bbbc94b06565dc1b3e5f6fac01c4db5acafb908",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1555, \"rendered_sha256\": \"d6c2221bd94a7b1e131b7aa73bbbc94b06565dc1b3e5f6fac01c4db5acafb908\", \"stored_tokens\": 493, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "A new method enables fast, CPU-only domain adaptation of pretrained language models by training Word2Vec on target-domain text and aligning its vectors with a general-domain model’s wordpiece embeddings via a linear transformation. This approach requires no GPU, takes under an hour for CORD-19 or a day for PubMed+PMC, and uses only 2% of BioBERT’s cloud compute cost and 5% of its CO₂ footprint, making it environmentally friendly and accessible to researchers with limited resources. The method trains Word2Vec with vector size matching the model’s embedding dimension—768 for biomedical NER and 1024 for Covid-19 QA—on target data, then aligns vectors through a least-squares fit on shared wordpieces, primarily standalone words. New vectors are added to the embedding layer without replacing existing ones, preserving syntactic integrity. The tokenizer is updated to treat certain medical terms like tachycardia as single tokens, improving disease recognition. A 50/50 mix of original and updated tokenization balances precision and recall, though rare cases like euthymia may be misclassified.\n\nGreenBioBERT, created by applying this method to PubMed+PMC, outperforms general-domain BERT on all eight biomedical NER tasks, closing 52% to 60% of the BioBERT–BERT F1 gap. Performance drops when aligned vectors are replaced with random or unaligned ones, confirming the importance of vector space alignment. In a Covid-19 QA experiment, GreenCovidSQuADBERT adapts SQuADBERT to CORD-19 data without fine-tuning or pretraining, achieving better results than the base model—even with just the CORD-19 corpus. At test time, both tokenizers are used, and outputs are mean-pooled from word-initial wordpieces to ensure consistent evaluation.\n\nThe Deepset-AI Covid-QA dataset contains 1380 questions and gold answer spans, each linked to one of 98 research papers. Unlike SQuAD, which uses single paragraphs, the contexts are full documents, often containing multiple answer occurrences with slight variations. Only one instance is annotated as correct, such as in the case of prevalence data from Ilorin, Nigeria. Gold answers in this dataset are longer and include non-essential context, like the full sentence “(MERS-CoV) was first isolated in 2012...” rather than just “2012.” This makes the task more challenging due to the need to identify and extract precise, context-rich spans.\n\nFor processing, each question-context pair is tokenized using either the original $\\mathcal{T}_{\\mathrm{LM}}$ or the adapted $\\hat{\\mathcal{T}}_{\\mathrm{LM}}$ tokenizer. Since full contexts are too long for a single forward pass, a sliding window of width and stride $N = \\mathrm{floor}((509 - |\\mathcal{T}(Q)|)/2)$ is applied. The active window is centered in the input, and inputs are padded to 512 tokens. After processing, start and end logits are extracted from each window and mapped back to the word level using wordpiece boundaries. Final answers are selected as the span that maximizes the sum of start and end logits, constrained by length (no more than 500 characters) and proper ordering. This method ensures robust, accurate, and scalable performance on complex, real-world biomedical QA tasks.",
+          "stored_tokens": 716,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "12a9ba85eb12ca3fbdc6d516634bd5d1ddf9cf0bfd762b5d5a0e335ebcf5fe1e",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1332, \"rendered_sha256\": \"12a9ba85eb12ca3fbdc6d516634bd5d1ddf9cf0bfd762b5d5a0e335ebcf5fe1e\", \"stored_tokens\": 716, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"domain_adaptation\":\"achieved by pretraining on target-domain text; costly and resource-intensive\",\"key_steps\":[\"train Word2Vec on target-domain corpus\",\"find intersection of PTLM and Word2Vec vocabularies\",\"align vectors using linear transformation via least squares\",\"add new word vectors to PTLM's embedding layer\",\"update tokenizer to treat target-domain words as single tokens when beneficial\"],\"limitations\":\"function words poorly represented in Word2Vec; replacing them disrupts syntactic understanding; thus, only new vectors are added, not replaced\",\"performance\":\"improves general-domain BERT on 8/8 biomedical NER tasks; enhances QA on Covid-19 text without pretraining or fine-tuning\",\"pretrained_models\":\"BERT, BioBERT, SciBERT, ClinicalBERT, ClinicalXLNet, AdaptaBERT\",\"proposed_method\":\"train Word2Vec on target-domain text, align vectors with PTLM's wordpiece vectors via linear transformation, update PTLM with new word vectors without replacing existing ones\",\"target_datasets\":\"PubMed+PMC (used for BioBERTv1.0), CORD-19 (Covid-19 Open Research Dataset)\",\"tokenizer_update\":\"uses 50/50 mixture of original and updated tokenization; improves precision on -ia diseases by avoiding misleading splits like e##uth##ym##ia\",\"vector_alignment\":\"makes Word2Vec vectors resemble PTLM's native vectors; similar to cross-lingual alignment\",\"word_vectors\":\"non-contextual, trained on unlabeled text, each word has fixed vector\"}",
+          "stored_tokens": 338,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "74a127fb9ea37c2b2b34281b5cb21fb1494b3145123fddc76fcd9ba31bb9d4f0",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1710, \"rendered_sha256\": \"74a127fb9ea37c2b2b34281b5cb21fb1494b3145123fddc76fcd9ba31bb9d4f0\", \"stored_tokens\": 338, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"domain_adaptation\":\"achieved by training Word2Vec on target-domain text and aligning vectors with PTLM's wordpiece space; no GPU needed; takes <1 hour on CORD-19, ~1 day on combined corpus\",\"key_steps\":[\"train Word2Vec on target-domain corpus (PubMed+PMC or CORD-19) with vector size matching PTLM\",\"align Word2Vec vectors to PTLM's wordpiece vectors via linear transformation\",\"update PTLM's embedding layer and tokenizer with new vectors\",\"retain original tokenization for word-initial wordpieces, add B(egin)/I(nside)/O(utside) labels\",\"finetune on task-specific data using standard Adam optimizer and 100 epochs\"],\"limitations\":\"function words poorly represented in Word2Vec; only new vectors added, not replaced; performance drops if vectors are not aligned or randomly initialized\",\"performance\":\"on 8 biomedical NER tasks: improves over general-domain BERT by covering 52–60% of BioBERT–BERT F1 delta; outperforms general-domain SQuADBERT on Covid-19 QA with only CORD-19 data\",\"pretrained_models\":\"BERT, BioBERTv1.0, SQuADBERT (bert-large-uncased-whole-word-masking-finetuned-squad)\",\"proposed_method\":\"train Word2Vec on target-domain text, align vectors with PTLM's wordpiece space via linear transformation, update embedding and tokenizer, then finetune on task data\",\"target_datasets\":\"PubMed+PMC (for BioBERT), CORD-19 (for Covid-19), NER datasets from https://github.com/dmis-lab/biobert#Datasets, Deepset-AI Covid-QA\",\"tokenizer_update\":\"uses original and updated tokenization in 50/50 mixture; labels word-initial wordpieces as B/I/O; non-initial as X; enables mean-pooling at inference\",\"vector_alignment\":\"critical for performance; F1 drops when using non-aligned or randomly initialized vectors; ensures Word2Vec vectors resemble PTLM's native vectors\",\"word_vectors\":\"non-contextual, trained on unlabeled text, fixed-size vectors, size matches PTLM (768 or 1024)\"}",
+          "stored_tokens": 491,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "77549e39b5537c5e7dfb08598c7f3b8c6dce72ccdd57290f9ab29c02d1c537b6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1557, \"rendered_sha256\": \"77549e39b5537c5e7dfb08598c7f3b8c6dce72ccdd57290f9ab29c02d1c537b6\", \"stored_tokens\": 491, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"advantages\":\"CPU-only, fast, low computational cost, environmentally friendly, accessible to small labs and students\",\"covid_qa_dataset\":\"1380 questions and gold answer spans; 98 research papers; full documents as contexts; answers may appear multiple times with slight variations; only one occurrence annotated as correct\",\"covid_qa_diffs\":\"gold answers are longer and contain non-essential context (e.g., full sentences vs. short spans); unlike SQuAD, answers are not necessarily the shortest span; requires longer context and more complex span extraction\",\"domain_adaptation\":\"achieved by training Word2Vec on target-domain text and aligning vectors with PTLM's wordpiece space; no GPU needed; takes <1 hour on CORD-19, ~1 day on combined corpus\",\"inference\":\"extract start/end logits from active windows across all steps; map logits from wordpiece to word level via wordpiece alignment; mean-pool outputs for both tokenizers; return answer span that maximizes start+end logits, within 500-character limit, with k' not preceding k\",\"key_steps\":[\"train Word2Vec on target-domain corpus (PubMed+PMC or CORD-19) with vector size matching PTLM\",\"align Word2Vec vectors to PTLM's wordpiece vectors via linear transformation\",\"update PTLM's embedding layer and tokenizer with new vectors\",\"retain original tokenization for word-initial wordpieces, add B(egin)/I(nside)/O(utside) labels\",\"finetune on task-specific data using standard Adam optimizer and 100 epochs\"],\"limitations\":\"function words poorly represented in Word2Vec; only new vectors added, not replaced; performance drops if vectors are not aligned or randomly initialized\",\"performance\":\"on 8 biomedical NER tasks: improves over general-domain BERT by covering 52–60% of BioBERT–BERT F1 delta; outperforms general-domain SQuADBERT on Covid-19 QA with only CORD-19 data\",\"preprocessing\":\"tokenize question-context pairs with LM or updated tokenizer; use sliding window of width/stride N = floor((509 - |Q|)/2) to handle long contexts; active window centered in input; input length fixed at 512\",\"pretrained_models\":\"BERT, BioBERTv1.0, SQuADBERT (bert-large-uncased-whole-word-masking-finetuned-squad)\",\"proposed_method\":\"train Word2Vec on target-domain text, align vectors with PTLM's wordpiece space via linear transformation, update embedding and tokenizer, then finetune on task data\",\"target_datasets\":\"PubMed+PMC (for BioBERT), CORD-19 (for Covid-19), NER datasets from https://github.com/dmis-lab/biobert#Datasets, Deepset-AI Covid-QA\",\"tokenizer_update\":\"uses original and updated tokenization in 50/50 mixture; labels word-initial wordpieces as B/I/O; non-initial as X; enables mean-pooling at inference\",\"vector_alignment\":\"critical for performance; F1 drops when using non-aligned or randomly initialized vectors; ensures Word2Vec vectors resemble PTLM's native vectors\",\"word_vectors\":\"non-contextual, trained on unlabeled text, fixed-size vectors, size matches PTLM (768 or 1024)\"}",
+          "stored_tokens": 701,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0a18a814f7c8e245dbafd04f7101ca13222f5d95ecc6a6814d29580cce84bd16",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1347, \"rendered_sha256\": \"0a18a814f7c8e245dbafd04f7101ca13222f5d95ecc6a6814d29580cce84bd16\", \"stored_tokens\": 701, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

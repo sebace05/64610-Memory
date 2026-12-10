@@ -53,6 +53,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, Swedish",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, Swedish",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, and Swedish",
@@ -63,6 +75,18 @@
             "prediction": "Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, and Swedish",
             "f1": 1.0,
             "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, and Swedish.",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "16 languages span four major Indo-European sub-families (Germanic, Romance, Slavic, Indo-Iranian); Indonesian is the only non-Indo-European language",
+            "f1": 0.0625,
+            "exact_match": false
           }
         },
         "1024_selected": {
@@ -135,6 +159,66 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Part-of-speech (PoS) tagging assigns each word a morphosyntactic tag, ranging from basic categories like noun or verb to finer features such as gender, number, or tense. Machine learning models, trained on manually annotated corpora, are now standard for PoS tagging, using methods like hidden Markov models, decision trees, maximum entropy Markov models (MEMMs), and Conditional Random Fields (CRFs). These models require sufficient training data, which may be lacking for low-resource languages.  \n\nExternal morphosyntactic lexicons provide valuable lexical information, such as (word, PoS) pairs, and can be used as tagging constraints or as features during training. Word vector representations, derived from large raw text corpora, offer unsupervised, fine-grained lexical insights and perform well in neural models like LSTM networks, especially in bi-directional, character-level architectures.  \n\nA key comparison in this study evaluates how external lexicons and word vectors affect PoS tagging accuracy across 16 languages. The research compares two feature-based models—MElt (MEMM-based) and MarMoT (CRF-based)—and two LSTM-based models using Polyglot word vectors. The MElt system uses a feature set expanded with local and contextual lexical features, including prefixes/suffixes and hybrid contextual features combining predicted and lexicon-based tags.  \n\nExperiments use Universal Dependencies v1.2 (UD1.2) treebanks, which share a standardized 17-tag PoS set. Only languages with available morphosyntactic lexicons and prior results from BIBREF20 are included. Results show that enriched MElt models outperform enriched MarMoT models in macro-averaged accuracy and match LSTM models using word vectors. Lexicons improve tagging significantly in morphologically rich languages, while word vectors are more effective in low-variability languages like English. This demonstrates that both lexical and vector-based approaches complement each other, with optimal performance depending on language structure.",
+          "stored_tokens": 406,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "60ae39b4be91edf42e635ed18278bad00d127cfdf8b9853f19b10e81bddd8da9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 106, \"rendered_sha256\": \"60ae39b4be91edf42e635ed18278bad00d127cfdf8b9853f19b10e81bddd8da9\", \"stored_tokens\": 406, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Part-of-speech tagging assigns words morphosyntactic tags like noun, verb, gender, number, or tense. Machine learning models—MEMMs, CRFs, LSTMs—are standard, trained on annotated data.  \n\n16 languages: Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, Swedish. Includes one non-Indo-European (Indonesian) and four major Indo-European families.  \n\nExternal lexicons provide (word, PoS) pairs. Coarse PoS tags are extracted; fine-grained tags are tested but not reported due to inconsistent quality. Punctuation entries are added.  \n\nBaseline models: MElt (MEMM), MarMoT (CRF), and bi-LSTM (INLINEFORM0). Bi-LSTM outperforms others on 13/16 languages.  \n\nMElt achieves highest macro-average accuracy (96.60%), closely matched by bi-LSTMs (96.58%). MarMoT lags slightly (96.46%). Lexicons boost feature-based models more than word vectors in neural models.  \n\nOn OOV tagging, FREQBIN (frequency-aware bi-LSTM) leads with 94.28%, outperforming others by over 10%. MElt and MarMoT perform well, with MElt better on average.  \n\nLexicons offer consistent, high-quality coverage, especially for rare words. In morphologically rich languages (e.g., Slavic), MElt outperforms neural models. In low-variability languages (e.g., English), neural models perform better.  \n\nMElt excels in high-lexical-variability languages, matching or surpassing neural models. Neural models perform better in low-variability settings.  \n\nFuture work: integrate lexical features with neural models—e.g., CRF-LSTM hybrids—to combine precision and flexibility.",
+          "stored_tokens": 402,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "69ca4b4665db5472f0911ed457bbc7032719af77aa972ded81f79e228e29a04b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 189, \"reason\": \"over_budget:701>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"565a3f804ff876a5b5d7596e20854c93d3822a2de3d7d80975daf57c4f0bfc95\", \"stored_tokens\": 701, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:701>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 110, \"rendered_sha256\": \"69ca4b4665db5472f0911ed457bbc7032719af77aa972ded81f79e228e29a04b\", \"stored_tokens\": 402, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":{\"lexicons\":\"provide fine-grained, quantitative data; useful for rare/scarce words; exist for low-resource languages\",\"word vectors\":\"unsupervised; encode richer morphosyntactic patterns; require only raw text\"},\"conclusion\":\"optimal performance achieved by combining lexical resources with feature-based models, with lexicons offering greater gains in morphologically complex languages\",\"datasets\":[\"Universal Dependencies v1.2 (UD1.2)\",\"16 languages\"],\"features\":[\"standard features (word prefixes/suffixes, context tags)\",\"lexical features (local/contextual, from morphosyntactic lexicons)\",\"hybrid contextual feature (prev tag + next lexicon tags)\"],\"goal\":\"compare impact of external lexicons and word vectors on PoS model accuracy\",\"key_findings\":[\"lexicons improve accuracy, especially in morphologically rich languages\",\"word vectors benefit more in low-lexical-variability languages (e.g., English)\",\"MElt with enriched lexicons outperforms MarMoT and matches LSTM+word-vector models\",\"OOV word accuracy improves with lexical features\",\"feature set optimized via SPMRL multilingual dataset\"],\"methods\":[\"feature-based models (MEMM and CRF)\",\"LSTM-based models (bi-directional, word/character-level)\"],\"models\":[\"MElt (MEMM)\",\"MarMoT (CRF)\",\"Polyglot-based bidirectional LSTMs\"],\"task\":\"part-of-speech tagging\"}",
+          "stored_tokens": 291,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ba3fe5d30086214f7b240a1c597513610f64ee6a25f5f17268ba0b8f969387b8",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 221, \"rendered_sha256\": \"ba3fe5d30086214f7b240a1c597513610f64ee6a25f5f17268ba0b8f969387b8\", \"stored_tokens\": 291, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":\"lexicons: fine-grained, better for rare words, consistent quality, improve OOV accuracy in morphologically rich languages; word vectors: unsupervised, encode morphosyntactic patterns, benefit low-variability languages\",\"conclusion\":\"MElt with lexicons matches or beats LSTM+word-vectors; best in morphologically rich languages; lexicons outperform word vectors in OOV tagging; combining both may improve results\",\"datasets\":\"UD1.2, 16 languages: Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, Swedish\",\"features\":\"standard (prefix/suffix, context), lexical (coarse PoS), hybrid (prev tag + next lexicon tag)\",\"goal\":\"compare lexicons and word vectors on PoS tagging accuracy\",\"key_findings\":\"lexicons boost accuracy in rich languages; OOV best in FREQBIN (94.28%) and MElt; MElt > MarMoT in OOV and morphology; better in high lexical variability; no gain from full tags; bi-LSTMs excel in low-variability (e.g., English)\",\"language_diversity\":\"4 Indo-European families; one non-Indo-European (Indonesian)\",\"methods\":\"MElt, MarMoT, FREQBIN (LSTM + frequency prediction)\",\"models\":\"MElt (MEMM), MarMoT (CRF), Polyglot bi-LSTM, FREQBIN\",\"task\":\"part-of-speech tagging\"}",
+          "stored_tokens": 322,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "b771f979ba39451dda50b51022b543ae431897bd99587753d080c0e85c8c8dd7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 190, \"rendered_sha256\": \"b771f979ba39451dda50b51022b543ae431897bd99587753d080c0e85c8c8dd7\", \"stored_tokens\": 322, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -193,6 +277,62 @@
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 570, \"rendered_sha256\": \"f823470143349953f201d7df6622bc57c7e746b91b0861839d9d773b184646cb\", \"stored_tokens\": 454, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_repair_json_canonicalized",
             "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Part-of-speech (PoS) tagging assigns each word a morphosyntactic category, ranging from basic parts of speech to detailed features like gender, number, and tense. Machine learning has become the standard approach, using models such as hidden Markov models, decision trees, maximum entropy Markov models (MEMMs), and Conditional Random Fields (CRFs), trained on manually annotated corpora. These models can be adapted to any language with sufficient training data.  \n\nExternal morphosyntactic lexicons—databases of (word, PoS) pairs—serve as valuable supplements. They can be used as tagging constraints or as features during training, offering insights especially for rare or out-of-vocabulary (OOV) words. In contrast, word vector representations, derived from large raw text corpora, capture richer, unsupervised semantic and syntactic patterns. These vectors, particularly when used in LSTM networks, have shown strong performance in PoS tagging, especially in morphologically complex languages.  \n\nA key comparison in this study evaluates how lexicons and word vectors affect PoS tagging accuracy across 16 languages. The research builds on prior work using CRF-based MarMoT and bidirectional LSTM models with Polyglot word vectors. The study introduces an enhanced version of the MElt system—a MEMM-based model—expanded with both standard and lexical features. This includes local and contextual lexical features, such as possible tags for the current or surrounding words, which improve tagging accuracy, especially for OOV words.  \n\nThe experiments use Universal Dependencies v1.2 (UD1.2) treebanks, which provide a consistent 17-tag universal PoS set. Only languages with available morphosyntactic lexicons and prior evaluation results from BIBREF20 are included. The best-performing feature set for MElt was selected through experiments on multilingual data from the SPMRL shared task, including optimized prefix and suffix lengths.  \n\nResults show that enriching feature-based models with morphosyntactic lexicons leads to significant accuracy gains. The optimized MElt models outperform enriched MarMoT models and match the performance of LSTM models using word vectors. Lexicons are especially beneficial in morphologically rich languages with high lexical variability, while word vectors offer better performance in languages like English with lower variability. This suggests that both lexical and vector-based approaches are complementary, each excelling in different linguistic contexts.",
+          "stored_tokens": 490,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "73e545108f55560322b1eb3a5e49aa26a08a1a1669e36d2af2a9cd7af1a028b2",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1558, \"rendered_sha256\": \"73e545108f55560322b1eb3a5e49aa26a08a1a1669e36d2af2a9cd7af1a028b2\", \"stored_tokens\": 490, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Part-of-speech (PoS) tagging assigns each word a morphosyntactic category, including gender, number, tense, and other features. Machine learning models—such as hidden Markov models, decision trees, maximum entropy Markov models (MEMMs), and Conditional Random Fields (CRFs)—are now standard, trained on manually annotated corpora. These models can be adapted to any language with sufficient training data. Word vector representations, derived from large raw text corpora, capture semantic and syntactic patterns and perform well, especially in morphologically complex languages when used in LSTM networks.\n\nThe study evaluates how external morphosyntactic lexicons and word vectors affect PoS tagging accuracy across 16 languages: Bulgarian, Croatian, Czech, Danish, English, French, German, Indonesian, Italian, Norwegian, Persian, Polish, Portuguese, Slovenian, Spanish, and Swedish. Though only one non-Indo-European language (Indonesian) is included, the group spans four major Indo-European sub-families—Germanic, Romance, Slavic, and Indo-Iranian—offering typological, morphological, and syntactic diversity.\n\nExternal lexicons are generated from source lexicons by extracting only the coarsest-level PoS tags, removing all morphological features. Punctuation entries are added where missing. Full, fine-grained tags are also tested, but results are only slightly better and not statistically significant. Due to inconsistent tag granularity, only coarse PoS is reported. Lexicons provide consistent, high-quality tagging for all words, unlike word vectors, which vary in quality and coverage, especially for rare terms.\n\nBaseline models trained without lexical features show that Plank et al.’s bidirectional LSTM (bi-LSTM) performs exceptionally well, outperforming MarMoT in 13 out of 16 languages and MElt in 15. The bi-LSTM with Polyglot embeddings (called INLINEFORM0) is a strong baseline, with MarMoT and MElt only slightly behind in a few cases.\n\nWhen enriched with lexical features, MElt and MarMoT show comparable performance, with MElt achieving the highest macro-average accuracy (96.60%), closely followed by bi-LSTMs (96.58%) and MarMoT (96.46%). The improvement from adding lexicons is more pronounced in feature-based models than in neural models using Polyglot embeddings. On OOV tagging, however, FREQBIN—trained to predict word frequency—outperforms both bi-LSTMs by over 10 percentage points (94.28% vs. 83.59%), showing that frequency-aware models handle rare words better.\n\nMElt consistently outperforms MarMoT on OOV tagging, indicating that its lexical features better exploit morphological information. This advantage is especially clear in morphologically rich languages like Czech and Polish, where the normalized type/token ratio (a measure of lexical diversity) is high. In contrast, MElt performs worse on English, where lexical diversity is low, suggesting that lexicon benefits depend on language complexity.\n\nThe results confirm that external lexicons are particularly effective in languages with high lexical variability. Feature-based models like MElt match or exceed neural models in such contexts, while neural models perform better in low-variability languages like English. The integration of both lexical information and word vectors into a single model—such as combining CRFs with LSTM layers—remains an underexplored but promising direction for future research.",
+          "stored_tokens": 718,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2502250a295b3a81b6de550e08bf6b0377bf60d51fd68998791ad60cf936bd71",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1330, \"rendered_sha256\": \"2502250a295b3a81b6de550e08bf6b0377bf60d51fd68998791ad60cf936bd71\", \"stored_tokens\": 718, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"comparison_basis\":\"Macro-averaged accuracy across 16 languages using UD1.2 corpora and morphosyntactic lexicons\",\"datasets\":[\"Universal Dependencies v1.2 (UD1.2)\"],\"key_findings\":[\"Lexicons improve accuracy in morphologically rich languages\",\"Word vectors outperform in low-variability languages like English\",\"Enriched MElt achieves accuracy above MarMoT and matches LSTM models\",\"Lexical features (local/contextual) enhance OOV word tagging\",\"Feature set optimized via SPMRL data with prefix/suffix lengths up to 4\"],\"languages\":16,\"models\":[\"MElt (MEMM)\",\"MarMoT (CRF)\",\"Bidirectional LSTM (with Polyglot vectors)\"],\"postragging\":\"Part-of-speech tagging assigns each word a morphosyntactic tag (e.g., noun, verb) with granularity from basic PoS to fine-grained features like gender, number, case, tense, mood. Machine learning models, trained on annotated corpora, dominate PoS tagging, using methods like HMMs, decision trees, MEMMs, and CRFs. External morphosyntactic lexicons provide (word, PoS) pairs and can be used as constraints or features. Word vectors (unsupervised, from raw text) capture finer-grained lexical info and work well in RNNs and LSTMs. Lexicons offer detailed, rare-word coverage; word vectors scale to low-resource languages but lack frequency data. A comparative study across 16 languages evaluates lexicons vs. word vectors in PoS tagging. Two feature-based models (MEMM and CRF) and two LSTM models are tested using UD1.2 corpora enriched with morphosyntactic lexicons. The best-performing model is an enriched MEMM (MElt), achieving macro-averaged accuracy above enriched CRF models (MarMoT) and matching LSTM models using Polyglot word vectors. Lexicons boost accuracy more in morphologically rich languages (high lexical variability), while word vectors perform better in low-variability languages (e.g., English). MElt uses standard features (current word, prefixes/suffixes, previous tag) and adds lexical features (local/contextual) from lexicons, improving OOV word tagging. A hybrid contextual feature combines previous tag and next word’s lexicon tags. Feature selection was optimized on SPMRL parsing data, including prefixes/suffixes up to length 4. Experiments focus on languages with available morphosyntactic lexicons and UD1.2 coverage.\"}",
+          "stored_tokens": 530,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "87b5cd34b826b4caeca3bfab2ec703e69bcb50ec2a5a0c7bc69145d06f9024eb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1518, \"rendered_sha256\": \"87b5cd34b826b4caeca3bfab2ec703e69bcb50ec2a5a0c7bc69145d06f9024eb\", \"stored_tokens\": 530, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"additional_insights\":[\"Lexicon features are extracted from source lexicons by removing fine-grained tags, retaining only coarse PoS; punctuations are added if missing\",\"Full tag inventories (with morphological features) yield slightly better results but not statistically significant\",\"Lexicon coverage is uniform across words, unlike word vectors which vary by frequency\",\"Normalized type/token ratio correlates with MElt's performance advantage\",\"FREQBIN's frequency-based prediction improves rare-word handling by preventing representation sharing between common and rare words\",\"Future work should explore hybrid models (e.g., CRF + LSTM) to combine lexical and vector features\"],\"comparison_basis\":\"Macro-averaged accuracy across 16 languages using UD1.2 corpora and morphosyntactic lexicons\",\"conclusion\":\"Feature-based models enriched with external lexicons match or exceed neural models in performance. MElt achieves the highest macro-average accuracy (96.60%) and outperforms MarMoT and bi-LSTMs on OOV tagging, especially in morphologically rich languages. Lexicon benefits are strongest where lexical variability is high (e.g., Slavic languages), and diminish in low-variability languages (e.g., English). FREQBIN excels on OOV tagging (94.28%), showing that frequency-aware models improve rare-word handling. Integration of both lexical and vector features in hybrid models may yield further performance gains.\",\"datasets\":[\"Universal Dependencies v1.2 (UD1.2)\"],\"key_findings\":[\"Lexicons improve accuracy in morphologically rich languages\",\"Word vectors outperform in low-variability languages like English\",\"Enriched MElt achieves accuracy above MarMoT and matches LSTM models\",\"Lexical features (local/contextual) enhance OOV word tagging\",\"Feature set optimized via SPMRL data with prefix/suffix lengths up to 4\",\"MElt outperforms MarMoT on OOV tagging, especially in morphologically rich languages\",\"FREQBIN (bi-LSTM with frequency prediction) achieves best OOV accuracy (94.28%)\",\"MElt achieves highest macro-average accuracy (96.60%)\",\"Bi-LSTM models (with Polyglot embeddings) reach 96.58% on average\",\"MElt and FREQBIN show strong performance on rare-word-heavy datasets\",\"Lexicon coverage and quality are uniform, unlike word vectors which vary by frequency\",\"Lexicon benefit is more pronounced in high-lexical-variability languages (e.g., Slavic)\",\"Lexicon benefit diminishes in low-variability languages (e.g., English)\",\"Normalized type/token ratio correlates with MElt's accuracy advantage\",\"MElt performs best in Slavic languages (avg. ratio 0.28, +0.32 accuracy gain)\",\"MElt performs worse in English (avg. ratio 0.15, -0.56 accuracy gain)\",\"External lexicons provide consistent, high-quality rare-word coverage\",\"MElt's lexical features better exploit lexicon information than MarMoT's\",\"FREQBIN outperforms bi-LSTMs by over 10% on OOV tagging\",\"Hybrid models (e.g., CRF + LSTM) could improve performance by combining lexical and vector features\"],\"language_typology\":\"16 languages span four major Indo-European sub-families (Germanic, Romance, Slavic, Indo-Iranian); Indonesian is the only non-Indo-European language\",\"languages\":[\"Bulgarian\",\"Croatian\",\"Czech\",\"Danish\",\"English\",\"French\",\"German\",\"Indonesian\",\"Italian\",\"Norwegian\",\"Persian\",\"Polish\",\"Portuguese\",\"Slovenian\",\"Spanish\",\"Swedish\"],\"models\":[\"MElt (MEMM)\",\"MarMoT (CRF)\",\"Bidirectional LSTM (with Polyglot vectors)\",\"FREQBIN (bi-LSTM with frequency prediction)\"],\"postragging\":\"Part-of-speech tagging assigns each word a morphosyntactic tag (e.g., noun, verb) with granularity from basic PoS to fine-grained features like gender, number, case, tense, mood. Machine learning models, trained on annotated corpora, dominate PoS tagging, using methods like HMMs, decision trees, MEMMs, and CRFs. External morphosyntactic lexicons provide (word, PoS) pairs and can be used as constraints or features. Word vectors (unsupervised, from raw text) capture finer-grained lexical info and work well in RNNs and LSTMs. Lexicons offer detailed, rare-word coverage; word vectors scale to low-resource languages but lack frequency data. A comparative study across 16 languages evaluates lexicons vs. word vectors in PoS tagging. Two feature-based models (MEMM and CRF) and two LSTM models are tested using UD1.2 corpora enriched with morphosyntactic lexicons. The best-performing model is an enriched MEMM (MElt), achieving macro-averaged accuracy above enriched CRF models (MarMoT) and matching LSTM models using Polyglot word vectors. Lexicons boost accuracy more in morphologically rich languages (high lexical variability), while word vectors perform better in low-variability languages (e.g., English). MElt uses standard features (current word, prefixes/suffixes, previous tag) and adds lexical features (local/contextual) from lexicons, improving OOV word tagging. A hybrid contextual feature combines previous tag and next word’s lexicon tags. Feature selection was optimized on SPMRL parsing data, including prefixes/suffixes up to length 4. Experiments focus on languages with available morphosyntactic lexicons and UD1.2 coverage.\"}",
+          "stored_tokens": 1165,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d4074efe5d9e762395bfe7db7a959b33d429a6ca071e64286c91f541b646a2eb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 883, \"rendered_sha256\": \"d4074efe5d9e762395bfe7db7a959b33d429a6ca071e64286c91f541b646a2eb\", \"stored_tokens\": 1165, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
           ]
         }
       ]

@@ -45,7 +45,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "Multi30K",
             "f1": 0,
@@ -127,6 +151,70 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We evaluate MMT models on Multi30K, with 29k training, 1k test (2016 and 2018), and translations in German, French, Czech. Focus on German and French due to in-house expertise.  \n\nSource degradation: three strategies—random (RND), ambiguous (AMB), person-related (PERS)—replace words with BLANK. RND drops content words (nouns, verbs, adjectives, adverbs). AMB uses MLT for ambiguous words. PERS uses Flickr Entities for person terms. All degrade source across train, dev, test.  \n\nEight model variants: baseline (base), base with AIC (sum, att, obj), deliberation (del), and del with image info (del+sum, del+att, del+obj). All use cross-entropy loss, Adam optimizer, beam search (size 10). Deliberation models initialize from standard transformer.  \n\nStandard results: multimodal base models show no gain over baseline. Deliberation models outperform baseline in both languages. Del+obj performs best in German, significantly beating base and del under RND and AMB. In French, all deliberation models beat baseline; image info only helps in RND (test 2018).  \n\nHuman evaluation shows del+obj preferred over del in French. Manual analysis reveals deliberation improves grammaticality and adequacy: German edits include 15% adjective/verb changes (e.g., laufen → rennen); French has 15% noun changes (e.g., travailleur → ouvrier). Object detection helps: del+obj correctly translates “race car” as “Rennwagen” and “paddling” with paddle.  \n\nIn degraded settings, del+obj outperforms base and del in German under RND and AMB. In French, only del+obj gains significant advantage in RND (test 2018). German’s structural complexity makes del+obj especially effective.",
+          "stored_tokens": 416,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "3d7d1a1fa275cd30d01996f9b736f61f8abec81b69de5794b5d74be0b77a0c08",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 61, \"reason\": \"over_budget:573>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"8ac9ed542606904f2ecab612f36a57a975da0682562e9a0c21d6e377197762f4\", \"stored_tokens\": 573, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:573>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 96, \"rendered_sha256\": \"3d7d1a1fa275cd30d01996f9b736f61f8abec81b69de5794b5d74be0b77a0c08\", \"stored_tokens\": 416, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We evaluate MMT on Multi30K (29k train, 1k test, 2016/2018) in German, French, Czech. Focus on German and French. Source degradation: random (RND), ambiguous (AMB), person-related (PERS). RND removes content words; AMB uses MLT; PERS uses Flickr Entities. All degrade source.  \n\nEight models: baseline (base), base with AIC (sum, att, obj), deliberation (del), del+image (del+sum, del+att, del+obj). All use cross-entropy, Adam, beam search (size 10). Deliberation initializes from standard transformer.  \n\nMultimodal base models show no gain over baseline. Deliberation models outperform baseline in both languages. Del+obj best in German, significantly beating base and del under RND and AMB. In French, all deliberation models beat baseline; image helps only in RND (test 2018).  \n\nHuman evaluation: del+obj preferred over del in French. Manual analysis: German edits include 15% adjective/verb changes (e.g., laufen → rennen); French has 15% noun changes (e.g., travailleur → ouvrier). Object detection helps: del+obj correctly translates “race car” as “Rennwagen” and “paddling” with paddle.  \n\nIn degraded settings, del+obj outperforms base and del in German under RND and AMB. In French, only del+obj gains advantage in RND (test 2018). German’s structural complexity makes del+obj effective.  \n\nPERS blanks resolve to at most 40% (vs. 61% for PERS). Most are guessed from text, especially verbs. Image helps PERS: del+obj resolves 10% more than del. Textual context suffices in most cases—men linked to sports, women to cooking. Image helps only in generic contexts (e.g., “summer day”), where del+obj chooses “enfant” (child).  \n\nSome object detections are inaccurate or harmful. Deliberation improves over prior state-of-the-art. Adding visual, especially structural, information helps with noisy input and restructuring. Deliberation + multimodal input is promising for robust translation. Code at https://github.com/ImperialNLP/MMT-Delib.",
+          "stored_tokens": 507,
+          "attempts": 3,
+          "fallback": false,
+          "state_sha256": "79502651b4cf6e2e3f24a9b4a213fc9a7262c21d45c58d32c82c045cf065aaca",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 117, \"reason\": \"over_budget:629>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"f8de4421837acf5ac6750d00363b9e65ceef9d7d91e309fba027b016db9f3390\", \"stored_tokens\": 629, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:629>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 2, \"reason\": \"over_budget:514>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"32008a025a22964ac7950d4057ed6e08b06c850a77fe4dfc403ed8dc41d0dbd5\", \"stored_tokens\": 514, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:514>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 5, \"rendered_sha256\": \"79502651b4cf6e2e3f24a9b4a213fc9a7262c21d45c58d32c82c045cf065aaca\", \"stored_tokens\": 507, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"analysis\":\"deliberation improves grammaticality and adequacy; verb/adjective edits common in German; noun edits contextual in French (e.g., travailleur → ouvrier); del+obj correctly translates race car (Rennwagen) and body of water with paddling; object detection aids in resolving missing words\",\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN descriptions and DE/FR/CZ translations; also uses WMT test 2018\",\"degradation_strategies\":{\"AMB\":\"replace ambiguous words (from MLT dataset) → BLANK\",\"PERS\":\"replace person-related words (from Flickr Entities) → BLANK\",\"RND\":\"drop content words (nouns, verbs, adjectives, adverbs) → replace with BLANK\"},\"languages\":\"German and French (in-house expertise)\",\"metrics\":[\"Meteor (primary)\",\"human evaluation (3 annotators, 50 samples per pair, rank 1–3 with ties allowed)\"],\"model_variants\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"results\":{\"degradation_setup\":\"del+obj significantly improves over base for German (RND, AMB); for French, only del+obj improves in RND (test 2018); del and del+sum often no better than base; German needs more restructuring due to syntax differences; object-based image features (del+obj) help resolve blanks in RND and AMB\",\"standard_setup\":\"deliberation models outperform baseline; del+obj best for German; no major gains from image info in transformer models; human eval shows del+obj > del for French\"},\"training\":\"cross-entropy loss; Adam optimizer; beam search (size 10) for first-pass decoder; deliberation models initialized from trained transformer\"}",
+          "stored_tokens": 392,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c3f57440cc8644a84e723859d490a208b6a0614f1d1092e19c2a6d2bcc22a0ab",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 120, \"rendered_sha256\": \"c3f57440cc8644a84e723859d490a208b6a0614f1d1092e19c2a6d2bcc22a0ab\", \"stored_tokens\": 392, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"analysis\":\"deliberation improves grammaticality and adequacy; verb/adjective edits common in German; noun edits contextual in French; del+obj resolves race car and body of water with paddling; object detection aids missing word resolution\",\"conclusion\":\"deliberation improves robustness; visual context helps in noisy, restructuring cases; image useful only in generic PERS contexts; accurate detection critical\",\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN descriptions and DE/FR/CZ translations; WMT test 2018\",\"degradation_strategies\":{\"AMB\":\"→ BLANK\",\"PERS\":\"→ BLANK\",\"RND\":\"drop content words → BLANK\"},\"github\":\"https://github.com/ImperialNLP/MMT-Delib\",\"languages\":\"German, French\",\"metrics\":[\"Meteor\",\"human eval (3 annotators, 50 samples, rank 1–3)\"],\"model_variants\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"results\":{\"degradation_setup\":\"del+obj > base for German (RND, AMB); only del+obj improves in French RND; del and del+sum no better than base; German needs restructuring; object features help RND and AMB\",\"pers_setup\":\"textual context resolves most PERS; image helps only in generic contexts (e.g., summer day → child); inaccurate detection harms translations\",\"standard_setup\":\"deliberation > baseline; del+obj best for German; no image gain in transformers; del+obj > del for French\"},\"training\":\"cross-entropy; Adam; beam search (size 10); initialized from transformer\"}",
+          "stored_tokens": 362,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "295798192e05416d3684dacdb0e1f860f1dac8bb96bcb5bcfc19f7bc6855926d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 18, \"reason\": \"over_budget:530>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"49695aa2c9082aa6328c133d7eb8000e865193775ffedc852cdddee80953fc1f\", \"stored_tokens\": 530, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:530>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 150, \"rendered_sha256\": \"295798192e05416d3684dacdb0e1f860f1dac8bb96bcb5bcfc19f7bc6855926d\", \"stored_tokens\": 362, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -177,6 +265,64 @@
           "state_sha256": "fbbe1bcdd9eecbcf2e7912381c02f34c3ffdc0488b02f756b61d2ef7e3481d7f",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 300, \"rendered_sha256\": \"fbbe1bcdd9eecbcf2e7912381c02f34c3ffdc0488b02f756b61d2ef7e3481d7f\", \"stored_tokens\": 724, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We evaluate MMT models on the Multi30K dataset, which includes 29,000 training, 1,014 validation, and 1,000 test instances. Each image has an English description from Flickr30K and human translations in German, French, and Czech. We focus on German and French due to in-house expertise. In addition to the official 2016 test set, we use the 2018 WMT test set.  \n\nTo study model robustness, we degrade source sentences using three strategies: random (RND), ambiguous (AMB), and person-related (PERS) word masking. In RND, content words (nouns, verbs, adjectives, adverbs) are replaced with a BLANK token using spaCy. AMB uses the MLT dataset to identify words with multiple translations, replacing them with BLANK. PERS leverages Flickr Entities to flag person-related words. These degrade the source uniformly across train, validation, and test sets.  \n\nWe compare models with text-only, image-sum, image-attention, and object-based features. Eight variants are tested: baseline transformer (base), base with AIC (base+sum), base with AIF (base+att, base+obj), standard deliberation (del), and deliberation with image inputs (del+sum, del+att, del+obj). All models use cross-entropy loss, Adam optimizer, and beam search (size 10) for decoding. Deliberation models are initialized from a trained transformer.  \n\nOn the standard setup, multimodal models achieve state-of-the-art results on English-German, outperforming prior work. Deliberation models significantly outperform baselines across both 2016 and 2018 test sets. However, adding image features to transformer models (base+sum, base+att, base+obj) or deliberation models (del+sum, del+att, del+obj) yields no major gains. Human evaluation with professional translators and native speakers confirms that deliberation models are preferred, and del+obj performs best in French, especially in 2018 RND.  \n\nManual inspection shows deliberation improves grammaticality and adequacy. In German, 15% of edits are adjective substitutions (e.g., grammatical), and 12% are verb changes (e.g., laufen → rennen). In French, 15% of edits are noun substitutions (e.g., travailleur → ouvrier). Object detection helps resolve ambiguities: base+att misses \"race car,\" del adds \"car,\" and del+obj correctly translates it as \"Rennwagen.\" In French, del+obj adds \"paddling\" based on a detected paddle.  \n\nIn degraded settings, deliberation models consistently outperform baselines. For German, del+obj significantly improves over base and del in RND and AMB. For French, all deliberation models beat base, but image features only help in 2018 RND. The performance gap may stem from German’s greater need for structural reordering, especially with verbs. In RND and AMB, where verbs are often blanked, del+obj performs best. Manual analysis of 50 examples per setup shows del+obj correctly translates more blanks than base or del, especially in AMB and RND.",
+          "stored_tokens": 702,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8193f486cc036d667c81d361941e6aff03e5f7448e02df714420ebf7a4c0bf1d",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1346, \"rendered_sha256\": \"8193f486cc036d667c81d361941e6aff03e5f7448e02df714420ebf7a4c0bf1d\", \"stored_tokens\": 702, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We evaluate multimodal machine translation models on the Multi30K dataset, which includes 29,000 training, 1,014 validation, and 1,000 test instances. Each image comes with an English description from Flickr30K and human translations in German, French, and Czech. We focus on German and French due to in-house expertise, using both the official 2016 and 2018 WMT test sets.  \n\nTo assess robustness, we degrade source sentences using three methods: random (RND), ambiguous (AMB), and person-related (PERS) word masking. RND replaces content words with a BLANK token via spaCy. AMB uses the MLT dataset to identify words with multiple translations, replacing them with BLANK. PERS leverages Flickr Entities to flag person-related words. These degradations are applied uniformly across training, validation, and test data.  \n\nWe compare models with text-only, image-sum, image-attention, and object-based features. Eight variants are tested: baseline transformer (base), base with AIC (base+sum), base with AIF (base+att, base+obj), standard deliberation (del), and deliberation with image inputs (del+sum, del+att, del+obj). All models use cross-entropy loss, Adam optimizer, and beam search (size 10). Deliberation models are initialized from a trained transformer.  \n\nOn standard settings, multimodal models achieve state-of-the-art results in English-German, surpassing prior work. Deliberation models significantly outperform baselines on both 2016 and 2018 test sets. Adding image features (base+sum, base+att, base+obj or del+sum, del+att, del+obj) yields no major gains. Human evaluation confirms that deliberation models are preferred, with del+obj performing best in French, especially in 2018 RND.  \n\nManual inspection reveals deliberation improves grammaticality and adequacy. In German, 15% of edits are adjective substitutions (e.g., grammatical), and 12% are verb changes (e.g., laufen → rennen). In French, 15% of edits are noun substitutions (e.g., travailleur → ouvrier). Object detection helps resolve ambiguities: base+att misses \"race car,\" del adds \"car,\" and del+obj correctly translates it as \"Rennwagen.\" In French, del+obj adds \"paddling\" based on a detected paddle.  \n\nIn degraded settings, deliberation models consistently outperform baselines. For German, del+obj significantly improves over base and del in RND and AMB. For French, all deliberation models beat base, but image features only help in 2018 RND. The performance gap stems from German’s need for structural reordering, especially with verbs. In RND and AMB, where verbs are blanked, del+obj performs best. Manual analysis of 50 examples shows del+obj correctly translates more blanks than base or del, especially in AMB and RND.  \n\nPERS-related blanks are harder to resolve (at most 40% resolved vs. 61% for PERS). Most are guessed from textual context, especially verbs. Image information helps PERS: del+obj resolves 10% more blanks than del. However, textual context is still sufficient in most cases—models correctly associate men with sports or women with cooking. In generic contexts (e.g., \"enjoying a summer day\"), image information is critical: only base+obj chooses \"enfant\" (child), while others default to \"homme\" or \"femme.\"  \n\nSome detected objects are inaccurate or imprecise, sometimes harming translation. The combination of deliberation and visual context—especially structured object representations—proves beneficial when input is noisy and requires substantial restructuring. This approach is a promising path for robust, multimodal machine translation. Code and scripts are available at https://github.com/ImperialNLP/MMT-Delib.",
+          "stored_tokens": 856,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4281fa6fe201e50bd821ac37e1a0f9fb076418f46b0d92d47335e4e1839e98b9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1192, \"rendered_sha256\": \"4281fa6fe201e50bd821ac37e1a0f9fb076418f46b0d92d47335e4e1839e98b9\", \"stored_tokens\": 856, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN from Flickr30K and human translations to DE, FR, CZ; also uses WMT test 2018\",\"degradation\":{\"AMB\":\"replace ambiguous words (from MLT) with BLANK\",\"PERS\":\"replace person words (from Flickr Entities) with BLANK\",\"RND\":\"mask content words (nouns, verbs, adjectives, adverbs) with BLANK\"},\"degradation_outcomes\":{\"French\":\"all deliberation models beat base; image info only helps in RND (test 2018)\",\"German\":\"del+obj beats base and del (RND, AMB); del+sum worse than base\"},\"human_results\":\"del+obj preferred over del in French; deliberation improves grammaticality and adequacy\",\"key_insight\":\"deliberation consistently improves performance; visual context (del+obj) crucial for German and ambiguous cases; human evaluation shows stronger preference for del+obj in French\",\"languages\":\"German and French\",\"metrics\":[\"Meteor\",\"human evaluation (50 samples per pair, rank 1–3)\"],\"models\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"training\":\"cross-entropy loss; Adam optimizer; beam search (size 10); deliberation models initialized from transformer\",\"translation_changes\":\"German: 15% adjective, 12% verb edits; French: 15% noun edits (e.g., travailleur → ouvrier); object info helps with race car, body of water\"}",
+          "stored_tokens": 344,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "5c745e0a926e7592d7269807160bf117d37bb116f7d0cebeb39058df3169148a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1704, \"rendered_sha256\": \"5c745e0a926e7592d7269807160bf117d37bb116f7d0cebeb39058df3169148a\", \"stored_tokens\": 344, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"deliberation improves over prior state-of-the-art; visual context (especially structured) helps when input is noisy or requires restructuring; del+obj + visual info is robust to noise and promising for future MMT\",\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN from Flickr30K and human translations to DE, FR, CZ; also uses WMT test 2018\",\"degradation\":{\"AMB\":\"replace ambiguous words (from MLT) with BLANK\",\"PERS\":\"replace person words (from Flickr Entities) with BLANK\",\"RND\":\"mask content words (nouns, verbs, adjectives, adverbs) with BLANK\"},\"degradation_outcomes\":{\"French\":\"all deliberation models beat base; image info only helps in RND (test 2018)\",\"German\":\"del+obj beats base and del (RND, AMB); del+sum worse than base\"},\"human_results\":\"del+obj preferred over del in French; deliberation improves grammaticality and adequacy\",\"image_help\":\"image helps PERS in generic contexts (e.g., no gender association); increases resolved blanks by 10% in del+obj vs del; models often guess PERS from text (men→sports, women→cooking); inaccurate or vague object detections can mislead or harm translation\",\"key_insight\":\"deliberation consistently improves performance; visual context (del+obj) crucial for German and ambiguous cases; human evaluation shows stronger preference for del+obj in French; image helps PERS only in generic contexts (e.g., 'enjoying summer day'), where base+obj resolves blanks better than del; textual context alone often suffices for PERS (e.g., men→sports, women→cooking)\",\"languages\":\"German and French\",\"metrics\":[\"Meteor\",\"human evaluation (50 samples per pair, rank 1–3)\"],\"models\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"training\":\"cross-entropy loss; Adam optimizer; beam search (size 10); deliberation models initialized from transformer\",\"translation_changes\":\"German: 15% adjective, 12% verb edits; French: 15% noun edits (e.g., travailleur → ouvrier); object info helps with race car, body of water\"}",
+          "stored_tokens": 503,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0342bd3880d214993115f01e04c55f4daee5f209700f857f3997c78fea448881",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1545, \"rendered_sha256\": \"0342bd3880d214993115f01e04c55f4daee5f209700f857f3997c78fea448881\", \"stored_tokens\": 503, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

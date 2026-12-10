@@ -74,7 +74,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -156,6 +180,37 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The BERT model, built on the Transformer architecture, relies solely on attention mechanisms and lacks explicit word-order tracking, unlike RNNs such as LSTMs that directly model sequence order. Early studies suggest transformers may underperform on syntax-sensitive tasks like subject-verb agreement, as seen in LSTM-based evaluations where models show stronger performance on such tasks. However, when BERT is evaluated using adapted protocols—featuring bidirectional context and masked language prediction—it performs exceptionally well on syntactic tasks, outperforming prior LSTM results in most cases.  \n\nThe evaluation adapts stimuli from prior work: BIBREF1 uses real Wikipedia sentences with agreement attractors, BIBREF2 employs “colorless green ideas” style nonce sentences to isolate syntax from semantics, and BIBREF3 uses manually constructed minimal pairs to test grammaticality. For BERT, the full sentence is fed in with the target verb masked, and the model’s predicted probability for the correct vs. incorrect verb form is compared. This bidirectional setup allows access to both prefix and suffix context, unlike uni-directional models.  \n\nDespite these advantages, not all stimuli are usable. NPI pairs requiring two-word changes are discarded due to BERT’s inability to handle such shifts. Cases involving verbs like “is” or “are” are excluded due to copular constructions that introduce agreement cues in the object. Additionally, verbs not in BERT’s word-piece vocabulary (e.g., “swims,” “admires”) are removed, affecting 23,368 BIBREF3 pairs and 680 BIBREF1 sentences.  \n\nSurprisingly, the smaller BERT-Base model outperforms the larger BERT-Large model on many syntactic conditions, suggesting that model size does not always correlate with better performance. The results indicate that attention-based models can capture syntax-sensitive structures effectively, even without explicit sequential modeling. This challenges assumptions that hierarchical structure requires explicit state tracking and points to deep, implicit syntactic representations in attention mechanisms. Future work should explore how these representations emerge and generalize across linguistic phenomena.",
+          "stored_tokens": 423,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8adbdbd5c562fcc6297bb06b151869486c87c064b7de70b28d98bb0fb152a57a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 89, \"rendered_sha256\": \"8adbdbd5c562fcc6297bb06b151869486c87c064b7de70b28d98bb0fb152a57a\", \"stored_tokens\": 423, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bert_syntax_performance\":\"BERT models perform well on syntax-sensitive tasks despite relying solely on attention mechanisms. Unlike RNNs (e.g., LSTMs), BERT uses bidirectional context via masked language modeling, allowing it to access both prefix and suffix information.\",\"conclusion\":\"BERT captures syntax-sensitive structures effectively, indicating that attention-based models can learn hierarchical syntactic dependencies without explicit word-order tracking.\",\"key_differences_from_previous_work\":[\"bidirectional context\",\"larger training corpus (Wikipedia + books)\",\"discarded OOV tokens and NPI stimuli\",\"different evaluation setup (full sentence vs. prefix only)\"],\"performance_comparison\":\"BERT outperforms prior LSTM studies on syntax tasks; results not directly comparable due to methodological differences.\",\"source_code\":\"https://github.com/yoavg/bert-syntax\",\"stimuli_adaptation\":\"Adapted from BIBREF1, BIBREF2, BIBREF3: replaced uni-directional setups with full-sentence masking of focus verbs; evaluated using BERT's word prediction scores for correct vs. incorrect verb forms.\",\"surprising_findings\":\"BERT-Base outperforms BERT-Large on many syntactic conditions; suggests larger models do not always yield better performance.\",\"tasks_evaluated\":[\"subject-verb agreement\",\"reflexive anaphora\",\"negative polarity items\"]}",
+          "stored_tokens": 267,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a595055af93901c960f9b9de00486b7d400b81394afb400c741a01a75c6bc55f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 245, \"rendered_sha256\": \"a595055af93901c960f9b9de00486b7d400b81394afb400c741a01a75c6bc55f\", \"stored_tokens\": 267, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -181,6 +236,37 @@
           "state_sha256": "16df85566a1b05fafe341da14329ef1c7165d93acb9a15ce5a69555bf683f0ce",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 748, \"rendered_sha256\": \"16df85566a1b05fafe341da14329ef1c7165d93acb9a15ce5a69555bf683f0ce\", \"stored_tokens\": 276, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The BERT model, built on the Transformer architecture, relies solely on attention mechanisms and lacks explicit word-order tracking, unlike RNNs such as LSTMs that directly model sequential dependencies. Early studies suggested that such models might underperform on syntax-sensitive tasks like subject-verb agreement, as attention mechanisms do not inherently track word order. However, recent evaluations show that pre-trained BERT models—both base and large—perform exceptionally well on syntactic tasks without fine-tuning, even in bidirectional settings that allow access to both prefix and suffix context.  \n\nThese results were tested using stimuli from prior work: BIBREF1, BIBREF2, and BIBREF3. BIBREF1 used real Wikipedia sentences with verbs and nouns that create agreement attractors, where the subject and intervening nouns differ in number. BIBREF2 introduced \"colorless green ideas\" style sentences, replacing content words with random ones of the same part-of-speech and inflection, to isolate syntactic cues from semantic selectional preferences. BIBREF3 used manually constructed minimal pairs to test reflexive anaphora, negative polarity items, and subject-verb agreement, with differences often limited to a single word.  \n\nTo adapt these to BERT, the entire sentence is fed in with the target verb masked. BERT predicts the correct verb form based on both the prefix and suffix, and performance is measured by the relative probability assigned to correct versus incorrect inflections. For example, in sentences like “a 2002 systemic review... [MASK] anti-dyspeptic effects...”, BERT is evaluated on whether it assigns higher probability to “have” than “has”. Similarly, in minimal pairs like “the game that the guard hates is bad” vs. “are bad”, BERT compares the scores for “is” and “are”.  \n\nKey differences from prior work include the bidirectional context, full sentence input, and exclusion of stimuli involving verbs not in BERT’s word-piece vocabulary (e.g., “swims”, “admires”). Over 23,000 pairs from BIBREF3 and 700+ from BIBREF1 and BIBREF2 were discarded due to out-of-vocabulary tokens. Despite these differences, BERT achieves significantly higher performance than previous LSTM-based models, especially in syntax-sensitive tasks. Notably, the smaller BERT-Base model outperforms the larger BERT-Large model on many tasks, suggesting that larger size does not always improve syntactic understanding.  \n\nThe high performance suggests that attention-based models can capture hierarchical and syntax-sensitive structures effectively, even without explicit sequential modeling. The results rule out reliance on semantic cues or memorization of training data, pointing instead to genuine syntactic generalization. This challenges assumptions that hierarchical structure requires explicit sequential processing and opens new avenues for understanding how attention mechanisms encode grammatical relationships.",
+          "stored_tokens": 587,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d7c066907ecf31ff98318eb0f850b94fbb084ec516cb8559412e0edd0b0eb41e",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1461, \"rendered_sha256\": \"d7c066907ecf31ff98318eb0f850b94fbb084ec516cb8559412e0edd0b0eb41e\", \"stored_tokens\": 587, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bert_syntax_performance\":\"BERT models perform well on syntax-sensitive tasks despite relying solely on attention mechanisms, outperforming or matching LSTM models in key syntactic benchmarks.\",\"evaluation_method\":\"mask the focus verb in full sentence, compare predicted scores for correct vs. incorrect inflection or grammaticality\",\"future_research\":\"Explore mechanisms in purely attention-based models that enable syntactic hierarchy and dependency capture\",\"key_advantages\":[\"bidirectional context access\",\"larger training corpus (Wikipedia + books)\",\"exclusion of selectional preference cues\"],\"limitations\":[\"cannot evaluate NPI stimuli with two-word changes\",\"discards OOV verbs (e.g., swims, admires)\",\"results not directly comparable to prior LSTM studies due to methodological differences\"],\"model_comparison\":\"BERT-Base outperforms BERT-Large on many syntactic conditions, suggesting larger size is not always better\",\"stimuli_types\":[\"wikipedia sentences\",\"colorless green ideas (randomized content)\",\"manually constructed minimal pairs\"],\"surprise_findings\":\"Attention-based BERT models capture syntax-sensitive structures as effectively as or better than LSTM models, contradicting expectations that RNNs are better at modeling word order\",\"tasks_evaluated\":[\"subject-verb agreement\",\"reflexive anaphora\",\"negative polarity items\"]}",
+          "stored_tokens": 253,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1829801d9e56a0274a67fd379a13b6ed216e1961a394dbaefb9ffe5bdb3ae5bb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1795, \"rendered_sha256\": \"1829801d9e56a0274a67fd379a13b6ed216e1961a394dbaefb9ffe5bdb3ae5bb\", \"stored_tokens\": 253, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

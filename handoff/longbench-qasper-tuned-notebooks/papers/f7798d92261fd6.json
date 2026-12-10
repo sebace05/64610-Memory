@@ -54,7 +54,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "seven legal experts",
+            "f1": 0.28571428571428575,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "7 legal experts",
+            "f1": 0.28571428571428575,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "seven legal experts",
+            "f1": 0.28571428571428575,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "7 legal experts",
+            "f1": 0.28571428571428575,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "seven legal experts",
             "f1": 0.28571428571428575,
@@ -236,6 +260,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Yes",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "yes",
@@ -244,6 +280,18 @@
           },
           "json": {
             "prediction": "yes",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Yes",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Yes",
             "f1": 0,
             "exact_match": false
           }
@@ -318,6 +366,99 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Privacy policies describe how companies collect, use, share, and manage user data under a notice-and-choice model. This model relies on users reading and understanding policies, but in practice, most do not. Users make individual, nuanced trade-offs with their data, making a one-size-fits-all approach flawed. Scandals like Facebook and Cambridge Analytica highlight privacy risks as devices increasingly monitor personal spaces. This drives demand for NLP tools that help users quickly identify privacy concerns.\n\nPrivacyQA contains 1,750 questions and over 3,500 expert-annotated answers. It covers 35 mobile apps from Google Play, including both well-known and lesser-known apps with varied install bases. Policies were collected before April 1, 2018, pre-dating GDPR updates. Questions were gathered from crowdworkers via Mechanical Turk, shown app details but not policy text. Workers imagined using a privacy assistant and submitted five questions per app. Seven legal experts answered each question, providing annotations on relevance, subjectivity, and OPP-115 categories.\n\nQuestions are categorized into nine types: first-party collection, third-party sharing, data security, retention, user control, access/deletion, policy changes, international practices, and others. Each question has at least one expert answer; test questions are verified by two or more experts. Questions average 8.4 words, with 49.94 unique per policy. Answers typically cite 100 words of policy text. Policies average 3,000 words. Unanswered or partially answered questions are filtered. Dataset split: 27 apps (1,350 questions) for training, 8 apps (400 questions) for testing, with no overlap.",
+          "stored_tokens": 356,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "aabbe9581f1842872d54527bfe37ebab5fdecd145c0ab98bb089118ac372aac2",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 4, \"reason\": \"over_budget:516>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"bb7d33e5501967df75fa2d2a12196bc52bc327e1eac0b5adba820a0941f98562\", \"stored_tokens\": 516, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:516>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 156, \"rendered_sha256\": \"aabbe9581f1842872d54527bfe37ebab5fdecd145c0ab98bb089118ac372aac2\", \"stored_tokens\": 356, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Privacy policies govern how companies collect, use, share, and manage user data under a notice-and-choice model, though most users do not read or understand them. Scandals like Facebook and Cambridge Analytica underscore privacy risks as devices increasingly monitor personal lives, driving demand for NLP tools to help users quickly identify privacy concerns. PrivacyQA contains 1,750 questions and over 3,500 expert-annotated answers across 35 mobile apps from Google Play, collected before April 1, 2018. Questions were generated by crowdworkers via Mechanical Turk, who imagined using a privacy assistant and submitted five per app. Seven legal experts reviewed each question, providing annotations on relevance, subjectivity, and OPP-115 categories.  \n\nQuestions are categorized into nine types: first-party collection, third-party sharing, data security, retention, user control, access/deletion, policy changes, international practices, and others. First-party and third-party questions dominate, making up 66.4% of all questions. Experts agree on answers for 74% of questions, with disagreements arising from differing interpretations of intent (11%), evidence sources (4%), policy content (3%), partial answers (2%), or subjective views (6%). Disagreements are not due to poor guidelines but reflect valid legal perspectives.  \n\nThe dataset splits into 27 apps (1,350 questions) for training and 8 apps (400 questions) for testing, with no overlap. Answerability is evaluated as a binary classification task using SVM, CNN, and BERT baselines, with BERT outperforming others. For evidence identification, the task is framed as sentence-level answer selection, using F1 as the metric. Baselines include a No-Answer (28 F1), Word Count (top 2–5 sentences), and BERT-based models. The best-performing baseline, BERT + Unanswerable, achieves 39.8 F1, showing progress but still falling short of human performance.  \n\nError analysis reveals BERT often mislabels answerable questions as unanswerable—124 such cases in the test set—mostly relevant and marked as subjective by experts. Legal experts identify key causes of unanswerability: incomprehensibility, lack of relevance, and ill-formedness (vagueness or ambiguity). These findings suggest that unanswerable questions are not uniform and require nuanced handling in future systems.",
+          "stored_tokens": 504,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3ba35291490bfcbbb79596a60b59769dcda00a456f6b5187aedd3ff4f153181f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 8, \"rendered_sha256\": \"3ba35291490bfcbbb79596a60b59769dcda00a456f6b5187aedd3ff4f153181f\", \"stored_tokens\": 504, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "PrivacyQA contains 1,750 questions and over 3,500 expert-annotated answers from 35 mobile apps, collected before April 1, 2018. Questions were generated by crowdworkers imagining use of a privacy assistant, reviewed by seven legal experts for relevance, subjectivity, and OPP-115 categories. First-party and third-party questions make up 66.4% of all questions. Experts agree on answers for 74% of questions; disagreements stem from intent (11%), evidence (4%), policy content (3%), partial answers (2%), or subjectivity (6%).  \n\nThe dataset splits into 27 apps (1,350 questions) for training and 8 apps (400 questions) for testing, no overlap. Answerability is binary, evaluated with SVM, CNN, BERT baselines; BERT achieves 39.8 F1, the best performance. Baselines include No-Answer (28 F1), Word Count, and BERT-based models. BERT mislabels 124 answerable questions as unanswerable—mostly relevant and subjective.  \n\nUnanswerability factors: 4.18% incomprehensible (e.g., \"any difficulties to occupy the privacy assistant\"), 32% of relevant, well-formed questions are ill-formed or ambiguous. 50% of comprehensible questions have answers in policies; 33.1% are privacy-related but out of scope (e.g., past breaches); 16.9% are completely out-of-scope (e.g., storage space). Of relevant, well-formed questions, 95.7% lack answers but are expected in policies; 4.3% are reasonable but not discussed.  \n\nReal user search queries show similar patterns: 20% are not questions, 12% atypical (no answer possible), 7% incomplete, 4% vague, 3% have unresolvable coreferences, 3% have unknown errors, 2% false presuppositions, 42% lack answers in documents. These findings show unanswerable questions are diverse and require nuanced handling. Future systems must account for ambiguity, incomprehensibility, atypicality, and out-of-scope queries to meet user intent.",
+          "stored_tokens": 480,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "86b0fef9e1655d011ee7f76a946ff6df0b13a99a09715d641adc94f66a68e3dd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 152, \"reason\": \"over_budget:664>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"13a586d8e7da18552fac0e56cdda6ec72c7ff7fd8bfacfdd34b02beee63fbd4c\", \"stored_tokens\": 664, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:664>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 32, \"rendered_sha256\": \"86b0fef9e1655d011ee7f76a946ff6df0b13a99a09715d641adc94f66a68e3dd\", \"stored_tokens\": 480, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"annotation_rules\":\"A category is marked relevant if at least two experts identify it.\",\"challenges\":[\"Complex, individualized data compromises\",\"Lack of awareness in data usage\",\"Misuse scandals like Facebook-Cambridge Analytica\"],\"dataset_analysis\":{\"avg_answer_evidence_length\":100,\"avg_policy_length\":3000,\"avg_question_length\":8.4,\"test_set\":{\"annotation_reliability\":\"at least 2 experts per test question\",\"apps\":8,\"questions\":400,\"redundancy\":\"low\"},\"unique_questions_per_policy\":49.94},\"expert_answers\":\"7 legal experts annotate questions with evidence, relevance, subjectivity, OPP-115 category, and likelihood of policy coverage.\",\"jurisdictions\":[\"United States\",\"European Union\"],\"limitations\":\"Pre-GDPR policies; future work needed on GDPR impact; questions may be unanswerable or subjective.\",\"privacy_policies\":\"Documents that disclose how companies gather, use, share, and manage user data, based on the notice-and-choice principle.\",\"privacy_qa_corpus\":{\"answers\":3500,\"apps\":35,\"language\":\"English\",\"questions\":1750,\"source\":\"Google Play Store (pre-April 2018)\",\"threshold\":\"5 million installs per app category\"},\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access/Edit/Deletion\",\"Policy Change\",\"International/Specific Audiences\",\"Other\"],\"question_collection\":\"Crowdworkers (MTurk, US-based, master status) generate 5 questions per app using app name, description, and screenshots; no policy content shown to avoid bias.\",\"research_impact\":\"Enables NLP systems to understand privacy policies for personalized, user-centric information retrieval.\",\"user_comprehension\":\"Users rarely read or understand privacy policies, undermining the notice-and-choice framework.\"}",
+          "stored_tokens": 391,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cf64e6c9bcf5542c3c9b6c9a73d7f515a5aeaa32d8aff7e988f81627250fd288",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 121, \"rendered_sha256\": \"cf64e6c9bcf5542c3c9b6c9a73d7f515a5aeaa32d8aff7e988f81627250fd288\", \"stored_tokens\": 391, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"annotation_rules\":\"A category is marked relevant if at least two experts identify it.\",\"challenges\":[\"Complex, individualized data compromises\",\"Lack of awareness in data usage\",\"Misuse scandals like Facebook-Cambridge Analytica\"],\"dataset_analysis\":{\"avg_answer_evidence_length\":100,\"avg_policy_length\":3000,\"avg_question_length\":8.4,\"test_set\":{\"annotation_reliability\":\"at least 2 experts per test question\",\"apps\":8,\"questions\":400,\"redundancy\":\"low\"},\"unique_questions_per_policy\":49.94},\"expert_answers\":\"7 legal experts annotate questions with evidence, relevance, subjectivity, OPP-115 category, and likelihood of policy coverage.\",\"jurisdictions\":[\"United States\",\"European Union\"],\"limitations\":\"Pre-GDPR policies; future work needed on GDPR impact; questions may be unanswerable or subjective.\",\"privacy_policies\":\"Documents that disclose how companies gather, use, share, and manage user data, based on the notice-and-choice principle.\",\"privacy_qa_corpus\":{\"answers\":3500,\"apps\":35,\"language\":\"English\",\"questions\":1750,\"source\":\"Google Play Store (pre-April 2018)\",\"threshold\":\"5 million installs per app category\"},\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access/Edit/Deletion\",\"Policy Change\",\"International/Specific Audiences\",\"Other\"],\"question_collection\":\"Crowdworkers (MTurk, US-based, master status) generate 5 questions per app using app name, description, and screenshots; no policy content shown to avoid bias.\",\"research_impact\":\"Enables NLP systems to understand privacy policies for personalized, user-centric information retrieval.\",\"user_comprehension\":\"Users rarely read or understand privacy policies, undermining the notice-and-choice framework.\"}",
+          "stored_tokens": 391,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "cf64e6c9bcf5542c3c9b6c9a73d7f515a5aeaa32d8aff7e988f81627250fd288",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 187, \"reason\": \"over_budget:699>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"b9e69bddd7fb6b4cda0d5798217b8834cb7a3663bf52924d356462181de5081a\", \"stored_tokens\": 699, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:699>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"annotation_rules\":\"A category is marked relevant if at least two experts identify it.\",\"challenges\":[\"Complex, individualized data compromises\",\"Lack of awareness in data usage\",\"Misuse scandals like Facebook-Cambridge Analytica\"],\"dataset_analysis\":{\"avg_answer_evidence_length\":100,\"avg_policy_length\":3000,\"avg_question_length\":8.4,\"test_set\":{\"annotation_reliability\":\"at least 2 experts per test question\",\"apps\":8,\"questions\":400,\"redundancy\":\"low\"},\"unique_questions_per_policy\":49.94},\"expert_answers\":\"7 legal experts annotate questions with evidence, relevance, subjectivity, OPP-115 category, and likelihood of policy coverage.\",\"jurisdictions\":[\"United States\",\"European Union\"],\"limitations\":\"Pre-GDPR policies; future work needed on GDPR impact; questions may be unanswerable or subjective.\",\"privacy_policies\":\"Documents that disclose how companies gather, use, share, and manage user data, based on the notice-and-choice principle.\",\"privacy_qa_corpus\":{\"answers\":3500,\"apps\":35,\"language\":\"English\",\"questions\":1750,\"source\":\"Google Play Store (pre-April 2018)\",\"threshold\":\"5 million installs per app category\"},\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access/Edit/Deletion\",\"Policy Change\",\"International/Specific Audiences\",\"Other\"],\"question_collection\":\"Crowdworkers (MTurk, US-based, master status) generate 5 questions per app using app name, description, and screenshots; no policy content shown to avoid bias.\",\"research_impact\":\"Enables NLP systems to understand privacy policies for personalized, user-centric information retrieval.\",\"user_comprehension\":\"Users rarely read or understand privacy policies, undermining the notice-and-choice framework.\"}",
+          "stored_tokens": 391,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "cf64e6c9bcf5542c3c9b6c9a73d7f515a5aeaa32d8aff7e988f81627250fd288",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 89, \"reason\": \"over_budget:601>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"bd7c5b38c41f07ab071bb58c6422a67f11bc4b621a89cbefd742ef78ab911cf7\", \"stored_tokens\": 601, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:601>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 4, \"reason\": \"over_budget:516>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"585203726661cdc1c84f61d5f866804195c94d359f20ccf51e8c3a4ba1069643\", \"stored_tokens\": 516, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:516>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -397,6 +538,87 @@
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 239, \"rendered_sha256\": \"4356ef814d2ecddea649fd8078ffba1beb459e136f9e401a4af37701e62dc5dd\", \"stored_tokens\": 785, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_repair_json_canonicalized",
             "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Privacy policies are legal documents that explain how companies collect, use, share, and manage user data, operating under the \"notice and choice\" principle. This means companies publish their policies, and users are expected to read and accept them before using services. While this framework is accepted in places like the U.S. and the European Union, in practice, most users do not read or understand these policies thoroughly. As a result, users often feel outraged when their data is misused, even though companies claim they have obtained consent. This gap is worsened by the highly personal and varied compromises users make with their data, making a one-size-fits-all approach to privacy disclosures ineffective.\n\nHighly sensitive data collection—such as from personal spaces or biometric sensors—further amplifies privacy concerns. Scandals like Facebook’s collaboration with Cambridge Analytica have intensified public scrutiny, highlighting the urgent need for better tools to help users understand privacy practices. This has made privacy a key area for natural language processing (NLP) research, where systems that can quickly identify privacy issues relevant to individual users could have significant real-world impact.\n\nTo address this, PrivacyQA was created—a dataset of 1,750 questions about privacy policies, each paired with over 3,500 expert-annotated answers. The dataset includes 35 mobile apps from the Google Play Store, selected to represent a range of categories and user bases, including both widely used and lesser-known apps. Policies were collected before April 1, 2018, before many companies implemented GDPR updates, allowing for a baseline of pre-regulation disclosures. The questions were generated by crowdworkers who were shown only app descriptions and screenshots, not the actual policies, to avoid bias and encourage diverse, realistic user queries. This method ensures questions reflect real public concerns rather than just policy content.\n\nThe answers were crafted by seven legal experts who identified relevant policy sections, assessed question subjectivity, and categorized questions using the OPP-115 framework. Questions are grouped into nine categories: first-party data collection, third-party sharing, data security, data retention, user control, access and deletion, policy changes, international practices, and other. A category is marked relevant if at least two experts agree. Each question is answered by at least one expert, and test questions are verified by multiple experts to ensure reliability. On average, questions are 8.4 words long and contain about 100 words of evidence from the policy. Policies themselves average around 3,000 words. The dataset includes both answerable and unanswerable questions, reflecting the complexity of real-world privacy inquiries. PrivacyQA aims to advance NLP systems that can understand and respond to privacy concerns in a way that serves the general public, not just legal professionals.",
+          "stored_tokens": 565,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cf23932cad9cbdb6f97537a6ce79cb4327b712f1b7bb7153ec56234daedd7d00",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1483, \"rendered_sha256\": \"cf23932cad9cbdb6f97537a6ce79cb4327b712f1b7bb7153ec56234daedd7d00\", \"stored_tokens\": 565, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Privacy policies are legal documents that explain how companies collect, use, share, and manage user data, operating under the \"notice and choice\" principle. While users are expected to read and accept these policies, in practice, most do not fully understand them, leading to frustration when data is misused. This gap is especially pronounced with sensitive data collected from personal spaces or biometric sensors, as seen in scandals like Facebook’s collaboration with Cambridge Analytica. These events have driven increased interest in natural language processing (NLP) to help users better understand privacy practices.\n\nThe PrivacyQA dataset contains 1,750 questions paired with over 3,500 expert-annotated answers, drawn from 35 mobile apps in the Google Play Store. Policies were collected before April 1, 2018, providing a pre-GDPR baseline. Questions were generated by crowdworkers shown only app descriptions and screenshots, ensuring real-world relevance and reducing bias. Answers were crafted by seven legal experts using the OPP-115 framework, which categorizes questions into nine areas: first-party data collection, third-party sharing, data security, data retention, user control, access and deletion, policy changes, international practices, and other. A category is marked relevant if at least two experts agree. Questions average 8.4 words and reference about 100 words of policy content, while policies themselves average 3,000 words. The dataset includes both answerable and unanswerable questions, reflecting real-world complexity.\n\nFirst-party and third-party related questions dominate, making up nearly 66.4% of all questions. When experts disagree, it often stems from differing interpretations of question intent—such as whether a query about contact methods refers to app features, data use, or third-party sharing. Disagreements also arise from different evidence sources, interpretations of policy content, or partial answers (e.g., noting that children under 13 are not allowed to use an app). In some cases, disagreements reflect subjective views, such as whether boilerplate text suffices to answer a question about DNA use. Despite these differences, experts agree on answers for 74% of questions, even if their identified evidence varies.\n\nTo evaluate machine learning models, researchers define answerability as a binary classification task. Baselines include SVM with bag-of-words, length, and part-of-speech features; a CNN with GloVe embeddings; and fine-tuned BERT. BERT performs best on answerability, outperforming others. For evidence identification, the task is framed as selecting relevant sentences from a policy. Evaluation uses sentence-level F1, with baselines including a No-Answer model (28 F1), Word Count (top-k matches), and BERT-based models. The best-performing baseline, BERT + Unanswerable, achieves 39.8 F1, showing progress but still falling short of human performance.\n\nError analysis reveals that BERT often incorrectly marks relevant, answerable questions as unanswerable—124 such cases in the test set. Most of these are marked as subjective by experts, with only a few being truly unanswerable. This suggests that current models lack a nuanced understanding of answerability. Experts also identify key causes of unanswerability: incomprehensibility, lack of relevance, and ill-formedness (vagueness or ambiguity). These findings indicate that future systems should distinguish between types of unanswerability to improve user trust and response accuracy.",
+          "stored_tokens": 712,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4fffb2675232f1d524b5a3195b8c1fbdc3714e90ba3f0e6dd378b1961c29e6c8",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1336, \"rendered_sha256\": \"4fffb2675232f1d524b5a3195b8c1fbdc3714e90ba3f0e6dd378b1961c29e6c8\", \"stored_tokens\": 712, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Privacy policies are legal documents that explain how companies collect, use, share, and manage user data, grounded in the \"notice and choice\" principle. Despite expectations that users will read and understand them, most do not, leading to frustration when data is misused—especially with sensitive information from personal spaces or biometric sensors, as seen in the Facebook–Cambridge Analytica scandal. This gap has spurred interest in natural language processing (NLP) to help users interpret privacy practices more effectively.\n\nThe PrivacyQA dataset contains 1,750 questions and over 3,500 expert-annotated answers drawn from 35 mobile apps in the Google Play Store, collected before April 1, 2018, offering a pre-GDPR baseline. Questions were generated by crowdworkers using only app descriptions and screenshots, ensuring real-world relevance and reducing bias. Answers were crafted by seven legal experts using the OPP-115 framework, which organizes questions into nine categories: first-party data collection, third-party sharing, data security, retention, user control, access and deletion, policy changes, international practices, and others. A question is marked relevant if at least two experts agree. Questions average 8.4 words and reference about 100 words of policy content, while policies themselves average 3,000 words. The dataset includes both answerable and unanswerable questions, reflecting real-world complexity.\n\nFirst-party and third-party questions dominate, accounting for nearly 66.4% of all queries. Disagreements among experts often stem from differing interpretations of intent—such as whether a question about contact methods refers to app features, data use, or third-party sharing—along with variations in evidence sources, policy interpretation, or partial answers (e.g., noting children under 13 are not allowed to use an app). Some disagreements reflect subjective judgments, like whether boilerplate text suffices to address DNA use. Still, experts agree on answers for 74% of questions, even when their evidence differs.\n\nAnswerability is evaluated as a binary classification task. Baselines include SVM with bag-of-words, length, and part-of-speech features; a CNN with GloVe embeddings; and fine-tuned BERT. BERT performs best, outperforming others. For evidence identification, the task is to select relevant sentences from a policy, evaluated using sentence-level F1. Baselines include a No-Answer model (28 F1), Word Count (top-k matches), and BERT-based models. The best baseline, BERT + Unanswerable, achieves 39.8 F1, showing progress but still falling short of human performance.\n\nError analysis reveals that BERT often misclassifies relevant, answerable questions as unanswerable—124 cases in the test set. Most are marked as subjective by experts, with only a few being truly unanswerable. This indicates a lack of nuanced understanding of answerability. Experts identify key unanswerability factors: incomprehensibility, lack of relevance, and ill-formedness (vagueness or ambiguity). Among 573 unanswerable questions, 4.18% are incomprehensible (e.g., “any difficulties to occupy the privacy assistant”). Of the rest, 50% have answers within the policy, 33.1% are privacy-related but outside policy scope (e.g., “has Viber had privacy breaches?”), and 16.9% are completely out-of-scope (e.g., “will the app consume much space?”). Among relevant, well-formed questions, 95.7% lack answers but are reasonable to expect in a privacy policy; 4.3% are reasonable but not discussed in privacy policies. In a separate study of real user search queries, 20% of unanswerable questions are not questions at all, 12% are atypical (unlikely to have answers), 7% are incomplete or open-ended, 4% are vague, and 3% have unresolvable coreferences. These findings confirm that unanswerability arises from multiple, distinct factors—ambiguity, incomprehensibility, atypicality, and scope mismatches—highlighting the need for future systems to distinguish between these types to better serve user intent and build trust.",
+          "stored_tokens": 890,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0e922a691d8bc74dae9f08a01107aa6b7a7480dd33c89765b27cb0928e31c804",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1158, \"rendered_sha256\": \"0e922a691d8bc74dae9f08a01107aa6b7a7480dd33c89765b27cb0928e31c804\", \"stored_tokens\": 890, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"annotation_criteria\":\"A category is marked relevant if at least two experts identify it.\",\"data_collection\":\"Policies from 35 Google Play apps collected before April 1, 2018, including both high- and low-installation apps.\",\"dataset_stats\":\"1750 questions, 35 apps, 27 apps in training, 8 in test; average question length 8.4 words; average policy length ~3000 words; answers contain ~100 words of policy evidence.\",\"expert_answers\":\"7 legal experts annotate questions with answers, relevance, subjectivity, OPP-115 categories, and likelihood of policy coverage.\",\"future_work\":\"Impact of GDPR on policy transparency and user information needs remains unexplored.\",\"notable_scandals\":\"Facebook-Cambridge Analytica scandal heightened public awareness of data misuse.\",\"privacy_challenges\":\"Users make individualized data compromises, making a one-size-fits-all policy approach ineffective.\",\"privacy_policies\":\"Documents that disclose how companies gather, use, share, and manage user data, operating under a notice-and-choice model accepted in the US and EU.\",\"privacy_qa_corpus\":\"A dataset of 1750 questions and over 3500 expert-annotated answers on privacy policies from 35 mobile apps.\",\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access, Edit and Deletion\",\"Policy Change\",\"International and Specific Audiences\",\"Other\"],\"question_elicitation\":\"Crowdworkers (MTurk, US-based) generate 5 questions per app using app metadata (name, description, screenshots), avoiding direct policy exposure.\",\"research_impact\":\"PrivacyQA enables NLP systems to understand privacy policies for personalized, user-centric information retrieval.\",\"unanswerable_questions\":\"Some questions lack supporting evidence in policies; answers to such questions are filtered.\",\"user_understanding\":\"Most users do not read or understand privacy policies, leading to disputes when data misuse occurs despite claimed consent.\"}",
+          "stored_tokens": 417,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a2dbed0b01352d1b3492cf794d51e6331c3d7cef7b4c8d1d37ca74372af61ff3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1631, \"rendered_sha256\": \"a2dbed0b01352d1b3492cf794d51e6331c3d7cef7b4c8d1d37ca74372af61ff3\", \"stored_tokens\": 417, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"annotation_criteria\":\"A category is relevant if at least two experts identify it; if no category exists, label as 'Other' if at least one annotator marks it relevant; otherwise, label as no agreement.\",\"answerability_baselines\":\"SVM (BOW, BOW+LEN, BOW+LEN+POS), CNN (GloVe, filter size 5, 64 filters), BERT (fine-tuned, 2e-5 LR, 3 epochs, max seq 128); BERT performs best on answerability; all baselines exceed majority-class baseline.\",\"data_collection\":\"35 Google Play apps pre-April 1, 2018; 1750 questions, 35 apps (27 training, 8 test); questions elicited via app metadata (name, description, screenshots) by crowdworkers; avoid direct policy exposure.\",\"dataset_stats\":\"Average question length 8.4 words; average policy length ~3000 words; answers contain ~100 words of policy evidence; 74% of questions have expert agreement; 26% show disagreement; unanswerable questions filtered.\",\"error_analysis\":\"Most BERT errors: answerable questions mislabeled as unanswerable; many marked subjective; only 6 are truly unanswerable; suggests need for nuanced answerability models.\",\"evaluation_metric\":\"Sentence-level F1; precision and recall based on overlap with gold-reference sentences; average of max F1 from n-1 subsets.\",\"evidence_identification_baselines\":\"No-Answer (NA), Word Count (top 2/3/5 sentences by word overlap), BERT (binary classification), BERT + Unanswerable (two-stage: answerability first, then evidence); BERT + Unanswerable achieves 39.8 F1 on sentence selection; human performance baseline computed via max F1 across reference answers.\",\"expert_answers\":\"7 legal experts annotate questions for answers, relevance, subjectivity, OPP-115 categories, and likelihood of policy coverage; disagreements arise from differing interpretations of intent (11%), evidence sources (4%), policy content (3%), partial answers (2%), subjective views (6%).\",\"future_work\":\"Investigate GDPR's impact on policy transparency and user information needs; improve model understanding of unanswerability by category; explore nuanced answerability beyond simple binary classification.\",\"notable_scandals\":\"Facebook-Cambridge Analytica scandal raised public awareness of data misuse.\",\"performance_analysis\":\"BERT + Unanswerable outperforms NA (28 F1 → 39.8 F1); significant room for improvement, especially in first party, third party, and data retention categories; BERT misses 124 answerable questions; most are relevant and marked subjective by experts; only 6 are truly unanswerable.\",\"privacy_challenges\":\"Users make individualized data compromises; one-size-fits-all policies ineffective.\",\"privacy_policies\":\"Disclose how companies gather, use, share, and manage user data under notice-and-choice model (US/EU).\",\"privacy_qa_corpus\":\"1750 questions and over 3500 expert-annotated answers on privacy policies from 35 mobile apps.\",\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access, Edit and Deletion\",\"Policy Change\",\"International and Specific Audiences\",\"Other\"],\"question_elicitation\":\"Crowdworkers generate 5 questions per app using metadata; avoid direct policy exposure.\",\"research_impact\":\"PrivacyQA enables NLP systems to understand privacy policies for personalized, user-centric retrieval.\",\"unanswerability_factors\":[\"Incomprehensibility (question meaning not intelligible)\",\"Relevance (out of scope for policy answers)\",\"Ill-formedness (ambiguous or vague questions)\"],\"unanswerable_questions\":\"Some questions lack evidence; answers filtered; unanswerability due to incomprehensibility, irrelevance, or ill-formedness (vague/ambiguous questions); 124 questions correctly answerable but mislabeled as unanswerable by BERT; most are relevant and marked subjective by experts.\",\"user_understanding\":\"Most users do not read or understand privacy policies, leading to disputes when data misuse occurs despite claimed consent.\"}",
+          "stored_tokens": 881,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0893493d1800e0fbf445eaea7b8cd691b43d93aa34bbd00bde2c22d644410638",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1167, \"rendered_sha256\": \"0893493d1800e0fbf445eaea7b8cd691b43d93aa34bbd00bde2c22d644410638\", \"stored_tokens\": 881, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"annotation_criteria\":\"A category is relevant if at least two experts identify it; if no category exists, label as 'Other' if at least one annotator marks it relevant; otherwise, label as no agreement.\",\"answerability_baselines\":\"SVM (BOW, BOW+LEN, BOW+LEN+POS), CNN (GloVe, filter size 5, 64 filters), BERT (fine-tuned, 2e-5 LR, 3 epochs, max seq 128); BERT performs best on answerability; all baselines exceed majority-class baseline.\",\"conclusion\":\"PrivacyQA is the first large-scale corpus of privacy policy questions with over 3500 expert-annotated answers. Strong neural models achieve only 39.8 F1, indicating significant room for improvement. Unanswerability is driven by multiple factors: incomprehensibility, relevance, ill-formedness, atypicality, and silence. Real-world user questions often contain unanticipated unanswerability, reinforcing the need for nuanced, context-aware systems that align user intent with policy content.\",\"data_collection\":\"35 Google Play apps pre-April 1, 2018; 1750 questions, 35 apps (27 training, 8 test); questions elicited via app metadata (name, description, screenshots) by crowdworkers; avoid direct policy exposure.\",\"dataset_stats\":\"Average question length 8.4 words; average policy length ~3000 words; answers contain ~100 words of policy evidence; 74% of questions have expert agreement; 26% show disagreement; unanswerable questions filtered.\",\"error_analysis\":\"Most BERT errors: answerable questions mislabeled as unanswerable; many marked subjective; only 6 are truly unanswerable; suggests need for nuanced answerability models.\",\"evaluation_metric\":\"Sentence-level F1; precision and recall based on overlap with gold-reference sentences; average of max F1 from n-1 subsets.\",\"evidence_identification_baselines\":\"No-Answer (NA), Word Count (top 2/3/5 sentences by word overlap), BERT (binary classification), BERT + Unanswerable (two-stage: answerability first, then evidence); BERT + Unanswerable achieves 39.8 F1 on sentence selection; human performance baseline computed via max F1 across reference answers.\",\"expert_answers\":\"7 legal experts annotate questions for answers, relevance, subjectivity, OPP-115 categories, and likelihood of policy coverage; disagreements arise from differing interpretations of intent (11%), evidence sources (4%), policy content (3%), partial answers (2%), subjective views (6%).\",\"future_work\":\"Investigate GDPR's impact on policy transparency and user information needs; improve model understanding of unanswerability by category; explore nuanced answerability beyond simple binary classification.\",\"notable_scandals\":\"Facebook-Cambridge Analytica scandal raised public awareness of data misuse.\",\"performance_analysis\":\"BERT + Unanswerable outperforms NA (28 F1 → 39.8 F1); significant room for improvement, especially in first party, third party, and data retention categories; BERT misses 124 answerable questions; most are relevant and marked subjective by experts; only 6 are truly unanswerable.\",\"privacy_challenges\":\"Users make individualized data compromises; one-size-fits-all policies ineffective.\",\"privacy_policies\":\"Disclose how companies gather, use, share, and manage user data under notice-and-choice model (US/EU).\",\"privacy_qa_corpus\":\"1750 questions and over 3500 expert-annotated answers on privacy policies from 35 mobile apps.\",\"question_categories\":[\"First Party Collection/Use\",\"Third Party Sharing/Collection\",\"Data Security\",\"Data Retention\",\"User Choice/Control\",\"User Access, Edit and Deletion\",\"Policy Change\",\"International and Specific Audiences\",\"Other\"],\"question_elicitation\":\"Crowdworkers generate 5 questions per app using metadata; avoid direct policy exposure.\",\"research_impact\":\"PrivacyQA enables NLP systems to understand privacy policies for personalized, user-centric retrieval.\",\"unanswerability_factors\":[\"Incomprehensibility (question meaning not intelligible)\",\"Relevance (out of scope for policy answers)\",\"Ill-formedness (ambiguous or vague questions)\",\"Atypicality (question unlikely to have an answer in any policy)\",\"Silence (other policies answer it, but this one does not)\"],\"unanswerable_patterns\":\"Ambiguous questions refer to multiple meanings; vague questions lack clear definitions; atypicality means questions are unlikely to be answerable in any policy; silence occurs when other policies answer the question but not this one; incomprehensible questions are unintelligible; out-of-scope questions fall outside privacy policy content; well-formed relevant questions often lack answers despite being expected.\",\"unanswerable_questions\":\"Some questions lack evidence; answers filtered; unanswerability due to incomprehensibility, irrelevance, or ill-formedness (vague/ambiguous questions); 124 questions correctly answerable but mislabeled as unanswerable by BERT; most are relevant and marked subjective by experts; 4.18% incomprehensible; 33.1% privacy-related but out of scope; 16.9% completely out-of-scope; 32% of relevant questions are ill-formed (vague/ambiguous); 95.7% of well-formed relevant questions lack answers but are expected to be covered; 4.3% are reasonable but not discussed in policies.\",\"user_understanding\":\"Most users do not read or understand privacy policies, leading to disputes when data misuse occurs despite claimed consent.\"}",
+          "stored_tokens": 1174,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "de3f91147d223e51843cbceb17fa8c95535599ee09c23d7deb42cf1107b98edf",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 874, \"rendered_sha256\": \"de3f91147d223e51843cbceb17fa8c95535599ee09c23d7deb42cf1107b98edf\", \"stored_tokens\": 1174, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
           ]
         }
       ]

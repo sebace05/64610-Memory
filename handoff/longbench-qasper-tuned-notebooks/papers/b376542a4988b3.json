@@ -53,10 +53,34 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "categorized into no evidence of depression, evidence of depression, and specific symptoms such as depressed mood, disturbed sleep, and fatigue",
+            "f1": 0.6060606060606061,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "Each tweet is labeled with one or more depressive symptoms",
             "f1": 0.13793103448275862,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Each tweet is labeled as having no evidence of depression or evidence of depression, with the latter further broken down into specific symptoms such as depressed mood, disturbed sleep, or fatigue.",
+            "f1": 0.5116279069767441,
             "exact_match": false
           },
           "json": {
@@ -135,6 +159,61 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Social media data, particularly Twitter, is increasingly used to detect and track mental health conditions like major depressive disorder. This study analyzes depression-related tweets using a dataset of 9,473 annotations across 9,300 tweets, categorized into no evidence of depression, evidence of depression, and specific symptoms such as depressed mood, disturbed sleep, and fatigue. Each tweet is annotated with one or more depressive symptoms, and features are encoded into seven groups: lexical (e.g., “depressed”), syntactic (e.g., “cried”), emotion (e.g., “:(”), demographic (e.g., age, gender), sentiment (e.g., “terrible” as strongly negative), personality (e.g., neuroticism), and LIWC categories (e.g., “feeling” indicating emotional states).  \n\nA feature ablation study revealed that lexical features are essential, especially for identifying depressed mood and disturbed sleep, with F1-scores dropping significantly when removed—by up to 45 points for depressive symptoms. In contrast, removing non-lexical features had minimal impact on overall performance, though they contributed to better classification of disturbed sleep when demographics, emotion, or sentiment were present. For no evidence of depression, removing non-lexical features slightly improved performance.  \n\nA feature elimination study reduced the initial 17,000 features to 5,761 by removing rare features (occurring less than twice), then applied Chi-Square selection to identify top-ranked features. Optimal performance was found at low percentiles: 5th (fatigue, 288 features), 10th (disturbed sleep, 576), 15th (depressive symptoms and no evidence, 864), and 30th (evidence of depression, 1,728). The best F1-scores for depressed mood improved from 13 to 39 as the percentile increased. These results suggest that fewer, high-impact features are sufficient for accurate classification, especially for lower-level symptoms.",
+          "stored_tokens": 421,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8f7e56792a21dfc1a48ce42cfe4f62eb35c37517807850812c45dcc535f85780",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 91, \"rendered_sha256\": \"8f7e56792a21dfc1a48ce42cfe4f62eb35c37517807850812c45dcc535f85780\", \"stored_tokens\": 421, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Social media data, especially Twitter, is used to detect mental health conditions like major depressive disorder. A dataset of 9,300 tweets with 9,473 annotations categorizes tweets into no evidence of depression, evidence of depression, and specific symptoms such as depressed mood, disturbed sleep, and fatigue. Each tweet is annotated with one or more symptoms and features are grouped into seven categories: lexical (e.g., “depressed”), syntactic (e.g., “cried”), emotion (e.g., “:(”), demographic (e.g., age, gender), sentiment (e.g., “terrible”), personality (e.g., neuroticism), and LIWC categories (e.g., “feeling”).  \n\nLexical features are critical, especially for identifying depressed mood and disturbed sleep—removing them reduces F1-scores by up to 45 points. Non-lexical features have a smaller overall impact but help improve classification of disturbed sleep when combined with demographics, emotion, or sentiment. For no evidence of depression, removing non-lexical features slightly improves performance.  \n\nA feature elimination study reduced 17,000 features to 5,761 by removing rare ones (occurring less than twice), then applied Chi-Square selection. Optimal performance occurs at low percentiles: 5th (fatigue, 288 features), 10th (disturbed sleep, 576), 15th (depressive symptoms and no evidence, 864), and 30th (evidence of depression, 1,728). F1-scores for depressed mood improved from 13 to 39 as percentiles increased. However, peak F1-scores for evidence of depression occur at the 30th percentile, while for depressed mood, they peak at the 55th percentile—indicating more features are needed for the latter.  \n\nDepressed mood shows a sharp 20-point F1-score gain from 1st to 20th percentile, while evidence of depression improves only 11 points—suggesting that diverse features are essential for detecting mood-related symptoms. Future work includes classifying rarer symptoms like guilt, concentration issues, and anhedonia, and developing a population-level monitoring system to estimate depression prevalence across U.S. geocoded tweets. Simple lexical features and reduced feature sets can achieve performance comparable to full datasets.",
+          "stored_tokens": 500,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1651f82f4ba966a1101d8ceffb2d20759781c7fea39bebc1013c469f7e87b38c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 12, \"rendered_sha256\": \"1651f82f4ba966a1101d8ceffb2d20759781c7fea39bebc1013c469f7e87b38c\", \"stored_tokens\": 500, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"best_performance\":\"F1 peaks at low percentiles for fatigue, disturbed sleep, and depressive symptoms; F1 improves from 13 to 39 for depressed mood at 1st to 20th percentile\",\"classes\":[\"no evidence of depression\",\"evidence of depression\",\"depressed mood\",\"disturbed sleep\",\"fatigue or loss of energy\",\"depressive symptoms\"],\"dataset\":\"9,473 annotated tweets from 9,300 tweets on depression-related symptoms\",\"feature_elimination\":\"Reduced from 17,000 to 5,761 features by removing rare ones; Chi-Square selection used to find optimal percentiles\",\"feature_groups\":[\"lexical (unigrams)\",\"syntactic (POS)\",\"emotion (emoticons)\",\"demographic (age/gender)\",\"sentiment (polarity/subjectivity)\",\"personality (neuroticism)\",\"LIWC (thoughts/feelings)\"],\"key_findings\":\"Lexical features are most critical, especially for depressed mood and disturbed sleep; ablation shows F1 drops of -35 to -45 points when removing lexical features; non-lexical features contribute less to higher-level classes but matter for lower-level ones like disturbed sleep and fatigue\",\"method\":\"Support vector machine with linear kernel, 5-fold stratified cross-validation\",\"optimal_percentiles\":{\"depressed mood\":\"55th (3,168)\",\"depressive symptoms\":\"15th (864)\",\"disturbed sleep\":\"10th (576)\",\"evidence of depression\":\"30th (1,728)\",\"fatigue or loss of energy\":\"5th (288)\",\"no evidence of depression\":\"15th (864 features)\"}}",
+          "stored_tokens": 356,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8c74c0186a67b4e0803e93d59bed998b7fc51e16c34627db3bb0a0bd93efd80a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 156, \"rendered_sha256\": \"8c74c0186a67b4e0803e93d59bed998b7fc51e16c34627db3bb0a0bd93efd80a\", \"stored_tokens\": 356, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"best_performance\":\"F1 peaks at moderate percentiles: evidence of depression (30th), depressed mood (55th); F1 improves 20 pts for depressed mood (1st→20th) vs. 11 pts for evidence of depression (1st→20th), indicating stronger feature needs for mood classification\",\"classes\":[\"no evidence of depression\",\"evidence of depression\",\"depressed mood\",\"disturbed sleep\",\"fatigue or loss of energy\",\"depressive symptoms\"],\"dataset\":\"9,300 annotated tweets from 9,473 tweets on depression-related symptoms\",\"feature_elimination\":\"Reduced from 17,000 to 5,761 features via Chi-Square selection; optimal percentiles selected for each class\",\"feature_groups\":[\"lexical (unigrams)\",\"syntactic (POS)\",\"emotion (emoticons)\",\"demographic (age/gender)\",\"sentiment (polarity/subjectivity)\",\"personality (neuroticism)\",\"LIWC (thoughts/feelings)\"],\"key_findings\":\"Lexical features most critical, especially for depressed mood and disturbed sleep; ablation shows F1 drops of -35 to -45 when removed; non-lexical features support lower-level symptoms like fatigue and sleep\",\"method\":\"Support vector machine with linear kernel, 5-fold stratified cross-validation\",\"optimal_percentiles\":{\"depressed mood\":\"55th (3,168)\",\"depressive symptoms\":\"15th (864)\",\"disturbed sleep\":\"10th (576)\",\"evidence of depression\":\"30th (1,728)\",\"fatigue or loss of energy\":\"5th (288)\",\"no evidence of depression\":\"15th (864 features)\"}}",
+          "stored_tokens": 366,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "372cce9ac1ec5341f97f0044f9bc354e8c6baa107c96cc0fb0996588ab57ecc4",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 146, \"rendered_sha256\": \"372cce9ac1ec5341f97f0044f9bc354e8c6baa107c96cc0fb0996588ab57ecc4\", \"stored_tokens\": 366, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -185,6 +264,62 @@
           "state_sha256": "1ca217572634b7ffc637752180293e0e0949345dd1d2c0f35bdc797de33514e0",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 416, \"rendered_sha256\": \"1ca217572634b7ffc637752180293e0e0949345dd1d2c0f35bdc797de33514e0\", \"stored_tokens\": 608, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This paper evaluates how different feature types contribute to classifying Twitter tweets related to major depressive disorder using a dataset of 9,473 annotated tweets from 9,300 posts. Each tweet is labeled as having no evidence of depression or evidence of depression, with the latter further categorized into specific symptoms like depressed mood, disturbed sleep, or fatigue. The dataset includes seven feature groups: lexical (e.g., “depressed”), syntactic (e.g., “cried”), emotion (e.g., “:(”), demographic (e.g., age or gender), sentiment (e.g., “terrible” as strongly negative), personality (e.g., neuroticism), and LIWC-based features (e.g., “feeling” indicating emotional states).  \n\nA feature ablation study revealed that lexical features are essential—removing them caused significant drops in F1-score, especially for depressed mood (−35 points), disturbed sleep (−43 points), and depressive symptoms (−45 points). In contrast, removing non-lexical features had minimal impact on overall performance, with only slight gains or losses in F1 for no evidence of depression or evidence of depression. Notably, removing demographic, emotion, or sentiment features reduced F1 for disturbed sleep by 3–7 points, suggesting these features help identify and classify sleep-related symptoms.  \n\nA feature elimination study reduced the initial 17,000 features to 5,761 by removing those appearing fewer than twice. Using Chi-Square selection, the top percentiles of features were tested incrementally. The best performance was achieved at low percentiles: 5th percentile (288 features) for fatigue or loss of energy (F1: 72), 10th percentile (576 features) for disturbed sleep (F1: 46), and 15th percentile (864 features) for no evidence of depression and depressive symptoms (F1: 87 and 55, respectively). For depressed mood, performance improved from F1: 13 at 1st percentile to 39 at 55th percentile.  \n\nThese results show that lexical features are the most critical for detecting depression-related symptoms, especially in lower-level symptom classes. Non-lexical features like emotion, sentiment, and demographics contribute modestly, particularly in identifying specific symptoms like disturbed sleep. The study supports using a minimal, high-quality feature set—especially at the 5th to 15th percentiles—to achieve strong classification performance while reducing computational load. This approach offers a practical path for scalable, efficient mental health monitoring using social media data.",
+          "stored_tokens": 542,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e815aab064993a7c6fbe9fd1a62edaa08f184cff487c2281dbf128b81c71bd41",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1506, \"rendered_sha256\": \"e815aab064993a7c6fbe9fd1a62edaa08f184cff487c2281dbf128b81c71bd41\", \"stored_tokens\": 542, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study analyzes the role of various feature types in classifying Twitter tweets related to major depressive disorder using a dataset of 9,300 annotated posts. Each tweet is labeled as having no evidence of depression or evidence of depression, with the latter further broken down into specific symptoms such as depressed mood, disturbed sleep, or fatigue. The dataset includes seven feature groups: lexical (e.g., “depressed”), syntactic (e.g., “cried”), emotion (e.g., “:(”), demographic (e.g., age or gender), sentiment (e.g., “terrible”), personality (e.g., neuroticism), and LIWC-based features (e.g., “feeling”).\n\nA feature ablation study shows that lexical features are essential—removing them leads to significant drops in F1-score, especially for depressed mood (−35 points), disturbed sleep (−43 points), and depressive symptoms (−45 points). In contrast, removing non-lexical features like emotion, sentiment, or demographics has only minor effects, with slight reductions in F1 for disturbed sleep by 3–7 points, indicating modest but meaningful contributions to sleep-related symptom detection.\n\nA feature elimination study reduced the initial 17,000 features to 5,761 by filtering out those appearing fewer than twice. Performance peaks at different percentiles across symptom classes: the 5th percentile (288 features) achieves the highest F1 for fatigue (72), the 10th percentile (576 features) for disturbed sleep (46), and the 15th percentile (864 features) for no evidence of depression (F1: 87) and depressive symptoms (F1: 55). For depressed mood, performance improves from F1: 13 at the 1st percentile to 39 at the 55th percentile. Notably, the F1-score for depressed mood increases dramatically by 20 points from the 1st to the 20th percentile, while evidence of depression shows only an 11-point gain over the same range, suggesting that a broader variety of features is needed to detect mood-related symptoms effectively.\n\nThese findings indicate that lexical features are the most critical for detecting depression-related symptoms, especially in lower-level symptom classes. Non-lexical features contribute modestly, particularly in identifying specific symptoms like disturbed sleep. The results support using a minimal, high-quality feature set—especially at the 5th to 15th percentiles—to achieve strong classification performance with reduced computational cost. Future work will focus on classifying rarer symptoms such as inappropriate guilt, difficulty concentrating, and anhedonia, and developing a population-level monitoring framework to estimate depression prevalence across millions of geocoded U.S. tweets.",
+          "stored_tokens": 573,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c9025cb1b6704fdfd318d5827b9e93fd7c05d64c01811f13610959134fe0d2e6",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1475, \"rendered_sha256\": \"c9025cb1b6704fdfd318d5827b9e93fd7c05d64c01811f13610959134fe0d2e6\", \"stored_tokens\": 573, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"classes\":[\"no evidence of depression\",\"evidence of depression\",\"depressed mood\",\"disturbed sleep\",\"fatigue or loss of energy\",\"depressive symptoms\"],\"conclusion\":\"Lexical features are essential for depression detection; non-lexical features have limited impact, especially at higher classification levels; optimal performance achieved with minimal, top-ranked features\",\"dataset\":\"9,473 annotated tweets from 9,300 tweets on depression-related symptoms\",\"feature_groups\":[\"lexical (unigrams)\",\"syntactic (POS)\",\"emotion (emoticons)\",\"demographic (age/gender)\",\"sentiment (polarity/subjectivity)\",\"personality (neuroticism)\",\"LIWC (thoughts/feelings/personality)\"],\"key_findings\":[\"Lexical features are most critical, especially for depressed mood and disturbed sleep\",\"Ablating lexical features reduces F1-score by 35–45 points for depressive symptoms\",\"Ablating demographics, emotion, or sentiment features reduces F1-score for disturbed sleep by 5–7 points\",\"Non-lexical features contribute minimally to classification performance for higher-level classes\",\"F1-score drops in lower-level classes (e.g., disturbed sleep, fatigue) when non-lexical features are removed\",\"Optimal feature elimination results in peak F1-scores at low percentiles: fatigue (5th, 288 features), disturbed sleep (10th, 576), depressive symptoms (15th, 864), no evidence (15th, 864)\",\"Best F1-scores: no evidence (87), evidence (59), depressive symptoms (55), depressed mood (39), disturbed sleep (46), fatigue (72)\"],\"methodology\":\"Feature ablation and elimination using SVM with linear kernel, 5-fold stratified cross-validation, Chi-Square selection, and percentile-based feature ranking\"}",
+          "stored_tokens": 387,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8744a830af06843de964b1621e4c88c86a4f35fcd1c8623c5a9f7019810d9767",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1661, \"rendered_sha256\": \"8744a830af06843de964b1621e4c88c86a4f35fcd1c8623c5a9f7019810d9767\", \"stored_tokens\": 387, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"classes\":[\"no evidence of depression\",\"evidence of depression\",\"depressed mood\",\"disturbed sleep\",\"fatigue or loss of energy\",\"depressive symptoms\"],\"conclusion\":\"Lexical features are most critical for depression detection; non-lexical features have limited impact, especially at higher classification levels; optimal performance achieved with minimal, top-ranked features; peak F1-scores occur at moderate percentiles for evidence of depression (30th) and depressed mood (55th), indicating greater feature needs for these classes; depressed mood shows a sharp 20-point F1 gain from 1st to 20th percentile, while evidence of depression shows a gradual 11-point gain, suggesting more diverse features are needed for mood classification\",\"dataset\":\"9,300 annotated tweets from 9,300 tweets on depression-related symptoms\",\"feature_groups\":[\"lexical (unigrams)\",\"syntactic (POS)\",\"emotion (emoticons)\",\"demographic (age/gender)\",\"sentiment (polarity/subjectivity)\",\"personality (neuroticism)\",\"LIWC (thoughts/feelings/personality)\"],\"future_work\":\"Classify rarer depressive symptoms (e.g., inappropriate guilt, difficulty concentrating, psychomotor agitation, weight changes, anhedonia); develop population-level monitoring framework for depression prevalence using U.S. geocoded tweets; identify optimal feature sets and NLP classifiers for each symptom\",\"key_findings\":[\"Lexical features are most critical, especially for depressed mood and disturbed sleep\",\"Ablating lexical features reduces F1-score by 35–45 points for depressive symptoms\",\"Ablating demographics, emotion, or sentiment features reduces F1-score for disturbed sleep by 5–7 points\",\"Non-lexical features contribute minimally to classification performance for higher-level classes\",\"F1-score drops in lower-level classes (e.g., disturbed sleep, fatigue) when non-lexical features are removed\",\"Optimal feature elimination results in peak F1-scores at low percentiles: fatigue (5th, 288 features), disturbed sleep (10th, 576), depressive symptoms (15th, 864), no evidence (15th, 864)\",\"Best F1-scores: no evidence (87), evidence (59), depressive symptoms (55), depressed mood (39), disturbed sleep (46), fatigue (72)\",\"Depressed mood shows a 20-point F1 increase from 1st to 20th percentile; evidence of depression shows only 11-point increase, indicating greater feature diversity needed for mood detection\"],\"methodology\":\"Feature ablation and elimination using SVM with linear kernel, 5-fold stratified cross-validation, Chi-Square selection, and percentile-based feature ranking\"}",
+          "stored_tokens": 571,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "38cb9180874f84eeffbc35b5732c32c1bd7d7bf98b62857a855c3c137a13d976",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1477, \"rendered_sha256\": \"38cb9180874f84eeffbc35b5732c32c1bd7d7bf98b62857a855c3c137a13d976\", \"stored_tokens\": 571, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

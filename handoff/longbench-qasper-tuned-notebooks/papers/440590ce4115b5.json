@@ -53,6 +53,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Felice2014a",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Felice2014a",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "Rei2016",
@@ -62,6 +74,18 @@
           "json": {
             "prediction": "Rei2016 model on same FCE dataset",
             "f1": 0.1818181818181818,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Felice2014a",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Felice2014a",
+            "f1": 0,
             "exact_match": false
           }
         },
@@ -135,6 +159,62 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Writing errors vary widely—from punctuation and determiners to tense mismatches and incorrect idioms—making automatic detection difficult due to limited annotated data. More training data significantly improves performance, as shown by Rei2016. Artificial error generation (AEG) offers a solution by creating realistic, annotated error examples from grammatically correct text, enabling both expanded training and anonymization of sensitive data. However, naive methods often produce unnatural errors, leading to misleading patterns in downstream models.\n\nTwo supervised AEG methods are proposed: one based on statistical machine translation (SMT) and another using learned error patterns. The SMT approach treats error generation as a translation task, translating correct sentences into erroneous ones using a phrase-based model. It leverages a phrase table built with Pialign, includes character-level Levenshtein distance, and uses a language model trained on original erroneous sentences. The pattern-based method extracts (incorrect, correct) phrase pairs from annotated corrections, using POS tags when forms don’t change. Patterns are filtered by frequency and applied to new text with balanced error type distribution and proportion of correct/incorrect sentences.\n\nBoth methods generate realistic, diverse errors. When evaluated on FCE and CoNLL 2014 benchmarks, they outperform baseline models. The pattern-based (PAT) and SMT (MT) methods cover more error types than prior work, which focused on only five. Combining both (Ann+PAT+MT) yields the best results, improving error detection by 4.3% in INLINEFORM0. The neural error detection model uses bidirectional LSTM and word embeddings to predict per-token correctness, trained with AdaDelta optimization. Artificial data generated from corrected FCE and English Vocabulary Profile texts improves model performance, especially when writing style matches the target domain.",
+          "stored_tokens": 359,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "87c87075571c8f37eafc50f4bf097b8fbd723dbeb4a7dd7ab86e384d10eb31d7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 153, \"rendered_sha256\": \"87c87075571c8f37eafc50f4bf097b8fbd723dbeb4a7dd7ab86e384d10eb31d7\", \"stored_tokens\": 359, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Writing errors are diverse and hard to detect due to limited annotated data. Artificial error generation (AEG) addresses this by creating realistic, annotated error examples from correct text, enabling expanded training and data anonymization. Naive methods often produce unnatural errors, but two supervised AEG approaches—pattern-based and statistical machine translation (SMT)—generate more natural and diverse errors. The pattern-based method extracts (incorrect, correct) phrase pairs from annotated corrections, using POS tags when forms remain unchanged, and applies them with frequency filtering and balanced error distribution. The SMT method treats error generation as translation, using a phrase-based model with Pialign, character-level Levenshtein distance, and a language model trained on original erroneous sentences. Both methods cover more error types than prior work, which focused on only five.\n\nWhen evaluated on FCE and CoNLL 2014, both methods outperform baselines. The combined system (Ann+PAT+MT) improves error detection by 4.3% on INLINEFORM0. Using multiple error-generated versions—randomly sampled by the pattern-based method or from the SMT’s n-best list—further boosts performance, as shown in Figure FIGREF6. Models trained on multiple variations of the same input learn to distinguish correct and incorrect forms, improving discriminative power. Statistical significance of improvements over manual annotation was confirmed using the Approximate Randomisation Test (BIBREF17, BIBREF18). The final combined system significantly outperforms Felice2014a on all datasets, despite using the same public FCE data, removing bias from dataset size. Previous work like Brockett2006, Rozovskaya2010a, and Foster2009 used limited edit operations and focused on specific error types. Cahill2013 showed artificial errors help correct prepositions. Felice2014a learned error type distributions for five error types; our work extends this by generating all error types and combining both AEG methods for superior performance.",
+          "stored_tokens": 417,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f5e1f2565fd9e401b14da646453611519013d9141890ab445ab5f7283f7d3f8e",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 95, \"rendered_sha256\": \"f5e1f2565fd9e401b14da646453611519013d9141890ab445ab5f7283f7d3f8e\", \"stored_tokens\": 417, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"SMT_approach\":\"phrase-based translation from correct to incorrect sentences; uses Pialign for phrase table, Levenshtein distance for character-level edits, Moses decoder, 5-gram IRSTLM language model with Kneser-Ney smoothing\",\"data_sources\":[\"FCE training set (450K tokens)\",\"English Vocabulary Profile (270K tokens)\"],\"error_types\":\"includes prepositions, determiners, noun number, tenses, collocations, idioms; covers 100% of errors in CoNLL 2014 dataset\",\"evaluation\":\"tested on FCE test (41K) and CoNLL 2014 (30K); uses INLINEFORM0 (weighted harmonic mean, twice as much precision weight); outperforms Rei2016; best results from combining pattern and SMT methods (Ann+PAT+MT)\",\"key_advantage\":\"generates realistic, diverse errors; enables training without annotated data; supports anonymization via error statistics transfer\",\"methods\":[\"machine translation (SMT)\",\"pattern extraction from annotated corrections\"],\"pattern_approach\":\"extracts (incorrect, correct) patterns from aligned sentences; includes up to one token context; uses POS tags when forms don't change; filters patterns by frequency; samples errors with balanced type and sentence distribution\",\"performance_gain\":\"4.3% absolute improvement in INLINEFORM0 when combining both methods\"}",
+          "stored_tokens": 288,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "985a6c49f0b8694dc60af193eb6151f34b7a2170ce2ba4d193048b0fc8b84d96",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 224, \"rendered_sha256\": \"985a6c49f0b8694dc60af193eb6151f34b7a2170ce2ba4d193048b0fc8b84d96\", \"stored_tokens\": 288, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"SMT_approach\":\"phrase-based translation from correct to incorrect sentences; uses Pialign, Levenshtein edits, Moses decoder, 5-gram IRSTLM with Kneser-Ney smoothing\",\"data_sources\":[\"FCE training set (450K tokens)\",\"English Vocabulary Profile (270K tokens)\"],\"error_types\":\"prepositions, determiners, noun number, tenses, collocations, idioms; covers 100% of CoNLL 2014 errors\",\"evaluation\":\"tested on FCE test (41K) and CoNLL 2014 (30K); uses INLINEFORM0 (weighted harmonic mean, twice as much precision weight); significantly outperforms Felice2014a; best results from combining pattern and SMT methods\",\"key_advantage\":\"generates realistic, diverse errors; enables training without annotated data; supports anonymization via error statistics transfer\",\"pattern_approach\":\"extracts (incorrect, correct) patterns from aligned sentences with up to one token context; uses POS tags when forms don't change; filters by frequency; samples errors with balanced type and sentence distribution\",\"performance_gain\":\"4.3% absolute improvement in INLINEFORM0 with combined method; improvement significant via Approximate Randomisation Test (BIBREF17, BIBREF18); multiple error versions from n-best list enhance model learning\",\"related_work\":\"Brockett2006: regex for noun number errors; Rozovskaya2010a: confusion sets for prepositions; Foster2009: user/automatic pattern-based error generation; Cahill2013: artificial errors improve preposition correction; Felice2014a: error type distributions; this work extends Felice2014a with holistic, type-unrestricted error generation\",\"training_improvement\":\"using multiple error versions (from n-best list or pattern sampling) improves error detection; combination of methods yields best performance across all datasets\"}",
+          "stored_tokens": 411,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "179f77c255c4cb058c79857b98e5a40bd7d046d6f55d110ff7b3e888950bfbfe",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 101, \"rendered_sha256\": \"179f77c255c4cb058c79857b98e5a40bd7d046d6f55d110ff7b3e888950bfbfe\", \"stored_tokens\": 411, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -185,6 +265,66 @@
           "state_sha256": "f6cf9127103cda489955133c4a89e1d4962cd43c2befc1c2cbd896e3dde4a720",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 398, \"rendered_sha256\": \"f6cf9127103cda489955133c4a89e1d4962cd43c2befc1c2cbd896e3dde4a720\", \"stored_tokens\": 626, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Writing errors span from simple punctuation and determiner mistakes to complex issues like tense errors, collocations, and idioms. Detecting all such errors automatically is difficult due to limited annotated training data. Rei2016 found that additional training data has the greatest impact on improving error detection performance. Generating realistic artificial errors allows for large-scale, annotated training data creation and enables anonymization of sensitive texts by applying error statistics from private corpora to new content. However, naive error generation often produces unnatural errors, leading to misleading patterns in downstream models.\n\nPrevious work has focused on specific error types—such as prepositions or noun number—covering only a fraction of real-world errors. Felice2014a studied five error types, accounting for just 35.74% of errors in the CoNLL 2014 dataset, leaving most errors unrepresented. This paper proposes two supervised methods for generating artificial errors across all types. The first uses statistical machine translation (SMT), training a model to translate correct sentences into erroneous ones. The second extracts error patterns from annotated corrections, then applies them to error-free text. Both methods generate aligned error variants using Levenshtein distance, which helps identify specific word-level changes, though the alignments are not always perfect.\n\nThe SMT approach treats error generation as a translation task: correct sentences are the target, and error-corrected versions are the source. A phrase-based SMT system is built using Pialign to create translation tables, with character-level Levenshtein distance added to improve error realism. Decoding uses Moses and a 5-gram language model trained on original erroneous sentences, built with IRSTLM and modified Kneser-Ney smoothing. The pattern-based method extracts (incorrect, correct) phrase pairs from annotated data, including up to one token of context. Patterns are filtered by frequency and used to insert errors into clean text, with error type distribution and sentence balance preserved. POS tags are derived using RASP and the CLAWS2 tagset.\n\nA neural sequence labeling model detects errors using bidirectional LSTMs to create context-aware representations from word embeddings. These are combined and passed through a feedforward layer, with a softmax output for correct/incorrect predictions. Training uses categorical cross-entropy and AdaDelta for adaptive learning. The models are evaluated on the FCE test set and CoNLL 2014, using artificially generated data derived from corrected FCE sentences and the English Vocabulary Profile. Results show significant improvements in error detection, especially when all error types are covered. The combined approach (Ann+PAT+MT) outperforms individual methods, demonstrating that diverse error generation leads to better detection performance.",
+          "stored_tokens": 546,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8cee39177b0a752c5b21143e7b96aa218dc76290730eedf6137bd52fb27bf1e7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1502, \"rendered_sha256\": \"8cee39177b0a752c5b21143e7b96aa218dc76290730eedf6137bd52fb27bf1e7\", \"stored_tokens\": 546, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Writing errors range from simple punctuation and determiner mistakes to complex issues like tense errors, collocations, and idioms. Detecting them automatically is challenging due to limited annotated training data. Previous work has focused on specific error types—such as prepositions or noun number—covering only a fraction of real-world errors. For example, Felice2014a studied five error types that accounted for just 35.74% of errors in the CoNLL 2014 dataset, leaving most errors unrepresented. This paper proposes two supervised methods for generating artificial errors across all types: one using statistical machine translation (SMT) and another based on extracted error patterns from annotated corrections.\n\nThe SMT approach treats error generation as a translation task, where correct sentences are the target and error-corrected versions serve as the source. A phrase-based SMT system uses Pialign to build translation tables, with character-level Levenshtein distance added to enhance realism. Decoding employs Moses and a 5-gram language model trained on original erroneous sentences, using IRSTLM with modified Kneser-Ney smoothing. The pattern-based method extracts (incorrect, correct) phrase pairs with up to one token of context, filters them by frequency, and inserts errors into clean text while preserving error type distribution and sentence balance. POS tags are derived using RASP and the CLAWS2 tagset.\n\nA neural sequence labeling model detects errors using bidirectional LSTMs to create context-aware representations from word embeddings, followed by a feedforward layer and softmax output for correct/incorrect classification. Training uses categorical cross-entropy and AdaDelta for adaptive learning. The models are evaluated on the FCE test set and CoNLL 2014, using artificially generated data from corrected FCE sentences and the English Vocabulary Profile. Results show significant improvements in error detection, especially when all error types are covered. The combined approach (Ann+PAT+MT) outperforms individual methods, demonstrating that diverse error generation leads to better detection performance.\n\nStatistical significance of improvements was assessed using the Approximate Randomisation Test (BIBREF17, BIBREF18), showing that all systems using artificial data outperform those trained solely on manual annotations. The final combined system also significantly surpasses the Felice2014a baseline across all datasets. While Rei2016 reported higher performance using a large proprietary corpus, this study compares models trained on the same publicly available FCE dataset, eliminating dataset size as a confounding factor and focusing solely on model architecture. \n\nMultiple error-generated versions of the same input are used to train error detection models. The pattern-based method randomly samples error locations, while the SMT system provides an n-best list of translations. Training on multiple versions—especially from the SMT n-best list—leads to distinct performance gains, as shown in Figure FIGREF6. This suggests that exposure to both correct and incorrect variations of the same sentence helps models learn more discriminative patterns. Previous work, such as Brockett2006, Rozovskaya2010a, and Foster2009, used limited edit operations and could not generate complex errors. Cahill2013 showed artificial errors improve preposition correction. This paper extends Felice2014a by covering all error types and combining methods, achieving consistent and superior performance.",
+          "stored_tokens": 689,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f7cd94ea09208b63c0fa0a00af559eadb3ba3371331d716be398da65f405511a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1359, \"rendered_sha256\": \"f7cd94ea09208b63c0fa0a00af559eadb3ba3371331d716be398da65f405511a\", \"stored_tokens\": 689, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{}",
+          "stored_tokens": 1,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"dataset_used\":\"FCE and CoNLL 2014 datasets, publicly available and uniformly used to eliminate bias from dataset size.\",\"error_detection_improvements\":\"Artificial data improves error detection performance across all three datasets (FCE, CoNLL 2014) compared to manual annotation. The final combined system outperforms Felice2014a on all datasets.\",\"error_generation_methods\":\"Two methods used: pattern-based (randomly samples error locations from annotated corpus) and SMT-based (generates n-best translations to create multiple error variants).\",\"key_findings\":\"Both AEG methods improve detection performance. Holistic error generation (all error types) yields better results than focused methods. Combining pattern-based and SMT-based generation provides the highest performance.\",\"model_comparison\":\"Pattern-based method consistently outperforms Felice2014a. Combined pattern-based and SMT approach achieves best performance on all datasets.\",\"prior_work\":\"Brockett2006: regex for noun number errors; Rozovskaya2010a: confusion sets for preposition errors; Foster2009: user-provided or auto-collected patterns; Cahill2013: artificial errors improve preposition correction; Felice2014a: learned error type distributions; all prior methods limited by edit operations or error type scope.\",\"statistical_significance\":\"Improvements are statistically significant using Approximate Randomisation Test (BIBREF17, BIBREF18).\",\"training_advantage\":\"Using multiple error-generated versions (e.g., from SMT n-best list) improves model performance by exposing it to both correct and incorrect sentence variations, enhancing discriminative learning.\"}",
+          "stored_tokens": 350,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2ea9da925ad494056500f8ba0c0c32c6ca3c6ea181605d2761a6a40560da3b0c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1698, \"rendered_sha256\": \"2ea9da925ad494056500f8ba0c0c32c6ca3c6ea181605d2761a6a40560da3b0c\", \"stored_tokens\": 350, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

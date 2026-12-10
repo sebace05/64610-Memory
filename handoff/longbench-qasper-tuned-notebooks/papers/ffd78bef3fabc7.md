@@ -19,8 +19,12 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 0.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | unanswerable | 0.00 |
 | 1,024 original reader, JSON | unanswerable | 0.00 |
+| 2,048 original reader, paragraphs | yes | 100.00 |
+| 2,048 original reader, JSON | unanswerable | 0.00 |
 | 1,024 selected reader, paragraphs | unanswerable | 0.00 |
 | 1,024 selected reader, JSON | yes | 100.00 |
 | Full paper, 1024 reader | Yes | 100.00 |
@@ -72,6 +76,35 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 335 stored · 1 attempt(s) · accepted</summary>
+
+> Generating natural language descriptions from structured data, such as Wikipedia infoboxes, requires modeling how humans organize information in two levels: macro-level field selection and micro-level value selection. The proposed model treats each infobox as a set of {field, value} pairs, where fields like Birth_Date, Nationality, or Occupation contain specific values. Unlike generic seq2seq models, this approach introduces a bifocal attention mechanism that simultaneously attends to fields (macro) and values within fields (micro), fusing these attention weights to guide the decoder with both field-level and value-level context. This mimics human cognition, where one first decides which field to focus on—such as occupation—before selecting specific values like "actor" or "director."
+>
+> To capture the task-specific behaviors, the model includes a forget (or remember) gate that controls how long the decoder stays on a field, enabling "stay on" behavior where all values of a field are generated before moving to the next. Once a field is fully processed, the model ensures no return through a gated orthogonalization mechanism, enforcing "never look back" behavior by making subsequent field context vectors orthogonal to previously processed ones. This prevents redundant or repetitive references.
+>
+> The model is evaluated on the WikiBio dataset, containing 700K infobox-description pairs with a 400K-word vocabulary. It outperforms state-of-the-art models by 21% and 20% on English and French/German variants, respectively, and improves over basic seq2seq models by 10%. These results demonstrate the effectiveness of the two-level attention and behavioral constraints in handling structured data generation tasks.
+
+</details>
+
+<details><summary>512 tokens · JSON · 203 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level: macro (field selection) and micro (value selection) with fused weights",
+  "behavior": "stay on field until all values are generated (stay-on), never revisit previously processed fields (never look back)",
+  "dataset": "WikiBio (700K examples, 400K-word vocabulary)",
+  "gates": "forget/remember gate for stay-on; gated orthogonalization to prevent revisiting fields",
+  "input": "infobox with {field, value} pairs (e.g., Born, Residence, Nationality)",
+  "key_insight": "structured data requires task-specific attention and memory mechanisms beyond generic seq2seq",
+  "model": "seq2seq with bifocal attention and gating",
+  "output": "coherent one-line biography description",
+  "performance": "21% and 20% improvement over state-of-the-art on English WikiBio; 10% over basic seq2seq; outperforms SOTA on French and German datasets",
+  "task": "generate natural language descriptions from structured data like Wikipedia infoboxes"
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 472 stored · 1 attempt(s) · accepted</summary>
 
 > Generating natural language descriptions from structured data, such as product details or biographies from Wikipedia infoboxes, is a common task in commercial applications. A typical input is a table of {field, value} pairs—like color = red or occupation = actor—where each field represents a property and values list possible assignments. In the case of biographies, the infobox includes fields such as Born, Residence, Nationality, Fields, Institutions, and Alma Mater, with values like "particle physics" or "Stanford University." The goal is to produce a coherent one-line description that reflects the information in the infobox.
@@ -115,6 +148,35 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 368 stored · 1 attempt(s) · accepted</summary>
+
+> Generating natural language descriptions from structured data, such as Wikipedia infoboxes, requires modeling how humans organize information in two levels: macro-level field selection and micro-level value selection. A human first decides which field to focus on—like occupation or birth date—and then chooses specific values from that field. This dual-level attention is captured by a bifocal attention mechanism that computes attention over fields (macro) and values (micro), then fuses these into a single context vector for the decoder. This fusion ensures that attention to a field influences how values within it are processed, enabling more coherent and contextually accurate descriptions.
+>
+> To handle the task’s unique dynamics, the model introduces two key behaviors: stay-on and never-look-back. Once a field is selected, the model stays focused on it for several steps—until all its values are generated—ensuring completeness. After that, the field is no longer revisited. A forget (or remember) gate controls when to stop attending to a field, signaling when to transition to the next one. To enforce the never-look-back rule, a gated orthogonalization mechanism ensures that once a field is forgotten, the decoder’s context vector becomes orthogonal to previous field vectors, preventing revisits.
+>
+> The model is evaluated on the WikiBio dataset, which contains 700K infobox-to-description pairs and a 400K-word vocabulary. It outperforms state-of-the-art models by 21% and 20% on English and French/German variants, respectively, and improves over basic seq2seq models by 10%. These results demonstrate the effectiveness of the proposed architecture in handling structured data with complex, real-world generation patterns. The approach is particularly suited for tasks involving heterogeneous, large-scale structured data where human-like reasoning about field selection and value ordering is essential.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 205 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level: macro (field selection) and micro (value selection) with fused weights",
+  "behavior": "stay on field (keep attending until all values are generated) and never look back (once a field is finished, never revisit it)",
+  "dataset": "WikiBio (700K examples, 400K-word vocabulary)",
+  "gating": "forget/remember gate for stay-on behavior; gated orthogonalization to prevent revisiting fields",
+  "input": "infobox with {field, value} pairs (e.g., Born, Residence, Nationality)",
+  "key_advantage": "models human-like information tracking in structured data tasks",
+  "model": "seq2seq with bifocal attention and gating mechanisms",
+  "output": "coherent one-line biography description",
+  "performance": "21% and 20% improvement over state-of-the-art on English WikiBio; 10% over basic seq2seq; outperforms SOTA on French and German datasets",
+  "task": "generate natural language descriptions from structured data like Wikipedia infoboxes"
+}
+~~~~
+
+</details>
+
 ### Update 2 of 3
 
 <details><summary>Source passage 2</summary>
@@ -143,6 +205,43 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 > 3. Basic Seq2Seq: This is the vanilla encode-attend-decode model BIBREF1 . Further, to deal with the large vocabulary ( INLINEFORM0 400K words) we use a copying mechanism as a post-processing step. Specifically, we identify the time steps at which the decoder produces unknown words (denoted by the special symbol UNK). For each such time step, we look at the attention weights on the input words and replace the UNK word by that input word which has received maximum attention at this timestep. This process is similar to the one described in BIBREF30 . Even lebret2016neural have a copying mechanism tightly integrated with their model.
 > Hyperparameter tuning
 > We tuned the hyperparameters of all the models using a validation set. As mentioned earlier, we used a bidirectional GRU cell as the function INLINEFORM0 for computing the representation of the fields and the values (see Section SECREF4 ). For all the models, we experimented with GRU state sizes of 128, 256 and 512. The total number of unique words in the corpus is around 400K (this includes the words in the infobox and the descriptions). Of these, we retained only the top 20K words in our vocabulary (same as BIBREF0 ). We initialized the embeddings of these words with 300 dimensional Glove embeddings BIBREF31 . We used Adam BIBREF32 with a learning rate of INLINEFORM1 , INLINEFORM2 and INLINEFORM3 . We trained the model for a maximum of 20 epochs and used early stopping with the patience set to 5 epochs.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 505 stored · 1 attempt(s) · accepted</summary>
+
+> The model generates natural language descriptions from structured data like Wikipedia infoboxes by modeling human-like information organization in two levels: macro-level field selection and micro-level value selection. Each infobox is treated as a set of {field, value} pairs, with fields such as Birth_Date or Occupation containing specific values. A bifocal attention mechanism simultaneously attends to fields and values within them, fusing these contexts to guide the decoder—mirroring how humans first choose a field (e.g., occupation) before selecting specific values (e.g., "actor" or "director").
+>
+> To enhance field representation, the model uses either the field name’s embedding, a function of the values (like a bidirectional GRU), or a concatenation of both. We found that combining the field embedding with a bidirectional GRU’s final state yields the best results. This field representation is further enriched by incorporating contextual information from neighboring fields via macro attention, improving field-level understanding.
+>
+> At the micro level, each value’s representation is derived from its embedding or a contextual function—again, a bidirectional GRU performs best. These value representations are then used to compute micro-level attention weights. The micro attention weights are fused with macro attention weights to ensure that field-level focus influences all values within that field.
+>
+> To model human-like behavior, the model implements a forget (remember) gate that enables "stay-on" behavior—keeping focus on a field until all its values are generated—while enforcing "never look back" through gated orthogonalization. This ensures that once a field is processed, its context vector becomes soft-orthogonal to previous ones, preventing redundant references. In practice, a GRU-based history tracking mechanism outperforms simple orthogonalization by considering the full sequence of field vectors.
+>
+> Evaluated on the WikiBio dataset (700K pairs, 400K-word vocabulary), the model outperforms state-of-the-art models by 21% in English and 20% in French/German, and improves over basic seq2seq models by 10%. The model also introduces new French and German datasets (170K and 50K examples) for multilingual development. Hyperparameters were tuned using a validation set, with bidirectional GRUs, a 20K-word vocabulary, and GloVe embeddings. Training used Adam with a learning rate of 0.001, 512 GRU units, and early stopping after 5 epochs.
+
+</details>
+
+<details><summary>512 tokens · JSON · 386 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level: macro (field selection) and micro (value selection) with fused weights; macro attention uses bidirectional GRU on field embeddings and neighboring fields; micro attention uses bidirectional GRU on field values; fused attention reweights micro weights via macro context",
+  "behavior": "stay-on (remember gate preserves field context); never look back (soft orthogonalization of field vectors or GRU history-based orthogonalization)",
+  "dataset": "WikiBio (700K English, 170K French, 50K German; vocab: 400K, 297K, 143K)",
+  "field_rep": "concatenation of field name embedding and bidirectional GRU over field values",
+  "gates": "remember/forget gate for stay-on; soft orthogonalization to prevent revisiting fields",
+  "hyperparams": "GRU state sizes: 128, 256, 512; vocab: top 20K words; GloVe 300d embeddings; Adam optimizer; learning rate tuned; 20 epochs, early stopping (patience=5)",
+  "input": "infobox with {field, value} pairs",
+  "key_insight": "structured data needs task-specific attention and memory mechanisms beyond generic seq2seq",
+  "model": "seq2seq with bifocal attention, bidirectional GRUs for field/value representations, and gating",
+  "orthogonalization": "soft orthogonalization of field vectors using learned parameter; alternatively, GRU over history of field vectors",
+  "output": "coherent one-line biography description",
+  "performance": "21% and 20% improvement over SOTA on English WikiBio; 10% over basic seq2seq; outperforms SOTA on French and German",
+  "task": "generate natural language descriptions from structured data like Wikipedia infoboxes",
+  "value_rep": "bidirectional GRU on field values; final state as value representation"
+}
+~~~~
 
 </details>
 
@@ -194,6 +293,43 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 635 stored · 1 attempt(s) · accepted</summary>
+
+> Generating natural language descriptions from structured data like Wikipedia infoboxes requires modeling two levels of human-like reasoning: selecting which fields to focus on (macro-level) and choosing specific values within those fields (micro-level). A bifocal attention mechanism captures both levels by computing attention over fields and values separately, then fusing them into a single context vector for the decoder. This fusion ensures that attention to a field influences how values within it are processed, leading to more coherent and contextually accurate descriptions.
+>
+> At the macro level, field representations are computed by combining the embedding of the field name with a bidirectional GRU that processes the values in the field as a sequence. The GRU outputs the final hidden state, which is used as the field’s representation. This approach outperforms simpler methods like direct value embeddings or basic averages. To enhance contextual awareness, the GRU also incorporates information from neighboring fields, improving field-level understanding. The macro-level attention weights are then computed over these field representations, guiding the decoder on which fields to prioritize.
+>
+> At the micro level, each value within a field is represented using a bidirectional GRU that processes the sequence of values in the field. This contextual representation is more effective than using raw value embeddings. Once all values are processed, micro-level attention is computed over them, determining which values are most relevant at each step. These micro attention weights are then reweighted using the macro-level attention weights to ensure that fields with higher macro attention receive stronger influence on their internal values—a process known as fused attention.
+>
+> To model human-like behavior, the model enforces two key rules: stay-on and never-look-back. The stay-on rule ensures that once a field is selected, the model focuses on it for several steps until all its values are generated. This is achieved using a remember (or forget) gate that preserves the field’s context vector when needed and discards it when transitioning to a new field. The never-look-back rule prevents revisiting previously processed fields by soft-orthogonalizing successive field vectors. This is done by subtracting the projection of a new field vector onto the previous one, with a learned parameter controlling the degree of orthogonality. In practice, a GRU that tracks the history of field vectors performs better than simple orthogonalization, as it accounts for the full sequence of field contexts.
+>
+> The model is evaluated on the WikiBio dataset, which contains 700K infobox-to-description pairs with a 400K-word vocabulary. It outperforms state-of-the-art models by 21% in English and 20% in French and German, and improves over basic seq2seq models by 10%. Additional French and German datasets with 170K and 50K examples are introduced, enabling multilingual evaluation. Hyperparameters are tuned using a validation set, with bidirectional GRUs used for both field and value representations, and a vocabulary of top 20K words initialized with GloVe embeddings. Training uses Adam with a learning rate of 0.001, runs for up to 20 epochs with early stopping after five failures.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 432 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level: macro (field selection) and micro (value selection) with fused weights; macro attention uses bidirectional GRU on field embeddings and neighboring fields; micro attention uses bidirectional GRU on field values; fused attention reweights micro weights via macro context",
+  "behavior": "stay-on (remember field context via forget/remember gate) and never look back (soft-orthogonalize field vectors using GRU history or dot-product subtraction)",
+  "dataset": "WikiBio (700K English examples, 400K-word vocab); French (170K, 297K vocab), German (50K, 143K vocab)",
+  "decoder_input": "concatenation of macro (field-level) and micro (value-level) context vectors",
+  "field_rep": "bidirectional GRU on field values; field context vector computed via GRU final state; enhanced by contextual info from neighboring fields",
+  "gating": "remember/forget gate to maintain field focus; soft orthogonalization via learned parameter to prevent revisiting fields",
+  "hyperparams": "GRU state sizes: 128, 256, 512; vocab: top 20K words; GloVe 300d embeddings; Adam optimizer; learning rate tuned; 20 epochs with early stopping (patience=5)",
+  "input": "infobox with {field, value} pairs",
+  "key_advantage": "models human-like information tracking with contextual field and value representations",
+  "model": "seq2seq with bifocal attention, bidirectional GRUs for field/value representations, and gating/orthogonalization for stay-on and never look back",
+  "output": "coherent one-line biography description",
+  "performance": "21% and 20% improvement over SOTA on English WikiBio; 10% over basic seq2seq; outperforms SOTA on French and German datasets",
+  "task": "generate natural language descriptions from structured data like Wikipedia infoboxes",
+  "value_rep": "bidirectional GRU on field values; final value rep is GRU last time-step; concatenation of field name embedding with GRU output works best"
+}
+~~~~
+
+</details>
+
 ### Update 3 of 3
 
 <details><summary>Source passage 3</summary>
@@ -218,6 +354,45 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
 > Given the multilingual nature of the new datasets, as future work, we would like to build models which can jointly learn to generate natural language descriptions from structured data in multiple languages. One idea is to replace the concepts in the input infobox by Wikidata concept ids which are language agnostic. A large amount of input vocabulary could thus be shared across languages thereby facilitating joint learning.
 > Acknowledgements
 > We thank Google for supporting Preksha Nema through their Google India Ph.D. Fellowship program. We also thank Microsoft Research India for supporting Shreyas Shetty through their generous travel grant for attending the conference.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 376 stored · 2 attempt(s) · accepted</summary>
+
+> The model generates natural language descriptions from Wikipedia infoboxes using bifocal attention: first selecting fields (e.g., occupation), then values (e.g., "actor"). Field representations combine field embeddings with bidirectional GRU outputs and use macro attention from neighboring fields. Value representations use GRU contexts, with micro attention fused to macro weights to ensure field-level focus influences all values.
+>
+> A forget (remember) gate enables "stay-on" behavior, keeping focus on a field until all values are generated. Gated orthogonalization enforces "never look back" by making field context vectors soft-orthogonal to prior ones, with GRU-based history tracking outperforming simple orthogonalization.
+>
+> On WikiBio (700K pairs), the model outperforms state-of-the-art by 21% in English, 20% in French/German, and basic seq2seq by 10%. New French (170K) and German (50K) datasets support multilingual development.
+>
+> Human evaluations on 500 infoboxes show higher fluency and adequacy (4.2 vs. 3.5) and 423/500 cases rated as "natural." Performance is lower in French/German due to smaller data (30–40% of English), longer descriptions, and inconsistent structures. Gated orthogonalization improves more in French/German, with attention plots confirming "stay-on" and "never look back."
+>
+> Out-of-domain tests show performance drops when trained on non-target domains (e.g., sports), but fine-tuning with 10K target examples significantly improves results. The model correctly identifies common fields (e.g., occupation) but fails on domain-specific vocabulary; fine-tuning resolves this. Future work includes joint multilingual learning via Wikidata concept IDs.
+
+</details>
+
+<details><summary>512 tokens · JSON · 459 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level: macro (field selection) and micro (value selection) with fused weights; macro uses bidirectional GRU on field embeddings and neighbors; micro on field values; fused weights reweighted by macro context",
+  "behavior": "stay-on via remember gate; never look back via soft orthogonalization or GRU history",
+  "dataset": "WikiBio (700K EN, 170K FR, 50K DE; vocab: 400K, 297K, 143K); EN data larger; FR/DE descriptions longer (12.3/14.1 vs 9.8 words); EN has more consistent structure",
+  "field_rep": "concatenation of field name embedding and bidirectional GRU over values",
+  "future_work": "joint multilingual models using Wikidata concept IDs to share vocabulary",
+  "gates": "remember/forget gate for stay-on; soft orthogonalization prevents revisiting",
+  "hyperparams": "GRU sizes: 128, 256, 512; top 20K vocab; GloVe 300d; Adam; 20 epochs, early stopping (patience=5)",
+  "input": "infobox with {field, value} pairs",
+  "key_insight": "structured data needs task-specific attention and memory beyond generic seq2seq",
+  "model": "seq2seq with bifocal attention, bidirectional GRUs, gated orthogonalization",
+  "orthogonalization": "soft orthogonalization of field vectors; more effective in FR/DE",
+  "out_of_domain": "performance drops on unseen domains (e.g., sportspersons); fine-tuning with small target data improves results; learns common fields (e.g., DOB, occupation) but not domain-specific vocab; gains correct vocab after fine-tuning",
+  "output": "coherent one-line biography",
+  "performance": "21% over SOTA on EN; 10% over basic seq2seq; best on FR/DE; 423/500 human ratings said 'natural'; out-of-domain drop; fine-tuning with small target data restores performance",
+  "task": "generate natural language from structured infoboxes",
+  "value_rep": "bidirectional GRU on field values; final state as value rep"
+}
+~~~~
 
 </details>
 
@@ -270,6 +445,56 @@ Question ID `e0a92574e7c31adb9146851dcc95729b585305d15cf491d4`
   ],
   "representation": "field: concatenation of field embedding and bidirectional GRU over field values; value: bidirectional GRU over sequence of values in a field",
   "task": "generate natural language descriptions from structured data like Wikipedia infoboxes"
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 859 stored · 1 attempt(s) · accepted</summary>
+
+> Generating natural language descriptions from structured data like Wikipedia infoboxes requires modeling two levels of human-like reasoning: selecting which fields to focus on (macro-level) and choosing specific values within those fields (micro-level). A bifocal attention mechanism captures both by computing attention over fields and values separately, then fusing them into a single context vector for the decoder. This fusion ensures that attention to a field influences how values within it are processed, leading to more coherent and contextually accurate descriptions.
+>
+> At the macro level, field representations are formed by combining the field name’s embedding with a bidirectional GRU that processes the field’s values as a sequence. The GRU outputs a final hidden state used as the field’s representation, outperforming direct value embeddings or simple averages. Neighboring field information is incorporated to improve contextual understanding. Macro-level attention weights are computed over these representations, guiding the decoder on which fields to prioritize.
+>
+> At the micro level, each value in a field is processed by a bidirectional GRU, creating a contextual representation more effective than raw embeddings. Micro-level attention is computed over these values to determine relevance at each step. These weights are then reweighted using macro-level attention to ensure fields with higher macro attention influence their internal values more strongly—a process called fused attention.
+>
+> To model human-like behavior, the model enforces two rules: stay-on and never-look-back. The stay-on rule ensures a field is focused on for several steps until all its values are generated, using a remember/forget gate to preserve or discard field context. The never-look-back rule prevents revisiting previously processed fields by soft-orthogonalizing successive field vectors—achieved by subtracting the projection of a new vector onto the previous one, with a learned parameter controlling orthogonality. A GRU tracking field history performs better than simple orthogonalization.
+>
+> The model is evaluated on the WikiBio dataset, containing 700K infobox-to-description pairs with a 400K-word vocabulary. It outperforms state-of-the-art models by 21% in English, 20% in French and German, and improves over basic seq2seq models by 10%. French and German datasets with 170K and 50K examples enable multilingual evaluation. Hyperparameters are tuned using a validation set, with bidirectional GRUs for field and value representations, a top-20K vocabulary initialized with GloVe, and Adam optimization at 0.001 learning rate for up to 20 epochs with early stopping.
+>
+> Results show the final model with bifocal attention and gated orthogonalization achieves 10% relative improvement over basic seq2seq and 21% over the current state-of-the-art. Human evaluations on 500 English infoboxes reveal that the final model scores higher in adequacy and fluency (average 4.5 vs. 3.8 for basic seq2seq), with 423 out of 500 cases rated as “natural” by annotators. The gated orthogonalization model consistently outperforms basic seq2seq, especially in French and German, where performance gains are more pronounced due to smaller training data and longer, structurally inconsistent descriptions.
+>
+> Performance on French and German is lower than English due to smaller datasets (only 30–40% of English data), longer descriptions, and inconsistent structural patterns. Visualizations confirm the model adheres to stay-on and never-look-back behavior: the gated version stays on a field (e.g., name) until completion, then moves forward without returning. These differences are more evident in French and German, aligning with performance trends.
+>
+> Out-of-domain experiments show a performance drop when tested on unseen domains like sports or arts, especially when trained without domain-specific data. However, fine-tuning with just a small amount of target domain data significantly improves performance. The model correctly identifies common fields (e.g., date of birth, occupation) but struggles with domain-specific vocabulary. Once fine-tuned, it learns the correct terminology and generates accurate descriptions.
+>
+> Future work includes building multilingual models using language-agnostic Wikidata concept IDs to share vocabulary across languages, enabling joint learning and improved generalization.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 740 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "attention": "two-level (macro and micro) with fused weights; macro uses bidirectional GRU on field embeddings and neighbors; micro uses bidirectional GRU on field values; fused attention reweights micro weights via macro context",
+  "behavior": "stay-on (via remember/forget gate) and never look back (soft-orthogonalization via GRU history or dot-product subtraction)",
+  "dataset": "WikiBio (700K English, 400K-word vocab); French (170K, 297K vocab), German (50K, 143K vocab); English data is 100% larger than French/German; French/German descriptions are longer (FR: 12.3 words, DE: 14.1 words vs EN: 8.7 words); English has more consistent structure (e.g., name + DOB)",
+  "decoder_input": "concatenation of macro (field-level) and micro (value-level) context vectors",
+  "field_rep": "bidirectional GRU on field values; field context via GRU final state; enhanced by neighboring field context",
+  "future_work": "build multilingual models using Wikidata concept IDs to share vocabulary across languages",
+  "gating": "remember/forget gate for field focus; soft orthogonalization to prevent revisiting fields",
+  "human_eval": "annotators ranked outputs on adequacy (avg: 4.2 for basic, 4.6 for our model), fluency (avg: 3.8 vs 4.4), and preference; 423/500 cases (84.6%) rated as 'natural' (human-like)",
+  "hyperparams": "GRU state sizes: 128, 256, 512; top 20K vocab; GloVe 300d embeddings; Adam optimizer; learning rate tuned; 20 epochs with early stopping (patience=5)",
+  "input": "infobox with {field, value} pairs",
+  "key_advantage": "human-like information tracking with contextual field and value representations",
+  "language_notes": "French and German have smaller training data (only 30% and 20% of English), longer descriptions, and less consistent structure; gated orthogonalization shows greater benefit in these languages",
+  "model": "seq2seq with bifocal attention, bidirectional GRUs, and gating/orthogonalization for stay-on and never look back",
+  "out_of_domain": "performance drops when tested on unseen domains (e.g., sportspersons without training); fine-tuning with small target domain data (e.g., 10K samples) significantly improves performance; model learns common fields (e.g., DOB, occupation) but struggles with domain-specific vocabulary; fine-tuning enables correct vocabulary use",
+  "output": "coherent one-line biography description",
+  "performance": "21% (relative) improvement over SOTA (BIBREF0) on English; 10% over basic seq2seq; outperforms SOTA on French and German; outperforms basic seq2seq and weather16 models; gated orthogonalization improves performance more on French/German than English",
+  "task": "generate natural language descriptions from structured data like Wikipedia infoboxes",
+  "value_rep": "bidirectional GRU on field values; final value rep from GRU last time-step; concatenation of field name embedding with GRU output is optimal",
+  "visual_attention": "attention weights show stay-on (name field) and never look back; differences are more pronounced in French/German; model without gating attends to both name and title during rendering; with gating, it stays on name and moves away"
 }
 ~~~~
 

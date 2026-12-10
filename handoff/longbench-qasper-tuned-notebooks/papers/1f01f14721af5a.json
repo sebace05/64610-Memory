@@ -53,6 +53,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "DTA",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "DTA18 (1750–1799, 26M), DTA19 (1850–1899, 40M)",
+            "f1": 0.5,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "DTA18 and DTA19",
@@ -62,6 +74,18 @@
           "json": {
             "prediction": "DTA18 and DTA19",
             "f1": 0.8,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "DTA18 and DTA19",
+            "f1": 0.8,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences), lemmatized, POS-tagged, normalized German text",
+            "f1": 0.25,
             "exact_match": false
           }
         },
@@ -135,6 +159,63 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Natural languages evolve, and words undergo semantic change over time. Recent advances in NLP, including vector space models, topic models, and sense clustering, now enable the detection of such changes. However, methods for lexical semantic change detection (LSCD) vary widely in architecture and evaluation, often lacking consistent benchmarks or sufficient data. To address this, a shared task on unsupervised LSCD in German was conducted at IMS Stuttgart in 2019, using an annotated dataset to ensure objective comparisons.\n\nThe task used two diachronic corpora from the DTA collection: DTA18 (1750–1799, 26 million sentences) and DTA19 (1850–1899, 40 million sentences). These were processed into a tab-separated format of year and lemmas. The evaluation relied on the Diachronic Usage Relatedness (DURel) gold standard, which includes 22 target words annotated by human judges on a 1–4 scale for semantic relatedness across time periods. The average Spearman’s ρ among annotators was 0.66, and the resulting word rankings serve as the benchmark.\n\nPerformance was measured using Spearman’s rank-order correlation between predicted and gold rankings. Baselines included frequency difference (FD) and count vectors with column intersection and cosine distance (CNT + CI + CD). Most teams used skip-gram with negative sampling (SGNS) and orthogonal procrustes (OP) for alignment, with cosine distance as the primary metric. One team used Jensen-Shannon distance instead. Notable approaches included vector initialization alignment (in vain), high-frequency word filtering (Evilly), fastText with supervised alignment (DAF, Edu-Phil), and word injection (Bashmaistori). Others used PPMI with tf-idf (giki) or avoided alignment via time-as-vector modeling (orangefoxes). A graph-based sense clustering approach (Loud Whisper) extended change detection to all parts of speech.\n\nAll participating systems outperformed the FD baseline, demonstrating the effectiveness of modern LSCD methods when evaluated on a consistent, human-annotated standard.",
+          "stored_tokens": 449,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f90287da118c68390be21f2807784c1d7967d88aafd280e2105a8529a1aaeeac",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 63, \"rendered_sha256\": \"f90287da118c68390be21f2807784c1d7967d88aafd280e2105a8529a1aaeeac\", \"stored_tokens\": 449, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Natural languages evolve, and words shift in meaning over time. Advances in NLP, such as vector space and sense clustering models, now enable detection of lexical semantic change (LSCD). A 2019 shared task on unsupervised LSCD in German used two diachronic corpora from the DTA collection: DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences), processed into year-lemma pairs. Evaluation relied on the Diachronic Usage Relatedness (DURel) gold standard, with 22 target words annotated on a 1–4 scale for semantic relatedness across time. The average Spearman’s ρ among annotators was 0.66, providing a consistent benchmark.\n\nPerformance was measured via Spearman’s rank-order correlation between predicted and gold rankings. Eight teams outperformed the baseline of CNT + CI + CD. The top four models, with ρ > 0.7, are either modified versions of SGNS + OP + CD or use SGNS + VI + CD. Four others in the 0.5 < ρ < 0.6 range use fastText + OP + CD, SGNS + OP + CD/JSD, or PPMI + WI + CD. Notably, modified vector initialization performs well, comparable to OP alignment, as previously observed. Among SGNS + OP + CD variants, noise-aware alignment (ρ = 0.854) outperforms binarized matrices (ρ = 0.811), though neither surpasses the unmodified version (ρ = 0.9) under identical hyperparameters. Team SnakesOnAPlane found JSD (ρ = 0.561) and CD (ρ = 0.565) perform nearly identically. The overall best model is SGNS + OP + CD, with similar hyperparameters to prior work. Despite strong results, the shared task’s focus on peak performance—not average robustness—limits direct comparison across models. The absence of SGNS + OP + CD in models with ρ < 0.5 suggests its dominance in high-performance settings.",
+          "stored_tokens": 471,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c354d359bc658727f04b862620f46f250162161909cdd727929f6702e4b58df7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 41, \"rendered_sha256\": \"c354d359bc658727f04b862620f46f250162161909cdd727929f6702e4b58df7\", \"stored_tokens\": 471, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"baselines\":\"FD (log-transformed frequency diff), CNT+CI+CD (count vectors, column intersection, cosine distance, window=10).\",\"common_approach\":\"Most systems use SGNS + OP + CD; OP aligns semantic spaces; CD measures semantic change.\",\"corpora\":\"DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences) from DTA corpus (lemmatized, POS-tagged, normalized).\",\"evaluation\":\"DURel gold standard: 22 target words, 1,320 use pairs annotated for semantic relatedness (1–4), mean Spearman's ρ = 0.66. Performance measured by Spearman's ρ between model ranking and gold ranking.\",\"notable_variations\":\"in vain: SGNS + VI + CD (vector initialization on full model); Evilly: OP with high-frequency words only; DAF/Edu-Phil: fastText + OP + CD (stop words for consistency or rare word handling); SnakesOnAPlane: compares CD and JSD, experiments with negative value removal; giki: PPMI + CI + CD with tf-idf for context selection; Loud Whisper: graph-based sense clustering, extends to all parts of speech.\",\"performance\":\"All systems outperformed FD baseline; results detailed in Table TABREF8.\",\"semantic_change_evolution\":\"Natural languages evolve; semantic change is detectable via vector space, topic, and sense clustering models.\",\"shared_task\":\"First unsupervised LSCD shared task in German (IMS Stuttgart, 2019) with 12 systems, 3 phases (dev, test, analysis).\",\"unique_method\":\"Bashmaistori: word injection alignment on PPMI vectors; TeamKulkarni15: local k-NN alignment to reduce noise.\"}",
+          "stored_tokens": 406,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "da33690945ec5c174d41c67267ab5de84e9ac2a7456a50e3a6e0cff27645f7e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 106, \"rendered_sha256\": \"da33690945ec5c174d41c67267ab5de84e9ac2a7456a50e3a6e0cff27645f7e5\", \"stored_tokens\": 406, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"baselines\":\"FD, CNT+CI+CD (window=10).\",\"common_approach\":\"SGNS + OP + CD dominates; OP aligns semantic spaces; CD measures semantic change.\",\"corpora\":\"DTA18 (1750–1799, 26M), DTA19 (1850–1899, 40M) — lemmatized, POS-tagged.\",\"evaluation\":\"DURel gold standard: 1,320 pairs, mean ρ=0.66; performance via Spearman's ρ between model and gold rankings.\",\"notable_variations\":\"in vain: SGNS+VI+CD; Evilly: OP with high-frequency words; DAF/Edu-Phil: fastText+OP+CD; SnakesOnAPlane: CD vs JSD (JSD slightly worse); giki: PPMI+CI+CD with tf-idf; Loud Whisper: graph-based sense clustering.\",\"performance\":\"8 teams beat CNT+CI+CD; 4 top (ρ>0.7) use modified SGNS+OP+CD or SGNS+VI+CD; 4 mid (0.5<ρ<0.6) use fastText+OP+CD, SGNS+OP+CD/JSD, PPMI+WI+CD; no ρ<0.5 models use SGNS+OP+CD; best is SGNS+OP+CD (ρ≈0.9); top 2 based on same architecture; window=10, negative sampling=1.\",\"shared_task\":\"First unsupervised LSCD shared task in German (IMS Stuttgart, 2019), 12 systems, 3 phases.\",\"unique_method\":\"Bashmaistori: word injection on PPMI; TeamKulkarni15: local k-NN alignment.\"}",
+          "stored_tokens": 400,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "7cce21f101a92d44d3fa8259cbedb3842d4a9e21a6da462810bbe27983b929ef",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 77, \"reason\": \"over_budget:589>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"50063034ca9da6117cfae2a54407654100aa5570d22b00a6f17a6d7cf1efd3e2\", \"stored_tokens\": 589, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:589>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 112, \"rendered_sha256\": \"7cce21f101a92d44d3fa8259cbedb3842d4a9e21a6da462810bbe27983b929ef\", \"stored_tokens\": 400, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -185,6 +266,61 @@
           "state_sha256": "7c908a91281e31aad7e857d185af4812898728ed650a44de2196a605fefeefd4",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 250, \"rendered_sha256\": \"7c908a91281e31aad7e857d185af4812898728ed650a44de2196a605fefeefd4\", \"stored_tokens\": 774, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Natural languages evolve over time, and words undergo semantic shifts that can now be detected using large-scale digital text resources. Advances in NLP, including vector space models, topic models, and sense clustering, have enabled systematic analysis of lexical semantic change (LSC). However, existing methods vary widely in architecture and evaluation, often lacking consistent benchmarks or sufficient data. To address this, a shared task on unsupervised LSC detection in German was conducted at IMS Stuttgart in 2019, featuring 12 participating systems and a publicly accessible, annotated dataset.\n\nThe task used two diachronic corpora from the DTA collection: DTA18 (1750–1799, 26 million sentences) and DTA19 (1850–1899, 40 million sentences). These were processed into a tabular format with year and lemmatized word entries. The evaluation relied on the Diachronic Usage Relatedness (DURel) gold standard, which includes 22 target words annotated by human judges on a 1–4 scale for semantic relatedness across two time periods. The average Spearman’s ρ among five annotators was 0.66, establishing a reliable benchmark. Model performance was measured using Spearman’s rank-order correlation between predicted and gold rankings.\n\nAll systems outperformed the baseline of log-transformed frequency difference (FD), with two established baselines: FD and CNT + CI + CD (count vectors with column intersection and cosine distance, window size 10). Most teams used skip-gram with negative sampling (SGNS) combined with orthogonal procrustes (OP) alignment, a method proven effective in prior work. A few teams introduced variations: some used word injection (WI) for alignment, others applied local alignment with k-nearest neighbors, or focused on high-frequency words during OP. One team used Jensen-Shannon distance (JSD) instead of cosine distance, leveraging it for probability distribution comparisons.\n\nNotable approaches included fastText-based models (DAF, Edu-Phil), which improved performance for rare words through character n-gram modeling. Team giki used PPMI with tf-idf to capture broader context beyond fixed windows. Loud Whisper applied a graph-based sense clustering method, extending it to support all parts of speech. SnakesOnAPlane tested multiple distance measures and explored negative value removal for JSD. Team in vain used vector initialization alignment, improving results by initializing the second time period’s model on the full model rather than just the word matrix.\n\nThe shared task provided a transparent, data-driven comparison of LSC detection methods, highlighting both commonalities and innovations in model design. The results demonstrate that while SGNS + OP + CD remains a strong foundation, modifications in alignment, context modeling, and distance metrics can yield meaningful improvements. The availability of a standardized, annotated dataset enables future research to build upon these findings with greater confidence.",
+          "stored_tokens": 604,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0403d4a0231d395223f6297f76510cacafbb97d98af5011109d52f9d2ff66673",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1444, \"rendered_sha256\": \"0403d4a0231d395223f6297f76510cacafbb97d98af5011109d52f9d2ff66673\", \"stored_tokens\": 604, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Natural languages evolve over time, and semantic shifts in words can now be detected using large-scale digital text. Advances in NLP, including vector space and sense clustering models, enable systematic analysis of lexical semantic change (LSC). A 2019 shared task at IMS Stuttgart evaluated unsupervised LSC detection in German, involving 12 systems and a publicly available annotated dataset. The evaluation used two diachronic corpora from the DTA collection: DTA18 (1750–1799, 26 million sentences) and DTA19 (1850–1899, 40 million sentences), processed into tabular form with year and lemmatized word entries. Performance was measured using Spearman’s rank-order correlation against the Diachronic Usage Relatedness (DURel) gold standard, which includes 22 target words rated on a 1–4 scale by human annotators with an average ρ of 0.66, ensuring reliable benchmarking.\n\nAll models outperformed the baseline of log-transformed frequency difference (FD), with the second baseline being CNT + CI + CD (count vectors with column intersection and cosine distance, window size 10). Eight teams surpassed this baseline, with four achieving ρ > 0.7—either through modified versions of SGNS + OP + CD or SGNS + VI + CD. Four others in the 0.5 < ρ < 0.6 range used fastText + OP + CD, SGNS + OP + CD/JSD, or PPMI + WI + CD. The top-performing model remains SGNS + OP + CD, with similar hyperparameters as previously reported, serving as the foundation for the two best results. This architecture was widely adopted, with five of the eight high-scoring models building upon it.\n\nModifications to SGNS + OP + CD show varied effectiveness. Noise-aware alignment and binarized matrices outperform frequency-driven or local KNN alignment, though binarization reduces performance (ρ = 0.811 vs. 0.900 for unmodified SGNS + OP + CD). Team sorensbn’s noise-aware approach achieves ρ = 0.854, surpassing tidoe’s binarized version but still falling short of the unmodified baseline. SnakesOnAPlane tested JSD and CD, finding JSD (ρ = 0.561) performs only slightly worse than CD (ρ = 0.565), indicating minimal advantage for distribution-based metrics. Notably, vector initialization alignment (VI) shows strong performance, comparable to OP alignment, as previously observed in other studies.\n\nModels using SGNS + OP + CD dominate high-scoring results, while none in the ρ < 0.5 group use this architecture. This aligns with prior findings, though the overall performance in this task is slightly lower than expected, likely due to fewer parameter combinations tested. The task emphasized reporting best scores rather than mean performance, making robustness comparisons more challenging. These results confirm that SGNS + OP + CD remains a strong baseline, with targeted improvements in alignment and context modeling offering meaningful gains.",
+          "stored_tokens": 663,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2334f6599736e73cc1df363ec7af5a202a68fa1ee9af010631974c83f15f7f4c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1385, \"rendered_sha256\": \"2334f6599736e73cc1df363ec7af5a202a68fa1ee9af010631974c83f15f7f4c\", \"stored_tokens\": 663, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"baselines\":\"log-transformed frequency difference (FD) and count vectors with column intersection and cosine distance (CNT + CI + CD, window size 10).\",\"corpora\":\"DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences), subparts of the DTA diachronic German corpus with lemmatized, POS-tagged, and normalized text.\",\"evaluation\":\"Gold standard DURel dataset with 22 target words and 1,320 use pairs annotated for semantic relatedness (1–4 scale); average Spearman's ρ = 0.66 across annotators; model performance assessed via Spearman's ρ between predicted and gold rankings.\",\"key_teams\":{\"bashmaistori\":\"PPMI + WI + CD with two implementations compared\",\"daf\":\"fastText + OP + CD with supervised stop-word alignment\",\"edu_phil\":\"fastText + OP + CD, leveraging character n-grams for rare words\",\"evilly\":\"SGNS + OP + CD using only high-frequency words for alignment\",\"giki\":\"PPMI + CI + CD with tf-idf for context selection\",\"in_vain\":\"SGNS + VI + CD with full model initialization instead of word matrix only\",\"loud_whisper\":\"Graph-based sense clustering with bigrams, co-occurrence graphs, and change detection across POS\",\"orangefoxes\":\"SGNS with time as vector, avoiding alignment\",\"snakes_on_a_plane\":\"Multiple models (CNT+CI, PPMI+CI, SGNS+OP) with CD/JSD comparison and negative value handling\",\"sorensbn\":\"SGNS + OP + CD with noise-aware OP alignment\",\"team_kulkarni15\":\"SGNS + OP + CD with local k-NN alignment to reduce noise\",\"tidoe\":\"SGNS + OP + CD with binarized matrix transformation to reduce frequency bias\"},\"methods\":\"Most systems use SGNS + OP + CD; alternatives include JSD (one team), word injection (WI), PPMI + CI, fastText, and time-as-vector approaches.\",\"performance\":\"All teams outperformed FD baseline; results detailed in Table TABREF8 (not included here).\",\"semantic_change_evolution\":\"Natural languages evolve, with words undergoing semantic shifts over time; modern NLP tools now enable tracking via vector space, topic, and sense clustering models.\",\"shared_task\":\"First unsupervised lexical semantic change detection (LSCD) shared task in German, held at IMS Stuttgart 2019, using annotated data for objective comparison.\"}",
+          "stored_tokens": 549,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "62074b66bdb70c8e939b6acf482ff957cf3470b832bd4ad7d3a9984e4415a4be",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1499, \"rendered_sha256\": \"62074b66bdb70c8e939b6acf482ff957cf3470b832bd4ad7d3a9984e4415a4be\", \"stored_tokens\": 549, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"baselines\":\"log-transformed frequency difference (FD) and CNT + CI + CD (window size 10)\",\"corpora\":\"DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences), lemmatized, POS-tagged, normalized German text\",\"evaluation\":\"Gold standard DURel dataset (22 words, 1,320 use pairs, 1–4 scale); performance measured by Spearman's ρ between predicted and gold rankings; average ρ = 0.66 across annotators\",\"key_teams\":{\"bashmaistori\":\"PPMI + WI + CD (two versions)\",\"daf\":\"fastText + OP + CD with supervised stop-word alignment\",\"edu_phil\":\"fastText + OP + CD with character n-grams for rare words\",\"evilly\":\"SGNS + OP + CD using only high-frequency words\",\"giki\":\"PPMI + CI + CD with tf-idf context selection\",\"in_vain\":\"SGNS + VI + CD with full model init\",\"loud_whisper\":\"graph-based sense clustering with bigrams and co-occurrence graphs\",\"orangefoxes\":\"SGNS with time as vector\",\"snakes_on_a_plane\":\"multiple models (CNT+CI, PPMI+CI, SGNS+OP) with CD/JSD comparison\",\"sorensbn\":\"SGNS + OP + CD with noise-aware OP alignment\",\"team_kulkarni15\":\"SGNS + OP + CD with local k-NN alignment\",\"tidoe\":\"SGNS + OP + CD with binarized matrix transformation\"},\"methods\":\"Most models use SGNS + OP + CD; alternatives include JSD, WI, PPMI + CI, fastText, and time-as-vector approaches\",\"performance\":\"8 teams outperform baseline 2 (CNT + CI + CD); 4 top scores (ρ > 0.7) are modified SGNS + OP + CD or SGNS + VI + CD; 4 mid-range scores (0.5 < ρ < 0.6) use fastText + OP + CD, SGNS + OP + CD/JSD, or PPMI + WI + CD; no models with ρ < 0.5 use SGNS + OP + CD; SGNS + OP + CD (unmodified) achieves highest ρ (0.900); noise-aware alignment (ρ = 0.854) and binarized matrices (ρ = 0.811) show mixed results; JSD performs slightly worse than CD (ρ = 0.561 vs 0.565) in SnakesOnAPlane\",\"semantic_change_evolution\":\"Languages evolve semantically; modern NLP enables tracking via vector space, topic, and sense clustering\",\"shared_task\":\"First unsupervised LSCD shared task in German at IMS Stuttgart 2019; focus on best individual score, not mean performance; smaller parameter space limits robustness comparisons\"}",
+          "stored_tokens": 641,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "136e1ffb41860e2407b050e846ea9da57ebdf7ae12859175244b0988412d951a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1407, \"rendered_sha256\": \"136e1ffb41860e2407b050e846ea9da57ebdf7ae12859175244b0988412d951a\", \"stored_tokens\": 641, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_accepted"
           ]
         }

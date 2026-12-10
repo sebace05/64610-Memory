@@ -35,7 +35,31 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
@@ -117,6 +141,95 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Gender representation in French broadcast media remains uneven, with women making up 40% of media speakers overall, dropping to 29% during peak viewing hours (6–8 PM). This underrepresentation is consistent across media types, with studies showing significant variation by show genre. In France, the CSA annually reports on gender balance, while large-scale analyses of French audiovisual content confirm disparities, especially in news and talk shows. These trends raise concerns about their impact on artificial intelligence systems trained on such data.\n\nBroadcast recordings are a critical resource for automatic speech recognition (ASR), offering large volumes of spontaneous and prepared speech. Despite being called “the new oil,” few ASR datasets exist, especially in French. The most widely used corpora—ESTER1, ESTER2, ETAPE, and REPERE—span from 1998 to 2013 and include both news and spontaneous speech. Training data comprises 2,506 speakers and 27,085 utterances (100 hours), while evaluation data includes 1,268 speakers and 74,064 utterances (70 hours), with greater diversity in show types and speech styles.\n\nGender bias in ASR systems is a growing concern. Research shows that female voices are often recognized more accurately than male voices in broadcast data, possibly due to the higher proportion of professional female speakers and more standardized speech patterns. This performance gap may stem from historical gender roles in media and education. While some studies report consistent bias in automatic captioning, others find no such effect when larger datasets are used, suggesting variability. Race and dialect bias also emerge, with General American and white speakers achieving lower error rates, possibly due to clearer articulation or underrepresentation of non-white voices.\n\nBias in AI arises from skewed training data, which reflects societal imbalances. As defined by BIBREF19, bias causes either allocation harm (differential performance) or representational harm (perpetuation of stereotypes). The GenderShades study illustrates how lack of diversity leads to performance gaps—up to 34 percentage points between white male and Black female faces. Similarly, ASR systems trained on broadcast data may inherit gender and racial imbalances, reinforcing existing social disparities. Without transparency about data origins and composition, claims of representativeness remain unverified. The current state of gender bias in French ASR remains unresolved, requiring further analysis of speaker roles, speech type, and professional status to understand and mitigate systemic disparities.",
+          "stored_tokens": 511,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d5c8f95bf8acb5c84a3a735fdc11eaf8f6b916cdd0a85e5990e5271ef638c8bc",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1, \"rendered_sha256\": \"d5c8f95bf8acb5c84a3a735fdc11eaf8f6b916cdd0a85e5990e5271ef638c8bc\", \"stored_tokens\": 511, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Gender representation in French broadcast media is uneven: women make up 33.16% of speakers but only 22.57% of speech time. In peak hours, women are underrepresented, especially in high-audience shows. Speaker roles clarify this gap: Anchors—speakers with over 1% of turns and duration—hold 35.71% of total speech time. Women represent 29.47% of Anchors, with only 15.9 minutes average speaking time vs. men’s 25.2 minutes. Punctual speakers contribute little to turns or duration.  \n\nAn ASR system uses Kaldi with hybrid HMM-DNN, trained on 100 hours of broadcast news. It applies speaker adaptation (SAT) to reduce mismatch. WER is measured per show occurrence. A Wilcoxon rank sum test (α = 0.001) assesses gender and role differences due to non-normal data.  \n\nWomen have higher WER (42.9%) than men (34.3%), a significant gap (p < 0.001). The trend varies by show: some favor women, others men. Role impacts performance: Anchors have WER 30.8%, Punctual speakers 42.23% (p < 10⁻¹⁴). Gender gap is significant only in Punctual speakers (49.04% vs. 38.56%, p < 10⁻⁶), not in Anchors (p = 0.173). Speech type, tied to professionalism and articulation, may entangle these effects. Gender bias in ASR stems from role-based data imbalances and limited speaker data.",
+          "stored_tokens": 370,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "98aa616dd7065a8bf77e846f3d5433df6752ecc53d8324ade902e9393d559579",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 30, \"reason\": \"over_budget:542>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"566e05de3997092ddd2ff4b006bbe5256757320905a3bdf2ceafe2db324cb3dc\", \"stored_tokens\": 542, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:542>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 142, \"rendered_sha256\": \"98aa616dd7065a8bf77e846f3d5433df6752ecc53d8324ade902e9393d559579\", \"stored_tokens\": 370, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Gender representation in French broadcast media is uneven: men make up 65% of speakers, speaking over 75% of time; women account for 33.16% of turns and 22.57% of speech time. Anchors (35.71% of speech) have 29.47% female representation; women speak 15.9 minutes on average vs. men’s 25.2 minutes. Punctual speakers (92.78% of all) contribute little to duration or turns.\n\nASR performance shows gender bias: women have 42.9% WER vs. men’s 34.3% (p < 0.001). In prepared speech (e.g., news), no significant gap exists (med F = 18%, med M = 21%; p = 0.005). In spontaneous speech (debates, entertainment), women’s WER is 61.29% vs. men’s 46.51% (p < 10⁻¹⁴). Anchors show no gender gap (WER 30.8% for both).\n\nThe bias arises from speaker adaptation: Anchors benefit from frequent exposure and adaptation data, while Punctual speakers—mostly women—have little adaptation. This causes a mismatch in spontaneous speech, where female speech diverges from the unadapted model. Adaptation suffices for prepared speech but fails for spontaneous speech.\n\nGender bias is driven by data imbalance and speech type, not just representation. The system reflects societal underrepresentation in media. Fairness requires addressing demographic skews in training data to prevent bias in AI.",
+          "stored_tokens": 354,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "ecf2c00142ec0a2a3b2d4d5bc51eb490cafb0dbffb3000267c80719a85a5fa66",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 32, \"reason\": \"over_budget:544>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"6a494630c471f7b24afc24335a21016a4d7708100ecfd80675706dd1b12a2352\", \"stored_tokens\": 544, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:544>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 158, \"rendered_sha256\": \"ecf2c00142ec0a2a3b2d4d5bc51eb490cafb0dbffb3000267c80719a85a5fa66\", \"stored_tokens\": 354, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bias_types\":\"Allocation harm (performance gap), representation harm (perpetuation of stereotypes).\",\"corpora_details\":\"French broadcast corpora from 1998–2013; ESTER1/2: prepared speech (news), ETAPE/REPERE: debates, entertainment, spontaneous speech.\",\"data_quality_note\":\"Large datasets do not guarantee representativeness; data origin and weaknesses must be accounted for.\",\"evaluation_data\":\"1,268 speakers, 74,064 utterances, ~70 hours; includes prepared (P) and spontaneous (S) speech, African radio accents.\",\"examples_of_bias\":\"GenderShades: 34 pp error rate difference between white male and black female faces; YouTube captions show bias toward white, general American speakers.\",\"gender_bias_in_asr\":\"ASR systems perform better on female voices due to higher representation and more normative language; male speech often less prepared or more varied.\",\"gender_representation_france\":\"Women represent 40% of French media speakers; drop to 29% during high-audience hours (6:00–8:00pm).\",\"key_corpora\":[\"ESTER1\",\"ESTER2\",\"ETAPE\",\"REPERE\"],\"open_question\":\"No consensus on gender bias in ASR; multiple factors (speech type, professionalism, role) influence performance.\",\"training_data\":\"2,506 speakers, 27,085 utterances, ~100 hours.\"}",
+          "stored_tokens": 307,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f354c520904b5aabc224054f17e7fcc8c1a1f4a136b8d774238fa8fb0d9b80ce",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 205, \"rendered_sha256\": \"f354c520904b5aabc224054f17e7fcc8c1a1f4a136b8d774238fa8fb0d9b80ce\", \"stored_tokens\": 307, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"bias_types\":\"Allocation harm (performance gap), representation harm (perpetuation of stereotypes).\",\"corpora_details\":\"French broadcast (1998–2013); ESTER1/2: news, ETAPE/REPERE: debates, entertainment, spontaneous speech.\",\"data_quality_note\":\"Large datasets don't ensure representativeness; origin and weaknesses matter.\",\"evaluation_data\":\"1,268 speakers, 74,064 utterances, ~70h; includes spontaneous and prepared speech.\",\"gender_representation\":\"Women: 33.16% speakers, 22.57% speech time; 29.47% in Anchors; 15.9 min avg speech vs 25.2 min for men.\",\"methodology\":\"Kaldi-based ASR with SAT; WER per speaker per show; Wilcoxon test (α=0.001) due to non-normal data.\",\"open_question\":\"No consensus on gender bias in ASR; speech type, role, and professionalism entangle performance.\",\"speaker_roles\":\"Anchor: >1% turns/time; 3.79% speakers, 35.71% speech time; professional, prepared speech. Punctual: <1% turns/time; 'everyday people'\",\"training_data\":\"2,506 speakers, 27,085 utterances, ~100h; 100h non-spontaneous speech (news), 3.3M words in language model.\",\"wer_performance\":\"Women: 42.9%, men: 34.3% (p<0.001); Anchors: 30.8%, Punctual: 42.23% (p<10⁻¹⁴); gender gap only in Punctual speakers (F: 49.04%, M: 38.56%, p<10⁻⁶).\"}",
+          "stored_tokens": 414,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "983dd631b2e5a13cc04f818ac23bb71dffa1b0d3a4182058f7537e172fc2efa8",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 57, \"reason\": \"over_budget:569>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"a4e91ad516bde777e1aeb1b509046dc73df3c54ded6ba0532a6a784cf2947a87\", \"stored_tokens\": 569, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:569>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 98, \"rendered_sha256\": \"983dd631b2e5a13cc04f818ac23bb71dffa1b0d3a4182058f7537e172fc2efa8\", \"stored_tokens\": 414, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"bias_types\":\"Allocation harm (performance gap), representation harm (perpetuation of stereotypes).\",\"corpora_details\":\"French broadcast (1998–2013); prepared speech (news), spontaneous (debates, entertainment); 2,506 speakers, 27,085 utterances (~100h); 1,268 speakers, 74,064 utterances (~70h).\",\"data_quality_note\":\"Large datasets don't ensure representativeness; unbalanced gender and speech type skew impact performance.\",\"fairness_note\":\"Bias stems from media underrepresentation; adaptation insufficient for spontaneous speech; 'Fairness by Design' requires addressing societal representation in data; gender, race, religion, nationality are unfair to classify.\",\"gender_representation\":\"Men: 65% speakers, >75% speech time; Women: 33.16% speakers, 22.57% speech time; 29.47% in Anchors.\",\"open_question\":\"Is gender bias due to training data imbalance or entangled with speech type and role?\",\"performance_factors\":\"Spontaneous speech shows larger gender gap; adaptation helps in prepared speech but not spontaneous; Punctual speakers lack adaptation data; bias increases with spontaneity (27.2% in Punctual, 31.8% in spontaneous).\",\"speaker_roles\":\"Anchor: 3.79% speakers, 35.71% speech time; professional, prepared speech; Punctual: 92.78% speakers, <1% turns/time; spontaneous speech.\",\"wer_performance\":\"Women: 42.9%, men: 34.3% (p<0.001); Anchors: 30.8%, Punctual: 42.23% (p<10⁻¹⁴); prepared speech: med(F)=18%, med(M)=21% (p=0.005); spontaneous: med(F)=61%, med(M)=37% (p<0.001).\"}",
+          "stored_tokens": 443,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "441ee90a05a1abbb6a54c54abbbc3bab274ffe1cdc0ed2772e272162acc9f678",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 142, \"reason\": \"over_budget:654>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"ea826e51af35bfc790e5e4fad735e7d2555b5bd48d6de228ca06311c7da39a48\", \"stored_tokens\": 654, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:654>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 69, \"rendered_sha256\": \"441ee90a05a1abbb6a54c54abbbc3bab274ffe1cdc0ed2772e272162acc9f678\", \"stored_tokens\": 443, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -192,6 +305,87 @@
           "state_sha256": "55da2be6a5c465046db57c2bab28595d5cbf394772113fd8a3ccb24dff852d64",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 114, \"rendered_sha256\": \"55da2be6a5c465046db57c2bab28595d5cbf394772113fd8a3ccb24dff852d64\", \"stored_tokens\": 910, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Gender representation in French broadcast media remains a critical issue, with women making up 40% of media speakers overall, but dropping to just 29% during peak viewing hours (6:00–8:00 pm). This underrepresentation is consistent across media types and is reinforced by large-scale studies analyzing French audiovisual content, which reveal significant variation depending on the genre of show. Broadcast recordings are not only a key source of spontaneous speech for speech processing research but also carry societal biases that can influence artificial intelligence systems. As automatic speech recognition (ASR) relies heavily on annotated speech data, the gender imbalance in these datasets raises concerns about how AI systems may reflect and perpetuate gender disparities.\n\nThe four major French broadcast corpora—ESTER1, ESTER2, ETAPE, and REPERE—represent the largest available datasets for French ASR research, compiled between 1998 and 2013. These corpora include both prepared speech (e.g., news broadcasts) and spontaneous content (e.g., debates, entertainment), with ESTER1 and ESTER2 focusing on formal, structured content and ETAPE and REPERE including more dynamic, unscripted interactions. The training set comprises 2,506 speakers and 27,085 utterances (about 100 hours), while the evaluation set includes 1,268 speakers and 74,064 utterances (70 hours), featuring a broader range of show types and speech styles.\n\nGender bias in ASR systems has been observed in prior studies, with some reporting better performance on female voices in broadcast news and telephone data. This may stem from the overrepresentation of male non-professional speech in broadcast content, or from linguistic norms tied to traditional gender roles in education and language use. However, findings are inconsistent—some studies detect bias in YouTube’s captioning system, while others find no such effect in larger datasets, though race and dialect biases remain evident, particularly favoring General American and white speakers. These disparities highlight how training data reflects societal imbalances, where underrepresentation of women and non-white groups leads to performance gaps and perpetuates stereotypes.\n\nBias in machine learning arises from skewed data, which can produce two types of harm: allocation harm (where systems perform differently across groups) and representational harm (where stereotypes are reinforced). The GenderShades study exemplifies this, showing up to 34 percentage point differences in facial recognition accuracy between white male and Black female faces due to data imbalance. Similarly, in ASR, the lack of diverse voices in training data may result in systems that perform poorly for women or non-white speakers, even if they are not explicitly targeted. While no consensus exists on gender bias in ASR, the evidence suggests that the current datasets—built on decades of media content—may not be representative, raising urgent questions about fairness and inclusivity in AI development.",
+          "stored_tokens": 596,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9e4257a19d680f4325a2755848ed048524609457eef6afd18081e9f6f9eacfdb",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1452, \"rendered_sha256\": \"9e4257a19d680f4325a2755848ed048524609457eef6afd18081e9f6f9eacfdb\", \"stored_tokens\": 596, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Gender representation in French broadcast media remains uneven, with women comprising 33.16% of speakers but only 22.57% of total speech time, highlighting a significant gap in both presence and speaking duration. This disparity is especially pronounced during peak viewing hours, where women are underrepresented and often confined to minor roles. A new framework introduces the concept of speaker role—defined by frequency of speech turns and cumulative speaking time—to better capture gender dynamics. Speakers are categorized as Anchors (those with over 1% of total turns and speaking time) or Punctual speakers (below the threshold), mirroring roles like host or guest in media. Anchors, though rare (3.79% of speakers), account for 35.71% of total speech time, reflecting their central role in broadcasts. Women make up only 29.47% of Anchors and speak an average of 15.9 minutes per appearance, compared to 25.2 minutes for men, confirming gender imbalances in key media positions.\n\nThe ASR system used in this study is built on the Kaldi toolkit with a hybrid HMM-DNN acoustic model trained on 100 hours of broadcast news, primarily non-spontaneous speech. It employs a 5-gram language model from 3.3 million words and uses speaker-adaptive training (SAT) to align training and evaluation conditions. Word Error Rate (WER) is used to evaluate performance, with results analyzed at the episode level to avoid noise from short utterances. Wilcoxon rank sum tests (α = 0.001) are applied due to non-normal data distribution. Overall, women achieve a WER of 42.9% compared to 34.3% for men—a statistically significant difference (p < 0.001). However, show-level trends vary: some programs show better performance for women, while others favor men, suggesting that content type and context influence outcomes.\n\nSpeaker role strongly impacts performance: Anchors have an average WER of 30.8%, while Punctual speakers face a much higher average of 42.23%—a difference that is highly significant (p < 10⁻¹⁴). Gender differences in WER are only significant among Punctual speakers, where women score 49.04% versus 38.56% for men (p < 10⁻⁶), likely due to fewer data points and less linguistic consistency. Among Anchors, no significant gender gap is found (p = 0.173), possibly because of greater data availability and professional speech patterns. These findings suggest that the performance gap is not due to inherent gender differences in speech, but rather to the underrepresentation of women in high-impact roles and the dominance of male voices in structured, prepared content. The results reinforce concerns that current broadcast datasets reflect societal biases, potentially leading AI systems to perform worse for women and non-white speakers, especially in unscripted or spontaneous contexts.",
+          "stored_tokens": 629,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "64e31cd0c688516c91ba7704d2567e3b7755409f39442bb830f52e42c46e530d",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1419, \"rendered_sha256\": \"64e31cd0c688516c91ba7704d2567e3b7755409f39442bb830f52e42c46e530d\", \"stored_tokens\": 629, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Gender representation in French broadcast media remains deeply imbalanced, with men comprising 65% of speakers and accounting for over 75% of total speech time. Women make up only 33.16% of speakers and 22.57% of speech duration, a gap that is especially pronounced during peak viewing hours and in minor roles. A new framework introduces speaker role—defined by frequency of speech turns and cumulative speaking time—to better capture gender dynamics. Speakers are categorized as Anchors (over 1% of turns and time) or Punctual speakers (below threshold). Anchors, though rare (3.79% of speakers), account for 35.71% of total speech time, reflecting their central role. Women represent only 29.47% of Anchors and speak an average of 15.9 minutes per appearance, compared to 25.2 minutes for men, confirming gender disparities in key media positions.\n\nASR performance reveals a significant gender bias, with women achieving a 42.9% WER compared to men’s 34.3%—a statistically significant difference (p < 0.001). This gap is not uniform across speech types. In prepared speech—such as news reports—WER is similar between genders (median 18% for women, 21% for men; p = 0.005), while in spontaneous speech—like debates and entertainment—women’s WER rises sharply to 61.29% versus men’s 46.51% (p < 0.001). This suggests that the nature of speech, not gender alone, drives performance differences. The performance gap is most evident among Punctual speakers, where women score 49.04% versus men’s 38.56% (p < 10⁻⁶), likely due to fewer data points and less linguistic consistency. Among Anchors, no significant gender gap exists (p = 0.173), possibly because of greater data availability and professional, prepared speech patterns.\n\nA key factor explaining the bias is speaker adaptation in the ASR pipeline. Anchors, who appear frequently, benefit from extensive adaptation data, allowing their speech to align closely with the acoustic model. Punctual speakers, who appear rarely, receive little to no adaptation, especially women, whose speech is further from the initial model trained on unbalanced data. This under-adaptation leads to poorer performance for women in spontaneous contexts. When decoding prepared speech, no gender gap is found, indicating that adaptation can mitigate bias in structured content. However, in spontaneous speech, adaptation is insufficient, particularly for women, reinforcing the performance gap.\n\nThe findings confirm that gender bias in ASR stems not from inherent differences in speech patterns, but from systemic underrepresentation in media and the resulting data imbalance. This bias is amplified in spontaneous, unscripted content and among marginalized speaker roles. The results align with prior studies showing that normative speech patterns—often associated with women in education—can reduce gender differences, especially in prepared speech. However, when speech deviates from norms, performance drops more sharply for women. These results underscore the need for “Fairness by Design,” where societal biases in media representation are acknowledged and addressed early in AI development. Gender, race, and other demographic factors must be considered in system design to prevent the reinforcement of existing inequalities.",
+          "stored_tokens": 708,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3005155e41345a955c11f6c22831d6f79e7f79ea4fe6fd30cc133b62d7ac40f6",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1340, \"rendered_sha256\": \"3005155e41345a955c11f6c22831d6f79e7f79ea4fe6fd30cc133b62d7ac40f6\", \"stored_tokens\": 708, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bias_types\":\"Allocation harm (performance differences) and representation harm (perpetuation of stereotypes).\",\"corpora_details\":\"Four major French broadcast corpora (1998–2013), used widely in ASR research. ESTER1/2: prepared speech (news); ETAPE/REPERE: debates and entertainment, including spontaneous speech.\",\"data_quality_note\":\"Large datasets do not guarantee representativeness; data origin and weaknesses must be accounted for.\",\"evaluation_data\":\"74,064 utterances from 1,268 speakers (~70 hours)\",\"examples_of_bias\":\"GenderShades study: 34 pp error rate difference between white male and black female faces. General American and white speakers have lower error rates in YouTube and Bing systems.\",\"gender_bias_in_asr\":\"ASR systems perform better on female voices due to higher representation and more standard pronunciation. Male voices, especially non-professional ones, are less represented and less prepared.\",\"gender_representation_france\":\"Women represent 40% of French media speakers; drops to 29% during high-audience hours (6:00–8:00pm).\",\"key_corpora\":[\"ESTER1\",\"ESTER2\",\"ETAPE\",\"REPERE\"],\"open_question\":\"No consensus on gender bias in ASR; multiple factors (speech type, professionalism, role) influence performance.\",\"speaker_role\":\"Introduced to refine analysis; professional vs. non-professional voices affect recognition performance.\",\"speech_types\":\"Includes prepared (P) and spontaneous (S) speech; evaluation set includes accented African radio speech.\",\"training_data\":\"27,085 utterances from 2,506 speakers (~100 hours)\"}",
+          "stored_tokens": 353,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d678f85c51e2bcbc4c6622a49eb9dc7c6bfb12ae9d874757718639cb0b9a0ee8",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1695, \"rendered_sha256\": \"d678f85c51e2bcbc4c6622a49eb9dc7c6bfb12ae9d874757718639cb0b9a0ee8\", \"stored_tokens\": 353, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"asr_system\":\"Kaldi-based, hybrid HMM-DNN acoustic model trained on 100h prepared speech; 5-gram language model from 3.3M words; pronunciation model uses BDLEX and G2P; uses speaker adaptation (SAT) with per-speaker fMLLR features.\",\"bias_types\":\"Allocation harm (performance differences) and representation harm (perpetuation of stereotypes).\",\"corpora_details\":\"Four major French broadcast corpora (1998–2013): ESTER1/2 (prepared speech, news); ETAPE/REPERE (debates, entertainment, spontaneous speech).\",\"data_quality_note\":\"Large datasets do not guarantee representativeness; data origin, speaker roles, and speech types must be analyzed.\",\"evaluation_data\":\"74,064 utterances from 1,268 speakers (~70 hours), includes spontaneous speech (e.g., African radio).\",\"evaluation_metric\":\"Word Error Rate (WER): higher = worse performance. Average WER: women 42.9%, men 34.3% (p < 0.001).\",\"gender_bias_in_asr\":\"ASR systems perform better on male voices due to higher representation and more standard pronunciation; women's voices, especially non-professional ones, are underrepresented.\",\"gender_representation_france\":\"Women represent 40% of media speakers overall, dropping to 29% during high-audience hours (6:00–8:00pm). Training data shows women at 33.16% of speakers but only 22.57% of speech time.\",\"gender_role_interaction\":\"Women have lower speech time and fewer roles; in Anchors, women represent 29.47% of speakers and speak only 15.9 min vs. 25.2 min for men. Gender gap in WER is significant only in Punctual speakers (women: 49.04%, men: 38.56%, p < 10⁻⁶); no significant difference in Anchors (p = 0.173).\",\"key_corpora\":[\"ESTER1\",\"ESTER2\",\"ETAPE\",\"REPERE\"],\"open_question\":\"No consensus on gender bias in ASR; performance differences are influenced by speech type, professionalism, and speaker role.\",\"role_impact\":\"Anchors: avg. WER 30.8%; Punctual speakers: avg. WER 42.23% (p < 10⁻¹⁴).\",\"speaker_role\":\"Defined by speech turns and duration: Anchors (≥1% of turns and time) are professional, frequent speakers; Punctual speakers (<1% of both) are less frequent, often 'everyday people'. Anchors dominate speech time (35.71%) despite small numbers (3.79%).\",\"speech_types\":\"Includes prepared (P) and spontaneous (S) speech; evaluation data has high spontaneous content, challenging for prepared-speech-trained ASR.\",\"third_factor\":\"Speech type (prepared vs. spontaneous) may entangle with gender and role, explaining variable WER across shows (e.g., women outperform men in Africa1 Infos, but worse in Un Temps de Pauchon).\",\"training_data\":\"27,085 utterances from 2,506 speakers (~100 hours), mostly non-spontaneous (broadcast news).\"}",
+          "stored_tokens": 723,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6072926cde1adcb8c849ee6487447341b397b1b0bf1c4b6acb47b62916f1a04b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1325, \"rendered_sha256\": \"6072926cde1adcb8c849ee6487447341b397b1b0bf1c4b6acb47b62916f1a04b\", \"stored_tokens\": 723, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"asr_system\":\"Kaldi-based, hybrid HMM-DNN model trained on 100h prepared speech; 5-gram LM from 3.3M words; uses BDLEX/G2P for pronunciation; includes speaker adaptation (SAT) with per-speaker fMLLR features.\",\"bias_types\":\"Allocation harm (performance differences) and representation harm (perpetuation of stereotypes); gender bias amplified by speech type and speaker role.\",\"conclusion\":\"Gender bias exists in ASR due to unbalanced training data; performance gaps are driven by speech type and speaker role. SAT mitigates bias in Anchors but not in spontaneous speech. Fair ASR requires addressing societal representation gaps and adopting 'Fairness by Design' principles.\",\"corpora_details\":\"Four French broadcast corpora (1998–2013): ESTER1/2 (news, prepared); ETAPE/REPERE (debates, entertainment, spontaneous).\",\"data_quality_note\":\"Large datasets don't ensure representativeness; must analyze origin, speaker roles, and speech types.\",\"ethical_standards\":\"Gender, race, religion, nationality are unfair to classify; demographic skews in data lead to bias; awareness of these skews is essential for fair system design.\",\"evaluation_data\":\"74,064 utterances from 1,268 speakers (~70h), includes high spontaneous content (e.g., African radio).\",\"evaluation_metric\":\"Word Error Rate (WER): higher = worse. Women: 42.9%, men: 34.3% (p < 0.001).\",\"gender_bias_in_asr\":\"Better performance for men due to higher representation and more standard pronunciation; women's voices, especially non-professional, are underrepresented.\",\"gender_representation_france\":\"Women: 40% overall, 29% during peak hours; training data: 33.16% speakers, 22.57% speech time.\",\"gender_role_interaction\":\"Women have less speech time and fewer roles; Anchors: 29.47% speakers, 15.9 min vs. men's 25.2 min; WER gap significant only in Punctual speakers (women: 49.04%, men: 38.56%, p < 10⁻⁶); no gap in Anchors (p = 0.173).\",\"key_corpora\":[\"ESTER1\",\"ESTER2\",\"ETAPE\",\"REPERE\"],\"open_question\":\"No consensus on gender bias; influenced by speech type, professionalism, and role.\",\"prepared_vs_spontaneous_bias\":\"No gender gap in prepared speech (med(F)=18%, med(M)=21%, p=0.005); women perform worse in spontaneous speech (med(F)=61%, med(M)=37%, p<10⁻¹⁴).\",\"role_impact\":\"Anchors: avg. WER 30.8%; Punctual speakers: avg. WER 42.23% (p < 10⁻¹⁴).\",\"speaker_adaptation_effect\":\"SAT helps reduce gender gap in Anchors and prepared speech; Punctual speakers lack adaptation data, leading to worse performance for women; this explains the overall gender bias (27.2% WER gap in Punctual speakers).\",\"speaker_role\":\"Anchors (≥1% of turns/time): professional, frequent; Punctual speakers (<1%): infrequent, 'everyday people'. Anchors dominate speech time (35.71%) despite small numbers (3.79%).\",\"speech_types\":\"Prepared (news) vs. spontaneous (debates, entertainment); spontaneous speech is harder for ASR trained on prepared data.\",\"third_factor\":\"Speech type entangles with gender and role; women outperform men in Africa1 Infos, worse in Un Temps de Pauchon.\",\"training_data\":\"27,085 utterances from 2,506 speakers (~100h), mostly non-spontaneous (news).\"}",
+          "stored_tokens": 854,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "43d3a7e9a8adc55092a2ee564a5b200fee924847045ebc66a560faae529de6e3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1194, \"rendered_sha256\": \"43d3a7e9a8adc55092a2ee564a5b200fee924847045ebc66a560faae529de6e3\", \"stored_tokens\": 854, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

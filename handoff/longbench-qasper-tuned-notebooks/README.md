@@ -1,17 +1,27 @@
-# LongBench Qasper notebooks for qualitative review
+# Completed LongBench Qasper evaluations
 
-The [stock evaluation on these same 200 questions](../longbench-qasper-stock-notebooks/README.md)
-includes the full articles, stock bullet and JSON histories, all five reader predictions and the raw run archives.
+All eight public blocks are complete at each of 512, 1,024 and 2,048 notebook tokens. Every budget covers the same 200 questions from 148 papers. Each case links the source passages, every paragraph and JSON rewrite, the original evidence annotations and the readers’ answers.
 
-Snapshot of the public evaluation on 2026-12-09 at 23:57 -05:00. The index links all 200 questions from 148 papers. Each paper includes its source passages in the order the writer saw them, every saved paragraph and JSON update, and the model answers for each available condition.
+[Browse the questions](#question-index) · [Prediction table, 3,400 rows](predictions.csv) · [All scored results and controls](results/README.md) · [Stock review pages](../longbench-qasper-stock-notebooks/README.md) · [Raw run archives](raw)
+
+| Tuned reader and notebook budget | Paragraph F1 | JSON F1 | Full-article F1, same reader |
+|---|---:|---:|---:|
+| 512, original | 24.64 | 24.49 | 40.53 |
+| 1,024, original | 28.72 | 29.02 | 43.77 |
+| 2,048, original | 30.04 | 29.89 | 40.47 |
+| 1,024, evidence-trained | 33.89 | 33.31 | 45.84 |
+
+The stock full-article reader scored 44.70 on these questions. The two 1,024-token readers answered from the same notes. The [paired estimates and intervals](results/all-budgets.json) keep questions about each paper together.
+
+## Notebook coverage
 
 | Notebook allowance | Audited public blocks | Papers | Questions | Notebook histories | Updates | Fallbacks |
 |---:|---|---:|---:|---:|---:|---:|
-| 512 | 0, 1, 2, 3, 4, 5 | 110 | 151 | 220 | 670 | 64 |
+| 512 | 0, 1, 2, 3, 4, 5, 6, 7 | 148 | 200 | 296 | 894 | 83 |
 | 1,024 | 0, 1, 2, 3, 4, 5, 6, 7 | 148 | 200 | 296 | 894 | 37 |
-| 2,048 | 0, 1, 2, 3, 4, 5 | 110 | 151 | 220 | 670 | 16 |
+| 2,048 | 0, 1, 2, 3, 4, 5, 6, 7 | 148 | 200 | 296 | 894 | 23 |
 
-The development-selected 1,024-token reader has 200 scored questions on the original writer’s identical final notes. The full-paper controls cover all 200. A missing budget on a paper means that block had no audited results in this snapshot. An explicit “unanswerable” is the reader’s prediction.
+The 888 tuned histories contain 2,682 writer updates. Each stored state follows its recorded predecessor. The combined CSV includes eight tuned notebook conditions, four tuned full-article readers and five stock baselines. Each system contributes exactly 200 predictions.
 
 ## Reviewing a case
 
@@ -21,7 +31,7 @@ Expand **References and reader answers** to compare predictions with every accep
 
 Two examples with all three budgets are [the language of the OLID tweets](papers/8ffb1640814f38.md) and [the English–German translation experiment](papers/2772fa21db4322.md). Each question has an expandable panel with the passages its QASPER annotators cited.
 
-[Run identities and archive hashes](manifest.json) · [Original released examples](../../data/longbench-qasper-memory-a10-v1/qasper.jsonl) · [Earlier stock notebook histories](../qasper-v4-notebooks/README.md)
+[Run identities and archive hashes](manifest.json) · [Released examples](../../data/longbench-qasper-memory-a10-v1/qasper.jsonl) · [Earlier partial snapshot](https://github.com/sebace05/64610-Memory/tree/a0c79c46bc3efcb002cf76693e38cf9a8d4b6369/handoff/longbench-qasper-tuned-notebooks)
 
 ## Question index
 
@@ -178,52 +188,52 @@ Two examples with all three budgets are [the language of the OLID tweets](papers
 | 5 | [Do the answered questions measure for the usefulness of the answer?](papers/c80e6ea2a87913.md#q-37f06d3a413beef1661730ae1049e7adccd6308032ae1fc5) | 1703.04001 | 512, 1024, 2048 |
 | 5 | [How is non-standard pronunciation identified?](papers/c81ecc30be5ff5.md#q-4b9e15e7e39589f3a953e9e6637e00c28269be034f93c00b) | 1912.01772 | 512, 1024, 2048 |
 | 5 | [What accuracy does the proposed system achieve?](papers/cf098618276fcf.md#q-d022dfe02fb2a55b4baa40fe436f616aecd3f3ced1a58d7c) | 1801.05147 | 512, 1024, 2048 |
-| 6 | [Do they use attention?](papers/08d3554e914096.md#q-f3aba3579b9e3373ce708f10b33510d6a198c3bae58c5ad7) | 1809.09194 | 1024 |
-| 6 | [Is SemCor3.0 reflective of English language data in general?](papers/0cc8f73bdbf9b9.md#q-3bb91d7f22ae15ff9fc6475233052ad0981ad7e812f7eaa7) | 1908.07245 | 1024 |
-| 6 | [Do they use large or small BERT?](papers/0cc8f73bdbf9b9.md#q-168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33) | 1908.07245 | 1024 |
-| 6 | [what was the baseline?](papers/0effeaabad15bb.md#q-04af9dc96013a1bc7faecbc589f7ea5c207e92c7d9a3495e) | 1909.01383 | 1024 |
-| 6 | [how many humans evaluated the results?](papers/0effeaabad15bb.md#q-ea58638e132307bb3f2c24abeb0e2d07eaf162e3e1d12b57) | 1909.01383 | 1024 |
-| 6 | [How big is imbalance in analyzed corpora?](papers/17da848299284a.md#q-07484380079dcec47eb573ab62eaff39a1a44b32006ec74e) | 1908.08717 | 1024 |
-| 6 | [What are the source and target domains?](papers/1a1ac0aba08ac8.md#q-c92d96ed55bc5dcd92f963d3c5d26e52661b74e71090f24a) | 1809.00530 | 1024 |
-| 6 | [What was the baseline used?](papers/440590ce4115b5.md#q-1fc62062641bf85a160d7465aefb91870235e6c815b392cf) | 1707.05236 | 1024 |
-| 6 | [What are the sources of the datasets?](papers/48d9750a9bc0d6.md#q-fe6e5087f91071369646d9d868d784a290d0d13013292b61) | 1908.06264 | 1024 |
-| 6 | [Which Facebook pages did they look at?](papers/5bd4f773836dc5.md#q-14e88916523197e066dbb743339685621db47c4beb503abb) | 1611.02988 | 1024 |
-| 6 | [Which existing benchmarks did they compare to?](papers/5bd4f773836dc5.md#q-88d89e5b02c860bd1fdac17796e2b6048a6d2b86950c4c12) | 1611.02988 | 1024 |
-| 6 | [What was their performance on emotion detection?](papers/5bd4f773836dc5.md#q-f4aa62dcbb2bac20bc9ef1361ad811d6822f66df83f0930d) | 1611.02988 | 1024 |
-| 6 | [what pretrained word embeddings were used?](papers/65e68a19e9e6fd.md#q-d17f6335089f3dd922f3d5400e3fc2ad1ca15202f4ac6467) | 1708.06185 | 1024 |
-| 6 | [what was the baseline?](papers/7683714da7a1bc.md#q-f55efaaee938369fc4be8a430e531c164168be643b3cfe57) | 1907.03060 | 1024 |
-| 6 | [How was the training data translated?](papers/816a258d92f645.md#q-c09598fc924dab440fb92fcd82dff116759ed11f5947b3c0) | 1805.10824 | 1024 |
-| 6 | [What were the scores of their system?](papers/816a258d92f645.md#q-021d8b537118d33026257c7aa79d0405d126e2d35962d221) | 1805.10824 | 1024 |
-| 6 | [What evidence do the authors present that the model can capture some biases in data annotation and collection?](papers/918c227c129f2c.md#q-f7c52845824592155b90b879209bfaf82e6a8598c9cb9db0) | 1910.12574 | 1024 |
-| 6 | [which languages are explored?](papers/a762168655372c.md#q-b96a5e2e8d4b32aff5401e97c66942bf33f6c3c62a43609d) | 1606.03676 | 1024 |
-| 6 | [What types of social media did they consider?](papers/b069eabfd46d9f.md#q-b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d) | 1809.01202 | 1024 |
-| 6 | [What was their highest recall score?](papers/c87fcae9f22ef7.md#q-6ceab4edd1d0e37d217958e7e962697124ccb6a4f449f4af) | 2002.01984 | 1024 |
-| 6 | [What was their highest MRR score?](papers/c87fcae9f22ef7.md#q-160075b535e7b0c17c873ce4ffc5bfc9735ba43fcff32757) | 2002.01984 | 1024 |
-| 6 | [What is the improvement in performance for Estonian in the NER task?](papers/dc8134f13db23d.md#q-bfc5d4d72997fdcc0107cd5cab9b9718777c43b86be45eb2) | 1911.10049 | 1024 |
-| 6 | [How larger are the training sets of these versions of ELMo compared to the previous ones?](papers/dc8134f13db23d.md#q-0012658ce252037bf12bb47de21ea785b1ee2731e5bd809f) | 1911.10049 | 1024 |
-| 6 | [Which eight NER tasks did they evaluate on?](papers/dc89f3ad4924c4.md#q-591249c5522d87dcf4eeb6e1fc35bbf56a2290d23c83544d) | 2004.03354 | 1024 |
-| 6 | [What metrics are used to establish that this makes chatbots more knowledgeable and better at learning and conversation? ](papers/e725dd0f965823.md#q-ede810c7fa069014dc1b6fe66c54079ce1fe81903c684600) | 1802.06024 | 1024 |
-| 6 | [What dataset does this approach achieve state of the art results on?](papers/edf1c55a412cc3.md#q-65e11f98300887fc3b0d3912db406f8d8825d3f61c7a12a2) | 1906.07701 | 1024 |
-| 7 | [Do they report results only on English data?](papers/05b9074ec3beff.md#q-08034d93200eb0b2207fc07921f81e95f4a801c0961f3724) | 1807.07279 | 1024 |
-| 7 | [What is the corpus used for the task?](papers/1f01f14721af5a.md#q-d0c52dceef7d3b347e2f4543e601576d4d68324e7c543a6d) | 2001.07786 | 1024 |
-| 7 | [What evaluation metrics are looked at for classification tasks?](papers/299b8384aae2a4.md#q-b5f62b7acf975c5454df077adf727c1bcc62985be5e5a660) | 1712.00991 | 1024 |
-| 7 | [What summarization algorithms did the authors experiment with?](papers/299b8384aae2a4.md#q-36dd6c4714fb80bd70d4dc3805324eb2055fe272b85fa5c0) | 1712.00991 | 1024 |
-| 7 | [What are the clinical datasets used in the paper?](papers/32dff8070cbe36.md#q-806667777a33e5aede1bd3a62cbb5562f99b2223f68b98fe) | 2003.03106 | 1024 |
-| 7 | [What neural network modules are included in NeuronBlocks?](papers/35f7937c146ca1.md#q-d5280384a4496ef3358dc45dc0199b9198bd0d927be302ef) | 1904.09535 | 1024 |
-| 7 | [How do the authors evidence the claim that many engineers find it a big overhead to choose from multiple frameworks, models and optimization techniques?](papers/35f7937c146ca1.md#q-f0f715a6867aa0e4b6ef1eab6827162fba00296faa55114e) | 1904.09535 | 1024 |
-| 7 | [What machine learning and deep learning methods are used for RQE?](papers/37b469fecf371c.md#q-89a4fd3fce6114c3401790c6f9b5243fda094597657f348a) | 1901.08079 | 1024 |
-| 7 | [How do they obtain the new context represetation?](papers/4d51770225494e.md#q-06baf6c4ae0f97a3131aa06bfa2b4878bd99ef96659cbf9c) | 1605.07333 | 1024 |
-| 7 | [Were any of these tasks evaluated in any previous work?](papers/54fd39740fc505.md#q-6a78dbe4f8e30d35c13ea1f80e52df286f9e1f664f9c3d98) | 1901.05287 | 1024 |
-| 7 | [Which baselines did they compare against?](papers/62fe8b1697f505.md#q-debdd11c3c5802df0fbef5055ef8d57888c833e2a230e0b9) | 1809.02286 | 1024 |
-| 7 | [What labels do they create on their dataset?](papers/65e627b65613fc.md#q-b72f9154e71c03d0403e06e50063325961ea2ad27c245763) | 1903.03530 | 1024 |
-| 7 | [What baseline model is used?](papers/7fd854666c9cb5.md#q-8861331a4438449d0fd62132eff72f24413fab1daf990780) | 1703.10344 | 1024 |
-| 7 | [Were any of the pipeline components based on deep learning models?](papers/7ff6e3e4886e44.md#q-4c9552eec5c238657f8ed5237bf66067d3fdda2409a903b6) | 1909.05359 | 1024 |
-| 7 | [what datasets did they use?](papers/9e6c641a6f617b.md#q-0b90a0a4b2cdceda62a9e2b165f0cfa1a34d34d800a46086) | 1708.01464 | 1024 |
-| 7 | [What models are used for painting embedding and what for language style transfer?](papers/9fec1055f0d87e.md#q-6eec5b0ef38f64f6a545677f730b4ea1c980db6d380de966) | 1910.03634 | 1024 |
-| 7 | [What limitations do the authors demnostrate of their model?](papers/9fec1055f0d87e.md#q-3b83a9c5c4dc7fa170724ce8378a276b8cbef90a62b13603) | 1910.03634 | 1024 |
-| 7 | [How does their ensemble method work?](papers/b23483a85d1045.md#q-91dd7b7a6ead4025763812d70dc51c6674b0acf31bd5a5f0) | 1610.00956 | 1024 |
-| 7 | [How is the dataset annotated?](papers/b376542a4988b3.md#q-a49d38fea6e6ffd631d227f17753ce20624d17bd8a04ee03) | 1701.08229 | 1024 |
-| 7 | [Who were the experts used for annotation?](papers/f7798d92261fd6.md#q-17a2b96e126ab914e1179b4794d18513627ade82d5c35554) | 1911.00841 | 1024 |
-| 7 | [Were other baselines tested to compare with the neural baseline?](papers/f7798d92261fd6.md#q-e48405471fa8e3af3ddf67e7e9deb109523dfab05dc9d659) | 1911.00841 | 1024 |
-| 7 | [Is the data de-identified?](papers/f9e1d0de90a81f.md#q-757c3e92861be1ad45a06d157bb10fe162bd2163bc3baa6c) | 1912.04961 | 1024 |
-| 7 | [Do they use pretrained embeddings?](papers/ffd78bef3fabc7.md#q-e0a92574e7c31adb9146851dcc95729b585305d15cf491d4) | 1804.07789 | 1024 |
+| 6 | [Do they use attention?](papers/08d3554e914096.md#q-f3aba3579b9e3373ce708f10b33510d6a198c3bae58c5ad7) | 1809.09194 | 512, 1024, 2048 |
+| 6 | [Is SemCor3.0 reflective of English language data in general?](papers/0cc8f73bdbf9b9.md#q-3bb91d7f22ae15ff9fc6475233052ad0981ad7e812f7eaa7) | 1908.07245 | 512, 1024, 2048 |
+| 6 | [Do they use large or small BERT?](papers/0cc8f73bdbf9b9.md#q-168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33) | 1908.07245 | 512, 1024, 2048 |
+| 6 | [what was the baseline?](papers/0effeaabad15bb.md#q-04af9dc96013a1bc7faecbc589f7ea5c207e92c7d9a3495e) | 1909.01383 | 512, 1024, 2048 |
+| 6 | [how many humans evaluated the results?](papers/0effeaabad15bb.md#q-ea58638e132307bb3f2c24abeb0e2d07eaf162e3e1d12b57) | 1909.01383 | 512, 1024, 2048 |
+| 6 | [How big is imbalance in analyzed corpora?](papers/17da848299284a.md#q-07484380079dcec47eb573ab62eaff39a1a44b32006ec74e) | 1908.08717 | 512, 1024, 2048 |
+| 6 | [What are the source and target domains?](papers/1a1ac0aba08ac8.md#q-c92d96ed55bc5dcd92f963d3c5d26e52661b74e71090f24a) | 1809.00530 | 512, 1024, 2048 |
+| 6 | [What was the baseline used?](papers/440590ce4115b5.md#q-1fc62062641bf85a160d7465aefb91870235e6c815b392cf) | 1707.05236 | 512, 1024, 2048 |
+| 6 | [What are the sources of the datasets?](papers/48d9750a9bc0d6.md#q-fe6e5087f91071369646d9d868d784a290d0d13013292b61) | 1908.06264 | 512, 1024, 2048 |
+| 6 | [Which Facebook pages did they look at?](papers/5bd4f773836dc5.md#q-14e88916523197e066dbb743339685621db47c4beb503abb) | 1611.02988 | 512, 1024, 2048 |
+| 6 | [Which existing benchmarks did they compare to?](papers/5bd4f773836dc5.md#q-88d89e5b02c860bd1fdac17796e2b6048a6d2b86950c4c12) | 1611.02988 | 512, 1024, 2048 |
+| 6 | [What was their performance on emotion detection?](papers/5bd4f773836dc5.md#q-f4aa62dcbb2bac20bc9ef1361ad811d6822f66df83f0930d) | 1611.02988 | 512, 1024, 2048 |
+| 6 | [what pretrained word embeddings were used?](papers/65e68a19e9e6fd.md#q-d17f6335089f3dd922f3d5400e3fc2ad1ca15202f4ac6467) | 1708.06185 | 512, 1024, 2048 |
+| 6 | [what was the baseline?](papers/7683714da7a1bc.md#q-f55efaaee938369fc4be8a430e531c164168be643b3cfe57) | 1907.03060 | 512, 1024, 2048 |
+| 6 | [How was the training data translated?](papers/816a258d92f645.md#q-c09598fc924dab440fb92fcd82dff116759ed11f5947b3c0) | 1805.10824 | 512, 1024, 2048 |
+| 6 | [What were the scores of their system?](papers/816a258d92f645.md#q-021d8b537118d33026257c7aa79d0405d126e2d35962d221) | 1805.10824 | 512, 1024, 2048 |
+| 6 | [What evidence do the authors present that the model can capture some biases in data annotation and collection?](papers/918c227c129f2c.md#q-f7c52845824592155b90b879209bfaf82e6a8598c9cb9db0) | 1910.12574 | 512, 1024, 2048 |
+| 6 | [which languages are explored?](papers/a762168655372c.md#q-b96a5e2e8d4b32aff5401e97c66942bf33f6c3c62a43609d) | 1606.03676 | 512, 1024, 2048 |
+| 6 | [What types of social media did they consider?](papers/b069eabfd46d9f.md#q-b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d) | 1809.01202 | 512, 1024, 2048 |
+| 6 | [What was their highest recall score?](papers/c87fcae9f22ef7.md#q-6ceab4edd1d0e37d217958e7e962697124ccb6a4f449f4af) | 2002.01984 | 512, 1024, 2048 |
+| 6 | [What was their highest MRR score?](papers/c87fcae9f22ef7.md#q-160075b535e7b0c17c873ce4ffc5bfc9735ba43fcff32757) | 2002.01984 | 512, 1024, 2048 |
+| 6 | [What is the improvement in performance for Estonian in the NER task?](papers/dc8134f13db23d.md#q-bfc5d4d72997fdcc0107cd5cab9b9718777c43b86be45eb2) | 1911.10049 | 512, 1024, 2048 |
+| 6 | [How larger are the training sets of these versions of ELMo compared to the previous ones?](papers/dc8134f13db23d.md#q-0012658ce252037bf12bb47de21ea785b1ee2731e5bd809f) | 1911.10049 | 512, 1024, 2048 |
+| 6 | [Which eight NER tasks did they evaluate on?](papers/dc89f3ad4924c4.md#q-591249c5522d87dcf4eeb6e1fc35bbf56a2290d23c83544d) | 2004.03354 | 512, 1024, 2048 |
+| 6 | [What metrics are used to establish that this makes chatbots more knowledgeable and better at learning and conversation? ](papers/e725dd0f965823.md#q-ede810c7fa069014dc1b6fe66c54079ce1fe81903c684600) | 1802.06024 | 512, 1024, 2048 |
+| 6 | [What dataset does this approach achieve state of the art results on?](papers/edf1c55a412cc3.md#q-65e11f98300887fc3b0d3912db406f8d8825d3f61c7a12a2) | 1906.07701 | 512, 1024, 2048 |
+| 7 | [Do they report results only on English data?](papers/05b9074ec3beff.md#q-08034d93200eb0b2207fc07921f81e95f4a801c0961f3724) | 1807.07279 | 512, 1024, 2048 |
+| 7 | [What is the corpus used for the task?](papers/1f01f14721af5a.md#q-d0c52dceef7d3b347e2f4543e601576d4d68324e7c543a6d) | 2001.07786 | 512, 1024, 2048 |
+| 7 | [What evaluation metrics are looked at for classification tasks?](papers/299b8384aae2a4.md#q-b5f62b7acf975c5454df077adf727c1bcc62985be5e5a660) | 1712.00991 | 512, 1024, 2048 |
+| 7 | [What summarization algorithms did the authors experiment with?](papers/299b8384aae2a4.md#q-36dd6c4714fb80bd70d4dc3805324eb2055fe272b85fa5c0) | 1712.00991 | 512, 1024, 2048 |
+| 7 | [What are the clinical datasets used in the paper?](papers/32dff8070cbe36.md#q-806667777a33e5aede1bd3a62cbb5562f99b2223f68b98fe) | 2003.03106 | 512, 1024, 2048 |
+| 7 | [What neural network modules are included in NeuronBlocks?](papers/35f7937c146ca1.md#q-d5280384a4496ef3358dc45dc0199b9198bd0d927be302ef) | 1904.09535 | 512, 1024, 2048 |
+| 7 | [How do the authors evidence the claim that many engineers find it a big overhead to choose from multiple frameworks, models and optimization techniques?](papers/35f7937c146ca1.md#q-f0f715a6867aa0e4b6ef1eab6827162fba00296faa55114e) | 1904.09535 | 512, 1024, 2048 |
+| 7 | [What machine learning and deep learning methods are used for RQE?](papers/37b469fecf371c.md#q-89a4fd3fce6114c3401790c6f9b5243fda094597657f348a) | 1901.08079 | 512, 1024, 2048 |
+| 7 | [How do they obtain the new context represetation?](papers/4d51770225494e.md#q-06baf6c4ae0f97a3131aa06bfa2b4878bd99ef96659cbf9c) | 1605.07333 | 512, 1024, 2048 |
+| 7 | [Were any of these tasks evaluated in any previous work?](papers/54fd39740fc505.md#q-6a78dbe4f8e30d35c13ea1f80e52df286f9e1f664f9c3d98) | 1901.05287 | 512, 1024, 2048 |
+| 7 | [Which baselines did they compare against?](papers/62fe8b1697f505.md#q-debdd11c3c5802df0fbef5055ef8d57888c833e2a230e0b9) | 1809.02286 | 512, 1024, 2048 |
+| 7 | [What labels do they create on their dataset?](papers/65e627b65613fc.md#q-b72f9154e71c03d0403e06e50063325961ea2ad27c245763) | 1903.03530 | 512, 1024, 2048 |
+| 7 | [What baseline model is used?](papers/7fd854666c9cb5.md#q-8861331a4438449d0fd62132eff72f24413fab1daf990780) | 1703.10344 | 512, 1024, 2048 |
+| 7 | [Were any of the pipeline components based on deep learning models?](papers/7ff6e3e4886e44.md#q-4c9552eec5c238657f8ed5237bf66067d3fdda2409a903b6) | 1909.05359 | 512, 1024, 2048 |
+| 7 | [what datasets did they use?](papers/9e6c641a6f617b.md#q-0b90a0a4b2cdceda62a9e2b165f0cfa1a34d34d800a46086) | 1708.01464 | 512, 1024, 2048 |
+| 7 | [What models are used for painting embedding and what for language style transfer?](papers/9fec1055f0d87e.md#q-6eec5b0ef38f64f6a545677f730b4ea1c980db6d380de966) | 1910.03634 | 512, 1024, 2048 |
+| 7 | [What limitations do the authors demnostrate of their model?](papers/9fec1055f0d87e.md#q-3b83a9c5c4dc7fa170724ce8378a276b8cbef90a62b13603) | 1910.03634 | 512, 1024, 2048 |
+| 7 | [How does their ensemble method work?](papers/b23483a85d1045.md#q-91dd7b7a6ead4025763812d70dc51c6674b0acf31bd5a5f0) | 1610.00956 | 512, 1024, 2048 |
+| 7 | [How is the dataset annotated?](papers/b376542a4988b3.md#q-a49d38fea6e6ffd631d227f17753ce20624d17bd8a04ee03) | 1701.08229 | 512, 1024, 2048 |
+| 7 | [Who were the experts used for annotation?](papers/f7798d92261fd6.md#q-17a2b96e126ab914e1179b4794d18513627ade82d5c35554) | 1911.00841 | 512, 1024, 2048 |
+| 7 | [Were other baselines tested to compare with the neural baseline?](papers/f7798d92261fd6.md#q-e48405471fa8e3af3ddf67e7e9deb109523dfab05dc9d659) | 1911.00841 | 512, 1024, 2048 |
+| 7 | [Is the data de-identified?](papers/f9e1d0de90a81f.md#q-757c3e92861be1ad45a06d157bb10fe162bd2163bc3baa6c) | 1912.04961 | 512, 1024, 2048 |
+| 7 | [Do they use pretrained embeddings?](papers/ffd78bef3fabc7.md#q-e0a92574e7c31adb9146851dcc95729b585305d15cf491d4) | 1804.07789 | 512, 1024, 2048 |

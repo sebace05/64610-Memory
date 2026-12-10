@@ -19,8 +19,12 @@ Question ID `c92d96ed55bc5dcd92f963d3c5d26e52661b74e71090f24a`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 0.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | Book, DVDs, Electronics, and Kitchen | 50.00 |
 | 1,024 original reader, JSON | Book, DVD, Electronics, Kitchen | 40.00 |
+| 2,048 original reader, paragraphs | Book, DVDs, Electronics, and Kitchen | 50.00 |
+| 2,048 original reader, JSON | Book, DVDs, Electronics, Kitchen | 53.33 |
 | 1,024 selected reader, paragraphs | Book, DVDs, Electronics, and Kitchen | 50.00 |
 | 1,024 selected reader, JSON | Book, DVD, Electronics, Kitchen | 40.00 |
 | Full paper, 1024 reader | unanswerable | 0.00 |
@@ -82,6 +86,43 @@ Figure or table citation
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 394 stored · 1 attempt(s) · accepted</summary>
+
+> Cross-domain sentiment classification addresses the challenge of transferring knowledge from a labeled source domain to a labeled-free target domain, where data distributions differ significantly due to domain-specific vocabulary. For example, restaurant reviews use words like “tender” or “undercooked,” while movie reviews feature “thrilling” or “hilarious,” with limited overlap that complicates alignment. Existing methods rely on pivot features—domain-invariant words like “excellent” or “terrible”—to align domain-specific terms, but such selections are heuristic and application-dependent, often leading to suboptimal performance. These approaches typically train classifiers only on source data, ignoring the potential of unlabeled target data for improving model generalization.
+>
+> To overcome these limitations, we propose Domain Adaptive Semi-supervised learning (DAS), a framework that treats domain adaptation as a semi-supervised task. DAS jointly performs feature adaptation and classifier refinement using both labeled source data and unlabeled target data. It minimizes the distance between source and target feature distributions through a simplified version of Maximum Mean Discrepancy, estimating distribution divergence via sample mean distances in the embedding space. This approach avoids complex kernel mappings while maintaining effectiveness. Beyond feature alignment, DAS incorporates two semi-supervised regularizations: entropy minimization and self-ensemble bootstrapping, which leverage unlabeled target data to refine the sentiment classifier by encouraging consistent predictions.
+>
+> The model uses a neural encoder to map documents into a shared feature space and a classifier to assign sentiment labels. The overall objective balances three components: classification accuracy on source data, domain discrepancy reduction, and semi-supervised learning from unlabeled target instances. Experimental results show significant improvements over baseline methods, especially when unlabeled target data is effectively utilized. Analysis confirms that incorporating unlabeled data enhances domain adaptation performance, validating the core motivation. The method is evaluated across varying label distributions and corpus sizes, demonstrating robustness. Code and datasets are available at https://github.com/ruidan/DAS.
+
+</details>
+
+<details><summary>512 tokens · JSON · 294 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "Unlabeled target data significantly improves performance, confirming the benefit of semi-supervised learning in domain adaptation.",
+  "core_intuition": "Treat domain adaptation as a semi-supervised task by leveraging unlabeled target data to reduce domain gap through domain-invariant representations.",
+  "evaluation": "Validated across multiple settings with varying label distributions and corpus sizes; outperforms strong baselines.",
+  "feature_adaptation": "Minimizes distance between source and target feature distributions using a simplified version of MMD (sample mean distance in embedding space), without explicit kernel mapping.",
+  "key_issue": "Domain-specific features differ significantly, and pivot feature alignment is heuristic, sensitive to applications, and often ineffective.",
+  "limitations_of_prior_work": "Reliance on manually selected pivot features; underutilization of unlabeled target data for classifier refinement.",
+  "problem": "Cross-domain sentiment classification faces challenges due to distribution shifts between source and target domains, where data have different vocabularies (e.g., restaurant vs. movie reviews) and limited labeled target data.",
+  "proposed_solution": "Domain Adaptive Semi-supervised (DAS) framework that jointly performs feature adaptation and semi-supervised learning via multi-task learning.",
+  "resources": "Datasets and code available at https://github.com/ruidan/DAS",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize classification error on labeled source data",
+    "minimize domain discrepancy",
+    "leverage unlabeled target data for classifier refinement"
+  ]
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 503 stored · 1 attempt(s) · accepted</summary>
 
 > Cross-domain sentiment classification addresses the challenge of transferring knowledge from a source domain with labeled data to a target domain with scarce or no labels. A major obstacle is the distribution shift between domains—reviews for restaurants and movies use distinct vocabulary, such as “tender” or “hilarious,” with limited overlap. This makes alignment difficult, especially when relying on heuristic pivot features like “excellent” or “terrible,” which may not generalize well across applications. Existing methods often depend on manually selected pivot words to align domain-specific terms, leading to suboptimal performance and sensitivity to domain differences.
@@ -126,6 +167,43 @@ Figure or table citation
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 446 stored · 1 attempt(s) · accepted</summary>
+
+> Cross-domain sentiment classification addresses the challenge of transferring knowledge from a labeled source domain—like restaurant reviews—to a target domain with scarce or no labeled data, such as movie reviews. The core issue is that data from different domains follow distinct distributions due to unique vocabulary; for example, “tender” or “undercooked” appear in restaurant reviews, while “thrilling” or “hilarious” dominate movie reviews. These domain-specific terms often have little overlap, making direct transfer difficult. To bridge this gap, prior methods rely on pivot features—domain-invariant words like “excellent” or “terrible”—to align opinion expressions across domains. Techniques such as structural correspondence learning (SCL) and neural pivot prediction use these pivot words to create shared feature spaces. However, such methods depend heavily on heuristic pivot selection, which can vary by application and may not effectively reduce domain differences.
+>
+> A key limitation of existing approaches is that they only train the sentiment classifier on source data, ignoring the potential value of unlabeled target data. While unlabeled examples could contain useful signals about domain patterns, they are underutilized. This work proposes Domain Adaptive Semi-supervised learning (DAS), a framework that treats domain adaptation as a semi-supervised task. DAS jointly performs feature adaptation and classifier refinement using both labeled source data and unlabeled target data. It minimizes the distance between source and target feature distributions through a simplified version of Maximum Mean Discrepancy (MMD), estimating domain difference via sample mean alignment in the embedding space. This approach avoids complex kernel mappings while maintaining strong performance.
+>
+> To leverage unlabeled data, DAS incorporates two semi-supervised regularizations: entropy minimization and self-ensemble bootstrapping. Entropy reduction encourages confident predictions, while self-ensemble improves stability by combining multiple model predictions. These techniques are trained alongside feature adaptation, enabling the model to refine its classifier using target data. Experimental results show significant improvements over baseline methods across various label distributions and corpus sizes. The gains confirm that unlabeled target data are valuable for reducing domain discrepancy. The method is evaluated on multiple settings, including scenarios with limited labeled target data, and is available at https://github.com/ruidan/DAS.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 292 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "Results confirm that unlabeled target data significantly improves adaptation performance through semi-supervised learning.",
+  "core_intuition": "Treat domain adaptation as a semi-supervised task by leveraging unlabeled target data to refine the sentiment classifier.",
+  "dataset_and_code": "Available at https://github.com/ruidan/DAS",
+  "evaluation": "Validated across multiple settings with varying label distributions and corpus sizes; outperforms strong baselines.",
+  "feature_adaptation": "Minimizes distance between source and target feature representations using a simplified version of MMD (distance between sample means in embedding space), without explicit kernel mapping.",
+  "key_issue": "Domain-specific features differ significantly, and pivot feature alignment is heuristic, sensitive to applications, and often ineffective.",
+  "limitations_of_prior_work": "Existing methods rely heavily on manually selected pivot features and only use unlabeled target data for representation learning, not for refining the classifier.",
+  "problem": "Cross-domain sentiment classification faces challenges due to distribution shifts between source and target domains, where data have different vocabularies (e.g., restaurant vs. movie reviews) and limited labeled target data.",
+  "proposed_solution": "Domain Adaptive Semi-supervised learning (DAS) framework that jointly performs feature adaptation and semi-supervised learning via multi-task learning.",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize classification error on labeled source data",
+    "minimize domain discrepancy",
+    "leverage unlabeled target data for classifier refinement"
+  ]
+}
+~~~~
+
+</details>
+
 ### Update 2 of 4
 
 <details><summary>Source passage 2</summary>
@@ -155,6 +233,47 @@ Figure or table citation
 > Selection of Development Set
 > Ideally, the development set should be drawn from the same distribution as the test set. However, under the unsupervised domain adaptation setting, we do not have any labeled target data at training phase which could be used as development set. In all of our experiments, for each pair of domains, we instead sample 1000 examples from the training set of the source domain as development set. We train the network for a fixed number of epochs, and the model with the minimum classification error on this development set is saved for evaluation. This approach works well on most of the problems since the target domain is supposed to behave like the source domain if the domain difference is effectively reduced.
 > Another problem is how to select the values for hyper-parameters. If we tune INLINEFORM0 and INLINEFORM1 directly on the development set from the source domain, most likely both of them will be set to 0, as unlabeled target data is not helpful for improving in-domain accuracy of the source domain. Other neural network models also have the same problem for hyper-parameter tuning. Therefore, our strategy is to use the development set from the target domain to optimize INLINEFORM2 and INLINEFORM3 for one problem (e.g., we
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 374 stored · 1 attempt(s) · accepted</summary>
+
+> Domain Adaptive Semi-supervised Learning (DAS) addresses cross-domain sentiment classification by jointly leveraging labeled source data and unlabeled target data to improve generalization across domains with divergent vocabularies. Instead of relying on heuristic pivot words, DAS uses a symmetric KL divergence to measure domain discrepancy between source and target feature distributions, estimating divergence via sample mean distances in embedding space without complex kernel mappings. The framework trains a CNN encoder to map text into a shared feature space, capturing local contextual patterns through convolutional operations and max-over-time pooling, with a one-layer structure proven effective for sentiment tasks.
+>
+> DAS incorporates two semi-supervised objectives: entropy minimization and self-ensemble bootstrapping. Entropy minimization estimates the true label distribution of the target domain by minimizing cross-entropy between predicted and true distributions, encouraging consistent predictions and maximizing margins on target data. Self-ensemble bootstrapping improves label estimation by forming ensemble predictions across training epochs, with recent epochs weighted more heavily, leading to more reliable estimates of unknown labels. These methods are jointly optimized with a balanced loss function, where weights are ramped up gradually to avoid early overfitting.
+>
+> Experiments use newly constructed datasets derived from Amazon reviews, preserving real-world label distributions, including balanced and randomly sampled sets. Small-scale tests compare performance under two settings: one with balanced target labels (transductive) and another with realistic, unbalanced distributions. Large-scale experiments include IMDB, Yelp, Cell Phone, and Baby datasets, using all target data for training and evaluation. Hyperparameters are tuned using a target-domain development set, avoiding bias from source-only data. Results show DAS outperforms baselines, especially when unlabeled target data is effectively utilized, validating its robustness and effectiveness in real-world domain adaptation scenarios. Code and datasets are available at https://github.com/ruidan/DAS.
+
+</details>
+
+<details><summary>512 tokens · JSON · 479 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "Unlabeled target data enhances performance by enabling semi-supervised learning, reducing domain gap through domain-invariant features and improving classifier confidence.",
+  "core_intuition": "Domain adaptation is treated as a semi-supervised task using unlabeled target data; feature alignment and classifier refinement are jointly optimized via multi-task learning.",
+  "dataset_details": "New datasets derived from Amazon reviews with balanced and realistic label distributions; large-scale datasets include IMDB, Yelp2014, Cell Phone, Baby; all target data used in training and evaluation in transductive setting.",
+  "evaluation": "Validated on small-scale (6k instances, balanced/realistic label distributions) and large-scale (IMDB, Yelp, Cell Phone, Baby) datasets; outperforms baselines in both transductive and real-world label distribution settings.",
+  "feature_adaptation": "Uses symmetric KL divergence between source and target feature distributions as distance metric; feature encoder is a one-layer CNN capturing local contextual patterns via convolution and max-over-time pooling.",
+  "hyperparameter_tuning": "Tuned on target domain development set (1000 sampled source examples) to avoid overfitting to source domain performance.",
+  "key_issue": "Domain-specific features differ; pivot alignment remains heuristic and application-dependent.",
+  "label_estimation": "Bootstrapping estimates target labels via ensemble predictions across training epochs; uses weighted average of past and current predictions to improve stability and accuracy.",
+  "limitations_of_prior_work": "Relies on manually selected pivot features; underutilizes unlabeled target data for label estimation.",
+  "problem": "Cross-domain sentiment classification suffers from distribution shifts (e.g., restaurant vs. movie reviews) and limited labeled target data.",
+  "proposed_solution": "Domain Adaptive Semi-supervised (DAS) framework jointly adapts features and refines classifier using unlabeled target data via entropy minimization and self-ensemble bootstrapping.",
+  "resources": "Datasets and code available at https://github.com/ruidan/DAS",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize classification error on labeled source data",
+    "minimize domain discrepancy",
+    "estimate target label distribution via unlabeled data"
+  ],
+  "training_pseudocode": "Iterate over epochs: compute loss on labeled source, target cross-entropy, and bootstrapped label estimation; update parameters with ramp-up weight for bootstrapping loss; ensemble predictions improve label estimation and model consistency."
+}
+~~~~
 
 </details>
 
@@ -209,6 +328,50 @@ Figure or table citation
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 614 stored · 1 attempt(s) · accepted</summary>
+
+> Cross-domain sentiment classification transfers knowledge from labeled source domains—like restaurant reviews—to target domains with scarce labels, such as movie reviews. Domain-specific terms like “tender” or “undercooked” in restaurant reviews contrast with “thrilling” or “hilarious” in movie reviews, creating distinct linguistic distributions that hinder direct transfer. To align these domains, prior methods use pivot features—domain-invariant words like “excellent” or “terrible”—to build shared feature spaces. However, such approaches rely on heuristic pivot selection, which varies by domain and may not fully reduce domain gaps.
+>
+> This work introduces Domain Adaptive Semi-supervised Learning (DAS), a framework that jointly trains a sentiment classifier on labeled source data and unlabeled target data. DAS minimizes domain discrepancy using a simplified version of Maximum Mean Discrepancy (MMD), estimating feature distribution differences via sample mean alignment in embedding space without complex kernel mappings. The method leverages two semi-supervised regularizations: entropy minimization and self-ensemble bootstrapping. Entropy minimization reduces prediction uncertainty by encouraging confident outputs, while self-ensemble bootstrapping improves stability by combining predictions across training epochs. These objectives are trained alongside feature adaptation, allowing the model to refine its classifier using unlabeled target data.
+>
+> DAS uses a symmetric KL divergence as its distance metric between distribution vectors, enabling effective domain alignment. The classifier is trained to minimize cross-entropy loss between true and predicted label distributions over target samples, with the true label distribution estimated via semi-supervised techniques. Entropy minimization estimates the true distribution as the predicted one, promoting higher confidence and larger margins between target examples and decision boundaries. Self-ensemble bootstrapping estimates labels from ensemble predictions across epochs, with recent epochs weighted more heavily. This approach yields more reliable label estimates than single-round predictions and improves consistency across training phases.
+>
+> The model employs a one-layer CNN encoder to extract local contextual features. Each word is mapped to a continuous embedding, and convolutional layers capture n-gram-like patterns through sliding windows. A max-over-time pooling layer then produces a final document-level representation. The encoder is shared across all input sequences and jointly updated with the classifier.
+>
+> Experiments are conducted on custom-built datasets derived from Amazon reviews, including Book, Electronics, Beauty, and Music domains. Two settings are tested: one with balanced target labels (set 1), and another with real-world label distributions (set 2). Larger-scale datasets—IMDB, Yelp2014, Cell Phone, and Baby—are also evaluated in a transductive setting where all target data are used for training and evaluation. Hyperparameters are tuned using a target-domain development set, avoiding overfitting to source-domain performance. The development set is sampled from the source domain to simulate target distribution, and the model with lowest error on this set is selected for evaluation. Results show consistent gains over baselines, confirming the value of unlabeled target data in reducing domain discrepancy. The framework is available at https://github.com/ruidan/DAS.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 487 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "DAS improves cross-domain sentiment classification by leveraging unlabeled target data through semi-supervised learning, validated across diverse settings and outperforming baselines.",
+  "core_intuition": "Treat domain adaptation as a semi-supervised task using unlabeled target data to refine both feature representations and classifier decisions.",
+  "dataset_and_code": "New datasets built from Amazon reviews (Book, Electronics, Beauty, Music, IMDB, Yelp2014, Cell Phone, Baby); small-scale with balanced and realistic label distributions; large-scale with full data retention; code at https://github.com/ruidan/DAS",
+  "evaluation": "Validated on small-scale and large-scale datasets with realistic label distributions; performs well in transductive settings; development set sampled from source domain due to lack of labeled target data.",
+  "feature_adaptation": "Uses symmetric KL divergence between source and target feature distributions as distance metric; feature encoder is a one-layer CNN capturing local word contexts via convolution and max-over-time pooling.",
+  "hyperparameter_tuning": "Optimized using target domain development set to avoid overfitting to source domain performance; weight ramp-up function gradually increases bootstrapping loss to ensure stable training.",
+  "key_issue": "Domain-specific features differ significantly; pivot feature alignment remains heuristic and application-dependent.",
+  "limitations_of_prior_work": "Relies on manually selected pivot features; uses unlabeled data only for representation learning, not classifier refinement.",
+  "note_on_neutral_labels": "Original Amazon datasets remove neutral labels, which biases results toward high-confidence examples; new datasets preserve neutral labels to reflect real-world sentiment distribution.",
+  "problem": "Distribution shifts between domains (e.g., restaurant vs. movie reviews) and limited labeled target data hinder performance.",
+  "proposed_solution": "Domain Adaptive Semi-supervised Learning (DAS) framework jointly adapts features and refines classifier via multi-task learning with entropy minimization and self-ensemble bootstrapping.",
+  "pseudocode": "Train DAS with ensemble predictions from multiple epochs; compute losses on labeled source, unlabeled target, and bootstrapped labels; update parameters; ensemble prediction is a weighted average of past and current epoch outputs with recent epochs having higher weight; estimated labels derived from argmax of ensemble outputs.",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize classification error on labeled source data",
+    "minimize domain discrepancy via feature adaptation",
+    "estimate target label distribution using unlabeled data for classifier refinement"
+  ]
+}
+~~~~
+
+</details>
+
 ### Update 3 of 4
 
 <details><summary>Source passage 3</summary>
@@ -239,6 +402,46 @@ Figure or table citation
 > We analyze the CNN filters learned by NaiveNN, FANN and DAS respectively on task E INLINEFORM0 BT under setting 1. We focus on E INLINEFORM1 BT for study because electronics and beauty are very different domains and each of them has a diverse set of domain-specific sentiment expressions. For each method, we identify the top 10 most related filters for each sentiment label, and extract the top trigrams of each selected filter on both source and target domains. Since labeled source examples are used for training, we find the filters learned by the three methods capture similar expressions on the source domain, containing both domain-invariant and domain-specific trigrams. On the target domain, DAS captures more target-specific expressions compared to the other two methods. Due to space limitation, we only present a small subset of positive-sentiment-related filters in Table TABREF34 . The complete results are provided in Appendix SECREF8 . From Table TABREF34 , we can observe that the filters learned by NaiveNN are almost unable to capture target-specific sentiment expressions, while FANN is able to capture limited target-specific words such as “clean” and “scent”. The filters learned by DAS are more domain-adaptive, capturing diverse sentiment expressions in the target domain.
 > Conclusion
 > In this work, we propose DAS, a novel framework that jointly performs feature adaptation and semi-supervised learning. We have demonstrated through multiple experiments that DAS can better leverage unlabeled data, and achieve substantial improvements over baseline
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 341 stored · 2 attempt(s) · accepted</summary>
+
+> Domain Adaptive Semi-supervised Learning (DAS) improves cross-domain sentiment classification using labeled source and unlabeled target data. It measures domain discrepancy via symmetric KL divergence in embedding space, avoiding complex kernel mappings. A CNN encoder with window size 3, hidden layer size 300, and ReLU activation maps text to shared features. Dropout (0.5) and weight max-norm 3 are applied for regularization. Word embeddings use 300-dim GloVe (840B tokens), top 10,000 words retained; missing words initialized randomly. Hyperparameters tuned on development sets: small-scale uses batch size 50, large-scale uses 250. Learning rate 0.0005 with RMSProp. Bootstrapping loss ramps from 0 to max over 30 epochs via Gaussian curve.
+>
+> Baselines: Naive (bag-of-words + SVM), mSDA (pivot features), NaiveNN (no adaptation), AuxNN (auxiliary tasks), ADAN (adversarial), MMD (domain discrepancy via RBF). DAS outperforms all, especially DAS-EM and DAS-SE. Full DAS achieves best performance. Entropy minimization and bootstrapping both improve results, but feature adaptation is essential—without it, accuracy drops below 0.4. DAS shows strong gains with unlabeled data, accuracy rises nonlinearly and stabilizes. Performance remains strong even with few labeled target examples. CNN filters reveal DAS captures more target-specific sentiment trigrams than NaiveNN or FANN, especially in domain-divergent tasks like electronics and beauty.
+
+</details>
+
+<details><summary>512 tokens · JSON · 498 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "Unlabeled target data boosts performance via semi-supervised learning and feature adaptation.",
+  "core_intuition": "DAS jointly adapts features and refines classifier using unlabeled data through entropy minimization and bootstrapping.",
+  "dataset_details": "Small-scale (6k, balanced) and large-scale (IMDB, Yelp, Cell Phone, Baby) datasets; macro-F1 used for unbalanced test sets.",
+  "evaluation": "Outperforms Naive, mSDA, ADAN, MMD, FANN; DAS with both techniques achieves best results; bootstrapping and entropy improve accuracy; semi-supervised learning alone fails without feature adaptation.",
+  "feature_adaptation": "CNN with 300-dim GloVe, top-10k vocab; window 3, hidden 300, ReLU; dropout 0.5, weight max-norm 3; symmetric KL divergence for domain alignment.",
+  "filter_analysis": "DAS captures more target-specific trigrams (e.g., 'clean', 'scent') than NaiveNN or FANN; learns domain-invariant and domain-specific patterns; outperforms others in target domain expression.",
+  "hyperparameter_tuning": "Tuned on paired domains; small-scale: 200-1; large-scale: 500-0.2; bootstrapping ramped via Gaussian over 30 epochs; batch size 50 or 250; RMSProp lr=0.0005.",
+  "key_issue": "Prior work uses manual pivot features; DAS improves by leveraging unlabeled data.",
+  "label_estimation": "Bootstrapped via ensemble predictions; weighted average improves stability.",
+  "limitations_of_prior_work": "Fixed pivot features, ignore real-world label imbalance.",
+  "problem": "Domain shifts (e.g., electronics vs. beauty) and scarce labeled target data.",
+  "proposed_solution": "DAS jointly adapts features and refines classifier using unlabeled data via entropy and bootstrapping.",
+  "resources": "Code and datasets at https://github.com/ruidan/DAS",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize source error",
+    "minimize domain gap",
+    "estimate target labels via bootstrapping"
+  ],
+  "training_pseudocode": "30 epochs: compute source loss, target cross-entropy, bootstrapped label loss; ramp up bootstrapping weight with Gaussian curve; update parameters with combined gradients; ensemble improves consistency."
+}
+~~~~
 
 </details>
 
@@ -307,6 +510,57 @@ Figure or table citation
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 521 stored · 1 attempt(s) · accepted</summary>
+
+> DAS is a domain adaptive semi-supervised learning framework that jointly trains a sentiment classifier on labeled source and unlabeled target data to reduce domain discrepancy. It uses a one-layer CNN encoder to extract local contextual features via sliding windows of size 3, with max-over-time pooling to generate document-level representations. Word embeddings are initialized from 300-dimensional GloVe vectors trained on 840 billion tokens, with rare words randomly initialized. The model employs dropout (0.5) and weight clipping (max norm 3) for regularization, and uses RMSProp with a learning rate of 0.0005. Batch sizes are 50 for small-scale datasets and 250 for large-scale ones, with training conducted over 30 epochs.
+>
+> The framework minimizes domain discrepancy using symmetric KL divergence between feature distributions and incorporates two semi-supervised regularizations: entropy minimization, which encourages confident predictions by aligning predicted and true label distributions, and self-ensemble bootstrapping, which combines predictions across epochs with recent epochs weighted more heavily. These are trained alongside feature adaptation, with the full DAS model outperforming variants that use only entropy minimization (DAS-EM) or only bootstrapping (DAS-SE). Experiments show that both DAS-EM and DAS-SE outperform baselines like ADAN, MMD, and FANN, with DAS achieving the best results. The feature adaptation component is essential—without it, semi-supervised techniques yield poor performance, with entropy minimization dropping below 40% accuracy.
+>
+> DAS performs better than baselines on both balanced and real-world label distributions, especially in setting 2 where label imbalance reflects real-world data. On small-scale datasets, DAS shows a nonlinear improvement with increasing unlabeled data, quickly gaining accuracy before stabilizing, while other methods show less consistent gains. Even with few labeled target examples, DAS maintains superior performance. CNN filter analysis reveals that DAS captures more target-specific sentiment expressions—such as “clean” or “scent” in electronics—compared to NaiveNN or FANN, which fail to generalize to domain-specific language. The model’s ability to adapt to target domain nuances makes it particularly effective in cross-domain sentiment classification. Results are reported on Amazon Book, Electronics, Beauty, and Music, as well as large-scale datasets like IMDB and Yelp2014, with hyperparameters tuned on a development set derived from the source domain. The framework is available at https://github.com/ruidan/DAS.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 848 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "DAS improves cross-domain sentiment classification by jointly adapting features and refining classifiers using unlabeled target data, outperforming baselines across small- and large-scale datasets.",
+  "baselines": [
+    "Naive (BoW + SVM)",
+    "mSDA (top 1000 features, 3 layers, 0.5 corruption)",
+    "NaiveNN (CNN, no adaptation)",
+    "AuxNN (same encoder as DAS)",
+    "ADAN (adversarial, CNN encoder)",
+    "MMD (MMD between domains, Gaussian RBF)"
+  ],
+  "conclusion": "DAS effectively leverages unlabeled data through joint feature adaptation and semi-supervised learning, achieving superior performance over baselines in real-world sentiment classification.",
+  "core_intuition": "Leverage unlabeled target data through semi-supervised learning with feature adaptation and entropy minimization to enhance both representation and classification.",
+  "dataset_and_code": "Datasets from Amazon (Book, Electronics, Beauty, Music, IMDB, Yelp2014, Cell Phone, Baby) with balanced and realistic label distributions; small-scale with balanced labels, large-scale with unbalanced distributions; code at https://github.com/ruidan/DAS",
+  "evaluation": "Validated on small-scale and large-scale datasets; uses macro-F1 for large-scale due to unbalanced labels; performs best in transductive settings with real-world label distributions.",
+  "feature_adaptation": "Uses symmetric KL divergence; CNN encoder with 3-window size, 300-hidden layer, ReLU activation; word embeddings from 300-dim GloVe (840B tokens); top 10k vocabulary; missing words randomly initialized; dropout (0.5) and weight max-norm (3) for regularization.",
+  "filter_analysis": "DAS learns more domain-adaptive filters; captures diverse target-specific trigrams (e.g., 'clean', 'scent'); NaiveNN misses target-specific expressions; FANN captures limited ones; source domain filters are similar across methods.",
+  "hyperparameter_tuning": "Hyperparameters tuned on development set of task E BK under setting 1 (small-scale): INLINEFORM0=200, INLINEFORM1=1; large-scale: INLINEFORM3=500, INLINEFORM4=0.2; bootstrapping loss ramped via Gaussian curve from 0 to INLINEFORM8 over INLINEFORM9 epochs (30 total); batch size 50 (small-scale), 250 (large-scale); RMSProp with lr=0.0005; INLINEFORM10=3, INLINEFORM11=0.5 for all experiments.",
+  "key_issue": "Domain-specific features differ; pivot features remain heuristic; unlabeled data used only for representation, not classifier refinement.",
+  "limitations_of_prior_work": "Relies on manually selected pivot features; ignores real-world label distribution; fails to exploit unlabeled data effectively.",
+  "main_results": "DAS-EM and DAS-SE outperform ADAN, MMD, FANN; DAS (full model) has best performance; DAS-EM > DAS-SE in most cases; feature adaptation is essential—without it, entropy and bootstrapping fail; accuracy improves nonlinearly with unlabeled data; DAS remains effective even with few labeled target examples; DAS captures more target-specific sentiment trigrams than NaiveNN or FANN.",
+  "note_on_neutral_labels": "Original Amazon datasets remove neutral labels; new datasets preserve them to reflect real sentiment distribution.",
+  "problem": "Distribution shifts between domains and limited labeled target data hinder performance.",
+  "proposed_solution": "DAS framework jointly adapts features and refines classifier via entropy minimization and self-ensemble bootstrapping; feature adaptation is essential for meaningful target representations.",
+  "pseudocode": "Train with ensemble predictions; compute losses on labeled source, unlabeled target, and bootstrapped labels; update parameters; ensemble is weighted average of past and current outputs (recent epochs weighted higher); estimated labels from argmax of ensemble.",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize source classification error",
+    "minimize domain discrepancy via feature adaptation",
+    "estimate target label distribution for classifier refinement"
+  ]
+}
+~~~~
+
+</details>
+
 ### Update 4 of 4
 
 <details><summary>Source passage 4</summary>
@@ -319,6 +573,51 @@ Figure or table citation
 > CNN Filter Analysis Full Results
 > As mentioned in Section SECREF36 , we conduct CNN filter analysis on NaiveNN, FANN, and DAS. For each method, we identify the top 10 most related filters for positive, negative, neutral sentiment labels respectively, and then represent each selected filter as a ranked list of trigrams with the highest activation values on it. Table TABREF39 , TABREF40 , TABREF41 in the following pages illustrate the trigrams from the target domain (beauty) captured by the selected filters learned on E INLINEFORM0 BT for each method.
 > We can observe that compared to NaiveNN and FANN, DAS is able to capture a more diverse set of relevant sentiment expressions on the target domain for each sentiment label. This observation is consistent with our motivation. Since NaiveNN, FANN and other baseline methods solely train the sentiment classifier on the source domain, the learned encoder is not able to produce discriminative features on the target domain. DAS addresses this problem by refining the classifier on the target domain with semi-supervised learning, and the overall objective forces the encoder to learn feature representations that are not only domain-invariant but also discriminative on both domains.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 495 stored · 1 attempt(s) · accepted</summary>
+
+> Domain Adaptive Semi-supervised Learning (DAS) enhances cross-domain sentiment classification by leveraging labeled source and unlabeled target data. It minimizes domain discrepancy using symmetric KL divergence in embedding space, avoiding complex kernel mappings. A CNN encoder with window size 3, 300-dimensional hidden layers, and ReLU activation maps text to shared features, with dropout (0.5) and weight max-norm 3 applied for regularization. Word embeddings use 300-dim GloVe (840B tokens), top 10,000 words retained; missing words initialized randomly. Hyperparameters are tuned on development sets: batch size 50 for small-scale, 250 for large-scale; learning rate 0.0005 with RMSProp. Bootstrapping loss ramps from 0 to maximum over 30 epochs via a Gaussian curve.
+>
+> DAS outperforms baselines including Naive (bag-of-words + SVM), mSDA, NaiveNN, AuxNN, ADAN, and MMD. DAS-EM and DAS-SE show strong gains, with full DAS achieving the best performance. Feature adaptation is essential—without it, accuracy drops below 0.4. Performance improves nonlinearly with unlabeled data and remains robust even with few labeled target examples.
+>
+> Experiments on the Amazon benchmark—comprising Book, DVDs, Electronics, and Kitchen domains—use 1000 positive and negative reviews per domain, with 4000 balanced unlabeled reviews. Twelve cross-domain tasks are defined, splitting labeled data into 1600 training and 400 test reviews per domain. The classifier is trained on source domain training data and evaluated on target domain test data. DAS-EM, DAS-SE, and DAS all significantly outperform baselines across settings.
+>
+> CNN filter analysis reveals that DAS captures a more diverse set of sentiment trigrams in the target domain (e.g., beauty) compared to NaiveNN or FANN. While baselines train only on source data and fail to generate discriminative features on the target, DAS refines the encoder through semi-supervised learning, enabling domain-invariant and discriminative feature representations. This makes DAS particularly effective in domain-divergent tasks like electronics and beauty. The framework is adaptable to other domain adaptation tasks, with future work focusing on broader applications.
+
+</details>
+
+<details><summary>512 tokens · JSON · 508 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "analysis": "Unlabeled data boosts performance via semi-supervised feature adaptation and label estimation.",
+  "core_intuition": "DAS jointly adapts features and refines classifier using unlabeled data via entropy and bootstrapping.",
+  "dataset_details": "Amazon benchmark: 4 domains (Book, DVDs, Electronics, Kitchen); 1k labeled, 4k balanced unlabeled per domain; 12 cross-domain tasks; 1600 train, 400 test per domain; macro-F1 for unbalanced sets.",
+  "evaluation": "DAS-EM, DAS-SE, DAS outperform baselines (NaiveNN, FANN, mSDA, ADAN, MMD) on Amazon; best results across settings; substantial improvements.",
+  "feature_adaptation": "CNN with 300-dim GloVe, top-10k vocab; window 3, hidden 300, ReLU; dropout 0.5, weight max-norm 3; symmetric KL divergence; essential for semi-supervised learning.",
+  "filter_analysis": "DAS captures more diverse, target-specific trigrams (e.g., 'clean', 'scent') than NaiveNN or FANN; learns domain-invariant and discriminative features.",
+  "generalization": "Framework extendable to other domain adaptation tasks.",
+  "hyperparameter_tuning": "Small-scale: 200-1; large-scale: 500-0.2; bootstrapping ramped via Gaussian over 30 epochs; batch size 50/250; RMSProp lr=0.0005.",
+  "key_issue": "Prior work uses fixed pivot features; DAS improves by leveraging unlabeled data.",
+  "label_estimation": "Bootstrapped via ensemble; weighted average improves stability.",
+  "limitations_of_prior_work": "Fixed pivot features, ignore label imbalance.",
+  "problem": "Domain shifts and scarce labeled target data.",
+  "proposed_solution": "DAS jointly adapts features and refines classifier using unlabeled data via entropy and bootstrapping.",
+  "resources": "Code and datasets at https://github.com/ruidan/DAS",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize source error",
+    "minimize domain gap",
+    "estimate target labels via bootstrapping"
+  ],
+  "training_pseudocode": "30 epochs: compute source loss, target cross-entropy, bootstrapped label loss; ramp up bootstrapping weight with Gaussian; update with combined gradients; ensemble improves consistency."
+}
+~~~~
 
 </details>
 
@@ -384,6 +683,61 @@ Figure or table citation
     "Minimize source classification error",
     "Minimize domain discrepancy via symmetric KL divergence",
     "Refine classifier using unlabeled target data via entropy and ensemble-based losses"
+  ]
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 649 stored · 1 attempt(s) · accepted</summary>
+
+> DAS is a domain adaptive semi-supervised learning framework that jointly trains a sentiment classifier on labeled source and unlabeled target data to reduce domain discrepancy. It uses a one-layer CNN encoder with sliding windows of size 3, applying max-over-time pooling to generate document-level representations. Word embeddings are initialized from 300-dimensional GloVe vectors trained on 840 billion tokens, with rare words randomly initialized. The model applies dropout (0.5) and weight clipping (max norm 3) for regularization, using RMSProp with a learning rate of 0.0005. Batch sizes are 50 for small-scale datasets and 250 for large-scale ones, trained over 30 epochs.
+>
+> The framework minimizes domain discrepancy via symmetric KL divergence between feature distributions and incorporates two semi-supervised regularizations: entropy minimization, which aligns predicted and true label distributions to encourage confident predictions, and self-ensemble bootstrapping, which combines predictions across epochs with recent epochs weighted more heavily. These are trained alongside feature adaptation, with the full DAS model outperforming variants that use only entropy minimization (DAS-EM) or only bootstrapping (DAS-SE). All variants surpass baselines like ADAN, MMD, and FANN, with DAS achieving the best performance. Feature adaptation is essential—without it, semi-supervised techniques fail, and entropy minimization alone drops below 40% accuracy.
+>
+> DAS performs robustly across balanced and real-world label distributions, especially in setting 2 that mirrors real-world data imbalance. On small-scale datasets, it shows a nonlinear gain in accuracy with increasing unlabeled data, quickly stabilizing, while other methods show inconsistent improvements. Even with few labeled target examples, DAS maintains superior performance. CNN filter analysis reveals that DAS captures more target-specific sentiment expressions—such as “clean” or “scent” in electronics—compared to NaiveNN or FANN, which fail to generalize to domain-specific language. This ability to adapt to target domain nuances makes DAS particularly effective in cross-domain sentiment classification.
+>
+> Experiments are conducted on the Amazon Benchmark, which includes four domains: Book, DVDs, Electronics, and Kitchen. Each domain has 1,000 positive and 1,000 negative reviews. A total of 4,000 balanced unlabeled reviews are used for both source and target domains. Twelve cross-domain tasks are defined, with 1,600 reviews used for training and 400 for testing in each domain. DAS-EM, DAS-SE, and DAS all significantly outperform baseline methods across all settings. Full CNN filter analysis on the Beauty domain shows that DAS captures a more diverse set of sentiment-related trigrams compared to NaiveNN and FANN, which fail to learn discriminative features on the target domain. This is because DAS refines the classifier on the target domain through semi-supervised learning, forcing the encoder to learn domain-invariant yet discriminative features. The framework is available at https://github.com/ruidan/DAS and could be extended to other domain adaptation tasks in future work.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 976 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "amazon_benchmark": "4 domains (Book, DVDs, Electronics, Kitchen); 1000 positive and 1000 negative reviews per domain; 4000 balanced unlabeled reviews; 12 cross-domain tasks; 1600 training, 400 test reviews per domain; binary classification; DAS-EM, DAS-SE, DAS outperform baselines in all settings; numerical results in Table TABREF38; filter analysis shows DAS captures more diverse target-specific trigrams than NaiveNN or FANN",
+  "analysis": "DAS improves cross-domain sentiment classification by jointly adapting features and refining classifiers using unlabeled target data, outperforming baselines across small- and large-scale datasets.",
+  "baselines": [
+    "Naive (BoW + SVM)",
+    "mSDA (top 1000 features, 3 layers, 0.5 corruption)",
+    "NaiveNN (CNN, no adaptation)",
+    "AuxNN (same encoder as DAS)",
+    "ADAN (adversarial, CNN encoder)",
+    "MMD (MMD between domains, Gaussian RBF)"
+  ],
+  "conclusion": "DAS effectively leverages unlabeled data through joint feature adaptation and semi-supervised learning, achieving superior performance over baselines in real-world sentiment classification.",
+  "core_intuition": "Leverage unlabeled target data through semi-supervised learning with feature adaptation and entropy minimization to enhance both representation and classification.",
+  "dataset_and_code": "Datasets from Amazon (Book, Electronics, Beauty, Music, IMDB, Yelp2014, Cell Phone, Baby) with balanced and realistic label distributions; small-scale with balanced labels, large-scale with unbalanced distributions; code at https://github.com/ruidan/DAS",
+  "evaluation": "Validated on small-scale and large-scale datasets; uses macro-F1 for large-scale due to unbalanced labels; performs best in transductive settings with real-world label distributions.",
+  "feature_adaptation": "Uses symmetric KL divergence; CNN encoder with 3-window size, 300-hidden layer, ReLU activation; word embeddings from 300-dim GloVe (840B tokens); top 10k vocabulary; missing words randomly initialized; dropout (0.5) and weight max-norm (3) for regularization.",
+  "filter_analysis": "DAS learns more domain-adaptive filters; captures diverse target-specific trigrams (e.g., 'clean', 'scent'); NaiveNN misses target-specific expressions; FANN captures limited ones; source domain filters are similar across methods.",
+  "future_work": "Potential adaptation to other domain adaptation tasks",
+  "hyperparameter_tuning": "Hyperparameters tuned on development set of task E BK under setting 1 (small-scale): INLINEFORM0=200, INLINEFORM1=1; large-scale: INLINEFORM3=500, INLINEFORM4=0.2; bootstrapping loss ramped via Gaussian curve from 0 to INLINEFORM8 over INLINEFORM9 epochs (30 total); batch size 50 (small-scale), 250 (large-scale); RMSProp with lr=0.0005; INLINEFORM10=3, INLINEFORM11=0.5 for all experiments.",
+  "key_issue": "Domain-specific features differ; pivot features remain heuristic; unlabeled data used only for representation, not classifier refinement.",
+  "limitations_of_prior_work": "Relies on manually selected pivot features; ignores real-world label distribution; fails to exploit unlabeled data effectively.",
+  "main_results": "DAS-EM and DAS-SE outperform ADAN, MMD, FANN; DAS (full model) has best performance; DAS-EM > DAS-SE in most cases; feature adaptation is essential—without it, entropy and bootstrapping fail; accuracy improves nonlinearly with unlabeled data; DAS remains effective even with few labeled target examples; DAS captures more target-specific sentiment trigrams than NaiveNN or FANN.",
+  "note_on_neutral_labels": "Original Amazon datasets remove neutral labels; new datasets preserve them to reflect real sentiment distribution.",
+  "problem": "Distribution shifts between domains and limited labeled target data hinder performance.",
+  "proposed_solution": "DAS framework jointly adapts features and refines classifier via entropy minimization and self-ensemble bootstrapping; feature adaptation is essential for meaningful target representations.",
+  "pseudocode": "Train with ensemble predictions; compute losses on labeled source, unlabeled target, and bootstrapped labels; update parameters; ensemble is weighted average of past and current outputs (recent epochs weighted higher); estimated labels from argmax of ensemble.",
+  "semi_supervised_techniques": [
+    "entropy minimization",
+    "self-ensemble bootstrapping"
+  ],
+  "training_objectives": [
+    "minimize source classification error",
+    "minimize domain discrepancy via feature adaptation",
+    "estimate target label distribution for classifier refinement"
   ]
 }
 ~~~~

@@ -65,6 +65,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "symptom onset time, triggering activities, severity, frequency, and location",
+            "f1": 0.3225806451612903,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "symptom duration, triggering activities, seriousness, frequency, location",
+            "f1": 0.3448275862068965,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "structured answers or \"No Answer\"",
@@ -74,6 +86,18 @@
           "json": {
             "prediction": "onset time, triggering activities, severity, frequency, location",
             "f1": 0.27586206896551724,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "ground truth answers",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "onset time, triggering activities, severity, frequency, and location",
+            "f1": 0.26666666666666666,
             "exact_match": false
           }
         },
@@ -147,6 +171,98 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor health. Extracting key clinical information from these unstructured dialogues can streamline workflows and improve digital documentation. This work prototypes a dialogue comprehension system using a question-answering approach to extract symptom-related details from nurse-patient conversations.\n\nUnlike written text, spoken dialogues are dynamic and interactive, introducing unique challenges: zero anaphora is common, with pronouns like “it” or “the pain” referring across turns and speakers; thinking aloud occurs frequently, leading to self-contradictions; and topic drift is prevalent, with shifts in conversation focus that lack clear syntactic cues. These features make dialogue comprehension more complex than reading comprehension.\n\nThe system is trained on a simulated dataset of 353 nurse-patient conversations, totaling 41 hours, involving 40 speakers (11 nurses, 16 patients, 13 caregivers), aged 38–88, with balanced gender and ethnic representation. Conversations cover 11 topics and 9 symptoms, such as chest pain and cough, and were collected with IRB approval (Protocol 1556561515) and patient consent for anonymized research use.\n\nA seed dataset of 1,200 turns was manually analyzed to identify linguistic patterns. Key utterance types include open-ended inquiries (e.g., “How are you feeling?”) and detailed inquiries (e.g., “Do you cough when walking?”), which often prompt yes/no responses. The system extracts five clinically relevant attributes: symptom onset time, triggering activities, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.”\n\nWhile reading comprehension tasks like SQuAD and HotpotQA have advanced through large-scale datasets and neural models, dialogue comprehension—especially in healthcare—remains underdeveloped. Existing work focuses on human-machine dialogues or social media, with limited attention to human-human spoken interactions. This study addresses that gap by creating a clinically validated, real-world dialogue dataset to support dialogue understanding in telehealth.",
+          "stored_tokens": 439,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "651e7900a8fdcf0bdc3657e2575c6136a57b31ac4b27c5d3be7075bba7fcb640",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 73, \"rendered_sha256\": \"651e7900a8fdcf0bdc3657e2575c6136a57b31ac4b27c5d3be7075bba7fcb640\", \"stored_tokens\": 439, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor health. Extracting key clinical information from these unstructured dialogues can streamline workflows and improve digital documentation. This work prototypes a dialogue comprehension system using a question-answering approach to extract symptom-related details from nurse-patient conversations.\n\nUnlike written text, spoken dialogues are dynamic and interactive, introducing unique challenges: zero anaphora is common, with pronouns like “it” or “the pain” referring across turns and speakers; thinking aloud occurs frequently, leading to self-contradictions; and topic drift is prevalent, with shifts in conversation focus that lack clear syntactic cues. These features make dialogue comprehension more complex than reading comprehension.\n\nThe system is trained on a simulated dataset of 353 nurse-patient conversations, totaling 41 hours, involving 40 speakers (11 nurses, 16 patients, 13 caregivers), aged 38–88, with balanced gender and ethnic representation. Conversations cover 11 topics and 9 symptoms, such as chest pain and cough, and were collected with IRB approval (Protocol 1556561515) and patient consent for anonymized research use.\n\nA seed dataset of 1,200 turns was manually analyzed to identify linguistic patterns. Key utterance types include open-ended inquiries (e.g., “How are you feeling?”) and detailed inquiries (e.g., “Do you cough when walking?”), which often prompt yes/no responses. The system extracts five clinically relevant attributes: symptom onset time, triggering activities, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.”\n\nWhile reading comprehension tasks like SQuAD and HotpotQA have advanced through large-scale datasets and neural models, dialogue comprehension—especially in healthcare—remains underdeveloped. Existing work focuses on human-machine dialogues or social media, with limited attention to human-human spoken interactions. This study addresses that gap by creating a clinically validated, real-world dialogue dataset to support dialogue understanding in telehealth.",
+          "stored_tokens": 439,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "651e7900a8fdcf0bdc3657e2575c6136a57b31ac4b27c5d3be7075bba7fcb640",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 111, \"reason\": \"over_budget:623>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c850d04acb67c943ff5e562c7a5b05446f7b800bb44667aa384ed7d659a35365\", \"stored_tokens\": 623, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:623>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 176, \"reason\": \"over_budget:688>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"2318757ce51513520b4cec9e351e0f19682c67450cf1f6054cc75e7b3074cedf\", \"stored_tokens\": 688, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:688>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 35, \"reason\": \"over_budget:547>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"3d92a3590461a37f11094eaec595b380b416ecda17afa040a0d978bffbe3a7a5\", \"stored_tokens\": 547, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:547>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor health. Extracting key clinical information from these unstructured dialogues can streamline workflows and improve digital documentation. This work prototypes a dialogue comprehension system using a question-answering approach to extract symptom-related details from nurse-patient conversations.\n\nUnlike written text, spoken dialogues are dynamic and interactive, with frequent zero anaphora, thinking aloud, and topic drift. Pronouns like “it” or “the pain” refer across turns and speakers, while self-contradictions and shifting topics lack clear syntactic cues. These features make dialogue comprehension more complex than reading comprehension.\n\nThe system is trained on a simulated dataset of 353 nurse-patient conversations, totaling 41 hours, involving 40 speakers (11 nurses, 16 patients, 13 caregivers), aged 38–88, with balanced gender and ethnic representation. Conversations cover 11 topics and 9 symptoms, such as chest pain and cough, and were collected with IRB approval (Protocol 1556561515) and patient consent for anonymized research use.\n\nA seed dataset of 1,200 turns was manually analyzed to identify linguistic patterns. Key utterance types include open-ended inquiries and detailed questions that often prompt yes/no responses. The system extracts five clinically relevant attributes: symptom onset time, triggering activities, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.”\n\nAblation studies show that removing bi-directional attention or pre-trained GloVe embeddings leads to 10% and 18% performance drops on the Augmented and Real-World Sets, respectively. The model performs well on simulated test sets with symptoms excluded during training and on real-world conversations. Current efforts focus on improving complex reasoning, context understanding, and extending the model to summarization and virtual nurse applications.",
+          "stored_tokens": 407,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c4d2e081de04a6b8825a578e6090f85de7c258e952531ecfd17bb2d5d41e7b5b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 105, \"rendered_sha256\": \"c4d2e081de04a6b8825a578e6090f85de7c258e952531ecfd17bb2d5d41e7b5b\", \"stored_tokens\": 407, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"answer_attributes\":[\"symptom duration\",\"triggering activities\",\"seriousness\",\"frequency\",\"location\"],\"challenges\":[\"Zero anaphora: pronouns like 'it' or 'the pain' refer to symptoms across speakers and turns; often omitted.\",\"Thinking aloud: patients reveal unconfirmed thoughts, leading to self-contradictions (e.g., denying symptoms then revising).\",\"Topic drift: conversations shift topics mid-flow (e.g., 'No' to cough then shifts to headache); incomplete sentences lack punctuation or discourse markers.\"],\"data\":\"353 conversations (40 speakers: 11 nurses, 16 patients, 13 caregivers), 41 hours, 9 symptoms, 11 topics; from CHF patients at Changi General Hospital (2014–2016), approved by SingHealth IRB.\",\"data_preparation\":\"Transcriptions include false starts and self-talk; confidential info clipped with tags; topics and symptoms validated by certified nurses.\",\"healthcare_nlp_gap\":\"Few studies analyze human-human spoken dialogues in healthcare; most focus on social media or human-machine interactions (e.g., depression detection in interviews).\",\"linguistic_features\":\"Seed dataset of 1,200 turns analyzed; includes open-ended inquiries (e.g., 'How are you feeling?'), detailed inquiries (e.g., 'Do you cough?'), and other types with frequency stats.\",\"motivation\":\"Written reading comprehension advances (e.g., SQuAD, neural models) don't directly apply to spoken dialogues due to lack of large-scale, high-quality annotated human-human dialogue data, especially in healthcare.\",\"output\":\"If symptom/attribute not mentioned, output is 'No Answer'.\",\"problem\":\"Spoken conversations are natural and rich in clinical info; nurses use them to monitor discharged patients' health.\",\"task\":\"QA model takes a multi-turn dialogue and a query (e.g., 'when did you feel dizzy?') to extract structured clinical answers.\"}",
+          "stored_tokens": 403,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "788d7c2fd6613ebd2bc4b18739587963428bcfc5406b8a89ebe4ccb632e0bd02",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 109, \"rendered_sha256\": \"788d7c2fd6613ebd2bc4b18739587963428bcfc5406b8a89ebe4ccb632e0bd02\", \"stored_tokens\": 403, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"answer_attributes\":[\"symptom duration\",\"triggering activities\",\"seriousness\",\"frequency\",\"location\"],\"challenges\":[\"Zero anaphora: pronouns like 'it' or 'the pain' refer to symptoms across speakers and turns; often omitted.\",\"Thinking aloud: patients reveal unconfirmed thoughts, leading to self-contradictions (e.g., denying symptoms then revising).\",\"Topic drift: conversations shift topics mid-flow (e.g., 'No' to cough then shifts to headache); incomplete sentences lack punctuation or discourse markers.\"],\"data\":\"353 conversations (40 speakers: 11 nurses, 16 patients, 13 caregivers), 41 hours, 9 symptoms, 11 topics; from CHF patients at Changi General Hospital (2014–2016), approved by SingHealth IRB.\",\"data_preparation\":\"Transcriptions include false starts and self-talk; confidential info clipped with tags; topics and symptoms validated by certified nurses.\",\"healthcare_nlp_gap\":\"Few studies analyze human-human spoken dialogues in healthcare; most focus on social media or human-machine interactions (e.g., depression detection in interviews).\",\"linguistic_features\":\"Seed dataset of 1,200 turns analyzed; includes open-ended inquiries (e.g., 'How are you feeling?'), detailed inquiries (e.g., 'Do you cough?'), and other types with frequency stats.\",\"motivation\":\"Written reading comprehension advances (e.g., SQuAD, neural models) don't directly apply to spoken dialogues due to lack of large-scale, high-quality annotated human-human dialogue data, especially in healthcare.\",\"output\":\"If symptom/attribute not mentioned, output is 'No Answer'.\",\"problem\":\"Spoken conversations are natural and rich in clinical info; nurses use them to monitor discharged patients' health.\",\"task\":\"QA model takes a multi-turn dialogue and a query (e.g., 'when did you feel dizzy?') to extract structured clinical answers.\"}",
+          "stored_tokens": 403,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "788d7c2fd6613ebd2bc4b18739587963428bcfc5406b8a89ebe4ccb632e0bd02",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 299, \"reason\": \"over_budget:811>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"b6fb8de6000c56e351791262efac50c2919fa59fd55e6cbf800cd02265d0cbf2\", \"stored_tokens\": 811, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:811>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 154, \"reason\": \"over_budget:666>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"5c0865c31c0b27ea9d66148392f451a95069068c936a3a9fdb279ef9cdbe4b50\", \"stored_tokens\": 666, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:666>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 5, \"reason\": \"over_budget:517>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"4b0b0ffb06e794d8146043cab69b73108bb9fa4879733b85ac345277edb8bdb4\", \"stored_tokens\": 517, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:517>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"acknowledgements\":\"Yulong Lin, Yuanxin Xiang, Ai Ti Aw; Weiliang Huang, Hong Choon Oh, Edris Atikah Bte Ahmad, Chiu Yan Ang, Mei Foon Yap; Eduard Hovy, Bonnie Webber, anonymous reviewers\",\"answer_attributes\":[\"symptom duration\",\"triggering activities\",\"seriousness\",\"frequency\",\"location\"],\"challenges\":[\"zero anaphora\",\"thinking aloud\",\"topic drift\"],\"current_work\":\"improving complex reasoning and context understanding; applying model to summarization and virtual nurse apps\",\"data\":\"353 convos (40 speakers), 41 hours, 9 symptoms, 11 topics; CHF patients, Changi General Hospital (2014–2016), IRB approved\",\"data_prep\":\"includes false starts, self-talk; confidential info clipped; topics/symptoms validated by nurses\",\"funding\":\"I2R DL2 SSF A1718g0045, SERC A1818g0044, A*STAR, Singapore Living Lab Fund, Philips Hospital to Home Pilot (S14-1035-RF-LLF H and W)\",\"gap\":\"few studies on human-human spoken dialogues in healthcare; most focus on social media or human-machine interactions\",\"linguistic_features\":\"1,200 turns analyzed; includes open-ended and detailed inquiries\",\"model_improvements\":\"bi-directional attention and GloVe embeddings boost performance; removing bi-attention or reinitializing embeddings reduces accuracy by 10% and 18% on simulated and real-world sets\",\"motivation\":\"written NLP advances (e.g., SQuAD) don't transfer to spoken dialogues due to lack of high-quality human-human dialogue data\",\"output\":\"no answer if symptom/attribute not mentioned\",\"problem\":\"spoken conversations contain rich clinical info used by nurses to monitor discharged patients\",\"task\":\"QA model extracts structured answers from multi-turn dialogues given a query (e.g., 'when did you feel dizzy?')\"}",
+          "stored_tokens": 425,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "5b39f93b1351390628aea4f045409d3474e3578bef07f87fd2f78b22c18a40fc",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 101, \"reason\": \"over_budget:613>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e8ae9cb5b145d420dca777e9a17fea128dccfaca3ebc8ec780f3029c04527c78\", \"stored_tokens\": 613, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:613>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 87, \"rendered_sha256\": \"5b39f93b1351390628aea4f045409d3474e3578bef07f87fd2f78b22c18a40fc\", \"stored_tokens\": 425, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -228,6 +344,91 @@
           "state_sha256": "953ce5f992241911907b8f029ffa6f37af7a151d981b26e07326f02086176577",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 135, \"rendered_sha256\": \"953ce5f992241911907b8f029ffa6f37af7a151d981b26e07326f02086176577\", \"stored_tokens\": 889, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor their health. Extracting key clinical information from these unstructured dialogues can streamline workflows and improve digital documentation. This work prototypes a dialogue comprehension system that answers clinical questions based on multi-turn nurse-patient conversations, using a question-answering framework. The system identifies five clinically relevant symptom attributes: duration, triggers, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.”\n\nWhile reading comprehension has advanced through large datasets like SQuAD and MARCO, and through neural models using embeddings, attention mechanisms, and contextual encoding, dialogue comprehension—especially human-human spoken dialogue—remains underdeveloped. Spoken dialogues are dynamic and interactive, introducing unique challenges: zero anaphora (e.g., “it,” “headaches,” “the pain” referring to the same symptom across speakers and turns), thinking aloud (where users express unconfirmed thoughts, leading to self-contradictions), and topic drift (where conversations shift mid-flow without clear transitions). These features are absent or rare in human-machine dialogues, which are often structured and pre-defined.\n\nIn healthcare, such data is scarce due to privacy concerns. Crowd-sourcing is impractical because it lacks domain expertise needed for accurate annotation. To address this, the authors created a simulated human-human dialogue dataset to bootstrap their prototype. This dataset is derived from 353 real nurse-patient telephone conversations involving 40 speakers (11 nurses, 16 patients, 13 caregivers), spanning 41 hours and covering 11 topics and 9 symptoms. Participants ranged from 38 to 88 years old, with balanced gender and ethnic representation (55% Chinese, 17% Malay, 14% Indian, etc.). All data was anonymized and approved by SingHealth’s Institutional Review Board.\n\nThe dataset was processed by a separate team to preserve confidentiality, with transcriptions including false starts, disfluencies, and self-talk. Clinical annotations were validated by certified telehealth nurses. A seed dataset of 1,200 turns was manually analyzed to identify linguistic patterns. Key types include open-ended inquiries (e.g., “How are you feeling?”) and detailed inquiries (e.g., “Do you cough when you run?”), which often prompt yes/no responses. These patterns highlight the complexity of spoken dialogue, where context, anaphora, and topic shifts are common and critical to understanding. This work represents a first step toward building a robust, clinically useful dialogue comprehension system for healthcare.",
+          "stored_tokens": 541,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ac0090f70d450d73c74912118ae74da3e013472aad1a9e2bf661c423b9a8e334",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1507, \"rendered_sha256\": \"ac0090f70d450d73c74912118ae74da3e013472aad1a9e2bf661c423b9a8e334\", \"stored_tokens\": 541, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor their health. This work prototypes a dialogue comprehension system that answers clinical questions based on multi-turn nurse-patient conversations, focusing on five key symptom attributes: duration, triggers, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.” The system addresses the complexity of spoken dialogue, which includes zero anaphora, thinking aloud, and topic drift—features absent in structured human-machine interactions.\n\nTo overcome data scarcity due to privacy and annotation challenges, the authors created a simulated human-human dialogue dataset derived from 353 real nurse-patient calls involving 40 speakers (11 nurses, 16 patients, 13 caregivers), spanning 41 hours and covering 11 topics and 9 symptoms. Participants ranged from 38 to 88 years old with balanced gender and ethnic representation. All data was anonymized and approved by SingHealth’s Institutional Review Board. Transcriptions include false starts, disfluencies, and self-talk, and clinical annotations were validated by certified telehealth nurses.\n\nThe dataset was processed through linguistic analysis to identify key interaction patterns: open-ended inquiries like “How are you feeling?” and detailed questions like “Do you cough when you run?” These often prompt yes/no responses and reveal how context, anaphora, and topic shifts are central to understanding. To simulate realistic dialogues, the team developed a two-stage framework. First, utterances were categorized and abstracted into templates using placeholders like #symptom# and #frequency#, then refined through manual verification and expression diversity. Each symptom and attribute has its own expression pool, with constraints—such as “left leg” only applying to swelling—not all attributes are interchangeable.\n\nThe simulation framework generates multi-turn dialogues in five steps: topic selection, template selection, linguistic enrichment, dialogue state tracking, and annotation. Topics are selected with equal probability, and each turn uses a randomly chosen inquiry and response template. To balance distribution, rare utterance types are boosted to 15%. Placeholders are replaced with diverse expressions from curated pools. A greedy algorithm tracks completed and pending symptoms and attributes, ensuring all relevant attributes are explored before ending the dialogue. The average simulated dialogue is 184 words—twice the length of real-world samples—and maintains a 2:1 patient-to-caregiver ratio, reflecting real-world dynamics. Pronouns are assigned based on role and gender.\n\nEach multi-turn dialogue is annotated with queries for specific symptoms and attributes. Ground truth answers are derived from template rules and manually verified. When a symptom is not mentioned, the answer is “No Answer,” following a design from prior work. The model uses a bidirectional attention pointer network with an answerable classifier. It processes dialogue and query embeddings through bidirectional LSTMs and attention layers, then predicts answer spans and answerability. A “[SEQ]” tag is used for “No Answer” cases, and the model is trained with cross-entropy loss, Adam optimization, GloVe embeddings, and dropout to prevent overfitting.\n\nEvaluated on three sets—Base (1,264), Augmented (1,280 with out-of-distribution symptoms), and Real-World (944 from real calls)—the model achieves 78.23% EM and 80.18% F1 on real-world data. Performance drops on real-world data due to sparsity in expression pools, chit-chat not present in training, and lower information density. An additional error source involves patients elaborating on causal links between symptoms, which the model struggles to parse. Despite these gaps, the system demonstrates strong generalization, especially for in-distribution symptoms, and shows promise for clinical dialogue understanding.",
+          "stored_tokens": 781,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "467d5d0f90b6f2e1ff1c178c5d3251a65feaa7404e779fdece3bea1b327119c3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1267, \"rendered_sha256\": \"467d5d0f90b6f2e1ff1c178c5d3251a65feaa7404e779fdece3bea1b327119c3\", \"stored_tokens\": 781, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Spoken conversations remain the most natural form of human communication, especially in telehealth, where nurses call discharged patients to monitor their health. This work prototypes a dialogue comprehension system that answers clinical questions based on multi-turn nurse-patient conversations, focusing on five key symptom attributes: duration, triggers, severity, frequency, and location. If a symptom or attribute is not mentioned, the output is “No Answer.” The system addresses the complexity of spoken dialogue, including zero anaphora, thinking aloud, and topic drift—features absent in structured human-machine interactions.\n\nTo overcome data scarcity due to privacy and annotation challenges, the authors created a simulated human-human dialogue dataset derived from 353 real nurse-patient calls involving 40 speakers (11 nurses, 16 patients, 13 caregivers), spanning 41 hours and covering 11 topics and 9 symptoms. Participants ranged from 38 to 88 years old with balanced gender and ethnic representation. All data was anonymized and approved by SingHealth’s Institutional Review Board. Transcriptions include false starts, disfluencies, and self-talk, and clinical annotations were validated by certified telehealth nurses.\n\nThe dataset was processed through linguistic analysis to identify key interaction patterns: open-ended inquiries like “How are you feeling?” and detailed questions like “Do you cough when you run?” These often prompt yes/no responses and reveal how context, anaphora, and topic shifts are central to understanding. A two-stage framework was developed to simulate realistic dialogues: utterances are first categorized into templates using placeholders like #symptom# and #frequency#, then refined through manual verification and expression diversity. Each symptom and attribute has its own expression pool, with constraints—such as “left leg” only applying to swelling—not all attributes are interchangeable.\n\nThe simulation framework generates multi-turn dialogues in five steps: topic selection, template selection, linguistic enrichment, dialogue state tracking, and annotation. Topics are selected with equal probability, and each turn uses a randomly chosen inquiry and response template. Rare utterance types are boosted to 15% to balance distribution. Placeholders are replaced with diverse expressions from curated pools. A greedy algorithm tracks completed and pending symptoms and attributes, ensuring all relevant attributes are explored before ending the dialogue. The average simulated dialogue is 184 words—twice the length of real-world samples—and maintains a 2:1 patient-to-caregiver ratio, reflecting real-world dynamics. Pronouns are assigned based on role and gender.\n\nEach dialogue is annotated with queries for specific symptoms and attributes. Ground truth answers are derived from template rules and manually verified. When a symptom is not mentioned, the answer is “No Answer,” following prior design. The model uses a bidirectional attention pointer network with an answerable classifier. It processes dialogue and query embeddings through bidirectional LSTMs and attention layers, then predicts answer spans and answerability. A “[SEQ]” tag is used for “No Answer” cases, and the model is trained with cross-entropy loss, Adam optimization, GloVe embeddings, and dropout to prevent overfitting.\n\nEvaluated on three sets—Base (1,264), Augmented (1,280 with out-of-distribution symptoms), and Real-World (944 from real calls)—the model achieves 78.23% EM and 80.18% F1 on real-world data. Performance drops on real-world data due to sparsity in expression pools, chit-chat not present in training, and lower information density. Patients often elaborate on causal links—such as “My giddiness may be due to all this cough”—which the model struggles to parse. Ablation studies show that removing the bidirectional attention layer or training from scratch with random embeddings leads to 10% and 18% performance drops on the Augmented and Real-World sets, respectively. The authors are currently improving the model’s ability to handle complex reasoning and context, and applying it to summarization and virtual nurse applications.",
+          "stored_tokens": 822,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "09a74a8b633c5193584f3817ee565c68283d71fc537e2655189379c1c3035bef",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1226, \"rendered_sha256\": \"09a74a8b633c5193584f3817ee565c68283d71fc537e2655189379c1c3035bef\", \"stored_tokens\": 822, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"attributes\":[\"onset time\",\"triggering activities\",\"severity\",\"frequency\",\"location\"],\"challenges\":[\"Zero anaphora: pronouns like 'it', 'the pain' refer to symptoms across speakers and turns; often omitted.\",\"Thinking aloud: patients reveal unconfirmed thoughts, leading to self-contradictions (e.g., initially denying symptoms, later admitting they occur).\",\"Topic drift: conversations shift topics mid-flow (e.g., 'No' to cough shifts to headache); incomplete sentences lack punctuation or conjunctions for boundary detection.\"],\"data\":{\"age\":\"38–88 years\",\"consent\":\"anonymized data with IRB approval (Protocol 1556561515)\",\"ethnicity\":\"55% Chinese, 17% Malay, 14% Indian, 3% Eurasian, 11% unspecified\",\"gender\":\"equally distributed\",\"preprocessing\":\"verbatim transcription including disfluencies; confidential info clipped with tags; topics and symptoms clinically validated by nurses\",\"size\":\"353 conversations (41 hours)\",\"source\":\"Nurse-patient phone calls for congestive heart failure patients post-discharge\",\"speakers\":\"11 nurses, 16 patients, 13 caregivers\"},\"healthcare_nlp_gap\":\"Most healthcare NLP focuses on social media or EHRs (e.g., MIMIC). Few studies analyze human-human spoken dialogues in clinical settings; human-machine dialogues lack the complexity of real human interactions like zero anaphora or topic drift.\",\"linguistic_patterns\":{\"seed_data\":\"1,200 turns sampled from 41-hour dataset\",\"types\":[\"Open-ended inquiry: e.g., 'How are you feeling?' or 'Do you cough?' \",\"Detailed inquiry: specific questions prompting yes/no answers\"]},\"motivation\":\"While reading comprehension has advanced due to large datasets and neural models, dialogue comprehension lacks sufficient annotated data. Healthcare conversations are rare and privacy-sensitive, making crowd-sourcing impractical. A simulated dialogue dataset is needed to bootstrap a prototype.\",\"problem\":\"Spoken conversations are natural and rich in clinical information, especially in telehealth settings where nurses monitor discharged patients. Extracting key clinical details from such unstructured dialogues improves workflow and digital documentation.\",\"task\":\"A QA model takes a multi-turn dialogue and a query (e.g., 'When did you start having chest pain?') and returns a structured answer on five attributes: symptom onset time, triggering activities, severity, frequency, and location. If not mentioned, output is 'No Answer'.\"}",
+          "stored_tokens": 518,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "da2115af5e5cd4a20ff3494f91093494bd233febf68b6ad4b0944f53f0bbd6e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1530, \"rendered_sha256\": \"da2115af5e5cd4a20ff3494f91093494bd233febf68b6ad4b0944f53f0bbd6e5\", \"stored_tokens\": 518, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"attributes\":[\"onset time\",\"triggering activities\",\"severity\",\"frequency\",\"location\"],\"challenges\":[\"Zero anaphora: pronouns like 'it', 'the pain' refer to symptoms across speakers and turns; often omitted.\",\"Thinking aloud: patients reveal unconfirmed thoughts, leading to self-contradictions (e.g., initially denying symptoms, later admitting they occur).\",\"Topic drift: conversations shift topics mid-flow (e.g., 'No' to cough shifts to headache); incomplete sentences lack punctuation or conjunctions for boundary detection.\"],\"data\":{\"age\":\"38–88 years\",\"consent\":\"anonymized data with IRB approval (Protocol 1556561515)\",\"ethnicity\":\"55% Chinese, 17% Malay, 14% Indian, 3% Eurasian, 11% unspecified\",\"gender\":\"equally distributed\",\"preprocessing\":\"verbatim transcription including disfluencies; confidential info clipped with tags; topics and symptoms clinically validated by nurses\",\"size\":\"353 conversations (41 hours)\",\"source\":\"Nurse-patient phone calls for congestive heart failure patients post-discharge\",\"speakers\":\"11 nurses, 16 patients, 13 caregivers\"},\"healthcare_nlp_gap\":\"Most healthcare NLP focuses on social media or EHRs (e.g., MIMIC). Few studies analyze human-human spoken dialogues in clinical settings; human-machine dialogues lack the complexity of real human interactions like zero anaphora or topic drift.\",\"linguistic_patterns\":{\"seed_data\":\"1,200 turns sampled from 41-hour dataset\",\"types\":[\"Open-ended inquiry: e.g., 'How are you feeling?' or 'Do you cough?' \",\"Detailed inquiry: specific questions prompting yes/no answers\"]},\"motivation\":\"While reading comprehension has advanced due to large datasets and neural models, dialogue comprehension lacks sufficient annotated data. Healthcare conversations are rare and privacy-sensitive, making crowd-sourcing impractical. A simulated dialogue dataset is needed to bootstrap a prototype.\",\"problem\":\"Spoken conversations are natural and rich in clinical information, especially in telehealth settings where nurses monitor discharged patients. Extracting key clinical details from such unstructured dialogues improves workflow and digital documentation.\",\"task\":\"A QA model takes a multi-turn dialogue and a query (e.g., 'When did you start having chest pain?') and returns a structured answer on five attributes: symptom onset time, triggering activities, severity, frequency, and location. If not mentioned, output is 'No Answer'.\"}",
+          "stored_tokens": 518,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "da2115af5e5cd4a20ff3494f91093494bd233febf68b6ad4b0944f53f0bbd6e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"acknowledgements\":\"Yulong Lin, Yuanxin Xiang, Ai Ti Aw (I2R); Weiliang Huang, Hong Choon Oh, Edris Atikah Bte Ahmad, Chiu Yan Ang, Mei Foon Yap (Changi General Hospital); Eduard Hovy, Bonnie Webber, anonymous reviewers\",\"attributes\":[\"onset time\",\"triggering activities\",\"severity\",\"frequency\",\"location\"],\"challenges\":[\"Zero anaphora: pronouns like 'it', 'the pain' refer to symptoms across speakers and turns; often omitted.\",\"Thinking aloud: patients reveal unconfirmed thoughts, leading to self-contradictions (e.g., initially denying symptoms, later admitting they occur).\",\"Topic drift: conversations shift topics mid-flow (e.g., 'No' to cough shifts to headache); incomplete sentences lack punctuation or conjunctions for boundary detection.\",\"Complex reasoning: patients link symptoms to causes (e.g., 'My giddiness may be due to all this cough') requiring contextual inference\"],\"current_improvements\":\"Enhancing model's ability in complex reasoning and context understanding; applying QA model to summarization and virtual nurse applications\",\"data\":{\"age\":\"38–88 years\",\"consent\":\"anonymized data with IRB approval (Protocol 1556561515)\",\"ethnicity\":\"55% Chinese, 17% Malay, 14% Indian, 3% Eurasian, 11% unspecified\",\"gender\":\"equally distributed\",\"preprocessing\":\"verbatim transcription including disfluencies; confidential info clipped with tags; topics and symptoms clinically validated by nurses\",\"size\":\"353 conversations (41 hours)\",\"source\":\"Nurse-patient phone calls for congestive heart failure patients post-discharge\",\"speakers\":\"11 nurses, 16 patients, 13 caregivers\"},\"funding\":\"Digital Health and Deep Learning I2R (DL2 SSF A1718g0045), SERC (A1818g0044), A*STAR, Singapore; EDB, Singapore Living Lab Fund, Philips Electronics – Hospital to Home Pilot Project\",\"healthcare_nlp_gap\":\"Most healthcare NLP focuses on social media or EHRs (e.g., MIMIC). Few studies analyze human-human spoken dialogues in clinical settings; human-machine dialogues lack the complexity of real human interactions like zero anaphora or topic drift.\",\"linguistic_patterns\":{\"seed_data\":\"1,200 turns sampled from 41-hour dataset\",\"types\":[\"Open-ended inquiry: e.g., 'How are you feeling?' or 'Do you cough?' \",\"Detailed inquiry: specific questions prompting yes/no answers\"]},\"motivation\":\"While reading comprehension has advanced due to large datasets and neural models, dialogue comprehension lacks sufficient annotated data. Healthcare conversations are rare and privacy-sensitive, making crowd-sourcing impractical. A simulated dialogue dataset is needed to bootstrap a prototype.\",\"performance\":\"Bi-directional attention and pre-trained GloVe embeddings improve performance; removing bi-attention or reinitializing embeddings causes 10% and 18% degradation on simulated and real-world sets respectively\",\"problem\":\"Spoken conversations are natural and rich in clinical information, especially in telehealth settings where nurses monitor discharged patients. Extracting key clinical details from such unstructured dialogues improves workflow and digital documentation.\",\"task\":\"A QA model takes a multi-turn dialogue and a query (e.g., 'When did you start having chest pain?') and returns a structured answer on five attributes: symptom onset time, triggering activities, severity, frequency, and location. If not mentioned, output is 'No Answer'\"}",
+          "stored_tokens": 747,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6cb4156b4943130724ec6e88545daba3bce2ab05131cbdf03e82d04aef34b205",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1301, \"rendered_sha256\": \"6cb4156b4943130724ec6e88545daba3bce2ab05131cbdf03e82d04aef34b205\", \"stored_tokens\": 747, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

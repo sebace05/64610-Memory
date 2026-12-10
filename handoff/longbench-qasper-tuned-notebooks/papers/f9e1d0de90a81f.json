@@ -55,11 +55,35 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "yes",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "yes",
             "f1": 1.0,
             "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
           },
           "json": {
             "prediction": "unanswerable",
@@ -137,6 +161,131 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Physician burnout affects 35% of doctors in developing worlds, 50% in the U.S. Administrative tasks consume nearly twice the time spent on patient care, rising from 23.7% to 27.9% between 2014 and 2017. Key burdens include medication reconciliation, billing, and documentation. Automatically extracting medication regimens reduces documentation load and improves patient compliance, as patients forget or misremember 40–80% of clinic discussions.  \n\nMedication Regimen (MR) extraction identifies dosage and frequency from spontaneous doctor-patient conversations. These dialogues feature overlapping speech, varied vocabulary, and clinical jargon. The task is framed as a QA problem using templates like “What is the dosage/frequency for [Medication]?” solved with pointer-generator networks and co-attention. A multi-decoder architecture handles dosage and frequency separately.  \n\nA dataset of 6,693 de-identified conversations, averaging 9min 28s and 1,500 words, includes local summaries and MR tags grounded to time segments. MR tags are in format {Medication, Dosage, Frequency}; if missing, fields are marked as `none`. Dosage is straightforward; frequency requires inference (e.g., “morning and noon” → “twice a day”). Out of 32,000 MR tags, 8,654 contain dosage or frequency, used for training.  \n\nBest models use ClinicalBERT or BERT pretrained on clinical summarization, achieving 89.57% F1 for dosage, 45.94% for frequency. On ASR transcripts, the model reaches 71.75% F1 for dosage, 40.13% for frequency. Qualitatively, 73.58% of medications have correct frequency. This is the first fully automated MR extraction system from spontaneous conversations, showing real-world potential for clinicians and patients.",
+          "stored_tokens": 411,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "05437ecd628452452a66104034a72985293221735156b5bcafe74d90cbce2946",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 19, \"reason\": \"over_budget:531>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"90c9e0a37ae517436ad3f81b588b30ee8cd0613b9f0abeab25d3071e15f42584\", \"stored_tokens\": 531, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:531>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 101, \"rendered_sha256\": \"05437ecd628452452a66104034a72985293221735156b5bcafe74d90cbce2946\", \"stored_tokens\": 411, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Physician burnout affects 35% of doctors in developing worlds, 50% in the U.S. Administrative tasks consume 23.7–27.9% of time, rising from 2014 to 2017. Key burdens: medication reconciliation, billing, documentation. Patients forget or misremember 40–80% of clinic discussions.  \n\nMedication regimen (MR) extraction identifies dosage and frequency from spontaneous conversations using a multi-decoder QA-PGNet. The model uses separate decoders for dosage and frequency, conditioned on medication names, avoiding template-based QA. A coattention encoder aligns input and question representations.  \n\nDataset: 6,693 conversations, avg 9min 28s, 1,500 words. MR tags in {Medication, Dosage, Frequency}; missing fields marked as `none`. 8,654 tags used for training; after preprocessing (standardized numbers, units removed, `rx-` prepended, shuffling), training data grows to 11,521.  \n\nVocabulary: 456 words (frequency ≥30), embedding dim 128–1024. Models trained with lr 0.0015, batch size 8, Adagrad, dropout 0.5, gradient clip 2. Max encoder steps: 100; dosage: 1 step; frequency: 3 steps.  \n\nMetrics: ROUGE-1 F1 for dosage (single token); for frequency, due to conflicts, ROUGE and qualitative evaluation used. ELMo outperforms BERT in dosage; BERT and ClinicalBERT better in frequency. ClinicalBERT achieves best frequency results. Pretrained encoders (on clinical summaries) improve performance.  \n\nBest F1: 89.57% (dosage), 45.94% (frequency). 73.58% of medications have correct frequency. This is the first fully automated MR extraction from spontaneous conversations, reducing documentation load and improving patient compliance.",
+          "stored_tokens": 435,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "69898aff874a00f6ccd0a0387da22036ad167d9ac9f008e24f79ec50af4a2d25",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 106, \"reason\": \"over_budget:618>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"fd16577897837e5fb6f734dd9b279ab26beca095d61223fe102bc30c900e9b6b\", \"stored_tokens\": 618, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:618>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 77, \"rendered_sha256\": \"69898aff874a00f6ccd0a0387da22036ad167d9ac9f008e24f79ec50af4a2d25\", \"stored_tokens\": 435, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Physician burnout affects 35% of doctors in developing worlds, 50% in the U.S. Administrative tasks consume 23.7–27.9% of time, rising from 2014 to 2017. Key burdens: medication reconciliation, billing, documentation. Patients forget or misremember 40–80% of clinic discussions.  \n\nMedication regimen (MR) extraction identifies dosage and frequency from spontaneous conversations using a multi-decoder QA-PGNet. The model uses separate decoders for dosage and frequency, conditioned on medication names, avoiding template-based QA. A coattention encoder aligns input and question representations.  \n\nDataset: 6,693 conversations, avg 9min 28s, 1,500 words. MR tags in {Medication, Dosage, Frequency}; missing fields marked as `none`. 8,654 tags used for training; after preprocessing (standardized numbers, units removed, `rx-` prepended, shuffling), training data grows to 11,521.  \n\nVocabulary: 456 words (frequency ≥30), embedding dim 128–1024. Models trained with lr 0.0015, batch size 8, Adagrad, dropout 0.5, gradient clip 2. Max encoder steps: 100; dosage: 1 step; frequency: 3 steps.  \n\nMetrics: ROUGE-1 F1 for dosage (single token); for frequency, due to conflicts, ROUGE and qualitative evaluation used. ELMo outperforms BERT in dosage; BERT and ClinicalBERT better in frequency. ClinicalBERT achieves best frequency results. Pretrained encoders (on clinical summaries) improve performance.  \n\nBest F1: 89.57% (dosage), 45.94% (frequency). 73.58% of medications have correct frequency. This is the first fully automated MR extraction from spontaneous conversations, reducing documentation load and improving patient compliance.",
+          "stored_tokens": 435,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "69898aff874a00f6ccd0a0387da22036ad167d9ac9f008e24f79ec50af4a2d25",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 191, \"reason\": \"over_budget:703>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"32f35338694f98df846819f65517f8c033ffdcfacca002fdfbdbdf6f813e40ac\", \"stored_tokens\": 703, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:703>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 27, \"reason\": \"over_budget:539>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"fc43865f04d4b8c9421a85b353e7ae20cd61623213ac63c5fabe5c95ecd092e9\", \"stored_tokens\": 539, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:539>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 1, \"reason\": \"over_budget:513>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"09eaea520cf9a56d6e35260df1d7c4a5872f7391a4f024f68841f4d4103593a3\", \"stored_tokens\": 513, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:513>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Physician burnout affects 35% of doctors in developing countries and 50% in the U.S., with administrative tasks consuming 23.7–27.9% of work time, rising from 2014 to 2017. Key burdens include medication reconciliation, billing, and documentation. Patients often forget or misremember 40–80% of clinic discussions, highlighting the need for better medication tracking.  \n\nA multi-decoder QA-PGNet model extracts dosage and frequency from spontaneous doctor-patient conversations, using separate decoders for each field conditioned on medication names, avoiding template-based approaches. A coattention encoder aligns input and question representations to improve accuracy. The dataset includes 6,693 conversations, averaging 9 minutes and 28 seconds with 1,500 words. Medication regimen tags are categorized as {Medication, Dosage, Frequency}, with missing fields marked as `none`. After preprocessing—standardizing numbers, removing units, adding `rx-` prefix, and shuffling—the training data expands from 8,654 to 11,521 tags.  \n\nThe model uses a vocabulary of 456 words (frequency ≥30), with embeddings of 128–1024 dimensions. Training employs a learning rate of 0.0015, batch size of 8, Adagrad, dropout of 0.5, and gradient clipping at 2. Max encoder steps are 100; dosage takes 1 step, frequency 3 steps. Pretrained encoders, especially ClinicalBERT, outperform others, with ClinicalBERT achieving the best frequency results. ELMo performs better than BERT in dosage tasks.  \n\nBest performance: 89.57% F1 for dosage (ROUGE-1), and 73.58% accuracy in frequency via qualitative evaluation. This is the first fully automated extraction of medication regimens from spontaneous conversations, reducing documentation burden and improving patient compliance. The model, trained on ASR transcripts from Google Speech-to-Text, correctly identifies dosage in 71.75% of cases and frequency in 73.58% of cases. Future work includes extending the model to extract other medical information using ASR data.",
+          "stored_tokens": 479,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3e15ebbfb67832cee97566b9b7caa90c59f91c47f6b627fa0d8c1e14947df901",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 33, \"rendered_sha256\": \"3e15ebbfb67832cee97566b9b7caa90c59f91c47f6b627fa0d8c1e14947df901\", \"stored_tokens\": 479, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"admin_tasks\":[\"EHR work\",\"medication reconciliation\",\"medication renewals\",\"billing and coding\"],\"admin_time_increase\":\"From 23.7% (2014) to 27.9% (2017)\",\"annotations\":{\"missing_values\":\"Dosage or frequency marked as 'none' if absent\",\"mr_tags\":{\"dosage_avg\":2.0,\"format\":\"{Medication, Dosage, Frequency}\",\"frequency_avg\":2.1,\"std_frequency\":1.07},\"summaries\":{\"avg_words\":9.7,\"std\":10.1}},\"approach\":\"Framed as QA using templates: 'What is the <dosage/frequency> for <Medication Name>?'\",\"challenges\":[\"spontaneous dialog with overlapping speech\",\"clinical vocabulary\",\"multiple medications\",\"entity relationships\"],\"data\":{\"avg_duration\":\"9min 28s\",\"avg_words\":1500,\"deidentified\":true,\"total_conversations\":6693,\"transcript_grounding\":\"timestamp-based\"},\"data_limitation\":\"Rare, costly, privacy-sensitive; requires domain expertise for annotation\",\"embeddings\":[\"ELMO\",\"BERT\",\"ClinicalBERT\"],\"medication_regimen_extraction\":\"Extracts dosage and frequency from transcribed doctor-patient conversations\",\"model_basis\":\"Pointer-generator networks with co-attentions; multi-decoder architecture for dosage and frequency\",\"patient_compliance\":\"40-80% of clinic instructions forgotten or misremembered\",\"performance\":{\"best_model_dosage_f1\":89.57,\"best_model_frequency_f1\":45.94,\"correct_frequency_rate\":\"73.58% of medications\",\"google_asr_dosage_f1\":71.75,\"google_asr_frequency_f1\":40.13},\"physician_burnout\":\"Affects 35% in developing world, 50% in US; linked to 2+ hours of admin work per hour of patient care.\",\"pretraining\":\"On clinical summarization task\",\"real_world_impact\":\"First fully automated system for MR extraction from ASR transcripts; improves documentation efficiency and patient compliance\",\"total_annotations\":{\"mr_tags\":32000,\"summaries\":156186,\"with_values\":8654},\"training_split\":{\"test\":627,\"test_final\":423,\"train\":5016,\"val\":627}}",
+          "stored_tokens": 501,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "78eb34839158abc172bf9f4fd8c1d74c7170db360e931e8b13c44514d8fa4172",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 11, \"rendered_sha256\": \"78eb34839158abc172bf9f4fd8c1d74c7170db360e931e8b13c44514d8fa4172\", \"stored_tokens\": 501, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"admin_tasks\":[\"EHR work\",\"medication reconciliation\",\"medication renewals\",\"billing and coding\"],\"admin_time_increase\":\"From 23.7% (2014) to 27.9% (2017)\",\"annotations\":{\"missing_values\":\"Dosage or frequency marked as 'none' if absent\",\"mr_tags\":{\"dosage_avg\":2.0,\"format\":\"{Medication, Dosage, Frequency}\",\"frequency_avg\":2.1,\"std_frequency\":1.07},\"summaries\":{\"avg_words\":9.7,\"std\":10.1}},\"approach\":\"Framed as QA using templates: 'What is the <dosage/frequency> for <Medication Name>?'\",\"challenges\":[\"spontaneous dialog with overlapping speech\",\"clinical vocabulary\",\"multiple medications\",\"entity relationships\"],\"data\":{\"avg_duration\":\"9min 28s\",\"avg_words\":1500,\"deidentified\":true,\"total_conversations\":6693,\"transcript_grounding\":\"timestamp-based\"},\"data_limitation\":\"Rare, costly, privacy-sensitive; requires domain expertise for annotation\",\"embeddings\":[\"ELMO\",\"BERT\",\"ClinicalBERT\"],\"medication_regimen_extraction\":\"Extracts dosage and frequency from transcribed doctor-patient conversations\",\"model_basis\":\"Pointer-generator networks with co-attentions; multi-decoder architecture for dosage and frequency\",\"patient_compliance\":\"40-80% of clinic instructions forgotten or misremembered\",\"performance\":{\"best_model_dosage_f1\":89.57,\"best_model_frequency_f1\":45.94,\"correct_frequency_rate\":\"73.58% of medications\",\"google_asr_dosage_f1\":71.75,\"google_asr_frequency_f1\":40.13},\"physician_burnout\":\"Affects 35% in developing world, 50% in US; linked to 2+ hours of admin work per hour of patient care.\",\"pretraining\":\"On clinical summarization task\",\"real_world_impact\":\"First fully automated system for MR extraction from ASR transcripts; improves documentation efficiency and patient compliance\",\"total_annotations\":{\"mr_tags\":32000,\"summaries\":156186,\"with_values\":8654},\"training_split\":{\"test\":627,\"test_final\":423,\"train\":5016,\"val\":627}}",
+          "stored_tokens": 501,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "78eb34839158abc172bf9f4fd8c1d74c7170db360e931e8b13c44514d8fa4172",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 308, \"reason\": \"over_budget:820>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"fead4837eddbda07a74afe7de818202ec525867924ed1031701b903410e86618\", \"stored_tokens\": 820, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:820>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 112, \"reason\": \"over_budget:624>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"6b7040e2c8f04b85c06fe75eceed499ccac30b1381b8df229386bdfc6106bf9c\", \"stored_tokens\": 624, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:624>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 30, \"reason\": \"over_budget:542>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"3887076e8a7067e6898c6b681f4df977c199a35b66a74130be91cbf9b42fb77b\", \"stored_tokens\": 542, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:542>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"admin_tasks\":[\"EHR work\",\"medication reconciliation\",\"medication renewals\",\"billing and coding\"],\"admin_time_increase\":\"From 23.7% (2014) to 27.9% (2017)\",\"annotations\":{\"missing_values\":\"Dosage or frequency marked as 'none' if absent\",\"mr_tags\":{\"dosage_avg\":2.0,\"format\":\"{Medication, Dosage, Frequency}\",\"frequency_avg\":2.1,\"std_frequency\":1.07},\"summaries\":{\"avg_words\":9.7,\"std\":10.1}},\"approach\":\"Framed as QA using templates: 'What is the <dosage/frequency> for <Medication Name>?'\",\"challenges\":[\"spontaneous dialog with overlapping speech\",\"clinical vocabulary\",\"multiple medications\",\"entity relationships\"],\"data\":{\"avg_duration\":\"9min 28s\",\"avg_words\":1500,\"deidentified\":true,\"total_conversations\":6693,\"transcript_grounding\":\"timestamp-based\"},\"data_limitation\":\"Rare, costly, privacy-sensitive; requires domain expertise for annotation\",\"embeddings\":[\"ELMO\",\"BERT\",\"ClinicalBERT\"],\"medication_regimen_extraction\":\"Extracts dosage and frequency from transcribed doctor-patient conversations\",\"model_basis\":\"Pointer-generator networks with co-attentions; multi-decoder architecture for dosage and frequency\",\"patient_compliance\":\"40-80% of clinic instructions forgotten or misremembered\",\"performance\":{\"best_model_dosage_f1\":89.57,\"best_model_frequency_f1\":45.94,\"correct_frequency_rate\":\"73.58% of medications\",\"google_asr_dosage_f1\":71.75,\"google_asr_frequency_f1\":40.13},\"physician_burnout\":\"Affects 35% in developing world, 50% in US; linked to 2+ hours of admin work per hour of patient care.\",\"pretraining\":\"On clinical summarization task\",\"real_world_impact\":\"First fully automated system for MR extraction from ASR transcripts; improves documentation efficiency and patient compliance\",\"total_annotations\":{\"mr_tags\":32000,\"summaries\":156186,\"with_values\":8654},\"training_split\":{\"test\":627,\"test_final\":423,\"train\":5016,\"val\":627}}",
+          "stored_tokens": 501,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "78eb34839158abc172bf9f4fd8c1d74c7170db360e931e8b13c44514d8fa4172",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 253, \"reason\": \"over_budget:765>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e38e8098f8fd043100beb46c998a8d7c7541758834ab6416bd8c974c4a2c6263\", \"stored_tokens\": 765, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:765>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"admin_tasks\":[\"EHR work\",\"medication reconciliation\",\"medication renewals\",\"billing and coding\"],\"admin_time_increase\":\"23.7% to 27.9% (2014–2017)\",\"annotations\":{\"missing_values\":\"'none' if absent\",\"mr_tags\":{\"dosage_avg\":2.0,\"frequency_avg\":2.1,\"std_frequency\":1.07},\"summaries\":{\"avg_words\":9.7,\"std\":10.1}},\"approach\":\"QA with templates: 'What is the <dosage/frequency> for <Medication Name>?'\",\"challenges\":[\"spontaneous speech\",\"clinical vocabulary\",\"multiple meds\",\"entity relationships\"],\"correct_frequency_from_transcripts\":\"73.58%\",\"data\":{\"avg_duration\":\"9min 28s\",\"avg_words\":1500,\"deidentified\":true,\"total_conversations\":6693,\"transcript_grounding\":\"timestamp-based\"},\"data_limitation\":\"Rare, costly, privacy-sensitive; needs domain expertise\",\"embeddings\":[\"ELMO\",\"BERT\",\"ClinicalBERT\"],\"future_work\":\"Extend to other medical info using ASR\",\"medication_regimen_extraction\":\"Extracts dosage and frequency from ASR transcripts\",\"model_basis\":\"Pointer-generator with co-attentions; multi-decoder for dosage/frequency\",\"patient_compliance\":\"40–80% forgotten or misremembered\",\"performance\":{\"best_model_dosage_f1\":89.57,\"best_model_frequency_f1\":45.94,\"correct_frequency_rate\":\"73.58%\",\"google_asr_dosage_f1\":71.75,\"google_asr_frequency_f1\":40.13},\"physician_burnout\":\"35% (developing world), 50% (US); 2+ hrs admin per hour of care\",\"pretraining\":\"Clinical summarization\",\"real_world_impact\":\"First automated MR extraction from ASR; improves docs and compliance\",\"total_annotations\":{\"mr_tags\":32000,\"summaries\":156186,\"with_values\":8654},\"training_split\":{\"test\":627,\"test_final\":423,\"train\":5016,\"val\":627}}",
+          "stored_tokens": 470,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "0c4290adbe584cb58e6f45886f6aa468c07f3ac9c50efba331684ea53deb96e9",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 19, \"reason\": \"over_budget:531>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"28f7f6c55d4055d618f68d0dab710ed47d9cc87655dea586ff27232e2f33ef37\", \"stored_tokens\": 531, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:531>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 42, \"rendered_sha256\": \"0c4290adbe584cb58e6f45886f6aa468c07f3ac9c50efba331684ea53deb96e9\", \"stored_tokens\": 470, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -241,6 +390,116 @@
           "state_sha256": "9070d7048b44e7d8c3f534b2fb4273ac76925b8b4f6550413e3350e940a63102",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 205, \"rendered_sha256\": \"9070d7048b44e7d8c3f534b2fb4273ac76925b8b4f6550413e3350e940a63102\", \"stored_tokens\": 819, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Physician burnout is a significant issue, affecting at least 35% of doctors in the developing world and up to 50% in the U.S. For every hour spent with patients, physicians spend nearly two additional hours on EHRs and administrative tasks. This burden has grown from 23.7% in 2014 to 27.9% in 2017, with administrative work strongly linked to burnout. Key tasks include EHR documentation, medication reconciliation, renewals, and billing. Automatically extracting clinical information—especially medication details—can reduce documentation load and improve patient care.  \n\nMedication Regimen (MR) extraction, which identifies dosage and frequency for medications, is particularly valuable. It supports medication orders, renewals, reconciliation, and error detection. Providing this info to patients improves adherence, as patients often forget or misremember 40–80% of clinic discussions. Spontaneous doctor-patient conversations are complex, featuring overlapping speech, varied vocabulary, and clinical jargon. Advances in speech recognition have improved transcription accuracy, but understanding and extracting key information remains challenging.  \n\nThis work focuses on local MR extraction from transcribed conversations—extracting dosage and frequency from a specific segment, not the full transcript, due to the conversational flow and multiple topics. The challenge lies in handling clinical language, multiple medications, and dynamic dosage changes over time. The problem is framed as a Question Answering (QA) task using templates like “What is the dosage/frequency for [Medication]?” A pointer-generator network with co-attention mechanisms is used, and a multi-decoder architecture separates dosage and frequency prediction.  \n\nData scarcity is a major hurdle in healthcare NLP. Real clinical conversations are rare and costly to collect and annotate due to privacy and expertise requirements. To address this, the study evaluates contextual embeddings—ELMO, BERT, and ClinicalBERT—and pretrains models on clinical summarization. The best results come from ELMo with a multi-decoder setup and BERT with summarization-pretrained encoders. These models improve baseline ROUGE-1 F1 scores from 54.28 (dosage) and 37.13 (frequency) to 89.57 and 45.94, respectively.  \n\nThe dataset includes 6,693 real doctor-patient conversations, averaging 9 minutes and 28 seconds with 1,500 words per transcript. All data is de-identified. Transcripts are annotated with local summaries and MR tags—structured as {Medication, Dosage, Frequency}—grounded to specific time segments. Dosage and frequency are often expressed variably; for example, “take one in the morning and at noon” becomes “twice a day.” The dataset splits include 423 files for final evaluation, with 6,270 used for training (80% train, 10% validation, 10% test). Of these, 32,000 MR tags are used for training, with 8,654 containing at least one value.  \n\nOn Google and IBM ASR transcripts, the best model achieves 71.75 F1 for dosage and 40.13 for frequency. Qualitatively, 73.58% of medications have correct frequency. This demonstrates that NLP can effectively support real-world clinical workflows, helping both physicians and patients by reducing administrative load and improving medication clarity.",
+          "stored_tokens": 724,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "206e81528e83a5c3e7cdac96d7269816f47db897f39e4d759d2116cd42883260",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1324, \"rendered_sha256\": \"206e81528e83a5c3e7cdac96d7269816f47db897f39e4d759d2116cd42883260\", \"stored_tokens\": 724, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Physician burnout is widespread, affecting at least 35% of doctors in the developing world and up to 50% in the U.S., with administrative tasks—especially EHR documentation—accounting for nearly two hours per patient visit. This burden has risen from 23.7% in 2014 to 27.9% in 2017, directly linked to burnout. Key administrative duties include medication reconciliation, renewals, and billing. Automating clinical information extraction—particularly medication regimens—can reduce documentation load and improve patient adherence, as patients often forget or misremember 40–80% of clinic discussions.  \n\nMedication Regimen (MR) extraction identifies dosage and frequency, supporting orders, renewals, and error detection. Conversations are complex, with overlapping speech and clinical jargon, making accurate extraction challenging despite advances in speech recognition. This work focuses on local MR extraction from transcribed segments, not full transcripts, due to conversational flow and topic shifts. The problem is framed as a conditioned information extraction task, where medication-specific information is extracted using a multi-decoder pointer-generator network augmented with co-attention.  \n\nA multi-decoder architecture separates dosage and frequency prediction, improving accuracy by avoiding performance degradation from template-based question generation. The model uses a pointer-generator network that can copy words from input or generate new ones, with embeddings processed through a bi-LSTM encoder. For the QA-PGNet approach, co-attention is used to condition input and question, generating a shared context that enhances extraction. The multi-decoder variant uses separate decoders for dosage and frequency, each trained independently.  \n\nData preprocessing includes adding a \"none\" token, filtering long transcripts, converting text to lowercase, standardizing numbers (e.g., \"one-hundred-ten\"), removing dosage units, prepending medication mentions with \"rx-\", and randomly shuffling medication pairs to increase training data from 8,654 to 11,521 MR tags. Maximum encoder steps are set to 100, with dosage and frequency decoders using 1 and 3 steps respectively.  \n\nPerformance is measured using ROUGE-1 F1 scores, with dosage being a single-token task where precision, recall, and F1 are equivalent to correct prediction rates. Frequency tags often conflict (e.g., \"daily\" vs. \"twice a day\"), so exact match is unreliable; ROUGE and qualitative evaluation are used instead. Baseline models include \"Nearest Number\" for dosage and \"Random Top-3\" for frequency.  \n\nEmbedding performance varies: ELMo outperforms BERT on dosage due to character-level processing, which better captures number patterns. BERT and ClinicalBERT perform better on frequency, with ClinicalBERT showing the best results when unpretrained. Pretraining the encoder on clinical summarization improves performance, with ELMo-based models achieving 89.57 F1 on dosage and 45.94 on frequency. The best model achieves 71.75 F1 for dosage and 40.13 for frequency on ASR transcripts, with 73.58% of medications correctly identified in frequency. This demonstrates that local MR extraction can effectively support real-world clinical workflows, reducing administrative burden and improving patient understanding.",
+          "stored_tokens": 682,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8fafafe952fa4501210c1e067d7cdd7d15169d2dee9e6cefcd3d6b0ccfec9907",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1366, \"rendered_sha256\": \"8fafafe952fa4501210c1e067d7cdd7d15169d2dee9e6cefcd3d6b0ccfec9907\", \"stored_tokens\": 682, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Physician burnout is widespread, affecting at least 35% of doctors in the developing world and up to 50% in the U.S., with administrative tasks—especially EHR documentation—accounting for nearly two hours per patient visit. This burden has risen from 23.7% in 2014 to 27.9% in 2017, directly linked to burnout. Key duties include medication reconciliation, renewals, and billing. Automating clinical information extraction, particularly medication regimens, reduces documentation load and improves patient adherence, as patients often forget or misremember 40–80% of clinic discussions.\n\nMedication Regimen (MR) extraction identifies dosage and frequency, supporting orders, renewals, and error detection. Conversations are complex, with overlapping speech and clinical jargon, making accurate extraction challenging. This work focuses on local MR extraction from transcribed segments, not full transcripts, due to conversational flow and topic shifts. The problem is framed as a conditioned information extraction task using a multi-decoder pointer-generator network with co-attention. The multi-decoder architecture separates dosage and frequency prediction, improving accuracy by avoiding degradation from template-based question generation. A pointer-generator network allows copying from input or generating new text, with embeddings processed through a bi-LSTM encoder.\n\nData preprocessing includes adding a \"none\" token, filtering long transcripts, converting text to lowercase, standardizing numbers, removing dosage units, prepending medication mentions with \"rx-\", and shuffling medication pairs to increase training data from 8,654 to 11,521 MR tags. Maximum encoder steps are set to 100, with dosage and frequency decoders using 1 and 3 steps respectively. Performance is measured via ROUGE-1 F1 scores. Dosage, a single-token task, uses precision, recall, and F1 interchangeably. Frequency tags often conflict (e.g., \"daily\" vs. \"twice a day\"), so exact match is unreliable; qualitative evaluation is used instead.\n\nELMo outperforms BERT on dosage due to character-level processing that better captures number patterns. BERT and ClinicalBERT perform better on frequency, with ClinicalBERT showing best results when unpretrained. Pretraining the encoder on clinical summarization improves performance: ELMo-based models achieve 89.57 F1 on dosage and 45.94 on frequency. The best model reaches 71.75 F1 on dosage and 40.13 on frequency on ASR transcripts, correctly identifying frequency for 73.58% of medications. This demonstrates that local MR extraction supports real-world workflows, reducing administrative burden and improving patient understanding.\n\nFrequency extraction is easier than dosage because frequency tags often appear in isolation near medications, while dosage can appear near other dosages, after prior dosages, or after many words. Models perform better on \"none\" cases and struggle in hard cases like multiple numbers or numbers between medication and dosage. Pretrained encoders improve performance across all categories, especially in low-data scenarios. Training with smaller datasets shows pretrained models outperform others, with performance gap narrowing as data increases.\n\nOn ASR transcripts, models are tested using Google and IBM speech-to-text services. Word error rates are around 50%, but alignment with grounded timing and removal of misrecognized medications ensures reliable evaluation. G-STT performs better than IBM-STT, with 343 recognized medications compared to IBM-STT’s 95. Performance on ASR transcripts is within 5 points of human-written data, showing robustness. However, segmentation impacts results: auto-segmentation leads to a 10-point drop in dosage and 6-point drop in frequency compared to human-defined segmentation, highlighting the need for better segmentation algorithms. The best model achieves 71.75 F1 on dosage and 40.13 on frequency, with 73.58% of medications correctly identifying frequency.",
+          "stored_tokens": 819,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5c0ec4d73b77fac93d3b3c2f487ffd21f05e943f8db72701dd61c012b1a7b672",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1229, \"rendered_sha256\": \"5c0ec4d73b77fac93d3b3c2f487ffd21f05e943f8db72701dd61c012b1a7b672\", \"stored_tokens\": 819, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Physician burnout is widespread, affecting at least 35% of doctors in the developing world and up to 50% in the U.S., with administrative tasks—especially EHR documentation—accounting for nearly two hours per patient visit. This burden has grown from 23.7% in 2014 to 27.9% in 2017, directly contributing to burnout. Key duties include medication reconciliation, renewals, and billing. Automating clinical information extraction, particularly medication regimens, reduces documentation load and improves patient adherence, as patients often forget or misremember 40–80% of clinic discussions.\n\nThe Medication Regimen (MR) extraction task involves identifying dosage and frequency from doctor-patient conversation transcripts. This work focuses on local extraction from transcribed segments, not full transcripts, due to conversational flow and topic shifts. The problem is framed as a conditioned information extraction task using a multi-decoder pointer-generator network with co-attention. The multi-decoder design separates dosage and frequency prediction, improving accuracy by avoiding degradation from template-based question generation. A pointer-generator network allows copying from input or generating new text, with embeddings processed through a bi-LSTM encoder.\n\nData preprocessing includes adding a \"none\" token, filtering long transcripts, converting text to lowercase, standardizing numbers, removing dosage units, prepending medication mentions with \"rx-\", and shuffling medication pairs to increase training data from 8,654 to 11,521 MR tags. Maximum encoder steps are set to 100, with dosage and frequency decoders using 1 and 3 steps respectively. Performance is measured via ROUGE-1 F1 scores. Dosage, a single-token task, uses precision, recall, and F1 interchangeably. Frequency tags often conflict (e.g., \"daily\" vs. \"twice a day\"), so exact match is unreliable; qualitative evaluation is used instead.\n\nELMo outperforms BERT on dosage due to character-level processing that better captures number patterns. BERT and ClinicalBERT perform better on frequency, with ClinicalBERT showing best results when unpretrained. Pretraining the encoder on clinical summarization improves performance: ELMo-based models achieve 89.57 F1 on dosage and 45.94 on frequency. The best model reaches 71.75 F1 on dosage and 40.13 on frequency on ASR transcripts, correctly identifying frequency for 73.58% of medications. This demonstrates that local MR extraction supports real-world workflows, reducing administrative burden and improving patient understanding.\n\nFrequency extraction is easier than dosage because frequency tags often appear in isolation near medications, while dosage can appear near other dosages, after prior dosages, or after many words. Models perform better on \"none\" cases and struggle with hard cases like multiple numbers or numbers between medication and dosage. Pretrained encoders improve performance across all categories, especially in low-data scenarios. Training with smaller datasets shows pretrained models outperform others, with performance gap narrowing as data increases.\n\nOn ASR transcripts, models are tested using Google and IBM speech-to-text services. Word error rates are around 50%, but alignment with grounded timing and removal of misrecognized medications ensures reliable evaluation. G-STT performs better than IBM-STT, with 343 recognized medications compared to IBM-STT’s 95. Performance on ASR transcripts is within 5 points of human-written data, showing robustness. However, segmentation impacts results: auto-segmentation leads to a 10-point drop in dosage and 6-point drop in frequency compared to human-defined segmentation, highlighting the need for better segmentation algorithms. The best model achieves 71.75 F1 on dosage and 40.13 on frequency, with 73.58% of medications correctly identifying frequency.\n\nOur best model correctly extracts dosage for 71.75% and frequency for 73.58% of medications in spontaneous conversations using Google Speech-To-Text. This shows that NLP research can be effectively translated into real-world clinical settings, benefiting both doctors and patients. Future work includes using ASR transcripts in training to improve performance and extending the model to extract other critical medical information.",
+          "stored_tokens": 880,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "50981db3c2ef6fdca779057bcc956b9c4d79e6ac837c2d6bd2ab1dfbebca9112",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1168, \"rendered_sha256\": \"50981db3c2ef6fdca779057bcc956b9c4d79e6ac837c2d6bd2ab1dfbebca9112\", \"stored_tokens\": 880, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{}",
+          "stored_tokens": 1,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"approach\":\"Multi-decoder QA-PGNet uses separate decoders for each type of information (e.g., dosage, frequency) about a medication entity, improving extraction accuracy over single-decoder models.\",\"baselines\":\"Nearest Number (dosage), Random Top-3 (frequency) for naive baselines; QA-PGNet and Multi-decoder QA-PGNet as learning baselines.\",\"coattention_encoder\":\"Attends simultaneously to input and question to generate a shared context vector, enabling conditional information extraction.\",\"data_preprocessing\":\"Added 'none' to input, filtered long transcripts (>150 words), converted to lowercase, standardized numbers (e.g., 'one-hundred-ten'), removed dosage units, prepended medication names with 'rx-', and shuffled multiple medication mentions to increase training data.\",\"embedding_choice\":\"ELMo outperforms BERT on dosage due to character-level learning; BERT/clinicalBERT better on frequency; pretraining improves frequency extraction.\",\"key_findings\":\"Multi-decoder approach improves IE accuracy; ELMo better for dosage; BERT-based embeddings better for frequency; pretraining significantly improves frequency extraction performance.\",\"metrics\":\"ROUGE-1 F1 used for dosage (single-token match) and frequency (due to conflicting tags); exact match invalid for frequency; qualitative evaluation used for top models.\",\"pointer_generator\":\"A sequence-to-sequence model that generates output by copying words from input or generating new words; computes attention over input and updates decoder state at each step.\",\"pretraining\":\"Encoder pretrained on clinical summarization task (ROUGE-1 F1: 41.42 for ELMo, 39.15 for BERT); pretraining boosts performance, especially in frequency extraction.\",\"training\":\"Learning rate 0.0015, dropout 0.5, batch size 8, Adagrad, gradient clipping 2, stopped at 10% validation; max encoder steps 100, dosage decoder steps 1, frequency steps 3.\",\"vocabulary\":\"456 words (frequency ≥30); lookup table (128-dim) or contextual embeddings (ELMo, BERT, ClinicalBERT) used; ClinicalBERT has 768-dim.\"}",
+          "stored_tokens": 458,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "67d792c968cf19a9bad27d7bf451d61b3965e5a4f7caecb86dc099f666b67a1f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1590, \"rendered_sha256\": \"67d792c968cf19a9bad27d7bf451d61b3965e5a4f7caecb86dc099f666b67a1f\", \"stored_tokens\": 458, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"approach\":\"Multi-decoder QA-PGNet uses separate decoders for dosage and frequency, improving accuracy; shared-decoder also performs well but no clear winner between shared and multi-decoder.\",\"asr_evaluation\":\"Evaluated on Google and IBM ASR; G-STT and IBM-STT used; ASR has ~50% WER; medications detected via RxNorm; segments formed around detected meds; best model: 71.75 F1 (dosage), 40.13 F1 (frequency) on G-STT; 10-point drop in dosage and 6-point drop in frequency with auto vs human segmentation; models robust to ASR errors but suffer from medication misrecognition.\",\"baselines\":\"Nearest Number (dosage), Random Top-3 (frequency) as naive baselines; lookup table embeddings perform worse than contextual embeddings.\",\"coattention_encoder\":\"Attends to input and question to generate shared context for conditional extraction.\",\"data_preprocessing\":\"Added 'none', filtered long transcripts (>150 words), lowercase, standardized numbers, removed units, prepended 'rx-', shuffled medication mentions to increase data.\",\"embedding_choice\":\"ELMo better for dosage; BERT/ClinicalBERT better for frequency; lookup table performs decently in frequency but lags in dosage; pretraining improves frequency extraction.\",\"key_findings\":\"Frequency extraction is easier than dosage due to isolated, localized patterns; models predict 'none' well; struggle in NBM (numbers between medicine and dosage); pretraining boosts performance and reduces training iterations; MQAN fails to distinguish dosage and frequency; best models: ELMo+multi-decoder (dosage), BERT+shared-decoder (frequency).\",\"metrics\":\"ROUGE-1 F1 for dosage and frequency; exact match invalid for frequency; qualitative evaluation used for MQAN; ASR evaluation shows robustness within 5 points of human transcripts.\",\"mqan_comparison\":\"MQAN fails to separate dosage and frequency; predicts dosage 29.73%, frequency 24.24%; vs 84.12% and 76.34% for pretrained BERT QA-PGNet; due to domain and task differences in training data.\",\"performance_breakdown\":\"Dosage: models predict 'none' well; dip in MM, MN, NBM; worst in NBM due to low training examples; Frequency: equal performance in 'none' vs NN; improves with pretraining.\",\"pointer_generator\":\"Generates output by copying from input or creating new words with attention-based decoding.\",\"pretraining\":\"Encoder pretrained on clinical summarization (ROUGE-1 F1: 41.42 ELMo, 39.15 BERT); improves performance and training speed; outperforms all models without pretraining.\",\"training\":\"Learning rate 0.0015, dropout 0.5, batch size 8, Adagrad, gradient clipping 2, stopped at 10% validation; max encoder steps 100, dosage decoder steps 1, frequency steps 3.\",\"training_data_size\":\"Pretrained models outperform on small datasets; performance gap narrows with larger data; all variations use same hyperparameters and test split.\",\"vocabulary\":\"456 words (frequency ≥30); lookup table (128-dim) or contextual embeddings (ELMo, BERT, ClinicalBERT); ClinicalBERT has 768-dim.\"}",
+          "stored_tokens": 710,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ac39d1ad0ae604f590f1980d0d158e14ec854820178c97c8c241f50341fce24a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1338, \"rendered_sha256\": \"ac39d1ad0ae604f590f1980d0d158e14ec854820178c97c8c241f50341fce24a\", \"stored_tokens\": 710, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"approach\":\"Multi-decoder QA-PGNet separates decoders for dosage and frequency, improving accuracy; shared-decoder also performs well, no clear winner.\",\"asr_evaluation\":\"Evaluated on Google and IBM ASR; G-STT and IBM-STT used; ASR has ~50% WER; medications detected via RxNorm; segments formed around detected meds; best model: 71.75 F1 (dosage), 73.58% (frequency) on G-STT (qualitative); 10-point drop in dosage, 6-point drop in frequency with auto vs human segmentation; models robust to ASR errors but suffer from medication misrecognition.\",\"baselines\":\"Nearest Number (dosage), Random Top-3 (frequency) as naive baselines; lookup table embeddings perform worse than contextual embeddings.\",\"coattention_encoder\":\"Attends to input and question to generate shared context for conditional extraction.\",\"conclusion\":\"Best model achieves 71.75% F1 for dosage and 73.58% for frequency on G-STT; demonstrates real-world applicability of NLP in clinical settings; future work includes extending to other medical information using ASR transcripts.\",\"data_preprocessing\":\"Added 'none', filtered long transcripts (>150 words), lowercase, standardized numbers, removed units, prepended 'rx-', shuffled medication mentions to increase data.\",\"embedding_choice\":\"ELMo better for dosage; BERT/ClinicalBERT better for frequency; lookup table performs decently in frequency but lags in dosage; pretraining improves frequency extraction.\",\"key_findings\":\"Frequency extraction easier than dosage due to isolated patterns; models predict 'none' well; struggle in NBM (numbers between medicine and dosage); pretraining boosts performance and reduces training iterations; MQAN fails to distinguish dosage and frequency; best models: ELMo+multi-decoder (dosage), BERT+shared-decoder (frequency).\",\"metrics\":\"ROUGE-1 F1 for dosage and frequency; exact match invalid for frequency; qualitative evaluation used for MQAN; ASR evaluation shows robustness within 5 points of human transcripts.\",\"mqan_comparison\":\"MQAN fails to separate dosage and frequency; predicts dosage 29.73%, frequency 24.24%; vs 84.12% and 76.34% for pretrained BERT QA-PGNet; due to domain and task differences in training data.\",\"performance_breakdown\":\"Dosage: predicts 'none' well; dip in MM, MN, NBM; worst in NBM due to low training examples; Frequency: equal performance in 'none' vs NN; improves with pretraining.\",\"pointer_generator\":\"Generates output by copying from input or creating new words with attention-based decoding.\",\"pretraining\":\"Encoder pretrained on clinical summarization (ROUGE-1 F1: 41.42 ELMo, 39.15 BERT); improves performance and training speed; outperforms all models without pretraining.\",\"training\":\"Learning rate 0.0015, dropout 0.5, batch size 8, Adagrad, gradient clipping 2, stopped at 10% validation; max encoder steps 100, dosage decoder steps 1, frequency steps 3.\",\"training_data_size\":\"Pretrained models outperform on small datasets; performance gap narrows with larger data; all variations use same hyperparameters and test split.\",\"vocabulary\":\"456 words (frequency ≥30); lookup table (128-dim) or contextual embeddings (ELMo, BERT, ClinicalBERT); ClinicalBERT has 768-dim.\"}",
+          "stored_tokens": 758,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "00bd3e2d89dc461e30178db1768ac13b55ca768ab45f921d15ffb7989257f0eb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1290, \"rendered_sha256\": \"00bd3e2d89dc461e30178db1768ac13b55ca768ab45f921d15ffb7989257f0eb\", \"stored_tokens\": 758, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

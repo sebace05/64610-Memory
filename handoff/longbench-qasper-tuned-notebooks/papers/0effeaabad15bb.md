@@ -19,8 +19,12 @@ Question ID `04af9dc96013a1bc7faecbc589f7ea5c207e92c7d9a3495e`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 0.00 |
+| 512 original reader, JSON | unanswerable | 0.00 |
 | 1,024 original reader, paragraphs | a standard MT system | 40.00 |
 | 1,024 original reader, JSON | baseline MT | 22.22 |
+| 2,048 original reader, paragraphs | unanswerable | 0.00 |
+| 2,048 original reader, JSON | baseline MT (6m pairs, 0.9 time overlap) | 14.29 |
 | 1,024 selected reader, paragraphs | sentence-level translation | 0.00 |
 | 1,024 selected reader, JSON | baseline MT | 22.22 |
 | Full paper, 1024 reader | a context-agnostic MT system | 40.00 |
@@ -64,8 +68,12 @@ Question ID `ea58638e132307bb3f2c24abeb0e2d07eaf162e3e1d12b57`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | unanswerable | 100.00 |
+| 512 original reader, JSON | unanswerable | 100.00 |
 | 1,024 original reader, paragraphs | unanswerable | 100.00 |
 | 1,024 original reader, JSON | 700 | 0.00 |
+| 2,048 original reader, paragraphs | unanswerable | 100.00 |
+| 2,048 original reader, JSON | unanswerable | 100.00 |
 | 1,024 selected reader, paragraphs | 700 | 0.00 |
 | 1,024 selected reader, JSON | 700 | 0.00 |
 | Full paper, 1024 reader | unanswerable | 100.00 |
@@ -139,6 +147,51 @@ This annotation has no cited passages.
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 409 stored · 1 attempt(s) · accepted</summary>
+
+> Machine translation has advanced significantly, yet human raters consistently prefer human over machine translations when evaluating full documents, highlighting the need for context-aware systems. Most prior approaches require full document-level parallel data, which is often unavailable in practice. We introduce a novel method using only monolingual document-level data to achieve context-aware translation. Our approach employs a monolingual DocRepair model—a sequence-to-sequence Transformer—that corrects inconsistencies in sentence-level translations by mapping inconsistent groups of sentences into consistent ones. Inconsistent groups are created by performing round-trip translations: each sentence is translated to the source language and then back to the target, disrupting coherence. Consistent groups come from original monolingual documents. The model is trained to fix these pseudo-inconsistent sequences, without relying on any specific MT system. At test time, it corrects outputs from a context-agnostic MT model.
+>
+> We evaluate performance using BLEU scores, contrastive tests for discourse phenomena, and human evaluation. The contrastive test sets focus on four phenomena: deixis (especially T-V forms), lexical cohesion (consistent naming), VP ellipsis, and ellipsis affecting noun inflection. Among these, VP ellipsis is the most difficult to capture using only round-trip translations. Our method outperforms baseline models on all metrics, including BLEU and targeted evaluations. We train on 30 million groups of four consecutive sentences from OpenSubtitles2018, excluding data from development and test sets. The baseline MT system is trained on 6 million sentence pairs with at least 0.9 time overlap. All models use Transformer base configurations with 6 layers, 8 heads, 512-dimensional embeddings, and 2048 hidden dimensions. Training uses large batches of ~15,000 source tokens, with early stopping based on BLEU and consistency scores. Final results are averaged from the last five checkpoints. Our work demonstrates that monolingual data can effectively support context-aware translation, though some discourse phenomena remain challenging.
+
+</details>
+
+<details><summary>512 tokens · JSON · 336 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: monolingual sequence-to-sequence model that corrects inconsistencies in sentence-level translations by using round-trip back-translations to create pseudo-inconsistent groups, trained to map them to consistent ones from monolingual data",
+  "comparison": "DocRepair outperforms baseline MT and two-pass CADec on all metrics, especially in discourse phenomena",
+  "data": {
+    "monolingual_data": "30M groups of 4 consecutive sentences, excluding development/test sets",
+    "mt_training": "6M sentence pairs with ≥0.9 time overlap",
+    "source": "OpenSubtitles2018"
+  },
+  "evaluation": [
+    "BLEU score",
+    "contrastive evaluation of four discourse phenomena: deixis, lexical cohesion, VP ellipsis, ellipsis affecting NP inflection",
+    "human evaluation"
+  ],
+  "key_contributions": [
+    "First approach to context-aware MT using only monolingual document-level data",
+    "Strong improvements in BLEU, discourse phenomenon evaluation, and human evaluation",
+    "Identify VP ellipsis as hardest phenomenon to capture with monolingual data only"
+  ],
+  "model_setup": {
+    "architecture": "Transformer base (6 layers, 8 heads, 512 dim, 2048 ff)",
+    "batch_size": "15k source tokens per batch",
+    "training": "early stopping via BLEU and consistency convergence; final model averaged from 5 latest checkpoints"
+  },
+  "phenomena": {
+    "deixis": "tests T-V distinction (formal/informal 'you') in Russian",
+    "lexical_cohesion": "tests consistent naming of entities across sentences",
+    "np_ellipsis": "omission affecting noun inflection; requires context to resolve",
+    "vp_ellipsis": "omission of verb phrases; hard to capture with monolingual data"
+  }
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 531 stored · 1 attempt(s) · accepted</summary>
 
 > Machine translation has advanced significantly, with some studies claiming human parity. However, human raters consistently prefer human translations over machine-generated ones when evaluating full documents, highlighting the need for context-aware systems. Most prior approaches to context-aware machine translation rely on full document-level parallel data, which is often unavailable in real-world scenarios. To address this gap, we introduce a novel method using only monolingual document-level data to achieve context-aware translation.
@@ -182,6 +235,43 @@ This annotation has no cited passages.
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 488 stored · 1 attempt(s) · accepted</summary>
+
+> Machine translation has advanced significantly, with some studies claiming human parity. However, human raters consistently prefer human translations over machine-generated ones when evaluating full documents, highlighting the need for context-aware systems. Most prior approaches to context-aware machine translation rely on full document-level parallel data, which is often unavailable in real-world scenarios. To address this gap, we introduce a novel method using only monolingual document-level data. Our approach employs a monolingual sequence-to-sequence model called DocRepair, which corrects inconsistencies in sentence-level translations by detecting and fixing mismatches between isolated sentences. The model is trained on inconsistent groups formed by round-trip translations—each sentence is first translated to the source language and then back to the target—creating pseudo-inconsistencies that the model learns to resolve. Consistent groups come from original monolingual documents. The DocRepair model does not depend on any specific MT system and can be applied to any black-box translation model. At test time, it processes a sequence of isolated sentence translations and produces a coherent, context-aware output.
+>
+> We evaluate our method using BLEU scores, targeted contrastive tests for discourse phenomena, and human judgment. Results show strong improvements across all metrics. The test sets focus on four key discourse phenomena: deixis (especially the T-V distinction in Russian), lexical cohesion (consistent naming of entities), VP ellipsis, and ellipsis affecting noun inflection. Among these, VP ellipsis proves the most difficult to capture using only round-trip translations. The evaluation reveals that while monolingual data enables progress in handling many contextual features, certain syntactic and morphological dependencies remain challenging. Our experiments use the OpenSubtitles2018 corpus, training on 6 million sentence pairs with high temporal overlap. We use 30 million groups of four consecutive sentences as monolingual data, excluding those from development or test sets. All models are based on the Transformer architecture with 6 layers, 8 attention heads, 512-dimensional embeddings, and 2048-dimensional feed-forward layers. Training uses a large batch size of approximately 15,000 source tokens to optimize performance. Early stopping is based on BLEU convergence and consistency scores. Final results are averaged from the last five checkpoints. Our work presents the first context-aware MT system trained solely on monolingual data, demonstrating significant gains in translation quality and contextual coherence.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 378 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: monolingual sequence-to-sequence model that corrects inconsistencies in sentence-level translations by using round-trip translations of isolated sentences. Trained on inconsistent pseudo-groups (from back-translations) and consistent groups (from monolingual data). Applied after context-agnostic MT to produce document-level translations.",
+  "comparison_baseline": "baseline MT trained on 6m pairs with 0.9 time overlap; second baseline: two-pass CADec model",
+  "data": "30m groups of 4 consecutive sentences from OpenSubtitles2018; trained on 6m sentence pairs with ≥0.9 time overlap; excludes documents from development/test/contrastive sets",
+  "evaluation": [
+    "BLEU score",
+    "contrastive evaluation of four discourse phenomena: deixis, lexical cohesion, VP ellipsis, ellipsis affecting NP inflection",
+    "human evaluation"
+  ],
+  "key_contributions": [
+    "First approach to context-aware MT using only monolingual document-level data",
+    "Strong improvements in BLEU, contrastive evaluation of discourse phenomena, and human evaluation",
+    "Identification of VP ellipsis as the hardest phenomenon to capture with monolingual data only"
+  ],
+  "model_setup": "all models are Transformer base: 6 layers, 8 heads, 512 dim, 2048 inner FF dim; batch size ~15k source tokens; beam search with beam=4; early stopping via BLEU and consistency convergence; final model averaged from 5 latest checkpoints",
+  "phenomena": {
+    "deixis": "tests T-V distinction (formal/informal 'you') in Russian; context-dependent",
+    "lexical_cohesion": "tests consistent naming of entities across sentences",
+    "np_inflection_ellipsis": "elliptical constructions affecting noun phrase inflection; context-dependent",
+    "vp_ellipsis": "omission of verb phrases; requires prediction in target language; hardest to capture with monolingual data"
+  }
+}
+~~~~
+
+</details>
+
 ### Update 2 of 3
 
 <details><summary>Source passage 2</summary>
@@ -215,6 +305,66 @@ This annotation has no cited passages.
 > Learning Dynamics
 > Let us now look into how the process of DocRepair training progresses. Figure FIGREF38 shows how the BLEU scores with the reference translation and with the baseline context-agnostic translation (i.e. the input for the DocRepair model) are changing during training. First, the model quickly learns to copy baseline translations: the BLEU score with the baseline is very high. Then it gradually learns to change them, which leads to an improvement in BLEU with the reference translation and a drop in BLEU with the baseline. Importantly, the model is reluctant to make changes: the BLEU score between translations of the converged model and the baseline is 82.5. We count the number of changed sentences in every 4-sentence fragment in the test set and plot the histogram in Figure FIGREF38. In over than 20$\%$ of the cases the model has not changed base translations at all. In almost $40\%$, it modified only one sentence and left the remaining 3 sentences unchanged. The model changed more than half sentences in a group in only $14\%$ of the cases. Several examples of the DocRepair translations are shown in Figure FIGREF43.
 > Figure FIGREF42 shows how consistency scores are changing in training.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 387 stored · 2 attempt(s) · accepted</summary>
+
+> Machine translation still lags behind human translations in full documents. DocRepair uses only monolingual document-level data to enable context-aware translation, unlike CADec which requires parallel data. It trains a sequence-to-sequence Transformer to correct sentence-level inconsistencies by mapping pseudo-inconsistent groups—created via round-trip translations—into consistent ones. Round-trip translations involve translating sentences back and forth, disrupting coherence; consistent groups come from original monolingual documents.
+>
+> Training uses 30M four-sentence fragments from OpenSubtitles2018, with 10% token replacement and temperature 0.5 sampling. Adam optimizer (β₁=0.9, β₂=0.98, ε=10⁻⁹) with warmup_steps=16,000 and scale=4. BLEU scores improve by 0.7 over baseline and 0.5 over sentence-level repair. Most gains stem from fixing extra-sentential dependencies.
+>
+> DocRepair improves on deixis, lexical cohesion, and ellipsis (infl.) over baseline and CADec, with 22.5 pp gain in lexical cohesion. VP ellipsis scores drop by 5 pp—due to lack of VP ellipsis in Russian, making round-trip translations rare. One-way translation training gains 6% accuracy on VP ellipsis, showing benefit from real source data.
+>
+> Human evaluation on 700 cases shows 73% of preference for DocRepair over baseline. In 52% of cases, translations were rated equal. Performance degrades less with distance than CADec. Even with 5M fragments, performance matches 30M. Model initially copies baseline translations, then gradually modifies them—changing more than half sentences in only 14% of cases. Final BLEU with reference improves; with baseline, it drops to 82.5.
+
+</details>
+
+<details><summary>512 tokens · JSON · 449 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: monolingual model using round-trip back-translations to create pseudo-inconsistent sentence groups, trained to map them to consistent translations",
+  "comparison": "Outperforms baseline and CADec in BLEU (+0.7), discourse, and human evaluation; VP ellipsis performance drops due to lack of exposure",
+  "data": {
+    "filtering": "monolingual (no filter) > parallel (filtered) in quality",
+    "monolingual_data": "30M 4-sentence groups",
+    "mt_training": "6M pairs with ≥0.9 time overlap",
+    "one_way": "parallel data (1.5M+1M) with source-side translations",
+    "round_trip": "Russian→English (beam=4) → English→Russian (temp=0.5); 20 samples, one selected"
+  },
+  "evaluation": [
+    "BLEU",
+    "deixis, lexical cohesion, NP/VP ellipsis",
+    "human eval: 73% prefer DocRepair, 52% rate as equal"
+  ],
+  "insights": [
+    "One-way translations improve VP ellipsis by 6%",
+    "Monolingual data without filtering performs better",
+    "Model rarely changes baseline (20% no change, 40% one change)",
+    "Gains from extra-sentential dependencies",
+    "Deixis and lexical cohesion improve more than VP ellipsis"
+  ],
+  "key_contributions": [
+    "First monolingual context-aware MT",
+    "Strong gains in BLEU, discourse, human eval",
+    "VP ellipsis hardest to capture"
+  ],
+  "model_setup": {
+    "architecture": "Transformer base (6 layers, 8 heads, 512 dim, 2048 ff)",
+    "batch_size": "15k tokens",
+    "optimizer": "Adam (β₁=0.9, β₂=0.98, ε=1e-9)",
+    "training": "early stopping; averaged from 5 checkpoints"
+  },
+  "phenomena": {
+    "deixis": "T-V distinction; strong improvement",
+    "distance": "DocRepair degrades less than CADec with distance",
+    "lexical_cohesion": "consistent naming; +22.5 pp over CADec",
+    "np_ellipsis": "improved",
+    "vp_ellipsis": "hardest; 5 pp drop; no VP ellipsis in Russian; one-way training gains 6%"
+  }
+}
+~~~~
 
 </details>
 
@@ -271,6 +421,62 @@ This annotation has no cited passages.
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 790 stored · 1 attempt(s) · accepted</summary>
+
+> Machine translation has made strides toward human parity, yet human raters consistently prefer human translations over machine-generated ones, especially in full documents. This highlights the importance of context-aware systems that preserve discourse coherence. Most prior methods rely on full document-level parallel data, which is often unavailable in real-world settings. To address this, we introduce DocRepair—a monolingual sequence-to-sequence model that corrects sentence-level translation inconsistencies without requiring parallel data. It works by detecting and fixing mismatches between isolated sentences using pseudo-inconsistencies generated through round-trip translations: each sentence is first translated from source to target, then back to source, creating artificial inconsistencies the model learns to resolve. The model is trained on monolingual document-level data and can be applied to any black-box translation system. At test time, it takes a sequence of isolated sentence translations and produces a coherent, context-aware output.
+>
+> DocRepair is trained on 6 million sentence pairs from the OpenSubtitles2018 corpus with high temporal overlap, using 30 million groups of four consecutive sentences. The model uses a Transformer architecture with 6 layers, 8 attention heads, 512-dimensional embeddings, and 2048-dimensional feed-forward layers. Training employs a large batch size of ~15,000 source tokens, with early stopping based on BLEU convergence and consistency scores. Final results are averaged from the last five checkpoints. The model uses Adam optimizer with β₁=0.9, β₂=0.98, ε=10⁻⁹, and a learning rate schedule that warms up over 16,000 steps with a scale of 4. During training, each token is replaced with a random one with 10% probability to improve robustness.
+>
+> Evaluation shows strong gains across BLEU, discourse phenomena, and human judgment. DocRepair outperforms both baseline and CADec by 0.7 BLEU, and its sentence-level repair version by 0.5 BLEU. Improvements are most pronounced in deixis and lexical cohesion, with a 22.5-point gain over CADec in lexical cohesion. However, VP ellipsis shows a drop of nearly 5 percentage points, as the model struggles to learn corrections due to the absence of VP ellipsis in Russian—when translating auxiliary verbs like “did,” the model must guess the main verb, which is rarely present in round-trip translations. This suggests that monolingual training limits exposure to such syntactic patterns.
+>
+> Human evaluations on 700 test examples show that in 52% of cases, annotators rated the translations as equal quality. In 73% of cases where a preference was given, the DocRepair translation was selected as better. This indicates a strong preference for context-aware outputs. Performance degrades less with distance between sentences requiring consistency compared to CADec, suggesting better handling of long-range dependencies. Training on smaller datasets (e.g., 5 million fragments) still achieves performance close to larger-scale models, with deixis being more robust to data size than lexical cohesion or ellipsis. The model trained on one-way translations—using direct source-side translations—performs slightly better than on round-trip translations, especially on VP ellipsis, gaining 6% accuracy. This shows that access to non-synthetic, parallel data helps expose the model to real-world inconsistencies.
+>
+> Training dynamics reveal that the model initially copies baseline translations, achieving high BLEU with the baseline, then gradually improves BLEU with the reference translation while reducing baseline alignment. Despite convergence, over 20% of test cases show no changes, and only 14% involve changes to more than half the sentences. This reflects the model’s reluctance to modify translations, prioritizing stability. Consistency scores improve steadily during training, confirming the model’s growing ability to resolve contextual mismatches.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 730 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: monolingual sequence-to-sequence model that corrects sentence-level translation inconsistencies using round-trip translations of isolated sentences. First pass generates sentence-level translations; second pass uses context representations to produce contextualized outputs. Trained on monolingual data only, unlike CADec which requires parallel data.",
+  "comparison_baseline": "baseline MT (6m pairs, 0.9 time overlap); two-pass CADec model",
+  "data": "30m groups of 4 consecutive sentences from OpenSubtitles2018; trained on 6m sentence pairs with ≥0.9 time overlap; excludes dev/test/contrastive docs; uses monolingual data only",
+  "evaluation": [
+    "BLEU score",
+    "contrastive evaluation of four discourse phenomena: deixis, lexical cohesion, VP ellipsis, NP inflection ellipsis",
+    "human evaluation"
+  ],
+  "key_contributions": [
+    "First context-aware MT using only monolingual document-level data",
+    "Strong BLEU gains and improvements in discourse phenomena and human evaluation",
+    "VP ellipsis is hardest to capture with monolingual data; model underperforms on it vs. CADec",
+    "Model benefits from non-synthetic English data via one-way translations"
+  ],
+  "model_setup": "Transformer base: 6 layers, 8 heads, 512 dim, 2048 inner FF dim; batch size ~15k source tokens; beam search (beam=4); early stopping via BLEU and consistency; final model averaged from 5 latest checkpoints",
+  "notes": "VP ellipsis is absent in Russian; translation of auxiliary 'did' forces model to guess main verb; round-trip training lacks VP ellipsis examples; one-way translations expose model to real inconsistencies; monolingual data yields better consistency scores than filtered parallel data",
+  "phenomena": {
+    "deixis": "context-dependent T-V distinction in Russian; improved by DocRepair",
+    "lexical_cohesion": "consistent entity naming across sentences; largest gain over CADec (22.5 pp)",
+    "np_inflection_ellipsis": "context-dependent noun phrase inflection; improved",
+    "vp_ellipsis": "omission of verb phrases; hardest to capture with monolingual data; performance drops 5 pp vs. CADec; due to lack of VP ellipsis in Russian source; round-trip translations rarely generate it; one-way translations improve accuracy by 6%"
+  },
+  "results": {
+    "bleu": "outperforms baseline and CADec by 0.7 BLEU; sentence-level repair version gains 0.5 BLEU",
+    "consistency": "strong gains on deixis and lexical cohesion; VP ellipsis drops 5 pp vs. CADec; performance degrades less than CADec with increasing sentence distance",
+    "human_eval": "52% of cases rated as equal quality; 73% of cases where preference was given, DocRepair was better"
+  },
+  "training_details": {
+    "data_filtering": "parallel data requires high time overlap; filtering reduces data quality; monolingual-only data performs better than filtered parallel data",
+    "learning_dynamics": "initially copies baseline translations (high baseline BLEU); gradually improves reference BLEU; final baseline BLEU = 82.5; >20% of test groups have no changes; ~40% modify only one sentence; only 14% change >half sentences",
+    "one_way": "uses parallel data (1.5m) + monolingual (1m); translations sampled from source side; improves VP ellipsis performance by 6%",
+    "round_trip": "Russian→English→Russian; 20 sampled translations per sentence; one randomly selected; 10% token replacement during training"
+  }
+}
+~~~~
+
+</details>
+
 ### Update 3 of 3
 
 <details><summary>Source passage 3</summary>
@@ -291,6 +497,66 @@ This annotation has no cited passages.
 > We introduce the first approach to context-aware machine translation using only monolingual document-level data. We propose a monolingual DocRepair model to correct inconsistencies between sentence-level translations. The model performs automatic post-editing on a sequence of sentence-level translations, refining translations of sentences in context of each other. Our approach results in substantial improvements in translation quality as measured by BLEU, targeted contrastive evaluation of several discourse phenomena and human evaluation. Moreover, we perform error analysis and detect which discourse phenomena are hard to capture using only monolingual document-level data. While in the current work we used text fragments of 4 sentences, in future work we would like to consider longer contexts.
 > Acknowledgments
 > We would like to thank the anonymous reviewers for their comments. The authors also thank David Talbot and Yandex Machine Translation team for helpful discussions and inspiration. Ivan Titov acknowledges support of the European Research Council (ERC StG BroadSem 678254) and the Dutch National Science Foundation (NWO VIDI 639.022.518). Rico Sennrich acknowledges support from the Swiss National Science Foundation (105212_169888), the European Union’s Horizon 2020 research and innovation programme (grant agreement no 825460), and the Royal Society (NAF\R1\180122).
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 434 stored · 1 attempt(s) · accepted</summary>
+
+> Machine translation still lags behind human translations in full documents. DocRepair addresses this by using only monolingual document-level data to enable context-aware translation, unlike prior methods that require parallel data. It operates as an automatic post-editing system, refining sentence-level translations by fixing inconsistencies through context-aware repair. The model trains a sequence-to-sequence Transformer on 30M four-sentence fragments from OpenSubtitles2018, with 10% token replacement and temperature 0.5 sampling. Training uses Adam optimizer (β₁=0.9, β₂=0.98, ε=10⁻⁹) with warmup_steps=16,000 and scale=4. BLEU improves by 0.7 over baseline and 0.5 over sentence-level repair, primarily due to better handling of extra-sentential dependencies.
+>
+> DocRepair outperforms baseline and CADec in deixis, lexical cohesion, and ellipsis (infl.), with a 22.5 pp gain in lexical cohesion. VP ellipsis scores drop by 5 pp because round-trip translations rarely produce VP ellipsis in Russian, making it underrepresented in training. One-way translation training improves VP ellipsis accuracy by 6%, showing the benefit of real source data. The model achieves high quality quickly for deixis but requires many training steps for other discourse phenomena.
+>
+> Human evaluation on 700 cases shows 73% preference for DocRepair over baseline, with 52% rated equal. Performance degrades less with distance than CADec, and even with 5M fragments, results match those from 30M. The model initially copies baseline translations, gradually modifying them—changing more than half sentences in only 14% of cases. Final BLEU with reference improves; with baseline, it drops to 82.5. DocRepair is decoupled from the first-pass MT system, enhancing portability and enabling use without parallel data. It is the first approach to context-aware machine translation using only monolingual document-level data. Future work will explore longer contexts.
+
+</details>
+
+<details><summary>512 tokens · JSON · 472 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: monolingual model using round-trip back-translations to create pseudo-inconsistent sentence groups, trained to map them to consistent translations",
+  "comparison": "Outperforms baseline and CADec in BLEU (+0.7), discourse, human eval; VP ellipsis drops 5 pp",
+  "context": "Decoupled from baseline MT; operates on sentence groups; acts as automatic post-editing; requires only monolingual document-level data",
+  "data": {
+    "filtering": "monolingual (no filter) > parallel (filtered)",
+    "monolingual_data": "30M 4-sentence groups",
+    "mt_training": "6M pairs with ≥0.9 time overlap",
+    "one_way": "parallel data (1.5M+1M) with source-side translations",
+    "round_trip": "Russian→English (beam=4) → English→Russian (temp=0.5); 20 samples, one selected"
+  },
+  "evaluation": [
+    "BLEU",
+    "deixis, lexical cohesion, NP/VP ellipsis",
+    "human eval: 73% prefer DocRepair, 52% rate as equal"
+  ],
+  "future_work": "Extend to longer contexts (>4 sentences)",
+  "insights": [
+    "One-way training improves VP ellipsis by 6%",
+    "Monolingual data without filtering better",
+    "Model rarely changes baseline (20% no change, 40% one change)",
+    "Gains from extra-sentential dependencies",
+    "Deixis and lexical cohesion improve more than VP ellipsis"
+  ],
+  "key_contributions": [
+    "First monolingual context-aware MT",
+    "Strong gains in BLEU, discourse, human eval",
+    "VP ellipsis hardest to capture"
+  ],
+  "model_setup": {
+    "architecture": "Transformer base (6 layers, 8 heads, 512 dim, 2048 ff)",
+    "batch_size": "15k tokens",
+    "optimizer": "Adam (β₁=0.9, β₂=0.98, ε=1e-9)",
+    "training": "early stopping; averaged from 5 checkpoints"
+  },
+  "phenomena": {
+    "deixis": "T-V distinction; strong improvement; converges quickly",
+    "distance": "DocRepair degrades less than CADec",
+    "lexical_cohesion": "+22.5 pp over CADec",
+    "np_ellipsis": "improved",
+    "vp_ellipsis": "hardest; 5 pp drop; no VP ellipsis in Russian"
+  }
+}
+~~~~
 
 </details>
 
@@ -345,6 +611,65 @@ This annotation has no cited passages.
     "data_amount": "5m fragments achieve performance comparable to 30m; deixis less sensitive to data size",
     "filtering": "parallel data filtered by time overlap leads to worse performance than monolingual data; suggests filtering harms data distribution",
     "one_way_vs_round_trip": "one-way translations (parallel data) improve VP ellipsis by 6% vs round-trip; model benefits from real English data"
+  }
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 759 stored · 1 attempt(s) · accepted</summary>
+
+> Machine translation has advanced toward human parity, yet human raters consistently prefer human-like translations, especially in full documents. This underscores the need for context-aware systems that preserve discourse coherence. Most existing methods rely on scarce parallel document-level data, which is often unavailable in real-world settings. To address this, we introduce DocRepair—a monolingual sequence-to-sequence model that corrects sentence-level translation inconsistencies without requiring parallel data. It works by detecting and fixing mismatches using pseudo-inconsistencies generated through round-trip translations: each sentence is translated from source to target and back, creating artificial errors the model learns to resolve. The model is trained on monolingual document-level data and can be applied to any black-box translation system, making it portable and practical.
+>
+> DocRepair is trained on 6 million sentence pairs from OpenSubtitles2018 with high temporal overlap, using 30 million groups of four consecutive sentences. It employs a Transformer architecture with 6 layers, 8 attention heads, 512-dimensional embeddings, and 2048-dimensional feed-forward layers. Training uses a batch size of ~15,000 source tokens, with early stopping based on BLEU convergence and consistency scores. Final results are averaged from the last five checkpoints. The model uses Adam optimizer with β₁=0.9, β₂=0.98, ε=10⁻⁹, and a learning rate that warms up over 16,000 steps with a scale of 4. To improve robustness, each token is replaced with a random one with 10% probability during training.
+>
+> Evaluation shows strong gains across BLEU, discourse phenomena, and human judgment. DocRepair outperforms baselines and CADec by 0.7 BLEU, and its sentence-level version by 0.5 BLEU. Improvements are most notable in lexical cohesion, where it gains 22.5 points over CADec, and in deixis, where performance improves rapidly during training. However, VP ellipsis suffers a 5-point drop, as the model lacks exposure to such syntactic patterns in round-trip translations—especially when translating auxiliary verbs like “did” without the main verb. This highlights a limitation of monolingual training in capturing complex syntactic structures.
+>
+> Human evaluations on 700 test cases show that in 52% of cases, annotators rated the translations as equal quality. In 73% of cases where a preference was given, the DocRepair translation was selected as better, indicating a strong preference for context-aware outputs. Performance degrades less with sentence distance compared to CADec, showing better handling of long-range dependencies. Training on smaller datasets (e.g., 5 million fragments) still yields strong results, with deixis being more robust to data size than lexical cohesion or ellipsis. A model trained on one-way translations—using direct source-side translations—performs slightly better, especially on VP ellipsis, gaining 6% accuracy, suggesting that real-world, non-synthetic data helps expose the model to actual inconsistencies.
+>
+> The model initially copies baseline translations, achieving high BLEU scores, then gradually improves BLEU while reducing baseline alignment. Despite convergence, over 20% of test cases show no changes, and only 14% involve modifications to more than half the sentences, reflecting its conservative nature and preference for stability. Consistency scores improve steadily, confirming its growing ability to resolve contextual mismatches. DocRepair represents the first context-aware translation approach using only monolingual data, offering a practical, portable solution for improving translation quality without access to parallel corpora. Future work will explore longer contextual spans to capture more complex discourse patterns.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 772 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "approach": "DocRepair: context-aware monolingual document-level MT model that performs automatic post-editing on sentence-level translations; first pass uses baseline MT, second pass refines with context; decoupled from main MT system, improves portability",
+  "comparison_baseline": "baseline MT (6m pairs, 0.9 time overlap); two-pass CADec model",
+  "data": "30m groups of 4 consecutive sentences from OpenSubtitles2018; trained on 6m sentence pairs with ≥0.9 time overlap; monolingual-only; synthetic data via round-trip translation (Russian→English→Russian) and one-way translations (parallel + monolingual)",
+  "evaluation": [
+    "BLEU score",
+    "contrastive evaluation of four discourse phenomena: deixis, lexical cohesion, VP ellipsis, NP inflection ellipsis",
+    "human evaluation"
+  ],
+  "future_work": "extend context length beyond 4 sentences",
+  "key_contributions": [
+    "First context-aware MT using only monolingual document-level data",
+    "Strong BLEU gains and improvements in discourse phenomena and human evaluation",
+    "VP ellipsis is hardest to capture; model underperforms vs. CADec due to lack of VP ellipsis in Russian source",
+    "Model benefits from non-synthetic English data via one-way translations",
+    "Achieves fast convergence on deixis; requires many steps for other phenomena"
+  ],
+  "model_setup": "Transformer base: 6 layers, 8 heads, 512 dim, 2048 inner FF dim; batch size ~15k source tokens; beam search (beam=4); early stopping via BLEU and consistency; final model averaged from 5 latest checkpoints",
+  "notes": "VP ellipsis absent in Russian; translation of auxiliary 'did' forces model to guess main verb; round-trip training lacks VP ellipsis examples; one-way translations improve VP ellipsis accuracy by 6%; model converges quickly on deixis but slowly on other phenomena",
+  "phenomena": {
+    "deixis": "context-dependent T-V distinction; achieved fast convergence; improved by DocRepair",
+    "lexical_cohesion": "consistent entity naming; largest gain over CADec (22.5 pp)",
+    "np_inflection_ellipsis": "context-dependent noun phrase inflection; improved",
+    "vp_ellipsis": "omission of verb phrases; hardest to capture; performance drops 5 pp vs. CADec; due to lack of VP ellipsis in source; round-trip translations rarely generate it; one-way translations improve accuracy by 6%"
+  },
+  "results": {
+    "bleu": "outperforms baseline and CADec by 0.7 BLEU; sentence-level repair version gains 0.5 BLEU",
+    "consistency": "strong gains on deixis and lexical cohesion; VP ellipsis drops 5 pp vs. CADec; performance degrades less than CADec with increasing sentence distance",
+    "human_eval": "52% rated as equal quality; 73% of preference cases favored DocRepair"
+  },
+  "training_details": {
+    "convergence": "fast convergence on deixis; slow convergence on lexical cohesion, NP inflection, VP ellipsis",
+    "data_filtering": "parallel data requires high time overlap; filtering reduces data quality; monolingual-only data performs better than filtered parallel data",
+    "learning_dynamics": "initially copies baseline translations (high baseline BLEU); gradually improves reference BLEU; final baseline BLEU = 82.5; >20% of test groups have no changes; ~40% modify only one sentence; only 14% change >half sentences",
+    "one_way": "uses parallel (1.5m) + monolingual (1m) data; translations sampled from source side; improves VP ellipsis by 6%",
+    "round_trip": "Russian→English→Russian; 20 sampled translations per sentence; one randomly selected; 10% token replacement during training"
   }
 }
 ~~~~

@@ -54,6 +54,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "CNN, ESPN, NYT, Time, The Guardian, Disney",
+            "f1": 0.3225806451612903,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Time, The Guardian, Disney",
+            "f1": 0.21428571428571425,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "FoxNews, CNN, ESPN, New York Times, Time, The Guardian, Huffington Post, Cartoon Network, Cooking Light, Home Cooking Adventure, Justin Bieber, Nickelodeon, Spongebob, and Disney",
@@ -63,6 +75,18 @@
           "json": {
             "prediction": "Time, The Guardian, and Disney",
             "f1": 0.20689655172413793,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Fox News, CNN, NYT, Time, Disney, Nickelodeon, Cooking Light, and Home Cooking Adventure.",
+            "f1": 0.5263157894736842,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "FoxNews, CNN, ESPN, NYT, Time, HuffPost, Guardian, Cartoon Network, Cooking Light, Home Cooking Adventure, Justin Bieber, Nickelodeon, Spongebob, Disney",
+            "f1": 0.7727272727272727,
             "exact_match": false
           }
         },
@@ -181,6 +205,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "SemEval 2007",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "SemEval 2007 Task 14 dev set",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "unanswerable",
@@ -191,6 +227,18 @@
             "prediction": "Affective Text, Fairy Tales, ISEAR",
             "f1": 1.0,
             "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Affective Text, Fairy Tales, and ISEAR",
+            "f1": 0.9090909090909091,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Affective, Fairy Tales, ISEAR",
+            "f1": 0.888888888888889,
+            "exact_match": false
           }
         },
         "1024_selected": {
@@ -289,10 +337,34 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "competitive; best model on dev set",
+            "f1": 0.1935483870967742,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "unanswerable",
             "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "The B-M model achieves competitive results on standard benchmarks, matching or exceeding prior work.",
+            "f1": 0.15789473684210525,
             "exact_match": false
           },
           "json": {
@@ -371,6 +443,91 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Facebook introduced a reaction feature in February 2016, offering six specific emotional responses: Like, Love, Haha, Wow, Sad, and Angry—replacing the generic “like.” This allows posts to be tagged with explicit emotions, enabling automatic emotion detection through distant supervision. We use these reactions as proxies for emotion labels, leveraging them to train Support Vector Machine models without manual annotation. Unlike prior work that relied on emoticons or hashtags, our approach uses Facebook reactions directly, achieving competitive or state-of-the-art results on standard emotion datasets. The dataset was collected via the Facebook API from public pages including FoxNews, CNN, ESPN, The New York Times, Time, Huffington Post, The Guardian, Cartoon Network, Cooking Light, Justin Bieber, Nickelodeon, Spongebob, and Disney. For each post, the emotion with the highest reaction count is assigned as the label, excluding “like” as a default. Some reactions, like “thankful,” were only available during specific events, such as Mother’s Day in May 2016.  \n\nThree standard emotion datasets are used for evaluation: Affective Text, Fairy Tales, and ISEAR. Affective Text includes 250 training headlines from major news sites, annotated with six basic emotions (Anger, Disgust, Fear, Joy, Sadness, Surprise), and is used for model development. The test set of 1,000 headlines is used for evaluation, with performance measured via precision, recall, and F-score. Fairy Tales contains 1,000 sentences from classic stories, annotated with similar emotions, with “angry” and “disgusted” merged. ISEAR, the largest of the three, includes 7,665 sentences from 3,000 global respondents, covering seven emotions including joy, fear, anger, sadness, disgust, shame, and guilt. We map Facebook reactions to these emotion categories, aligning labels for cross-dataset comparison. The choice of training pages introduces domain adaptation, as different content types and stances affect emotion expression. This approach enables intrinsic domain adaptation without explicit tuning.",
+          "stored_tokens": 436,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4729fd3af0dfde583a7308b132d2c9b371abe86da414a595f7e04ad61035d073",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 76, \"rendered_sha256\": \"4729fd3af0dfde583a7308b132d2c9b371abe86da414a595f7e04ad61035d073\", \"stored_tokens\": 436, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Facebook introduced emotional reactions in 2016: Like, Love, Haha, Wow, Sad, Angry—replacing generic “like.” Posts are labeled by the most frequent reaction, excluding “like.” Data from public pages including CNN, ESPN, NYT, Time, The Guardian, Disney, and others.  \n\nEmotions are mapped to anger, joy, sadness, surprise for cross-dataset alignment. News pages show more sadness and anger; cooking and TV pages have higher joy. This guides domain-specific page selection.  \n\nDevelopment uses 250 SemEval 2007 Affective headlines. Best training pages: Time, The Guardian, Disney—Time and The Guardian cover emotions well; Disney boosts joy.  \n\nFeatures: tf-idf, n-grams, negation, punctuation. Google embeddings (300-dim, Google News) outperform Facebook embeddings (100-dim, 20k posts). Retrofitted embeddings improve Facebook but not Google. NRC10 Lexicon is excluded due to low contribution.  \n\nOn development, tf-idf achieves F-score 0.368. Embeddings improve performance. Final model (B-M) uses only automatic features and Google embeddings.  \n\nOn standard datasets, B-M achieves competitive results without manual annotation or handcrafted resources. Domain adaptation occurs via page selection.  \n\nFuture work: train emotion-aware embeddings, use entropy to select strongly emotional posts, expand context from linked pages, and deeply investigate page selection strategies.",
+          "stored_tokens": 306,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "de8ebb40999939bb77b4b6a8470716f28095769d07ac1fd01aadf5350a5a07c6",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 120, \"reason\": \"over_budget:632>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"4bf803818e3108d5c7bce98a24c3aa43e7b74a93af928637141d370c2be114b6\", \"stored_tokens\": 632, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:632>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 206, \"rendered_sha256\": \"de8ebb40999939bb77b4b6a8470716f28095769d07ac1fd01aadf5350a5a07c6\", \"stored_tokens\": 306, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Facebook introduced emotional reactions in 2016—Like, Love, Haha, Wow, Sad, Angry—replacing the generic “like.” Posts are labeled by the most frequent reaction, excluding “like,” using data from public pages like CNN, ESPN, NYT, Time, The Guardian, Disney, and others. Emotions are mapped to anger, joy, sadness, and surprise for cross-dataset alignment. News pages show more sadness and anger; cooking and TV content exhibit higher joy, guiding domain-specific page selection. Development uses 250 SemEval 2007 headlines. Top training pages: Time, The Guardian, and Disney—Time and The Guardian cover emotional nuance well, while Disney enhances joy.  \n\nFeatures include tf-idf, n-grams, negation, and punctuation. Google embeddings (300-dim, Google News) outperform Facebook embeddings (100-dim, 20k posts). Retrofitted embeddings improve Facebook but not Google. The NRC10 Lexicon is excluded due to low impact. On development, tf-idf achieves an F-score of 0.368; embeddings boost performance. The final model (B-M) uses only automatic features and Google embeddings, achieving competitive results on standard datasets without manual annotation or handcrafted resources.  \n\nDomain adaptation occurs through strategic page selection. Some posts show contradictory reactions—such as a football match between Chile and Colombia evoking joy or sadness depending on the viewer’s allegiance. Similarly, the same political event triggers different emotions on Fox News versus The Late Night Show, highlighting how audience personal traits shape emotional responses. This raises theoretical questions about emotion detection’s dependence on subjective audience perspectives. Pages are initially selected for availability and intuition, then grouped by development performance and label distribution. Vocabulary overlap between pages and datasets could be a key criterion for future refinement.  \n\nA promising direction is to develop single models for each emotion, treating emotion detection as a multi-label task. This better reflects the ambiguity and subjectivity in emotional assignments, where content may simultaneously evoke joy and sadness depending on the reader.",
+          "stored_tokens": 427,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cfcc9cf6c770b0e31e7c3f3b2641044a7648248ed7b1f3bfac19716ab5088252",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 85, \"rendered_sha256\": \"cfcc9cf6c770b0e31e7c3f3b2641044a7648248ed7b1f3bfac19716ab5088252\", \"stored_tokens\": 427, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"data_collection\":\"collected from public Facebook pages via Facebook API using Facebook-sdk python library\",\"data_format\":\"JSON with timestamp, post, and reaction vector (frequency counts)\",\"dataset_details\":{\"Affective Text\":\"250 training, 1000 test headlines from news sites; emotion scores 0-100; coarse-grained classification used\",\"Fairy Tales\":\"1000 fairy tale sentences; labels merged: angry+disgusted; only consensus annotations used\",\"ISEAR\":\"7665 sentences from 3000 global respondents; covers 7 emotions including joy, fear, anger, sadness, disgust, shame, guilt\"},\"domain_adaptation\":\"using different Facebook pages introduces domain variation, enabling intrinsic domain adaptation\",\"emotion_detection_method\":\"distant supervision using Facebook reactions as proxies for emotion labels\",\"emotion_labels\":[\"Anger\",\"Disgust\",\"Fear\",\"Joy\",\"Sadness\",\"Surprise\"],\"emotion_lexica\":\"no manual lexica used; relies entirely on automatic signals from reactions\",\"evaluation_datasets\":[\"Affective Text\",\"Fairy Tales\",\"ISEAR\"],\"key_innovation\":\"first use of Facebook reactions as emotion labels via distant supervision\",\"labeling_rule\":\"assign emotion with highest reaction count; ignore 'Like'; thankful only available during specific events (e.g., Mother's Day)\",\"license\":\"Creative Commons Attribution 4.0 International\",\"model_type\":\"Support Vector Machine\",\"pages_used\":[\"FoxNews\",\"CNN\",\"ESPN\",\"New York Times\",\"Time\",\"HuffPost Weird News\",\"The Guardian\",\"Cartoon Network\",\"Cooking Light\",\"Home Cooking Adventure\",\"Justin Bieber\",\"Nickelodeon\",\"Spongebob\",\"Disney\"],\"performance\":\"competitive or state-of-the-art on standard emotion datasets\",\"reaction_features\":[\"Like\",\"Love\",\"Haha\",\"Wow\",\"Sad\",\"Angry\"]}",
+          "stored_tokens": 365,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1a5d68f4daec4627a570d2ac4cf5516eb5ed93f54f074a8953b9fed74ef263e7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 147, \"rendered_sha256\": \"1a5d68f4daec4627a570d2ac4cf5516eb5ed93f54f074a8953b9fed74ef263e7\", \"stored_tokens\": 365, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"data_collection\":\"collected from public Facebook pages via Facebook API using Facebook-sdk python library\",\"data_format\":\"JSON with timestamp, post, and reaction vector (frequency counts)\",\"dataset_details\":{\"Affective Text\":\"250 development, 1000 test headlines; emotion scores 0-100; coarse-grained classification used\",\"Fairy Tales\":\"1000 fairy tale sentences; labels merged: angry+disgusted; only consensus annotations used\",\"ISEAR\":\"7665 sentences from 3000 global respondents; covers 7 emotions including joy, fear, anger, sadness, disgust, shame, guilt\"},\"development_set\":\"250 annotated sentences from SemEval 2007 Task 14 development set\",\"domain_adaptation\":\"using different Facebook pages introduces domain variation, enabling intrinsic domain adaptation\",\"emotion_detection_method\":\"distant supervision using Facebook reactions as proxies for emotion labels\",\"emotion_labels\":[\"Anger\",\"Joy\",\"Sadness\",\"Surprise\"],\"emotion_lexica\":\"NRC10 Lexicon used; boolean presence per emotion; summed per sentence; excluded from final model\",\"evaluation_datasets\":[\"Affective Text\",\"Fairy Tales\",\"ISEAR\"],\"feature_selection\":\"best model (B-M) uses only embeddings and tf-idf; excludes NRC10 Lexicon; relies entirely on automatic data\",\"features\":[\"tf-idf bag-of-words\",\"word and character n-grams\",\"negation and punctuation features\",\"Google embeddings (300d, Google News)\",\"Facebook embeddings (100d, trained on 20k posts)\",\"retrofitted embeddings (using NRC10 Lexicon)\"],\"future_work\":\"explore entropy-based post selection, longer context from linked pages, emotion-aware embeddings, and deeper page selection strategies\",\"key_innovation\":\"first use of Facebook reactions as emotion labels via distant supervision\",\"labeling_rule\":\"assign emotion with highest reaction count; ignore 'Like'; thankful only available during specific events (e.g., Mother's Day)\",\"license\":\"Creative Commons Attribution 4.0 International\",\"model_type\":\"Support Vector Machine\",\"pages_used\":[\"Time\",\"The Guardian\",\"Disney\"],\"performance\":\"competitive on standard emotion datasets; best model (B-M) on development set\",\"reaction_features\":[\"Like\",\"Love\",\"Haha\",\"Wow\",\"Sad\",\"Angry\"]}",
+          "stored_tokens": 473,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "18aa3528826e9968b804a0caf0f0c46be7b697c034724d1f4e6e8533b94a9cdf",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 39, \"rendered_sha256\": \"18aa3528826e9968b804a0caf0f0c46be7b697c034724d1f4e6e8533b94a9cdf\", \"stored_tokens\": 473, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"data_collection\":\"public Facebook pages via Facebook API\",\"data_format\":\"JSON with timestamp, post, reaction vector\",\"dataset_details\":{\"Affective Text\":\"250 dev, 1000 test; emotion scores 0-100\",\"Fairy Tales\":\"1000 sentences; angry+disgusted merged; consensus only\",\"ISEAR\":\"7665 sentences; 7 emotions including joy, fear, anger, sadness, disgust, shame, guilt\"},\"development_set\":\"SemEval 2007 Task 14 dev set\",\"domain_adaptation\":\"domain variation from different pages\",\"emotion_detection_method\":\"distant supervision using reactions\",\"emotion_labels\":[\"Anger\",\"Joy\",\"Sadness\",\"Surprise\"],\"emotion_lexica\":\"NRC10 used; boolean per emotion; excluded from model\",\"evaluation_datasets\":[\"Affective Text\",\"Fairy Tales\",\"ISEAR\"],\"features\":[\"tf-idf\",\"n-grams\",\"negation/punctuation\",\"Google 300d\",\"Facebook 100d\",\"retrofitted\"],\"future_work\":\"entropy-based post selection, longer context, emotion-aware embeddings, multi-label models (one per emotion), vocabulary overlap between pages and datasets\",\"grouping_criterion\":\"grouped by dev performance and label distribution\",\"model_type\":\"SVM\",\"pages_used\":[\"Time\",\"The Guardian\",\"Disney\"],\"performance\":\"competitive; best model on dev set\",\"reaction_features\":[\"Like\",\"Love\",\"Haha\",\"Wow\",\"Sad\",\"Angry\"],\"theoretical_note\":\"emotion detection depends on audience and personal traits; same event evokes different emotions by platform\"}",
+          "stored_tokens": 325,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "41bdbad31bde51b574727c74f87443b222f026a69f7b708ad2cb27af69a5ec10",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 36, \"reason\": \"over_budget:548>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"7e7c7b042cb1369bf2e7201b1bf9a30e41a7b0206b7ed72e61de0f670115d2b8\", \"stored_tokens\": 548, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:548>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 187, \"rendered_sha256\": \"41bdbad31bde51b574727c74f87443b222f026a69f7b708ad2cb27af69a5ec10\", \"stored_tokens\": 325, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -446,6 +603,87 @@
           "state_sha256": "3e63d4144742ed4dc96a5532d3e278114f85af3fd95dc0bb9d431e75a58fe0ea",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 399, \"rendered_sha256\": \"3e63d4144742ed4dc96a5532d3e278114f85af3fd95dc0bb9d431e75a58fe0ea\", \"stored_tokens\": 625, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Facebook introduced a reaction feature in February 2016, replacing the generic “like” with six specific emotional responses: Like, Love, Haha, Wow, Sad, and Angry. These reactions serve as proxies for emotion labels in posts, enabling automatic emotion detection without manual annotation. Unlike traditional methods that rely on human-labeled data, this work uses distant supervision—leveraging Facebook reactions as signals to assign emotion labels to posts. The system selects the emotion with the highest reaction count, excluding “like” as a default and generic response. This approach allows for automatic, scalable emotion labeling, avoiding the high cost and subjectivity of manual annotation.\n\nData was collected via the Facebook API using the Facebook-sdk Python library, drawing from 14 public pages including major news outlets (FoxNews, CNN, NYT, Time), entertainment brands (Disney, Nickelodeon, Spongebob), and lifestyle sites (Cooking Light, Home Cooking Adventure). The selection of pages provides a diverse range of domains and stances, offering an intrinsic method for domain adaptation. Posts from each page were limited to the last 1000, retrieved from February 2016, and stored as JSON files containing timestamps, post content, and reaction frequency counts. The reaction vector is converted into a single emotion label based on the highest count, with “thankful” only available during specific events like Mother’s Day in May 2016.\n\nThree standard emotion datasets are used for evaluation: Affective Text, Fairy Tales, and ISEAR. Affective Text includes 250 training headlines from news sources, annotated with six basic emotions (Anger, Disgust, Fear, Joy, Sadness, Surprise), and is used for model development. The test set of 1,000 headlines is used for evaluation, with performance measured via precision, recall, and F-score. Fairy Tales contains 1,000 sentences from classic stories, annotated with similar emotions (Angry, Disgusted, Fearful, Happy, Sad, Surprised), and only consensus annotations are used. Angry and Disgusted labels are merged. ISEAR, the largest of the three, includes 7,665 sentences from 3,000 global respondents, covering seven emotions including joy, fear, anger, sadness, disgust, shame, and guilt. Emotion labels are mapped from Facebook reactions to these datasets using a consistent schema, enabling cross-dataset performance comparison.\n\nThe proposed method trains Support Vector Machine models entirely through automatic data acquisition, using Facebook reactions as emotion labels. It achieves competitive or state-of-the-art results on standard benchmarks, particularly for fine-grained emotion detection. The use of diverse Facebook pages introduces domain variation, allowing the system to adapt to different contexts without explicit retraining. Future work may explore entropy-based post selection and more nuanced emotion mapping. This approach demonstrates the potential of distant supervision in emotion recognition, offering a scalable, cost-effective alternative to manual annotation.",
+          "stored_tokens": 607,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "26298d7e261d75c68c7a684455619e17c2e29ba496f3956347131d4280339137",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1441, \"rendered_sha256\": \"26298d7e261d75c68c7a684455619e17c2e29ba496f3956347131d4280339137\", \"stored_tokens\": 607, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Facebook introduced a reaction feature in February 2016, replacing the generic “like” with six emotional responses: Like, Love, Haha, Wow, Sad, and Angry. These reactions serve as automatic emotion labels for posts, enabling distant supervision without manual annotation. The system assigns the dominant emotion based on reaction counts, excluding “like” as a neutral default. This approach allows scalable, cost-effective emotion detection by leveraging real-time user engagement data.\n\nData was collected via the Facebook API from 14 public pages, including major news outlets (FoxNews, CNN, NYT, Time), entertainment brands (Disney, Nickelodeon), and lifestyle sites (Cooking Light, Home Cooking Adventure). Posts from the last 1000 days (February 2016) were retrieved and stored as JSON files, containing timestamps, content, and reaction frequencies. The reaction vector is reduced to a single emotion label via majority voting, with “thankful” only appearing during specific events like Mother’s Day.\n\nThree standard emotion datasets are used for evaluation: Affective Text (250 training headlines, 1,000 test), Fairy Tales (1,000 sentences with consensus annotations), and ISEAR (7,665 sentences from global respondents). Emotion labels are mapped to a common set: anger, joy, sadness, surprise. This mapping ensures consistency across datasets and aligns with Facebook’s reaction-based labels. The final emotion set is derived from the intersection of available labels in each dataset and Facebook reactions.\n\nFor model development, a subset of Affective Text—specifically the SemEval 2007 development set (250 sentences)—is used for training and evaluation. The final model is tested on the full Affective Text test set, Fairy Tales, and ISEAR. The best-performing model (B-M) combines content from Time, The Guardian, and Disney, selected based on development performance and emotion distribution patterns. News pages show higher sadness and anger, while cooking and entertainment pages have more joy posts, guiding domain-specific page selection.\n\nThe model uses a combination of text features: tf-idf bag-of-words, word and character n-grams, negation indicators, and punctuation-based features. While these are used for analysis, the final model excludes them. Instead, it relies on embeddings: Google embeddings (300-dimensional, trained on 3M words), Facebook embeddings (100-dimensional, trained on 20,000 scraped posts), and retrofitted versions of both. Retrofitted embeddings incorporate emotion-similarity from the NRC10 Lexicon, which maps words to emotions like joy, anger, and sadness. Google embeddings outperform Facebook embeddings due to larger training data. Retrofiting helps Facebook embeddings but not Google’s, suggesting that data size outweighs lexical enhancement.\n\nOn the development set, the simple tf-idf model achieves an average F-score of 0.368, with no significant improvement from other features. However, adding Google embeddings improves performance, and removing the NRC10 Lexicon yields even better results. The final model uses only automatically derived features—no handcrafted resources or manual annotations.\n\nOn standard benchmarks, the B-M model achieves competitive results, matching or exceeding prior work. The approach demonstrates that distant supervision with Facebook reactions, combined with continuous embeddings, enables effective emotion classification. Domain adaptation is achieved by selecting pages with diverse emotional profiles. Future work will explore entropy-based post selection, filtering posts by length or context, and using emotion-aware embeddings trained on larger corpora. The choice of training pages remains a key area for deeper investigation, especially in relation to stance and content bias.",
+          "stored_tokens": 754,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "466e43703528769d33c1138b8255882949f595d1c3a297498154bede60fb7a9a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1294, \"rendered_sha256\": \"466e43703528769d33c1138b8255882949f595d1c3a297498154bede60fb7a9a\", \"stored_tokens\": 754, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Facebook introduced emotional reactions in February 2016—Like, Love, Haha, Wow, Sad, and Angry—replacing the generic “like” with six labeled emotional responses. These reactions serve as automatic emotion labels, enabling distant supervision through real-time user engagement without manual annotation. The dominant emotion is determined by reaction counts, with “like” excluded as a neutral default. This system supports scalable, cost-effective emotion detection by leveraging publicly visible user behavior.\n\nData was collected via the Facebook API from 14 public pages, including major news outlets (Fox News, CNN, NYT, Time), entertainment brands (Disney, Nickelodeon), and lifestyle sites (Cooking Light, Home Cooking Adventure). Posts from the last 1000 days (February 2016) were stored as JSON files, containing timestamps, content, and reaction frequencies. Reaction vectors are reduced to a single emotion label via majority voting, with “thankful” appearing only during specific events like Mother’s Day. Pages were initially selected based on availability and intuition, then grouped into sets according to development performance and label distribution. Vocabulary overlap between pages and emotion datasets is proposed as a future criterion for more effective data selection.\n\nThree standard emotion datasets are used: Affective Text (250 training headlines, 1,000 test), Fairy Tales (1,000 sentences with consensus annotations), and ISEAR (7,665 global sentences). Emotion labels are mapped to a common set—anger, joy, sadness, surprise—aligning with Facebook’s reaction-based labels. The final emotion set is derived from the intersection of available labels across datasets and Facebook reactions. The model uses a subset of Affective Text, specifically the SemEval 2007 development set (250 sentences), for training and evaluation, with final testing on the full Affective Text test set, Fairy Tales, and ISEAR.\n\nThe best-performing model (B-M) combines content from Time, The Guardian, and Disney, selected based on development performance and emotional distribution. News pages show higher sadness and anger, while cooking and entertainment pages feature more joy, guiding domain-specific selection. The model uses text features such as tf-idf, n-grams, negation indicators, and punctuation, though these are excluded in the final version. Instead, it relies on embeddings: Google (300-dimensional, trained on 3M words), Facebook (100-dimensional, trained on 20,000 posts), and retrofitted versions. Retrofitted embeddings incorporate emotion-similarity from the NRC10 Lexicon, mapping words to emotions like joy, anger, and sadness. Google embeddings outperform Facebook embeddings due to larger training data; retrofiting improves Facebook embeddings but not Google’s, indicating that data size outweighs lexical enhancement.\n\nOn the development set, the simple tf-idf model achieves an average F-score of 0.368, with no significant gain from additional features. Adding Google embeddings improves performance, and removing the NRC10 Lexicon yields even better results. The final model uses only automatically derived features—no handcrafted resources or manual annotations. The B-M model achieves competitive results on standard benchmarks, matching or exceeding prior work, demonstrating that distant supervision with Facebook reactions and continuous embeddings enables effective emotion classification.\n\nThe task of emotion detection is inherently subjective and audience-dependent. For example, a football match between Chile and Colombia elicits contradictory reactions based on which team fans support. Similarly, the same political event generates different emotional responses when posted on Fox News versus The Late Night Show, reflecting audience biases. This highlights the role of personal traits and context in emotion assignment. Future work includes developing single models for each emotion as a multi-label task, better capturing the ambiguity and subjectivity of emotional content. Domain adaptation is achieved through page selection based on emotional profiles, with vocabulary overlap proposed as a new criterion for refining data grouping.",
+          "stored_tokens": 805,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "31657d79c85e53cb6a48a3ff770688ba24363d9c97fa2fea40e7e5583f23a65b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1243, \"rendered_sha256\": \"31657d79c85e53cb6a48a3ff770688ba24363d9c97fa2fea40e7e5583f23a65b\", \"stored_tokens\": 805, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"distant_supervision\":\"Facebook reactions are used as proxies for emotion labels in unsupervised emotion detection, avoiding manual annotation costs and subjectivity.\",\"domain_adaptation\":\"Using different Facebook pages introduces domain variation, enabling intrinsic domain adaptation without explicit tuning.\",\"emotion_datasets\":{\"affective_text\":\"250 training headlines (develop), 1000 test headlines; emotions: Anger, Disgust, Fear, Joy, Sadness, Surprise; used for model development and coarse-grained evaluation (binary labels, precision/recall/f-score).\",\"fairy_tales\":\"1,000 fairy tale sentences; emotions: Angry, Disgusted, Fearful, Happy, Sad, Surprised; only consensus annotations used; angry and disgusted merged; used for evaluation.\",\"isear\":\"7665 sentences from ~3000 global respondents; emotions: joy, fear, anger, sadness, disgust, shame, guilt; largest of the three datasets; used for cross-cultural evaluation.\"},\"emotion_lexica_approach\":\"Existing methods use emoticons and hashtags as signals to build emotion lexica; e.g., mohammad2015using created a fine-grained hashtag lexicon with up to 600 emotion labels.\",\"evaluation_method\":\"Models evaluated on standard datasets using coarse-grained binary labels; results show competitive or state-of-the-art performance for some emotion labels.\",\"facebook_data_collection\":\"Posts and reactions from 14 public Facebook pages (FoxNews, CNN, ESPN, NYT, Time, HuffPost, Guardian, Cartoon Network, Cooking Light, Home Cooking Adventure, Justin Bieber, Nickelodeon, Spongebob, Disney) were collected via Facebook API; each page's latest 1000 posts (or fewer) from Feb 2016 were retrieved.\",\"key_limitation\":\"Only 'thankful' reaction was available during specific events (e.g., Mother's Day 2016); no entropy-based post selection performed in initial analysis.\",\"license\":\"Creative Commons Attribution 4.0 International\",\"reaction_processing\":\"For each post, the emotion with the highest reaction count is assigned as the label; 'Like' is excluded as it is generic and default.\",\"social_media_emotion_trends\":\"Facebook introduced explicit emotion reactions (Like, Love, Haha, Wow, Sad, Angry) in Feb 2016, replacing generic 'likes' with specific emotional expressions.\"}",
+          "stored_tokens": 493,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "96edce75a2270041c72dd445cc4419adce15c05d9025802a358900e89e1aceec",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1555, \"rendered_sha256\": \"96edce75a2270041c72dd445cc4419adce15c05d9025802a358900e89e1aceec\", \"stored_tokens\": 493, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"distant_supervision\":\"Facebook reactions are used as proxies for emotion labels in unsupervised emotion detection, avoiding manual annotation costs and subjectivity.\",\"domain_adaptation\":\"Using different Facebook pages introduces domain variation, enabling intrinsic domain adaptation without explicit tuning.\",\"emotion_datasets\":{\"affective_text\":\"250 training headlines (development), 1000 test headlines; emotions: Anger, Joy, Sadness, Surprise; used for model development and coarse-grained evaluation (binary labels, precision/recall/f-score).\",\"fairy_tales\":\"1,000 fairy tale sentences; emotions: Angry, Disgusted, Fearful, Happy, Sad, Surprised; only consensus annotations used; angry and disgusted merged; used for evaluation.\",\"isear\":\"7665 sentences from ~3000 global respondents; emotions: joy, fear, anger, sadness, disgust, shame, guilt; largest of the three datasets; used for cross-cultural evaluation.\"},\"emotion_distribution\":\"News pages have more sadness and anger posts; cooking and TV pages have high joy post percentages; emotion distribution guides domain selection for target tasks.\",\"emotion_mapping\":\"Final emotions used in experiments: anger, joy, sadness, surprise; all dataset labels are mapped to these four emotions for training and testing.\",\"evaluation_results\":\"Results reported on standard datasets (Affective, Fairy Tales, ISEAR) using micro-averaged f-score; performance competitive with existing models; no reimplementation of prior systems; results compared to literature.\",\"facebook_data_collection\":\"Posts and reactions from 14 public Facebook pages (FoxNews, CNN, ESPN, NYT, Time, HuffPost, Guardian, Cartoon Network, Cooking Light, Home Cooking Adventure, Justin Bieber, Nickelodeon, Spongebob, Disney) collected via Facebook API; each page's latest 1000 posts (or fewer) from Feb 2016 retrieved.\",\"feature_evaluation\":\"Simple tf-idf performs well (f-score 0.368); Google embeddings outperform Facebook embeddings due to larger corpus; retrofitting helps Facebook embeddings but not Google; all features improve over tf-idf; removing NRC10 lexicon yields better results; final model uses only automatically derived features (no handcrafted resources).\",\"features\":\"tf-idf bag-of-words, word/character n-grams (2–3/2–5), negation and punctuation features; NRC10 Lexicon (emotion-based boolean presence per word, summed per sentence); Google, Facebook, and retrofitted embeddings (Google: 300d, 3M words; Facebook: 100d, trained on 20k posts, window=5, lr=0.01; retrofitted with NRC10 emotion similarity); retrofitted embeddings improve Facebook embeddings with limited data.\",\"final_model\":\"B-M model on development set: uses Time, Guardian, Disney pages and Google embeddings (excluding NRC10 lexicon); fully automated, no manual annotation or handcrafted resources.\",\"future_work\":\"Train emotion-aware embeddings; retrofit Facebook embeddings on larger corpus with external lexicon; improve post selection via entropy-based filtering (select posts with strong emotion); expand post context (e.g., linked pages); explore stance-based issues; investigate optimal page selection strategies.\",\"key_limitation\":\"Only 'thankful' reaction available during specific events (e.g., Mother's Day 2016); no entropy-based post selection performed in initial analysis; manual annotation avoided.\",\"license\":\"Creative Commons Attribution 4.0 International\",\"model_selection\":\"Training pages selected based on development set performance and emotion distribution; best model (B-M) uses Time, The Guardian, and Disney pages; Time and Guardian perform well on most emotions; Disney boosts joy performance.\",\"reaction_introduction\":\"Facebook introduced explicit emotion reactions (Like, Love, Haha, Wow, Sad, Angry) in Feb 2016, replacing generic 'likes' with specific emotional expressions.\",\"reaction_processing\":\"For each post, the emotion with the highest reaction count is assigned as the label; 'Like' is excluded as it is generic and default.\"}",
+          "stored_tokens": 845,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "65b4080d8ac11d5dc357b586b791213c0eeb1e3ecd6c896628d434be27be863d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1203, \"rendered_sha256\": \"65b4080d8ac11d5dc357b586b791213c0eeb1e3ecd6c896628d434be27be863d\", \"stored_tokens\": 845, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"additional_insights\":\"Same event (e.g., football match, political news) elicits contradictory reactions based on audience; reactions vary by page (e.g., Fox News vs. Late Night Show) due to audience bias; emotion detection is inherently subjective and audience-dependent; pages grouped by performance and label distribution; vocabulary overlap between pages and datasets could be a future criterion; single emotion models (multi-label) could better capture emotional ambiguity (e.g., joy and sadness coexisting).\",\"distant_supervision\":\"Facebook reactions serve as emotion proxies in unsupervised detection, avoiding manual annotation and subjectivity.\",\"domain_adaptation\":\"Domain variation from different Facebook pages enables intrinsic adaptation without explicit tuning; page selection guided by development performance and emotion distribution.\",\"emotion_datasets\":{\"affective_text\":\"250 training, 1000 test headlines; emotions: Anger, Joy, Sadness, Surprise; binary labels; used for model development and coarse-grained evaluation (precision/recall/f-score).\",\"fairy_tales\":\"1,000 sentences; emotions: Angry, Disgusted, Fearful, Happy, Sad, Surprised; only consensus annotations used; angry and disgusted merged; used for evaluation.\",\"isear\":\"7665 sentences from ~3000 global respondents; emotions: joy, fear, anger, sadness, disgust, shame, guilt; largest dataset; used for cross-cultural evaluation.\"},\"emotion_distribution\":\"News pages show more sadness and anger; cooking/TV pages have high joy; distribution guides target task selection.\",\"emotion_mapping\":\"Final emotions: anger, joy, sadness, surprise; all dataset labels mapped to these four for training/testing.\",\"evaluation_results\":\"Micro-averaged f-score on standard datasets (Affective, Fairy Tales, ISEAR); performance competitive with prior models; no reimplementation; results compared to literature.\",\"facebook_data_collection\":\"14 public Facebook pages (FoxNews, CNN, ESPN, NYT, Time, HuffPost, Guardian, Cartoon Network, Cooking Light, Home Cooking Adventure, Justin Bieber, Nickelodeon, Spongebob, Disney); latest 1000 posts (or fewer) from Feb 2016 via Facebook API.\",\"feature_evaluation\":\"tf-idf f-score: 0.368; Google embeddings outperform Facebook due to larger corpus; retrofitting improves Facebook embeddings but not Google; removing NRC10 lexicon yields better results; final model uses only automatically derived features.\",\"features\":\"tf-idf, word/character n-grams (2–3/2–5), negation/punctuation features; NRC10 lexicon (emotion-based boolean per word, summed per sentence); Google (300d, 3M words), Facebook (100d, 20k posts, window=5, lr=0.01), retrofitted with NRC10 similarity; retrofitted embeddings improve Facebook with limited data.\",\"final_model\":\"B-M model on development set: uses Time, Guardian, Disney pages and Google embeddings (no NRC10 lexicon); fully automated, no manual annotation or handcrafted resources.\",\"future_work\":\"Train emotion-aware embeddings; retrofit Facebook embeddings on larger corpus with external lexicon; improve post selection via entropy-based filtering; expand post context (e.g., linked pages); explore stance-based issues; investigate optimal page selection strategies.\",\"key_limitation\":\"Only 'thankful' reaction available during events (e.g., Mother's Day 2016); no entropy-based post selection in initial analysis; manual annotation avoided.\",\"license\":\"Creative Commons Attribution 4.0 International\",\"reaction_introduction\":\"Facebook introduced explicit emotion reactions (Like, Love, Haha, Wow, Sad, Angry) in Feb 2016, replacing generic 'likes' with specific emotional expressions.\",\"reaction_processing\":\"Emotion label assigned to post with highest reaction count; 'Like' excluded as generic and default.\"}",
+          "stored_tokens": 805,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "91875e749b4bf81fc09b4d0851f38497c11368914ae58ffaee0c09936ccb6923",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1243, \"rendered_sha256\": \"91875e749b4bf81fc09b4d0851f38497c11368914ae58ffaee0c09936ccb6923\", \"stored_tokens\": 805, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
             "memory_accepted"
           ]
         }

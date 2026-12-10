@@ -4,6 +4,8 @@ All 200 public questions from 148 papers have predictions from the same stock Qw
 
 [Downloadable prediction table](predictions.csv) · [Tuned comparison on the same papers](../longbench-qasper-tuned-notebooks/README.md) · [All stock notebook histories in JSONL](../qasper-v4-notebooks/longbench-release.jsonl) · [Run settings, file hashes and scoring](manifest.json)
 
+The [stock question-type breakdown](../longbench-qasper-tuned-notebooks/results/stock-question-types) includes the per-question classifications and exploratory subgroup comparisons. The [combined prediction table](../longbench-qasper-tuned-notebooks/predictions.csv) aligns stock and tuned answers by release question ID.
+
 | Stock reader input | Questions | Mean token F1 (0–100) |
 |---|---:|---:|
 | Full article | 200 | 44.70 |

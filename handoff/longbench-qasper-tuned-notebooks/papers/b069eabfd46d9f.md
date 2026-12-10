@@ -19,8 +19,12 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 
 | Reader input | Prediction | Token F1 (0–100) |
 |---|---|---:|
+| 512 original reader, paragraphs | Facebook status updates | 57.14 |
+| 512 original reader, JSON | Facebook | 40.00 |
 | 1,024 original reader, paragraphs | Facebook status updates | 57.14 |
 | 1,024 original reader, JSON | Facebook | 40.00 |
+| 2,048 original reader, paragraphs | unanswerable | 0.00 |
+| 2,048 original reader, JSON | Facebook | 40.00 |
 | 1,024 selected reader, paragraphs | Facebook status updates | 57.14 |
 | 1,024 selected reader, JSON | Facebook | 40.00 |
 | Full paper, 1024 reader | Facebook | 40.00 |
@@ -77,6 +81,44 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 
 </details>
 
+<details><summary>512 tokens · Paragraphs · 444 stored · 1 attempt(s) · accepted</summary>
+
+> Causal explanations—how people attribute causes to events—are central to understanding personality and behavior. Psychologists link pessimistic explanatory styles, like blaming persistent flaws, to depression and hostility, while optimistic styles, such as attributing failure to temporary causes, correlate with better life satisfaction and longer lifespan. In social media, such explanations appear in everyday language, like “My parser failed because I always have bugs” (pessimistic) versus “My parser failed because I barely worked on the code” (optimistic). These patterns reveal underlying beliefs about control and responsibility.
+>
+> Detecting such explanations in unstructured social media text is challenging due to informal language, abbreviations, and missing discourse markers like “because.” Traditional models such as SVMs or bag-of-words fail to segment text into meaningful discourse units or capture implicit causal links. Even end-to-end discourse parsers trained on formal newswire texts struggle with social media’s ungrammatical and varied expressions.
+>
+> To address these issues, this work introduces two tasks: causality prediction (detecting if a causal link exists) and causal explanation identification (pinpointing the specific phrases that explain it). A novel, anonymized Facebook dataset of 3,268 status updates was created, with 1,598 labeled for causality (κ = 0.61) and detailed annotations of causal spans. The dataset was split into 80% training, 10% tuning, and 10% evaluation.
+>
+> The study evaluates multiple models: feature-based approaches (SVM, random forest) and RNN-based models. Results show SVM and random forest outperform LSTM for causality prediction, likely due to their simplicity and effectiveness with social media features. However, LSTM excels at identifying specific causal explanation phrases, capturing nuanced, latent relationships between distant discourse elements. This makes RNNs particularly effective for pinpointing explanatory text.
+>
+> The work also explores downstream applications: tracking public beliefs on issues like climate change, extracting scientific processes from non-fiction, and detecting blame or praise in reviews. A key contribution is the release of a social media-specific dataset and models that enable scalable, automated analysis of causal reasoning in real-world text.
+
+</details>
+
+<details><summary>512 tokens · JSON · 391 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Used for detecting optimism/pessimism, tracking societal beliefs (e.g., climate change), extracting scientific knowledge (e.g., gravity causes motion), and identifying blame/praise in reviews.",
+  "causal_explanations": "Explanations of events in life, such as 'my parser failed because I always have bugs', reflect pessimistic beliefs (pervasive causes), while 'because I barely worked on the code' signals optimism (short-lived causes).",
+  "challenges": "Social media texts are ungrammatical, lack discourse markers (e.g., 'because'), use abbreviations (e.g., 'cuz'), and have implicit causality, making parsing difficult.",
+  "contributions": [
+    "Proposed models for causality prediction and causal explanation identification",
+    "Evaluated diverse models showing feature-based models best for causality, RNNs for explanation identification",
+    "Analyzed pipeline and classifier architecture differences",
+    "Explored downstream applications",
+    "Released anonymized Facebook causality dataset"
+  ],
+  "dataset": "Anonymized Facebook dataset of 3,268 status updates; 1,598 labeled for causality (κ=0.61), with majority vote as gold standard; 80% training, 10% tuning, 10% evaluation.",
+  "evaluation": "SVM and random forest perform best for causality detection; LSTM superior for causal explanation identification.",
+  "model_approach": "Feature-based models (SVM, random forest) outperform RNNs in causality prediction; LSTM-based RNNs excel at identifying causal explanation spans.",
+  "psychological_impact": "Causal explanatory style is negatively linked to depression, passivity, and hostility, and positively linked to life satisfaction, quality of life, and longevity.",
+  "related_work": "PDTB and RST treebanks focus on newswire; prior social media work uses pretrained models or hand-crafted rules, limiting coverage; this work uses social-media-specific features and avoids manual rules."
+}
+~~~~
+
+</details>
+
 <details><summary>1,024 tokens · Paragraphs · 555 stored · 1 attempt(s) · accepted</summary>
 
 > Causal explanations—how people attribute reasons to events—are central to understanding personality and behavior in social, psychological, and behavioral sciences. Psychologists have found that pessimistic explanatory styles, such as blaming persistent flaws ("My parser failed because I always have bugs"), are linked to depression, passivity, and hostility, while optimistic styles—like attributing failure to temporary causes ("My parser failed because I barely worked on the code")—are tied to higher life satisfaction, quality of life, and longevity. These patterns reveal how people interpret events, shaping their emotional and behavioral outcomes.
@@ -116,6 +158,44 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 513 stored · 1 attempt(s) · accepted</summary>
+
+> Causal explanations—how people attribute reasons to events—are central to understanding personality and behavior in social, psychological, and behavioral sciences. Psychologists have found that pessimistic explanatory styles, such as blaming persistent flaws, correlate with depression, passivity, and hostility, while optimistic styles, like attributing failures to temporary causes, link to higher life satisfaction, quality of life, and longevity. These patterns are detectable in everyday language, such as “My parser failed because I always have bugs” (pessimistic) versus “My parser failed because I barely worked on the code” (optimistic).
+>
+> This paper introduces causal explanation analysis, focusing on two subtasks: detecting the presence of causality and identifying specific explanatory phrases. Challenges include ungrammatical social media text, implicit causal links without markers like “because,” and variations in discourse connectives such as “cuz” or “bcuz.” Traditional models like SVMs or bag-of-words approaches fail to segment text into meaningful discourse units or capture nuanced relationships. Even when discourse is clear, parsing performance drops due to social media’s informal and fragmented nature.
+>
+> To address these issues, the authors propose a pipeline using recursive neural networks, particularly bidirectional LSTMs, which capture structural and latent relationships between discourse arguments. While RNNs outperform traditional models in identifying causal explanations, simpler models like SVMs and random forests achieve better results in detecting causality. This suggests that feature-based models are more effective for presence detection, while RNNs excel at identifying specific causal phrases.
+>
+> The study evaluates multiple models, including end-to-end parsers and traditional classifiers, and finds that feature-based models perform best for causality prediction, while RNNs are superior for identifying explanatory text spans. The authors also explore broader applications, such as tracking public beliefs on climate change or autism, extracting scientific knowledge from non-fiction, and detecting blame or praise in reviews.
+>
+> A novel, anonymized dataset of 3,268 Facebook status updates was created, with 1,598 labeled for causality (κ = 0.61 agreement). Each message was annotated for the presence of causal explanations and the specific text spans involved. The dataset was split into 80% training, 10% hyperparameter tuning, and 10% evaluation. For evaluation, discourse arguments were extracted and aligned with annotated spans to form a gold standard. The work contributes a new dataset, model comparisons, performance analysis, and insights into the practical use of causal explanations in downstream tasks.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 465 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Causal explanation detection enables downstream tasks like tracking public beliefs (e.g., climate change), extracting scientific knowledge (e.g., gravity causes motion), and detecting blame/praise in reviews.",
+  "causal_explanations": "Explanations of events in life, such as why a parser failed, are studied in psychology, economics, and behavioral sciences. A pessimistic explanatory style (e.g., 'My parser failed because I always have bugs') links negative events to pervasive causes, while an optimistic one (e.g., 'My parser failed because I barely worked on the code') attributes failure to short-lived causes.",
+  "challenges": "Social media texts are ungrammatical, lack explicit markers (like 'because'), and use abbreviations (e.g., 'cuz'), making causal relation detection difficult. Traditional models (e.g., SVMs with n-grams) fail to segment text into meaningful discourse units.",
+  "contributions": [
+    "Proposed models for causality prediction and causal explanation identification",
+    "Evaluated diverse models showing feature-based models best for causality prediction, RNNs superior for explanation identification",
+    "Analyzed pipeline and classifier architecture differences",
+    "Explored downstream applications of causal explanations",
+    "Released a new Facebook causality dataset with models"
+  ],
+  "dataset": "A novel, anonymized Facebook dataset of 3,268 status updates was created. 1,598 messages contain causal explanations (κ = 0.61 agreement). 80% for training, 10% for tuning, 10% for evaluation.",
+  "gold_standard": "For causality detection, majority vote of annotators is used. For explanation identification, discourse arguments covering the annotated span are selected.",
+  "models": "Feature-based models (SVM, random forest) outperform RNNs in causality prediction; bidirectional LSTM excels in identifying causal explanation spans due to its ability to capture latent, long-range relations.",
+  "optimism_pessimism": "Causal explanations are used to detect optimism or pessimism in language. Pessimistic explanations involve blaming persistent traits; optimistic ones point to temporary actions.",
+  "related_work": "Existing discourse parsers (PDTB, RST) use newswire data. Few studies apply them to social media; prior work used pretrained models or hand-crafted rules, which limited performance or coverage."
+}
+~~~~
+
+</details>
+
 ### Update 2 of 3
 
 <details><summary>Source passage 2</summary>
@@ -140,6 +220,50 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 > Architectural Variants
 > For causality prediction, we experimented with only word tokens in the whole message without help of Word-level LSTM layer (Word LSTM), and F1 dropped by 0.064 (CP in Table 6 ). Also, when we used the average of the sequence of word embeddings of each discourse argument as an input to the DA-level LSTM and it caused F1 drop of 0.073. This suggests that the information gained from both the interaction of words in and in between discourse arguments help when the model utilizes the distributional representation of the texts.
 > For causal explanation identification, in order to test how the LSTM classifier
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 450 stored · 2 attempt(s) · accepted</summary>
+
+> Causal explanations shape personality and behavior. Pessimistic styles (blaming flaws) link to depression; optimistic ones (temporary causes) link to better life satisfaction and longer lifespan. These appear in social media: “My parser failed because I always have bugs” vs. “I barely worked on the code.” Detecting them in unstructured text is hard due to informal language, abbreviations, and missing markers like “because.”
+>
+> A dataset of 3,268 Facebook status updates was created, with 1,598 labeled for causality (κ = 0.61) and detailed causal span annotations. Split 80% training, 10% tuning, 10% evaluation.
+>
+> Models include SVM, random forest, and RNNs. SVM and random forest outperform LSTM in causality prediction, likely due to simplicity and effectiveness with social media features. LSTM excels at identifying specific causal explanation phrases, capturing nuanced, latent relationships between distant discourse elements.
+>
+> Pipeline uses Tweebo parser to extract sentences and identify discourse connectives via PDTB tags and POS. Verb phrases before/after connectives validate their role. Emojis are treated as separate discourse arguments (e.g., “:(” in “My test result... :(” signals sadness caused by result).
+>
+> Features include N-grams, character N-grams, sentiment tags, average word length, word count, First-Last, First3, and Word Pairs. POS tags cause largest drop in SVM performance when removed. First-Last and Word Pairs do not significantly boost F1.
+>
+> GLOVE embeddings (Twitter-trained) are used. Word-level LSTMs compute bidirectional hidden states (DA = [h→; h←]) per discourse argument. These feed into a DA-level LSTM for final prediction. Dropout (p=0.3) prevents overfitting.
+>
+> For causality, off-the-shelf PDTB parsers perform poorly due to news-based training and broad discourse coverage. SVM and random forest outperform LSTM. For explanation identification, LSTM achieves best performance, capturing cross-argument relations. Full RNN architecture outperforms variants by modeling both internal word interactions and discourse-level connections.
+
+</details>
+
+<details><summary>512 tokens · JSON · 397 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Detect optimism/pessimism, track societal beliefs, extract scientific knowledge, identify blame/praise",
+  "architectures": "Full model: Word-level LSTM + DA-level LSTM; variants: Word LSTM (no discourse features), DA AVG LSTM (average embeddings); full model performs best",
+  "causal_explanations": "Pessimistic: pervasive causes (e.g., 'always have bugs'); optimistic: short-lived causes (e.g., 'barely worked')",
+  "challenges": "Ungrammatical, lacks discourse markers, uses abbreviations, implicit causality",
+  "contributions": [
+    "Proposed causality and explanation models",
+    "Evaluated feature-based and RNN models",
+    "Analyzed pipeline and architecture",
+    "Released anonymized Facebook dataset"
+  ],
+  "dataset": "3,268 Facebook status updates; 1,598 labeled (κ=0.61); 80% train, 10% tune, 10% eval",
+  "evaluation": "SVM and random forest best for causality; LSTM best for explanation identification",
+  "features": "POS tags most impactful; Word Pairs filtered for noise; N-grams and sentiment less critical",
+  "model_approach": "Feature-based models (SVM, RF) outperform RNNs in causality; LSTM excels in explanation; use POS, sentiment, N-grams, First-Last, First3, Word Pairs; Word-level LSTM captures token interactions; DA-level LSTM captures discourse relations; dropout (p=0.3) prevents overfitting",
+  "psychological_impact": "Negative link to depression, passivity, hostility; positive link to life satisfaction, quality of life, longevity",
+  "related_work": "PDTB/RST for newswire; prior social media work uses pretrained models or hand-crafted rules; this work uses social-media-specific features",
+  "results": "SVM/RF best for causality; LSTM best for explanation; POS tags cause largest F1 drop; full LSTM captures cross-argument relations"
+}
+~~~~
 
 </details>
 
@@ -193,6 +317,56 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 
 </details>
 
+<details><summary>2,048 tokens · Paragraphs · 667 stored · 1 attempt(s) · accepted</summary>
+
+> Causal explanations—how people attribute reasons to events—are central to understanding personality and behavior. Pessimistic styles, such as blaming persistent flaws, correlate with depression and passivity, while optimistic styles, like attributing failures to temporary causes, link to higher life satisfaction and longevity. These patterns appear in everyday language, such as “My parser failed because I always have bugs” versus “My parser failed because I barely worked on the code.”
+>
+> A new pipeline for detecting and identifying causal explanations in social media text uses a multi-stage approach. First, syntactic features are extracted using Tweebo parser, and sentences are demarcated by punctuation and periods. Discourse connectives—like “but” or “because”—are identified using PDTB annotations and Tweet POS tags, with verb phrase presence before and after the connective used to validate their discourse role. Emojis are treated as separate discourse arguments, as they often signal emotional context critical to causal interpretation (e.g., “:(” in “My test result... :(” indicates sadness caused by the result).
+>
+> Feature engineering includes N-grams, character N-grams, sentiment tags, average word length, and word counts, all known to be effective in social media NLP. Additional features—First-Last, First3, and Word Pairs—capture interactions between adjacent discourse arguments, with Word Pairs being especially useful for detecting causal relationships. These features, combined with verbs, modality, and polarity, were found to yield the best performance in predicting causality classes.
+>
+> Word-level embeddings from GLOVE (trained on Twitter) are used for each discourse argument. A bidirectional LSTM processes these embeddings to generate a distributional representation (DA = [h→; h←]), capturing internal structure within each argument. This sequence is then fed into a discourse-argument-level LSTM for final classification. A dropout layer (p=0.3) prevents overfitting, especially given the small dataset.
+>
+> Simplified variants include a Word LSTM (all tokens fed directly to BiLSTM) and a DA AVG LSTM (average embeddings per argument fed to BiLSTM). Both underperform the full model, showing that internal word interactions and discourse-level structure are crucial. For optimization, hidden state and embedding dimensions (25, 50, 100, 200) were tested, with SGD and Adam used at learning rates 0.01 and 0.001.
+>
+> Performance analysis reveals that SVM and random forest models outperform LSTMs in causality detection, likely due to their simplicity and robustness with feature-based inputs. POS tags, however, have the largest negative impact when removed, suggesting they carry unique signal despite their ambiguity. In contrast, LSTMs excel at causal explanation identification, where capturing relationships across distant discourse arguments is essential.
+>
+> Ablation tests confirm that First-Last, First3, and Word Pairs do not significantly boost performance in this task. Off-the-shelf PDTB parsers perform poorly, likely due to training on news texts and overfitting to non-causal relations. McNemar’s test confirms statistically significant differences in performance (p &lt; .05). The full LSTM architecture best captures implicit causal links, especially in fragmented, informal social media text.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 777 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Causal explanations support tracking public beliefs, extracting scientific knowledge, and detecting blame/praise in reviews",
+  "architectures": "Full model: GLOVE embeddings → Word-level LSTM (DA = [h→; h←]) → DA-level LSTM → log softmax; variants: Word LSTM (no discourse-level features), DA AVG LSTM (average embeddings per argument); all use dropout (p=0.3)",
+  "causal_explanations": "Explanations link events to causes; pessimistic ones blame persistent traits (e.g., 'I always have bugs'), optimistic ones point to temporary actions (e.g., 'I barely worked on the code')",
+  "challenges": "Social media texts are ungrammatical, lack explicit causal markers, and use abbreviations (e.g., 'cuz'), making causal detection hard. Traditional models fail to segment discourse properly.",
+  "contributions": [
+    "Proposed pipeline using Tweebo parser and PDTB connectives for discourse extraction",
+    "Evaluated SVM, random forest, and LSTM models; feature-based models best for causality, RNNs superior for explanation identification",
+    "Introduced discourse argument features (First-Last, First3, Word Pairs) to capture interaction between arguments",
+    "Explored LSTM-based architectures with word and discourse-level representations",
+    "Released Facebook causality dataset with 3,268 messages (1,598 with explanations, κ=0.61)",
+    "Analyzed feature importance and model performance via ablation and McNemar's tests"
+  ],
+  "dataset": "Anonymized Facebook dataset of 3,268 status updates; 1,598 contain causal explanations (κ=0.61); 80% training, 10% tuning, 10% evaluation",
+  "explanation_results": "LSTM performs best for explanation identification; better captures long-range, implicit relations across discourse arguments; simpler models (SVM) underperform; distributional representations improve performance",
+  "features": "N-gram, character N-gram, tweet POS, sentiment tags, average word length, word count, First-Last, First3, Word Pairs; filtered low-frequency Word Pairs; univariate selection (α=60) retained features with significant correlation",
+  "gold_standard": "Causality: majority vote of annotators; Explanation: discourse arguments covering annotated span",
+  "models": "Feature-based models (SVM, random forest) outperform RNNs in causality prediction; bidirectional LSTM excels in explanation identification; Word-level LSTM captures intra-argument interactions; DA-level LSTM captures inter-argument relations; dropout (p=0.3) prevents overfitting",
+  "optimism_pessimism": "Pessimistic explanations blame enduring traits; optimistic ones attribute failure to short-lived actions",
+  "performance_metrics": "Reported weighted F1; McNemar's test confirms statistical significance (p<0.05)",
+  "pipeline": "Extract syntactic features with Tweebo; demarcate sentences by punctuation; identify discourse connectives (PDTB) and tweet POS tags; verify connectives using dependency parsing; treat emojis as separate discourse arguments",
+  "related_work": "Prior work used newswire-based parsers (PDTB, RST); few applied to social media; limited by hand-crafted rules or pretrained models",
+  "results": "Causality: SVM and random forest outperform LSTM; POS tags most impactful; N-grams cause small F1 drop; Word Pairs not beneficial; off-the-shelf PDTB parsers perform worst due to news bias and broad relation coverage; feature ablation shows POS tags critical",
+  "training": "Used SGD and Adam (lr=0.01, 0.001); tested vector dimensions (25, 50, 100, 200); ignored missing embeddings; used average embeddings for discourse arguments when missing"
+}
+~~~~
+
+</details>
+
 ### Update 3 of 3
 
 <details><summary>Source passage 3</summary>
@@ -211,6 +385,56 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
 > Finally, we demonstrated use of our models in applications, finding associations between demographics and rate of mentioning causal explanations, as well as showing differences in the top words predictive of negative ratings in Yelp reviews. Utilization of discourse structure in social media analysis has been a largely untapped area of exploration, perhaps due to its perceived difficulty. We hope the strong results of causal explanation identification here leads to the integration of more syntax and deeper semantics into social media analyses and ultimately enables new applications beyond the current state of the art.
 > Acknowledgments
 > This work was supported, in part, by a grant from the Templeton Religion Trust (ID #TRT0048). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript. We also thank Laura Smith, Yiyi Chen, Greta Jawel and Vanessa Hernandez for their work in identifying causal explanations.
+
+</details>
+
+<details><summary>512 tokens · Paragraphs · 510 stored · 2 attempt(s) · accepted</summary>
+
+> Causal explanations shape behavior: pessimistic attributions (blaming flaws) link to depression; optimistic ones (temporary causes) link to better life satisfaction and longer lifespan. These appear in social media, e.g., “My parser failed because I always have bugs” vs. “I barely worked on the code.” Detecting them in unstructured text is hard due to informal language, abbreviations, and missing markers like “because.”
+>
+> Dataset: 3,268 Facebook status updates, 1,598 labeled for causality (κ = 0.61), with causal span annotations. Split: 80% training, 10% tuning, 10% evaluation.
+>
+> Models: SVM, random forest, RNNs. SVM and random forest outperform LSTM in causality prediction. LSTM excels at identifying specific causal phrases and capturing latent, cross-argument relationships.
+>
+> Pipeline: Tweebo extracts sentences; PDTB and POS identify connectives. Verb phrases validate their role. Emojis are treated as discourse arguments (e.g., “:(” signals sadness from result).
+>
+> Features: N-grams, character N-grams, sentiment tags, average word length, word count, First-Last, First3, Word Pairs. POS tags cause largest SVM performance drop when removed. First-Last and Word Pairs do not significantly boost F1.
+>
+> Embeddings: GLOVE (Twitter-trained). Word-level LSTMs compute bidirectional states (DA = [h→; h←]) per argument. DA-level LSTM feeds into final prediction. Dropout (p=0.3) prevents overfitting.
+>
+> Removing DA-level LSTM drops F1 by 0.061. Using average vectors (DA AVG LSTM) drops F1 to 0.818. Full RNN (Word + DA-level LSTM) achieves highest performance.
+>
+> Complete pipeline evaluated from unannotated data. CEI only, CP + CEI (on causal posts), or training CEI on all/causal documents. CP + CEI on causal posts yields best F1 (0.868), with lower computational load—only ~1/3 of posts require CEI.
+>
+> Linear SVM used as first-pass filter due to efficiency, reducing need for complex models. Full pipeline achieves F1 = 0.868 in identifying causal explanations. Results show demographic links to causal explanation use and differences in negative sentiment causes. Discourse structure in social media analysis is underexplored but promising.
+
+</details>
+
+<details><summary>512 tokens · JSON · 437 stored · 2 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Detect optimism/pessimism, track beliefs, extract knowledge, identify blame/praise, analyze demographics, support sentiment analysis",
+  "architectures": "Full LSTM (word + DA-level) best; DA-level captures discourse; removing it drops F1 by 0.061; DA AVG LSTM > Word LSTM",
+  "causal_explanations": "Pessimistic: pervasive causes; optimistic: short-lived causes; full model captures cross-argument relations",
+  "challenges": "Ungrammatical, lacks discourse markers, abbreviations, implicit causality; small dataset; annotation intensive",
+  "contributions": [
+    "Proposed causality and explanation models",
+    "Evaluated feature-based and RNN models",
+    "Analyzed pipeline and architecture",
+    "Released anonymized Facebook dataset"
+  ],
+  "dataset": "3,268 status updates; 1,598 labeled (κ=0.61); 80% train, 10% tune, 10% eval",
+  "downstream": "Causal use linked to age/gender; differences in negative sentiment words in Yelp reviews",
+  "evaluation": "SVM best for causality; full LSTM best for explanation; DA-level critical; pipeline with CP+CEI (causal-only) achieves F1=0.868",
+  "features": "POS tags most impactful; Word Pairs filtered; N-grams and sentiment less critical",
+  "model_approach": "SVM for causality; hierarchical BiLSTM for explanation; full model captures sequential and discourse interactions; bag-of-features underperforms",
+  "pipeline": "CP step with SVM first-pass reduces load; ~2/3 of posts skip CEI; CEI trained only on causal data",
+  "psychological_impact": "Negative link to depression, passivity, hostility; positive link to life satisfaction, quality of life, longevity",
+  "related_work": "PDTB/RST for newswire; prior work uses pretrained models or hand-crafted rules",
+  "results": "Full LSTM achieves F1=0.868; CP+CEI on causal-only documents best; removing DA-level drops F1 to 0.818; Word LSTM has 0.061 F1 drop"
+}
+~~~~
 
 </details>
 
@@ -267,6 +491,61 @@ Question ID `b80ef6cf65d0728f2a3a6c812d50121f97dc555c71d8871d`
   "pipeline_evaluation": "CP + CEI (causal only) best performance (F1>0.81); CP step reduces computation; ~2/3 of documents skip CEI; linear SVM enables efficient pre-filtering",
   "related_work": "PDTB/RST use newswire; prior social media work used pretrained models or hand-crafted rules",
   "results_summary": "SVM best for causality; hierarchical BiLSTM best for explanation; interaction features and discourse structure critical; Full LSTM achieves strong F1=0.868"
+}
+~~~~
+
+</details>
+
+<details><summary>2,048 tokens · Paragraphs · 754 stored · 1 attempt(s) · accepted</summary>
+
+> Causal explanations—how people assign reasons to events—are key to understanding behavior and personality. Pessimistic attributions, like blaming inherent flaws, link to depression and passivity, while optimistic ones, such as viewing failures as temporary, correlate with greater life satisfaction and longevity. These patterns appear in everyday language, such as “My parser failed because I always have bugs” versus “My parser failed because I barely worked on the code.”
+>
+> A pipeline for detecting causal explanations in social media text uses a multi-stage approach. Sentences are split by punctuation, and discourse connectives like “because” or “but” are identified using PDTB annotations and POS tags. Verb phrases before and after these connectives help validate their causal role. Emojis are treated as separate discourse arguments, signaling emotional context—such as “:(” indicating sadness from a negative outcome.
+>
+> Feature engineering includes N-grams, sentiment tags, average word length, and word counts. Interactions between adjacent discourse arguments—captured by First-Last, First3, and Word Pairs—are especially useful for detecting causality. Combined with verbs, modality, and polarity, these features yield strong performance. Word-level embeddings from GLOVE (trained on Twitter) are processed by a bidirectional LSTM to generate a sequence-level representation (DA = [h→; h←]), which is then fed into a discourse-argument-level LSTM for final classification. A dropout layer (p=0.3) prevents overfitting, crucial given the small dataset.
+>
+> Simplified models—such as Word LSTM (direct word embeddings) or DA AVG LSTM (averaged embeddings)—underperform, showing that internal word interactions and discourse structure are essential. Hidden state and embedding dimensions (25, 50, 100, 200) were tested, with SGD and Adam at learning rates 0.01 and 0.001. SVM and random forest models outperform LSTMs on feature-based inputs, but POS tags have the largest negative impact when removed, suggesting they carry unique, though ambiguous, signal. LSTMs, however, excel at identifying causal links across distant discourse elements.
+>
+> Ablation tests show First-Last, First3, and Word Pairs do not significantly improve performance. Off-the-shelf PDTB parsers perform poorly due to overfitting to news-style texts. The full LSTM architecture best captures implicit causal links in informal, fragmented social media content.
+>
+> In a complete pipeline, causality prediction (CP) is first applied to all test data using a linear SVM. Only documents flagged as causal proceed to causal explanation identification (CEI). This pipelined approach (CP + CEI_causal) achieves the highest F1 (0.868), outperforming standalone CEI or CEI trained on all data. It is computationally efficient, requiring CEI only for about one-third of posts. The linear model serves as a fast first-pass, enabling targeted human review.
+>
+> The pipeline performs strongly despite dataset limitations—no large-scale social media causality dataset exists. The combination of a simple linear model and an RNN-based CEI model offers both high performance and practical efficiency. While more complex models may struggle with small data, the current setup enables scalable, real-world deployment.
+>
+> Explorations show demographic links: age and gender correlate with the frequency of causal explanations. In sentiment analysis, causal explanations help identify the root causes of polarity in reviews, such as negative ratings in Yelp. These findings highlight the value of discourse structure in social media analysis. Despite its complexity, causal explanation analysis remains underexplored. This work demonstrates its feasibility and potential, advocating for deeper integration of syntax and semantics in future social media applications.
+
+</details>
+
+<details><summary>2,048 tokens · JSON · 930 stored · 1 attempt(s) · accepted</summary>
+
+~~~~json
+{
+  "applications": "Track public beliefs, extract scientific knowledge, detect blame/praise in reviews; applied to demographics and sentiment analysis",
+  "architectures": "Full LSTM: GLOVE → Word-level BiLSTM → DA-level BiLSTM → log softmax; Word LSTM (no DA features); DA AVG LSTM (average embeddings per argument); hierarchical BiLSTM best for explanation identification; removing DA-level layer reduces F1 by 0.061; full hierarchy achieves highest F1",
+  "causal_explanations": "Link events to causes; pessimistic: blame enduring traits (e.g., 'I always have bugs'); optimistic: point to temporary actions (e.g., 'I barely worked on the code)",
+  "challenges": "Social media texts are ungrammatical, lack explicit causal markers, use abbreviations (e.g., 'cuz'); traditional models fail at discourse segmentation",
+  "complete_pipeline": "Evaluated full pipeline (CP + CEI) from unannotated data; CP+CEI_causal (predict causality first, then CEI only on causal) yields best F1 (0.868); 2/3 of documents skip CEI step; linear SVM first-pass efficient for filtering",
+  "conclusion": "Pipeline achieves strong F1 (0.868); hierarchical BiLSTM essential for explanation identification; linear model efficient for initial filtering; syntax and discourse structure underutilized in social media analysis",
+  "contributions": [
+    "Proposed full pipeline for causality prediction (CP) and causal explanation identification (CEI)",
+    "Evaluated SVM, random forest, LSTM; SVM best for causality, BiLSTM best for explanation",
+    "Introduced discourse features (First-Last, First3, Word Pairs); ablation shows POS tags critical",
+    "Used Tweebo and PDTB for discourse parsing; emojis treated as separate arguments",
+    "Released Facebook dataset: 3,268 messages, 1,598 with explanations (κ=0.61)",
+    "Demonstrated CEI in downstream tasks: demographics, sentiment analysis"
+  ],
+  "dataset": "Anonymized Facebook dataset: 3,268 status updates; 1,598 with causal explanations (κ=0.61); 80% train, 10% tune, 10% eval",
+  "downstream_applications": "Found demographic links (age, gender) to causal explanation use; showed differences in top words for negative sentiment in Yelp reviews",
+  "explanation_results": "Full BiLSTM achieves highest F1 (0.868); Word LSTM underperforms; DA AVG LSTM drops to 0.818; hierarchical structure captures inter-argument relations",
+  "features": "N-gram, character N-gram, POS, sentiment, avg word length, word count, First-Last, First3, Word Pairs; filtered low-frequency Word Pairs; univariate selection (α=60)",
+  "gold_standard": "Causality: majority vote; Explanation: discourse arguments covering annotated span",
+  "models": "SVM best for causality prediction; BiLSTM hierarchy best for explanation identification; removing either word or DA layer reduces accuracy; linear SVM + BiLSTM pipeline efficient and effective",
+  "optimism_pessimism": "Pessimistic: blame persistent traits; optimistic: attribute failure to short-lived actions",
+  "performance_metrics": "Weighted F1; full pipeline F1=0.868; CP+CEI_causal achieves best results (F1>0.81); McNemar's test confirms significance (p<0.05)",
+  "pipeline": "Extract syntactic features with Tweebo; demarcate sentences; identify PDTB connectives and POS; verify with dependency parsing; emojis as separate arguments; full pipeline: first predict causality (SVM), then apply CEI only to causal documents",
+  "related_work": "Prior work used newswire parsers (PDTB, RST); limited to social media; hand-crafted rules or pretrained models; no pipeline for full CEI",
+  "results": "Causality: SVM outperforms LSTM and RF; POS tags most impactful; N-grams cause small F1 drop; Word Pairs not beneficial; off-the-shelf PDTB parsers perform worst; full pipeline F1=0.868; CP+CEI_causal best performance",
+  "training": "SGD and Adam (lr=0.01, 0.001); tested vector dims (25, 50, 100, 200); ignored missing embeddings; used average embeddings for DA arguments"
 }
 ~~~~
 

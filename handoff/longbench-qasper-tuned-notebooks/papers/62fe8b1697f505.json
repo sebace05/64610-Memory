@@ -67,6 +67,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "traditional and latent tree models",
+            "f1": 0.19999999999999998,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Latent tree models",
+            "f1": 0.14285714285714285,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "traditional and latent tree models",
@@ -76,6 +88,18 @@
           "json": {
             "prediction": "syntactic tree-based, latent tree, and non-tree models",
             "f1": 0.3125,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "fully-connected and Bi-LSTM",
+            "f1": 0.07142857142857142,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "FFN and Bi-LSTM",
+            "f1": 0.07142857142857142,
             "exact_match": false
           }
         },
@@ -149,6 +173,116 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Sentence representations in natural language processing rely on combining word embeddings into meaningful structures. While sequential models like RNNs, LSTMs, and GRUs dominate, recursive neural networks (RvNNs) leverage syntactic trees—constituency and dependency structures—to better capture linguistic meaning. Tree-LSTMs, a standard in RvNNs, model sentence representations by recursively combining child nodes using LSTM gates. However, their fixed composition functions limit adaptability across syntactic patterns. To address this, researchers have introduced dynamic compositionality using syntactic tags or meta-networks. Tag-based models like TG-RNN and TE-RNN use part-of-speech (POS) tags to guide composition, but suffer from parameter explosion or shallow tag embeddings. Alternative approaches, such as DC-TreeLSTMs, use meta-networks to dynamically generate composition weights, though they risk ambiguous roles between networks. Recent latent tree models learn task-specific structures from raw sequences without linguistic supervision, challenging the value of explicit syntactic priors. This paper introduces SATA Tree-LSTM, a novel architecture that combines a word-level tree-LSTM with a separate tag-level tree-LSTM. The tag-level module generates structure-aware tag representations that refine the composition function of the word-level model by incorporating both syntactic structure and tag information. A clustered tag set replaces fine-grained POS tags to improve model efficiency and performance. The model also benefits from preprocessing leaf nodes with a standard LSTM, enhancing feature extraction. Experiments show that explicit linguistic knowledge—through constituency trees and tag information—leads to superior performance in sentiment analysis and natural language inference, demonstrating that syntactic priors remain valuable for effective sentence representation.",
+          "stored_tokens": 336,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a13b1713d8f77c9226b84c22cd79065734477a8558a586433a5665db591984a5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 176, \"rendered_sha256\": \"a13b1713d8f77c9226b84c22cd79065734477a8558a586433a5665db591984a5\", \"stored_tokens\": 336, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Sentence representations in natural language processing use recursive models like tree-LSTMs to capture syntactic structure, leveraging constituency trees and linguistic tags. While traditional tree-LSTMs apply fixed composition functions, they struggle with diverse syntactic patterns. To improve adaptability, SATA Tree-LSTM introduces a tag-level tree-LSTM that processes tag embeddings through recursive operations, generating structure-aware tag representations by considering both tag types and node structure. This approach avoids uniform treatment of phrase-level tags like NP or VP, which vary in internal composition across contexts. The model uses binary trees as input, following standard practice, and applies a shift-reduce algorithm via SPINN for efficient parallel computation. A leaf-LSTM preprocesses word sequences, providing contextualized embeddings for leaf nodes, addressing the local optimization issue in tree-based models. Instead of fine-grained POS tags, the system clusters word-level tags into 12 groups and phrase-level tags into 11, totaling 23 coarse-grained categories, improving efficiency and performance. The tag-level module computes hidden states using sigmoid and hyperbolic tangent functions, with trainable parameters including weight matrices and biases. These structure-aware tags refine the composition function in the word-level tree-LSTM, enabling better integration of syntactic context. Experiments show that combining syntactic priors with dynamic tag representations enhances performance in sentiment analysis and natural language inference, proving the value of explicit linguistic structure in sentence modeling.",
+          "stored_tokens": 286,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "78144e02cf481b88b1353e0cfa64afff4736ef2a5ed0eda8a9c0cb0d5c10c48f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 226, \"rendered_sha256\": \"78144e02cf481b88b1353e0cfa64afff4736ef2a5ed0eda8a9c0cb0d5c10c48f\", \"stored_tokens\": 286, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Sentence representations in natural language processing use tree-LSTMs to model syntactic structure, with SATA Tree-LSTM enhancing performance through tag-level recursion. Input sentences are represented as word sequences $w_{1:n}$ with embeddings $\\mathbf{x}_{1:n}$, and each node in the parse tree has a tag embedding $\\mathbf{e} \\in \\mathbb{R}^{d_T}$. The model computes structure-aware tag representations $\\hat{\\mathbf{h}}$ using a tag tree-LSTM: for leaf nodes, it directly processes tag embeddings; for internal nodes, it combines left and right child tag representations with the node’s tag. These tag representations are then used as inputs to gate functions in the word-level tree-LSTM, influencing composition without directly participating in semantic composition. Leaf nodes are processed via Leaf-LSTM to generate contextualized embeddings $\\tilde{\\mathbf{h}}_t$, which are passed to the word tree-LSTM as inputs. The word tree-LSTM recursively computes hidden and cell states using learned parameters $\\mathbf{U}_w$, $\\mathbf{W}_w$, $\\mathbf{a}_w$, and $\\mathbf{b}_w$, with the final sentence representation derived from the root node’s hidden state $\\check{\\mathbf{h}}_\\text{root}$. This representation is fed into a classifier with a ReLU and softmax layer to predict class probabilities via cross-entropy loss. The model is evaluated on five datasets: MR, SST-2, SST-5, SUBJ, and TREC, using Stanford PCFG for parse tree construction. SATA Tree-LSTM achieves state-of-the-art or competitive results on all tasks, especially SST-2 and SST-5 where phrase-level supervision aids syntactic learning. It outperforms both traditional tree models and recent latent tree models, demonstrating the value of explicit syntactic knowledge in sentence encoding.",
+          "stored_tokens": 390,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2a391fd594593f758b01ad59d86555a5a8c8d041bd10fcfa2fc2291a6ab479f0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 122, \"rendered_sha256\": \"2a391fd594593f758b01ad59d86555a5a8c8d041bd10fcfa2fc2291a6ab479f0\", \"stored_tokens\": 390, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Sentence representations use tree-LSTMs with SATA Tree-LSTM enhancing performance via tag-level recursion. Input sequences $w_{1:n}$ have word embeddings $\\mathbf{x}_{1:n}$; each parse tree node has tag embedding $\\mathbf{e} \\in \\mathbb{R}^{d_T}$. Leaf nodes use Leaf-LSTM to generate contextualized embeddings $\\tilde{\\mathbf{h}}_t$, passed to word-level tree-LSTM. Internal nodes combine left/right child states with node tag to form structure-aware representations $\\hat{\\mathbf{h}}$, used in gate functions to control composition. Final sentence representation is root hidden state $\\check{\\mathbf{h}}_\\text{root}$, fed into ReLU and softmax classifier for cross-entropy loss. Model achieves state-of-the-art or competitive results on MR, SST-2, SST-5, SUBJ, and TREC, especially SST-2 and SST-5 where phrase-level supervision aids syntactic learning. Outperforms traditional and latent tree models, showing value of explicit syntactic knowledge.  \n\nTag embeddings are randomly initialized, making model robust to random seeds in small datasets. This suggests future research on pre-trained tag embeddings. On SNLI, a siamese architecture encodes premise and hypothesis separately using shared encoder, producing root representations $\\check{\\mathbf{h}}_\\text{root}^p$ and $\\check{\\mathbf{h}}_\\text{root}^h$. Features $\\mathbf{z}$ combine these with their difference and element-wise product, passed through ReLU and softmax. Model achieves competitive accuracy with parameter count comparable to advanced models. Tag effects are weak on SNLI, likely because large datasets allow models to learn syntactic rules implicitly.  \n\nAblation on SST-2 shows leaf-LSTM outperforms fully-connected or Bi-LSTM layers; uni-directional LSTM is preferred for simplicity. Structure-aware tags significantly improve performance; naive tags show no benefit. PCA analysis shows hierarchical semantic composition matching parse tree structure. Final representation aligns with “the stories are quietly moving,” capturing core meaning. Future work will explore dependency trees, similar to constituency trees.",
+          "stored_tokens": 446,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "cb5ae5686712db3a652e1620979cac1d10ffdbf63646a193e650671547f2cbca",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 59, \"reason\": \"over_budget:571>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"d61fabd11f2fb47fa821189c26581e46ac0aa6f88ad4c82aa33cfa483dba21de\", \"stored_tokens\": 571, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:571>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 66, \"rendered_sha256\": \"cb5ae5686712db3a652e1620979cac1d10ffdbf63646a193e650671547f2cbca\", \"stored_tokens\": 446, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"alternative_approaches\":\"Latent tree models learn task-specific structures without linguistic supervision but show that explicit linguistic priors still offer superior performance.\",\"contributions\":[\"Introduce structure-aware tag representations\",\"Use clustered tags to simplify tag sets\",\"Add LSTM preprocessing to leaf nodes\",\"Demonstrate superiority of linguistic priors over latent tree models\"],\"dynamic_composition\":\"Models use tag information (POS tags) to adapt composition functions (e.g., adjective-noun vs. verb-noun), improving real-world syntactic distinctions like arity and adjunct/argument roles.\",\"key_concepts\":\"Linguistic tree structures are useful for sentence representation in NLP. Constituency and dependency trees capture syntactic meaning and improve model performance.\",\"models\":\"Tree-LSTM is standard for sentence-level tasks; it uses LSTM gates to combine left/right child nodes. Tag-level tree-LSTM augments word-level tree-LSTM with syntactic tag information.\",\"novelty\":\"SATA Tree-LSTM introduces a separate tag-level tree-LSTM to generate structure-aware tag representations, enabling dynamic compositionality based on syntactic tags and tree structure.\",\"performance\":\"SATA Tree-LSTM outperforms both traditional tree-LSTMs and latent tree models on sentiment analysis and natural language inference.\",\"preprocessing\":\"Applying LSTM to preprocess leaf nodes improves tree-LSTM performance.\",\"tag_improvement\":\"Clustered tag sets replace fine-grained tags to reduce parameter explosion and improve tag embedding quality.\"}",
+          "stored_tokens": 288,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f86976f980abece7f227201b45c93c7d07e0d185b88a959b4c4c325aaf6c3381",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 224, \"rendered_sha256\": \"f86976f980abece7f227201b45c93c7d07e0d185b88a959b4c4c325aaf6c3381\", \"stored_tokens\": 288, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"alternative_approaches\":\"Latent tree models learn task-specific structures without linguistic supervision but show explicit linguistic priors outperform them.\",\"contributions\":[\"Introduce structure-aware tag representations via tag-level tree-LSTM\",\"Use clustered tags (12 POS, 11 phrase-level) to reduce parameter explosion\",\"Add leaf-LSTM to preprocess leaf nodes for better contextualization\",\"Demonstrate superiority of linguistic priors over latent tree models\"],\"dynamic_composition\":\"Models use POS and phrase tags to dynamically adjust composition functions (e.g., adjective-noun vs. verb-noun), improving syntactic distinctions like arity and adjunct/argument roles.\",\"key_concepts\":\"Linguistic tree structures enhance sentence representation in NLP. Constituency trees capture syntactic meaning and improve model performance. Tag-level tree-LSTM extracts structure-aware features from tags alone.\",\"math\":\"Tag-level LSTM uses sigmoid and tanh activations; leaf-LSTM uses similar gates with element-wise multiplication for state updates; all parameters are trainable and structure-aware.\",\"models\":\"Tree-LSTM standard for sentence-level tasks; uses LSTM gates to combine left/right child nodes. Tag-level tree-LSTM augments with syntactic tag information. Leaf-LSTM processes word sequence before feeding into tree-LSTM.\",\"novelty\":\"SATA Tree-LSTM integrates tag-level tree-LSTM, leaf-LSTM, and original word-level tree-LSTM for richer, structure-aware representations.\",\"performance\":\"SATA Tree-LSTM outperforms traditional tree-LSTMs and latent tree models on sentiment analysis and natural language inference.\",\"preprocessing\":\"Leaf-LSTM preprocesses leaf nodes, providing contextualized inputs that improve tree-LSTM performance.\",\"structure\":\"Models use binary constituency trees; tag-level tree-LSTM processes only tags and structure, not word-level features.\",\"tag_improvement\":\"Clustered tags (23 total) simplify tag sets, reduce overfitting, and improve embedding quality by grouping similar syntactic roles.\"}",
+          "stored_tokens": 390,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "42dd3d8fd2a97e66c995ef03eedfc66c4c53f997fa521fe2010a3b0a7e1a29a9",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 122, \"rendered_sha256\": \"42dd3d8fd2a97e66c995ef03eedfc66c4c53f997fa521fe2010a3b0a7e1a29a9\", \"stored_tokens\": 390, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"alternative_approaches\":\"Latent tree models learn task-specific structures without linguistic supervision but show explicit linguistic priors outperform them.\",\"contributions\":[\"Introduce structure-aware tag representations via tag-level tree-LSTM\",\"Use clustered tags (12 POS, 11 phrase-level) to reduce parameter explosion\",\"Add leaf-LSTM to preprocess leaf nodes for better contextualization\",\"Demonstrate superiority of linguistic priors over latent tree models\"],\"dynamic_composition\":\"Models use POS and phrase tags to dynamically adjust composition functions (e.g., adjective-noun vs. verb-noun), improving syntactic distinctions like arity and adjunct/argument roles.\",\"evaluation\":\"Evaluated on MR, SST-2, SST-5, SUBJ, TREC using parse trees from Stanford PCFG parser.\",\"final_representation\":\"Final sentence representation is the root node's hidden state ($\\\\check{\\\\mathbf{h}}_\\\\text{root}$) from word-level tree-LSTM after recursive composition and tag-gate modulation.\",\"key_concepts\":\"Linguistic tree structures enhance sentence representation in NLP. Constituency trees capture syntactic meaning and improve model performance. Tag-level tree-LSTM extracts structure-aware features from tags alone.\",\"models\":\"Tree-LSTM standard for sentence-level tasks; uses LSTM gates to combine left/right child nodes. Tag-level tree-LSTM augments with syntactic tag information. Leaf-LSTM processes word sequence before feeding into tree-LSTM.\",\"novelty\":\"SATA Tree-LSTM integrates tag-level tree-LSTM, leaf-LSTM, and original word-level tree-LSTM for richer, structure-aware representations.\",\"performance\":\"SATA Tree-LSTM outperforms traditional tree-LSTMs and latent tree models on sentiment analysis and natural language inference.\",\"preprocessing\":\"Leaf-LSTM preprocesses leaf nodes, providing contextualized inputs that improve tree-LSTM performance.\",\"results\":\"SATA Tree-LSTM achieves state-of-the-art or competitive performance on all tasks, especially SST-2, SST-5, MR, and TREC; outperforms latent tree models and rivals ELMo on fine-grained and structured tasks.\",\"structure\":\"Models use binary constituency trees; tag-level tree-LSTM processes only tags and structure, not word-level features.\",\"tag_improvement\":\"Clustered tags (23 total) simplify tag sets, reduce overfitting, and improve embedding quality by grouping similar syntactic roles.\"}",
+          "stored_tokens": 483,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "2251a53338ecf5b76bf61fa056c0da378f32c76dd785823ad8acd0939a112fdb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 29, \"rendered_sha256\": \"2251a53338ecf5b76bf61fa056c0da378f32c76dd785823ad8acd0939a112fdb\", \"stored_tokens\": 483, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"alternative_approaches\":\"Latent tree models outperformed by linguistic priors; tag embeddings initialized randomly show robustness to seeds in small datasets, suggesting need for pre-trained tag embeddings.\",\"dynamic_composition\":\"POS and phrase tags dynamically adjust composition functions (e.g., adjective-noun vs. verb-noun), improving syntactic distinctions like arity and adjunct/argument roles.\",\"evaluation\":\"Evaluated on MR, SST-2, SST-5, SUBJ, TREC, and SNLI (contradiction, neutral, entailment) using parse trees from Stanford PCFG parser.\",\"final_representation\":\"Root node's hidden state ($\\\\check{\\\\mathbf{h}}_\\\\text{root}$) from word-level tree-LSTM after recursive composition and tag-gate modulation.\",\"future_work\":\"Explore pre-trained tag embeddings and more effective use of dependency trees.\",\"key_concepts\":\"Linguistic tree structures enhance sentence representation. Constituency and tag-level trees capture syntactic meaning and improve model performance.\",\"models\":\"Tree-LSTM standard; tag-level tree-LSTM adds syntactic tag information; leaf-LSTM preprocesses leaf nodes for contextualization; siamese architecture used for SNLI with premise and hypothesis encoding.\",\"novelty\":\"SATA Tree-LSTM integrates tag-level tree-LSTM, leaf-LSTM, and word-level tree-LSTM for richer, structure-aware representations.\",\"performance\":\"Outperforms latent tree models and rivals ELMo on fine-grained tasks; achieves state-of-the-art or competitive results on all tasks, especially SST-2, SST-5, MR, TREC, and SNLI; comparable parameter count to advanced models.\",\"preprocessing\":\"Leaf-LSTM provides contextualized inputs; uni-directional LSTM preferred due to simplicity and performance; bidirectional variant adds little benefit.\",\"results\":\"Ablation study shows leaf-LSTM and structure-aware tag embeddings significantly improve performance; naive tag embeddings show no gain; final representation aligns with main semantic content (e.g., 'the stories are quietly moving') rather than minor phrases.\",\"structure\":\"Binary constituency trees; tag-level tree-LSTM processes tags and structure without word-level features.\",\"tag_improvement\":\"Clustered tags (23 total) reduce overfitting and improve embedding quality; tag information is effective in small datasets but less impactful in large ones like SNLI, suggesting diminishing returns with data size.\"}",
+          "stored_tokens": 481,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "190c76bb6d935b9db33059029cfc6b205c2a2f1c7f4b73871db89e32e65e0e6e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 31, \"rendered_sha256\": \"190c76bb6d935b9db33059029cfc6b205c2a2f1c7f4b73871db89e32e65e0e6e\", \"stored_tokens\": 481, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -247,6 +381,112 @@
           "state_sha256": "5b02b27b0e0080ad0f598b3ecb836bd69d76b43664214f0dd7c7b236ec119028",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 389, \"rendered_sha256\": \"5b02b27b0e0080ad0f598b3ecb836bd69d76b43664214f0dd7c7b236ec119028\", \"stored_tokens\": 635, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Sentence representations in natural language processing rely on combining word-level embeddings into meaningful structures. While sequential models like RNNs, LSTMs, and GRUs have dominated, recursive neural networks (RvNNs) offer a more linguistically grounded approach by leveraging syntactic tree structures—both constituency and dependency trees—central to sentence meaning. Tree-LSTMs, a standard in RvNNs, use recursive LSTM cells to compose representations from left and right subtrees, capturing hierarchical sentence structure. However, their fixed composition functions limit adaptability across different syntactic patterns, such as distinguishing adjective-noun from verb-noun compositions, which affects real-world semantic accuracy.\n\nTo address this, researchers have introduced dynamic compositionality using syntactic tags. Models like TG-RNN and TE-RNN use part-of-speech (POS) tags to select or augment composition functions, but face issues like parameter explosion or shallow tag embeddings. Other approaches use meta-networks—such as DC-TreeLSTMs—to dynamically generate composition weights, though these risk ambiguous roles between shared components. A key limitation of all these methods is that tags often fail to capture rich, context-sensitive syntactic signals.\n\nIn response, a novel architecture called SATA Tree-LSTM (Structure-Aware Tag Augmented Tree-LSTM) is proposed. It combines a word-level tree-LSTM with a separate tag-level tree-LSTM that generates structure-aware tag representations. These tags are not just raw POS labels but are refined to reflect syntactic context, improving the semantic composition of constituents. The model also introduces a clustered tag set to reduce granularity, making tag information more practical and effective in neural models. Additionally, preprocessing leaf nodes with a standard LSTM improves performance by enhancing word-level features before tree composition. Experimental results show that explicit linguistic priors—especially through structured tag information—outperform both latent tree models and traditional syntactic models on tasks like sentiment analysis and natural language inference. This demonstrates that linguistic structure remains a valuable and effective component in building robust sentence representations.",
+          "stored_tokens": 405,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "dc44f769d8a8c55294bdd4ae4a951dcbe91633bb9f9bcb2865fd28e71484cc08",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1643, \"rendered_sha256\": \"dc44f769d8a8c55294bdd4ae4a951dcbe91633bb9f9bcb2865fd28e71484cc08\", \"stored_tokens\": 405, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Sentence representations in natural language processing rely on hierarchical structures, with recursive neural networks (RvNNs) offering a linguistically grounded approach by leveraging syntactic trees—both constituency and dependency—central to meaning. While tree-LSTMs use recursive LSTM cells to compose representations from left and right subtrees, their fixed composition functions limit adaptability across syntactic patterns. To improve this, models like TG-RNN and TE-RNN use part-of-speech (POS) tags to select composition functions, but suffer from parameter explosion or shallow embeddings. Meta-networks such as DC-TreeLSTMs dynamically generate composition weights, though they risk ambiguous shared components. A key limitation remains: tags often fail to capture rich, context-sensitive syntactic signals.\n\nTo address these issues, SATA Tree-LSTM introduces a structure-aware tag augmentation system. It combines a word-level tree-LSTM with a separate tag-level tree-LSTM that processes only tag embeddings and tree structure, producing richer, context-sensitive tag representations. Unlike simple dense vectors, these representations reflect internal syntactic makeup—such as how an NP tag varies based on its constituents. The tag-level tree-LSTM uses binary trees and applies standard LSTM operations: leaf nodes apply a tanh transformation to the tag embedding, while non-leaf nodes use sigmoid and tanh gates to combine child hidden states and the tag embedding. Trainable parameters include weight matrices of sizes $2d_T \\times d_T$, $5d_T \\times 3d_T$, and bias vectors of size $5d_T$, enabling dynamic composition based on structure.\n\nTo reduce complexity, the model clusters POS tags into 12 groups and phrase-level tags into 11, resulting in 23 coarse-grained categories. This simplification improves training efficiency and avoids overfitting due to sparse data. Additionally, a leaf-LSTM processes the input word sequence before tree composition, providing contextual word-level features that enhance global understanding. The leaf-LSTM uses standard LSTM gates to update hidden and cell states over time, with each state serving as input to leaf nodes in the tree. Experiments show that this setup outperforms feed-forward networks and improves performance on sentiment analysis and natural language inference tasks. The model is built on a SPINN re-implementation, which enables efficient parallel computation through shift-reduce operations, maintaining tree structure benefits while improving training speed.",
+          "stored_tokens": 479,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fb6425dc14f84d504db9b70b9513f100d51897b932e9d0b18269ea08b8d5f1f9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1569, \"rendered_sha256\": \"fb6425dc14f84d504db9b70b9513f100d51897b932e9d0b18269ea08b8d5f1f9\", \"stored_tokens\": 479, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Sentence representations in natural language processing use hierarchical structures, with tree-LSTMs providing a linguistically grounded approach by leveraging syntactic trees. SATA Tree-LSTM improves upon earlier models by introducing a structure-aware tag augmentation system that combines a word-level tree-LSTM with a separate tag-level tree-LSTM. This tag-level module processes only POS and phrase-level tags, producing richer, context-sensitive tag representations that reflect internal syntactic makeup—such as how an NP tag changes based on its constituents. The tag-level LSTM applies standard LSTM gates: leaf nodes use tanh on tag embeddings, while non-leaf nodes combine child states and tag embeddings via sigmoid and tanh gates. Trainable parameters include weight matrices of sizes $2d_T \\times d_T$, $5d_T \\times 3d_T$, and bias vectors of size $5d_T$, enabling dynamic composition based on tree structure.\n\nTo reduce complexity, POS tags are clustered into 12 groups and phrase-level tags into 11, resulting in 23 coarse-grained categories. This simplification improves training efficiency and prevents overfitting due to sparse data. A leaf-LSTM processes the input word sequence before tree composition, generating contextual word-level features that enhance global understanding. The leaf-LSTM updates hidden and cell states sequentially, with each state feeding into leaf nodes in the tree. The model computes final sentence representations in two stages: first, structure-aware tag representations ($\\hat{\\mathbf{h}}$) are derived using the tag tree-LSTM, applied recursively to leaf and non-leaf nodes. Then, semantic units are combined in a bottom-up fashion using the word tree-LSTM, where leaf nodes use the leaf-LSTM to compute $\\tilde{\\mathbf{c}}_t$ and $\\tilde{\\mathbf{h}}_t$ from input embeddings. These are passed to the word tree-LSTM as inputs for left and right children.\n\nIn non-leaf nodes, phrase representations are computed using learned parameters: a gate function $\\check{\\mathbf{g}}$ is derived via tanh, and four gate vectors ($\\check{\\mathbf{i}}, \\check{\\mathbf{f}}_l, \\check{\\mathbf{f}}_r, \\check{\\mathbf{o}}$) are computed using sigmoid activation over a weighted combination of child hidden states and structure-aware tag representations. The structure-aware tags only influence gate functions, not direct semantic composition. The final sentence representation is the hidden state of the root node in the word tree-LSTM.\n\nThe model is evaluated on five datasets: MR, SST-2, SST-5, SUBJ, and TREC. It achieves state-of-the-art or competitive performance across all tasks, especially on SST-2 and SST-5, where phrase-level supervision supports tree structure learning. On SST-5 and TREC, results match or exceed those of ELMo and other structurally pre-trained models. SATA Tree-LSTM outperforms recent latent tree models, demonstrating that explicit linguistic knowledge in neural architectures can yield strong performance. Despite this, challenges remain in scaling and generalization beyond structured data.",
+          "stored_tokens": 641,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9de1140ec5369e1b277d0b5a7a070e6d229c3e7adda316353dd47e91da7edd88",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1407, \"rendered_sha256\": \"9de1140ec5369e1b277d0b5a7a070e6d229c3e7adda316353dd47e91da7edd88\", \"stored_tokens\": 641, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "SATA Tree-LSTM uses hierarchical sentence representations grounded in syntactic trees, combining a word-level tree-LSTM with a structure-aware tag-level tree-LSTM. The tag-level module processes POS and phrase-level tags, clustering them into 12 and 11 groups respectively, to reduce complexity and prevent overfitting. Tag embeddings are randomly initialized, making the model robust to random seeds in small datasets, though this suggests a need for pre-trained tag embeddings in future research. The model computes structure-aware tag representations recursively, using sigmoid and tanh gates at non-leaf nodes, where tag information influences gate functions but not direct semantic composition. Leaf nodes use a leaf-LSTM to generate contextual word features, which feed into the tree structure. Final sentence representations emerge from the root node of the word tree-LSTM through bottom-up composition.\n\nThe model performs well on five standard datasets—MR, SST-2, SST-5, SUBJ, and TREC—achieving state-of-the-art or competitive results, especially on SST-2 and SST-5 where phrase-level supervision enhances tree structure learning. On SNLI, a natural language inference dataset with two sentences (premise and hypothesis), the model uses a siamese architecture to encode both sentences with shared encoders, combining root-level hidden states via heuristics including concatenation, difference, and element-wise multiplication. A ReLU-activated fully connected layer with softmax classification yields strong performance, matching or exceeding other syntactic and latent tree models, despite having a comparable number of trainable parameters. However, tag information shows limited impact on SNLI, possibly because large datasets allow neural models to learn syntactic rules implicitly, reducing the need for explicit linguistic knowledge.\n\nAblation studies on SST-2 confirm the effectiveness of both the leaf-LSTM and structure-aware tag embeddings. The leaf-LSTM outperforms fully-connected and Bi-LSTM alternatives, with the uni-directional version being simpler and equally effective. Structure-aware tags significantly improve performance, while naive tag embeddings show no benefit in test accuracy, despite higher validation accuracy. Qualitative analysis via PCA scatter plots reveals a clear hierarchical structure in intermediate representations, mirroring the parse tree: low-level constituents build toward high-level phrase meanings. The final sentence representation aligns with the main semantic content—such as “the stories are quietly moving”—rather than with a less salient clause like “Despite the film's shortcomings.” This demonstrates recursive, meaningful composition across syntactic levels. Future work will explore better integration of dependency trees and pre-trained tag embeddings to enhance generalization and performance.",
+          "stored_tokens": 519,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5222bca283e725edbc49f7803b02299bc078a0c2647a7eb34b0517c2d0c186bc",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1529, \"rendered_sha256\": \"5222bca283e725edbc49f7803b02299bc078a0c2647a7eb34b0517c2d0c186bc\", \"stored_tokens\": 519, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"dynamic_compositionality\":\"enables different composition rules based on syntactic structure (e.g., adjective-noun vs. verb-noun) via tag information and structure-aware representations; addresses limitations of fixed composition functions in classic RvNNs.\",\"key_concepts\":\"Linguistic tree structures are useful for sentence representation in NLP; constituency trees and syntactic tags help in meaningful semantic composition.\",\"models\":{\"SATA Tree-LSTM\":\"novel architecture combining word-level and tag-level tree-LSTMs; uses structure-aware tag representations to dynamically control composition functions; improves performance on sentiment analysis and natural language inference.\",\"latent tree models\":\"learn tree structures from token sequences without linguistic supervision; outperform syntactic models on some tasks but lack explicit linguistic grounding.\",\"recursive neural networks (RvNN)\":\"models that use syntactic structure to compose sentence meaning; include feed-forward, matrix-vector, tensor, and tree-LSTM variants.\",\"tree-LSTM\":\"neural model that uses LSTM cells in tree structures to compose sentence representations; handles syntactic hierarchy via left/right child states and gates.\"},\"novelty\":\"introduces a tag-level tree-LSTM to control the composition function of a word-level tree-LSTM, using both syntactic structure and tag information; uses clustered tag sets to reduce fine-grained tag noise; applies LSTM preprocessing to leaf nodes for better performance.\",\"performance\":\"SATA Tree-LSTM outperforms both traditional syntactic tree models and latent tree models on sentiment analysis and natural language inference tasks.\",\"tag_usage\":\"uses POS tags as inputs to guide composition; improves model flexibility and real-world relevance by distinguishing syntactic roles (e.g., function words, arguments, adjuncts).\"}",
+          "stored_tokens": 341,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "74b20b587c7fa9e4cb62ba1dd18573f4c6a1dbf65071ddb83da72dc76ffdd507",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1707, \"rendered_sha256\": \"74b20b587c7fa9e4cb62ba1dd18573f4c6a1dbf65071ddb83da72dc76ffdd507\", \"stored_tokens\": 341, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"dynamic_compositionality\":\"uses tag-level tree-LSTM to dynamically control composition functions based on syntactic structure and tag information; enables flexible, structure-aware composition via hierarchical tag representations.\",\"key_concepts\":\"linguistic tree structures and syntactic tags enhance semantic composition; structure-aware tag representations capture node-specific syntactic features; leaf-LSTM provides contextualization of word-level inputs before tree composition.\",\"models\":{\"SATA Tree-LSTM\":\"integrates tag-level tree-LSTM, leaf-LSTM, and word-level tree-LSTM; uses structure-aware tag representations and contextualized word embeddings to improve semantic composition; outperforms traditional syntactic and latent tree models on sentiment analysis and NLI.\",\"latent tree models\":\"learn tree structures from data without linguistic supervision; outperform syntactic models on some tasks but lack explicit linguistic grounding.\",\"leaf-LSTM\":\"applies LSTM to word sequence to provide contextualized input for leaf nodes; uses hidden and cell states as inputs to tree-LSTM; improves global context modeling compared to feed-forward networks.\",\"recursive neural networks (RvNN)\":\"use syntactic trees to compose sentence meaning; limited by structural diversity and lack of batch efficiency; SPINN improves parallelization via shift-reduce operations.\",\"tag-level tree-LSTM\":\"applies tree-LSTM to tag embeddings to generate structure-aware tag representations; processes tags recursively, incorporating node structure and tag embedding; outputs hidden state as a context-sensitive tag representation.\",\"tree-LSTM\":\"uses LSTM cells in tree structures to compose representations; handles syntactic hierarchy via left/right child states and gates; binary trees assumed in this work.\"},\"novelty\":\"introduces structure-aware tag representations via tag-level tree-LSTM; uses leaf-LSTM to provide contextualized word inputs; clusters POS and phrase-level tags into 12 and 11 groups respectively (23 total) to reduce noise and improve training efficiency; reuses SPINN's shift-reduce framework for efficient tree construction.\",\"performance\":\"SATA Tree-LSTM achieves superior results on sentiment analysis and natural language inference; leaf-LSTM outperforms feed-forward networks in contextualizing input words; structure-aware tags improve model sensitivity to syntactic variation.\",\"tag_usage\":\"uses coarse-grained POS and phrase-level tags (23 categories) to reduce noise and improve generalization; tag representations are derived from internal tree structure, not just tag labels; enhances model flexibility and real-world applicability by capturing syntactic context.\"}",
+          "stored_tokens": 493,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a3810c92bfc163e8a81d020ff795b44af60a9a5098763d83a6df1d4ed003c607",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1555, \"rendered_sha256\": \"a3810c92bfc163e8a81d020ff795b44af60a9a5098763d83a6df1d4ed003c607\", \"stored_tokens\": 493, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"datasets\":\"MR, SST-2, SST-5, SUBJ, TREC; SST-2 and SST-5 provide phrase-level sentiment annotations; parse trees constructed using Stanford PCFG parser; classification via ReLU + softmax with cross-entropy loss; best results from multiple runs with fixed hyperparameters.\",\"dynamic_compositionality\":\"uses tag-level tree-LSTM to generate structure-aware tag representations; integrates leaf-LSTM for contextualized word inputs; combines tag and word-level tree-LSTMs in a bottom-up fashion; tag representations modulate gate functions in word tree-LSTM without direct semantic composition.\",\"key_concepts\":\"structure-aware tag representations capture node-specific syntactic features via recursive tag tree-LSTM; leaf-LSTM provides contextualized word embeddings before tree composition; word tree-LSTM composes semantic units recursively using hidden and cell states; tag embeddings are used only to control gates, not in semantic composition.\",\"models\":{\"SATA Tree-LSTM\":\"integrates tag-level and word-level tree-LSTMs; uses structure-aware tags to modulate gate functions in word tree-LSTM; achieves state-of-the-art on SST-2, SST-5, MR, and TREC; outperforms latent tree models and competitive with ELMo on fine-grained and structured tasks.\",\"latent tree models\":\"learn tree structures from data without linguistic supervision; outperform syntactic models on some tasks but lack explicit linguistic grounding.\",\"leaf-LSTM\":\"applies LSTM to word sequence to provide contextualized input for leaf nodes; uses hidden and cell states as inputs to tree-LSTM; improves global context modeling compared to feed-forward networks.\",\"tag-level tree-LSTM\":\"applies tree-LSTM to tag embeddings to generate structure-aware tag representations; processes tags recursively, incorporating node structure and tag embedding; outputs hidden state as context-sensitive tag representation.\",\"tree-LSTM\":\"uses LSTM cells in tree structures to compose representations; handles syntactic hierarchy via left/right child states and gates; binary trees assumed in this work.\"},\"novelty\":\"introduces structure-aware tag representations via tag-level tree-LSTM; uses leaf-LSTM for contextualized word inputs; reuses SPINN's shift-reduce framework for efficient tree construction; tag representations modulate gate functions without direct semantic contribution.\",\"performance\":\"SATA Tree-LSTM achieves state-of-the-art on SST-2, SST-5, MR, and TREC; outperforms latent tree models; competitive with ELMo on SST-5 and TREC; superior on tasks with phrase-level supervision (SST-2, SST-5).\",\"tag_usage\":\"uses coarse-grained POS and phrase-level tags (23 categories) to reduce noise; tag representations derived from internal tree structure; enhances model sensitivity to syntactic variation; tag embeddings only influence gate functions in word tree-LSTM.\"}",
+          "stored_tokens": 571,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3dcfc30b1352688feebe88e1a4ca04d1eac54d07cf37961321b71a53c38f7ca6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1477, \"rendered_sha256\": \"3dcfc30b1352688feebe88e1a4ca04d1eac54d07cf37961321b71a53c38f7ca6\", \"stored_tokens\": 571, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"ablation\":\"on SST-2, leaf-LSTM outperforms FFN and Bi-LSTM; structure-aware tags improve performance over naive tags; naive tags show no accuracy gain despite higher validation accuracy\",\"datasets\":\"MR, SST-2, SST-5, SUBJ, TREC, SNLI; SST-2 and SST-5 provide phrase-level sentiment annotations; SNLI includes two-sentence pairs for entailment, contradiction, or neutrality prediction; parse trees from Stanford PCFG parser; ablation study on SST-2; tag embeddings randomly initialized, not pre-trained\",\"dynamic_compositionality\":\"uses tag-level tree-LSTM to generate structure-aware tag representations; integrates leaf-LSTM for contextualized word inputs; combines tag and word-level tree-LSTMs in bottom-up fashion; tag representations modulate gate functions without direct semantic composition; leaf-LSTM provides contextualized inputs via hidden/cell states; tag embeddings influence only gate functions, not semantic composition\",\"key_concepts\":\"structure-aware tag representations capture node-specific syntactic features via recursive tag tree-LSTM; leaf-LSTM improves global context modeling over feed-forward networks; word tree-LSTM recursively composes semantic units using hidden and cell states; tag embeddings control gates but do not participate in semantic composition; ablation shows leaf-LSTM outperforms Bi-LSTM and FFN; structure-aware tags improve performance over naive tags\",\"models\":{\"SATA Tree-LSTM\":\"integrates tag-level and word-level tree-LSTMs; uses structure-aware tags to modulate gates in word tree-LSTM; achieves state-of-the-art on SST-2, SST-5, MR, TREC, and SNLI; outperforms latent tree models; competitive with ELMo on fine-grained tasks; efficient with comparable parameter count to other models\",\"latent tree models\":\"learn tree structures from data without linguistic supervision; outperform syntactic models on some tasks but lack explicit linguistic grounding\",\"leaf-LSTM\":\"applies LSTM to word sequence for contextualized inputs; uses hidden and cell states as inputs to tree-LSTM; outperforms fully-connected and Bi-LSTM in ablation study; simpler uni-directional version performs well\",\"tag-level tree-LSTM\":\"applies tree-LSTM to tag embeddings to generate structure-aware representations; processes tags recursively; outputs context-sensitive tag representations; enhances sensitivity to syntactic variation\",\"tree-LSTM\":\"uses LSTM cells in tree structures to compose representations; handles syntactic hierarchy via left/right child states and gates; binary trees assumed\"},\"novelty\":\"introduces structure-aware tag representations via tag-level tree-LSTM; uses leaf-LSTM for contextualized word inputs; reuses SPINN's shift-reduce framework for efficient tree construction; tag embeddings modulate gates without direct semantic contribution; ablation confirms effectiveness of both leaf-LSTM and structure-aware tags\",\"performance\":\"SATA Tree-LSTM achieves state-of-the-art on SST-2, SST-5, MR, TREC, and SNLI; outperforms latent tree models; competitive with ELMo on SST-5 and TREC; superior on phrase-level tasks; shows robustness to random seeds on small datasets; performance drops in SNLI due to large data size reducing need for linguistic priors\",\"qualitative_analysis\":\"intermediate representations show hierarchical structure in semantic space; PCA scatter plot reveals recursive composition from low-level to high-level nodes; final sentence representation aligns with main phrase 'the stories are quietly moving' rather than 'Despite the film's shortcomings'\",\"tag_usage\":\"uses coarse-grained POS and phrase-level tags (23 categories); tag embeddings randomly initialized; revised during training; tag information less effective in SNLI due to large dataset; pre-trained tag embeddings proposed for future work\",\"training\":\"uses 300-dim 840B GloVe for word embeddings; tag vectors initialized from uniform [-0.005, 0.005]; trained with Adam or Adadelta; includes weight decay (except SNLI), dropout, batch normalization; gradient clipping to 5; hyperparameters tuned via validation accuracy or 10-fold cross-validation; best models selected by validation accuracy or grid search\"}",
+          "stored_tokens": 847,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a09224527bf1f326b39fd7b07e80a65d3c7aa80a78b349938bd9f438055aa7cf",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1201, \"rendered_sha256\": \"a09224527bf1f326b39fd7b07e80a65d3c7aa80a78b349938bd9f438055aa7cf\", \"stored_tokens\": 847, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]

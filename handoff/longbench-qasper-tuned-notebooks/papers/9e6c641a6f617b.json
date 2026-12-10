@@ -65,6 +65,18 @@
         }
       ],
       "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "cleaned Wiktionary data",
+            "f1": 0.1111111111111111,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Wiktionary",
+            "f1": 0.125,
+            "exact_match": false
+          }
+        },
         "1024": {
           "prose": {
             "prediction": "Wiktionary and Wikipedia IPA Help",
@@ -74,6 +86,18 @@
           "json": {
             "prediction": "Deri2016grapheme corpus from Wiktionary",
             "f1": 0.4210526315789474,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "cleaned Wiktionary corpus",
+            "f1": 0.2222222222222222,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Deri2016 corpus from Wiktionary; cleaned for phonemic consistency; typological data from Phoible and WALS",
+            "f1": 0.20689655172413796,
             "exact_match": false
           }
         },
@@ -147,6 +171,97 @@
     }
   ],
   "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Grapheme-to-phoneme conversion (g2p) transforms written words into their spoken forms, essential for text-to-speech and speech recognition. Unlike simple symbol mapping, g2p accounts for complex orthographic rules, silent letters, and phoneme variations across contexts. In English, for instance, the letter \"p\" may be silent in \"hour,\" and the silent \"e\" alters vowel pronunciation in words like \"cape\" and \"cap.\" Writing systems vary: glottographic ones encode sound, but few have one-to-one grapheme-phoneme mappings. Some graphemes represent multiple phonemes (e.g., syllabaries), while others represent single phonemes in multiple ways (e.g., allophones in English). Ambiguities are common, especially in languages like English, where spelling does not reliably reflect pronunciation.\n\nTo address these complexities, data-driven models—particularly neural sequence-to-sequence systems—are effective. Our approach treats g2p as a multilingual neural machine translation (NMT) problem, where source sequences are words in any language and target sequences are IPA transcriptions. We use a shared encoder-decoder architecture with bidirectional LSTM encoders and global attention, trained to maximize the likelihood of phoneme sequences given grapheme inputs. This model leverages orthographic and phonemic similarities across languages, enabling it to generalize from high-resource languages to low-resource ones.\n\nTo handle linguistic diversity, each input is prefixed with an artificial token containing the language’s ISO 639-3 code (e.g., `<eng>real`). This identifies the source language, allowing the model to learn language-specific pronunciation patterns while sharing parameters across languages. This design mirrors Google’s zero-shot NMT, but with source-side language identification. Unlike systems that concatenate language embeddings, our method treats the token as part of the input sequence. The training data comes from a multilingual corpus derived from Wiktionary, cleaned to ensure consistency with phonemic inventories and partitioned into training and test sets. This corpus enables multilingual g2p without requiring parallel data. Results show that the shared model effectively exploits cross-linguistic patterns, improving performance on low-resource languages through transfer from high-resource ones.",
+          "stored_tokens": 446,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1dbeabbc3cb8394829add1587f889d6eea4f2c6212c1faf320531e601e3dfe3b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 66, \"rendered_sha256\": \"1dbeabbc3cb8394829add1587f889d6eea4f2c6212c1faf320531e601e3dfe3b\", \"stored_tokens\": 446, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Grapheme-to-phoneme conversion (g2p) maps written words to spoken forms, handling silent letters, context shifts, and spelling-phonetic mismatches. English shows inconsistencies: \"p\" is silent in \"hour,\" \"e\" alters vowel sounds in \"cape.\" Writing systems vary—no system has perfect one-to-one grapheme-phoneme mapping. Some graphemes represent multiple phonemes; others represent single phonemes in multiple ways (allophones). Ambiguities are common.\n\nNeural sequence-to-sequence models treat g2p as multilingual machine translation, using bidirectional LSTMs and global attention. Input words are prefixed with ISO 639-3 language tokens (e.g., `<eng>real`), enabling language-specific learning while sharing parameters. This design supports zero-shot transfer across languages without parallel data.\n\nTraining uses cleaned Wiktionary data, partitioned into training and test sets. A cleaning algorithm replaces missing phonemes with the most similar one in the language’s inventory—useful in German where /ʃ/ and /s/ are merged—but can distort data (e.g., replacing /t/ with /d/). It removes suprasegmentals, which are often phonologically important.\n\nTwo model versions: LangID (with language token) and NoLangID (without). Both use beam width 100. Evaluation uses PER (Levenshtein distance normalized), WER (mismatched words), and WER 100 (correct guess in top 100). All metrics are averaged equally across languages.\n\nLangID outperforms wFST baseline on 229 adapted languages, especially when trained on all 311 languages. LangID-High performs close to wFST in high-resource settings but beats it in WER 100. LangID-High is 15.4 MB vs. wFST’s 197.5 MB—more compact.\n\nOn unseen languages (absent from training), LangID slightly outperforms NoLangID in WER and PER, even without learned embeddings. This suggests generalization to common pronunciations. Language embeddings show weak genetic patterns (e.g., Luxembourgish near German), but overall structure is uninterpretable. Phoneme embeddings show regularities: similar graphemes map to phonetically similar phonemes, improving WER 100. Future work: use typological features instead of language IDs to generalize to unseen languages.",
+          "stored_tokens": 508,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "0f97f796837a3df210a89a0cc4b83e88bf6fcb22747c67476b51ffa4c5c6c639",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 192, \"reason\": \"over_budget:704>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"08efb0ab09fd483abc35499a8379ad58fa2f298e5b380ba4a6507abd2a45bfe5\", \"stored_tokens\": 704, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:704>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 4, \"rendered_sha256\": \"0f97f796837a3df210a89a0cc4b83e88bf6fcb22747c67476b51ffa4c5c6c639\", \"stored_tokens\": 508, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Grapheme-to-phoneme conversion maps written words to spoken forms, handling silent letters, context shifts, and spelling-phonetic mismatches. English has inconsistencies: \"p\" silent in \"hour,\" \"e\" alters vowel sounds in \"cape.\" No writing system has perfect one-to-one grapheme-phoneme mapping; graphemes can represent multiple phonemes or single phonemes in multiple ways (allophones).  \n\nNeural models treat g2p as multilingual translation, using bidirectional LSTMs and global attention. Input words include ISO 639-3 language tokens (e.g., `<eng>real`), enabling zero-shot transfer without parallel data. Training uses cleaned Wiktionary data; missing phonemes are replaced with closest match (e.g., /ʃ/ and /s/ merged in German), which may distort data. Suprasegmentals are removed.  \n\nLangID and NoLangID models use beam width 100. Evaluation uses PER, WER, and WER 100, averaged across languages. LangID outperforms wFST on 229 adapted languages, especially when trained on all 311. LangID-High matches wFST in high-resource settings but beats it in WER 100, at 15.4 MB vs. 197.5 MB.  \n\nOn unseen languages, LangID slightly outperforms NoLangID in WER and PER, even without embeddings. Language embeddings show weak genetic patterns (e.g., Luxembourgish near German), but structure is uninterpretable. Phoneme embeddings show regularities: similar graphemes map to similar phonemes, improving WER 100.  \n\nTypological features from Phoible and WALS could predict orthographic rules. Etymology tagging, like language ID, could help resolve pronunciation of English loanwords with unassimilated spellings.",
+          "stored_tokens": 392,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "eb1869aa0ef9237d2d75f9c45d906534ddcfd64e05b0e4c449f5a9283943e986",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 27, \"reason\": \"over_budget:539>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"1b19ee25f0a180737f20afa08e7db6d8c794608f73b11084329b12dc4334626e\", \"stored_tokens\": 539, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:539>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 120, \"rendered_sha256\": \"eb1869aa0ef9237d2d75f9c45d906534ddcfd64e05b0e4c449f5a9283943e986\", \"stored_tokens\": 392, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"comparison_to_nmt\":\"Similar to Google's zero-shot NMT but with one target (IPA) and source-language tokens; enables low-resource language adaptation via shared parameters.\",\"data_source\":\"Deri2016grapheme corpus; cleaned for consistency with phonemic inventories.\",\"g2p_definition\":\"Conversion of written graphemes to phonemic representations; sequences may differ in length and include silent letters, allophones, and spelling ambiguities.\",\"key_phenomena\":[\"silent letters\",\"allophones\",\"spelling ambiguities\",\"grapheme-to-phoneme mismatches\"],\"model_architecture\":\"Bidirectional LSTM encoder-decoder with global attention; encoder processes input in forward and reverse directions.\",\"multilingual_approach\":\"Treats g2p as neural machine translation with source language tokens (ISO 639-3) prepended to grapheme sequences to enable cross-language transfer.\",\"related_work\":[\"wFST transfer with language/phoneme distance metrics\",\"neural models with phoneme-level voting\",\"graphical models using phonetic context features\",\"multilingual language models with language embeddings\"],\"success_factors\":[\"orthographic-phonemic similarities across languages\",\"phoneme-level voting in combined models\",\"phonotactic features from short texts outperform typological features\"],\"training_data\":\"Multilingual corpus from Wiktionary, cleaned and partitioned into training/test sets; includes spelling-pronunciation pairs in IPA.\",\"writing_systems\":[\"glottographic\",\"abjads (e.g., Arabic, Hebrew)\"]}",
+          "stored_tokens": 302,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2f25e4f19f70c1cda08676edb2c2cfeeb4bc62692e9f4f1ab825b9ae1dcaad38",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 210, \"rendered_sha256\": \"2f25e4f19f70c1cda08676edb2c2cfeeb4bc62692e9f4f1ab825b9ae1dcaad38\", \"stored_tokens\": 302, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"comparison_to_nmt\":\"Zero-shot NMT with one target (IPA) and source tokens; enables low-resource adaptation via shared parameters.\",\"data_source\":\"Wiktionary corpus; cleaned with articulatory similarity; missing phonemes replaced by closest match; suprasegmentals removed.\",\"evaluation_metrics\":[\"PER: Levenshtein distance / gold length\",\"WER: % of mismatched words\",\"WER 100: % of words with correct guess not in top 100\"],\"future_work\":\"Improve cleaning algorithms; use typological features for unseen languages; apply phoneme similarity filtering\",\"g2p_definition\":\"Grapheme-to-phoneme conversion; includes silent letters, allophones, spelling ambiguities.\",\"key_phenomena\":[\"silent letters\",\"allophones\",\"spelling ambiguities\",\"phoneme cleaning via articulatory similarity\",\"suprasegmental removal\"],\"language_embeddings\":\"correlate with genetic relationships (e.g., German relatives); otherwise not interpretable\",\"model_architecture\":\"Bidirectional LSTM with global attention; input includes language ID token.\",\"multilingual_approach\":\"Source tokens (ISO 639-3) prepended to graphemes for cross-language transfer.\",\"performance\":{\"adapted\":\"LangID significantly outperforms baseline\",\"high_resource\":\"LangID-High close to wFST in WER/PER, better in WER 100\",\"size\":\"LangID-High 15.4 MB vs wFST 197.5 MB\",\"unseen_languages\":\"LangID slightly better in WER/PER; NoLangID better in WER 100\"},\"phoneme_embeddings\":\"regularities for same graphemes; support WER 100 via similarity-based reranking\",\"success_factors\":[\"orthographic-phonemic similarities\",\"phoneme-level voting\",\"phonotactic features\",\"language ID tokens improve accuracy\",\"phoneme embeddings show regularities\"],\"training_data\":\"Wiktionary, 10k words/language, 10% validation; max 9000 training words; 311 languages.\",\"training_splits\":[\"LangID-High (85 languages)\",\"LangID-Adapted (229 languages)\",\"LangID-All (311 languages)\"]}",
+          "stored_tokens": 456,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "b4405db5ff9c4a7457fe9b640400bb4c49654fd26479cefe28bf4c34ac1c080e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 240, \"reason\": \"over_budget:752>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"590962fd24c6c086555061a4e68f4964c3836888812daf14a987376e00355f34\", \"stored_tokens\": 752, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:752>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 56, \"rendered_sha256\": \"b4405db5ff9c4a7457fe9b640400bb4c49654fd26479cefe28bf4c34ac1c080e\", \"stored_tokens\": 456, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"comparison_to_nmt\":\"Zero-shot NMT with one target (IPA) and source tokens; enables low-resource adaptation via shared parameters.\",\"data_source\":\"Wiktionary corpus; cleaned with articulatory similarity; missing phonemes replaced by closest match; suprasegmentals removed.\",\"evaluation_metrics\":[\"PER: Levenshtein distance / gold length\",\"WER: % of mismatched words\",\"WER 100: % of words with correct guess not in top 100\"],\"future_work\":\"Improve cleaning algorithms; use typological features for unseen languages; apply phoneme similarity filtering\",\"g2p_definition\":\"Grapheme-to-phoneme conversion; includes silent letters, allophones, spelling ambiguities.\",\"key_phenomena\":[\"silent letters\",\"allophones\",\"spelling ambiguities\",\"phoneme cleaning via articulatory similarity\",\"suprasegmental removal\"],\"language_embeddings\":\"correlate with genetic relationships (e.g., German relatives); otherwise not interpretable\",\"model_architecture\":\"Bidirectional LSTM with global attention; input includes language ID token.\",\"multilingual_approach\":\"Source tokens (ISO 639-3) prepended to graphemes for cross-language transfer.\",\"performance\":{\"adapted\":\"LangID significantly outperforms baseline\",\"high_resource\":\"LangID-High close to wFST in WER/PER, better in WER 100\",\"size\":\"LangID-High 15.4 MB vs wFST 197.5 MB\",\"unseen_languages\":\"LangID slightly better in WER/PER; NoLangID better in WER 100\"},\"phoneme_embeddings\":\"regularities for same graphemes; support WER 100 via similarity-based reranking\",\"success_factors\":[\"orthographic-phonemic similarities\",\"phoneme-level voting\",\"phonotactic features\",\"language ID tokens improve accuracy\",\"phoneme embeddings show regularities\"],\"training_data\":\"Wiktionary, 10k words/language, 10% validation; max 9000 training words; 311 languages.\",\"training_splits\":[\"LangID-High (85 languages)\",\"LangID-Adapted (229 languages)\",\"LangID-All (311 languages)\"]}",
+          "stored_tokens": 456,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "b4405db5ff9c4a7457fe9b640400bb4c49654fd26479cefe28bf4c34ac1c080e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
     "1024": {
       "prose": [
         {
@@ -226,6 +341,95 @@
           "state_sha256": "bd7be76de63e7152dea330e7e705a141d6ba7d18b403b01330b90db557ea0601",
           "update_events": [
             "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 38, \"rendered_sha256\": \"bd7be76de63e7152dea330e7e705a141d6ba7d18b403b01330b90db557ea0601\", \"stored_tokens\": 986, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Grapheme-to-phoneme conversion (g2p) transforms written words into their spoken forms, a critical step in text-to-speech and speech recognition. Unlike simple symbol mapping, g2p accounts for complex orthographic rules, silent letters, and phoneme variations across contexts. In English, for instance, the letter \"p\" may be silent in \"hour\" or \"cap,\" and the silent \"e\" can alter vowel pronunciation. Writing systems vary widely: glottographic systems like English and Arabic encode sound, but often lack one-to-one grapheme-phoneme alignment. Some systems, like syllabaries, assign a single symbol to a syllable, while others, like abjads, omit vowel representation entirely.\n\nMost g2p research has focused on high-resource languages with abundant pronunciation data. However, low-resource languages often lack such data. A promising approach is to leverage high-resource models by recognizing orthographic and phonemic similarities across languages. Systems like deri2016grapheme use weighted finite state transducers (wFSTs), selecting high-resource models based on language and phoneme distance metrics derived from Phoible and URIEL. Other methods combine multiple g2p models—such as neural networks and wFSTs—using phoneme-level voting, which improves performance on small datasets. Kim’s universal model for Latin-script languages uses short texts to infer phonotactic rules by mapping graphemes to IPA symbols and learning from their phonetic features, outperforming geographic or genetic data from WALS.\n\nInspired by Google’s zero-shot neural machine translation, our g2p system treats multilingual g2p as a shared encoder-decoder problem. Each input word is prefixed with an artificial token containing its ISO 639-3 code, identifying the source language. This allows the model to implicitly share knowledge across languages, improving performance on low-resource ones. Unlike translation systems that predict target language, our model uses the token to identify the source, enabling cross-language phonetic generalization. The encoder processes the input bidirectionally using long short-term memory (LSTM) units, capturing context from both ends of the word. The decoder generates the IPA output using global attention, trained to minimize cross-entropy on pronunciation pairs.\n\nWe train the model on a multilingual corpus derived from Wiktionary, containing spelling-pronunciation pairs cleaned for consistency with phonemic inventories. This dataset, used by deri2016grapheme, is partitioned into training and test sets and avoids reliance on monolingual English data like the Carnegie Mellon Pronouncing Dictionary. The shared architecture enables the model to learn cross-linguistic patterns, making it effective even when direct pronunciation data is sparse. The system demonstrates that multilingual neural g2p can exploit shared linguistic features, offering a scalable solution for languages with limited phonetic resources.",
+          "stored_tokens": 583,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e66d32aaf3e30eb2307ed378c18b64f94b7134e4a4558a99b1c36fdad664754e",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1465, \"rendered_sha256\": \"e66d32aaf3e30eb2307ed378c18b64f94b7134e4a4558a99b1c36fdad664754e\", \"stored_tokens\": 583, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Grapheme-to-phoneme conversion (g2p) transforms written words into their spoken forms, essential for text-to-speech and speech recognition. It accounts for silent letters, context-dependent pronunciations, and orthographic complexity, which vary widely across languages. English, for instance, features silent \"p\" in \"hour\" or \"cap\" and silent \"e\" altering vowel sounds. Writing systems differ: glottographic ones like English and Arabic encode sound but often lack one-to-one grapheme-phoneme alignment. Syllabaries assign a symbol to a syllable, while abjads omit vowels entirely.\n\nMost g2p research focuses on high-resource languages with abundant pronunciation data. Low-resource languages lack such data, but cross-linguistic transfer offers a solution. Systems like deri2016grapheme use weighted finite state transducers (wFSTs), selecting models based on language and phoneme distance metrics from Phoible and URIEL. Other methods combine neural networks and wFSTs with phoneme-level voting, improving performance on small datasets. Kim’s universal model for Latin-script languages infers phonotactic rules from short texts, outperforming geographic or genetic data from WALS.\n\nOur multilingual g2p system treats g2p as a shared encoder-decoder problem. Each input is prefixed with an artificial token containing the ISO 639-3 language code, enabling implicit cross-language knowledge sharing. The encoder uses bidirectional LSTMs to capture context, while the decoder generates IPA output using global attention, trained to minimize cross-entropy. The model is trained on a cleaned Wiktionary corpus, partitioned into training and test sets, avoiding reliance on monolingual English data like the Carnegie Mellon Pronouncing Dictionary.\n\nPhoneme cleaning in Phoible replaces missing phonemes with the most similar one in the language’s inventory. This works well in German, where \"ä\" and \"ö\" are unified, but can misrepresent data—e.g., converting \"ç\" to \"z\" in German when \"ç\" is more appropriate. The algorithm also removes suprasegmentals, which are often crucial in phonology. A more nuanced cleaning method is needed, though we use provided cleaned transcriptions to ensure fair comparison.\n\nWe evaluate performance using three metrics: Phoneme Error Rate (PER), Word Error Rate (WER), and WER 100. PER measures phoneme-level differences via Levenshtein distance; WER counts mismatched words; WER 100 checks if the correct pronunciation appears in the top 100 predictions. These are averaged across languages with equal weighting. While phoneme similarity metrics (like hixon2011phonemic) could better reflect error severity, they are underreported and omitted here.\n\nCompared to deri2016grapheme’s wFST baseline, our LangID model significantly outperforms it, especially on 229 adapted languages. The best results come from training on all 311 Wiktionary languages, despite the model being only trained on 10,000 words per language (with 10% reserved for validation). Even the NoLangID version surpasses wFST in WER and WER 100. LangID-High, trained on high-resource languages, comes close to wFST in WER and PER but is more compact—15.4 MB vs. 197.5 MB for combined wFST models.\n\nOn unseen languages—those in the test set but absent from training—the LangID models slightly outperform NoLangID in WER and PER. This is surprising because the models lack embeddings for these languages. Yet, they still predict more common, plausible pronunciations, possibly due to negative associations or generalization. Language ID tokens improve performance when embeddings exist, as shown when the same word is processed with different language tokens—even when the script is mismatched, such as Arabic.\n\nLanguage embeddings show weak correlations with genetic relationships; only a few languages (e.g., Luxembourgish, Bavarian) cluster near German. Most vectors are not interpretable, making it hard to estimate embeddings for unseen languages. A better approach may involve using externally constructed typological features instead.\n\nIn contrast, phoneme embeddings reveal strong regularities—similar graphemes in different languages map to phonetically similar phonemes. This structure likely explains the model’s strong performance in WER 100, where the model assigns higher probability to predictions close to the correct one. Filtering or reranking outputs could further improve results.\n\nFuture work includes extending language ID benefits to unseen languages using typological features rather than language codes. This could enable more effective cross-linguistic generalization and resource sharing.",
+          "stored_tokens": 978,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8bb868387abbb1c58a11a9cdb6dc9354ceb9444d30094b68beeb9682c0346c2b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1070, \"rendered_sha256\": \"8bb868387abbb1c58a11a9cdb6dc9354ceb9444d30094b68beeb9682c0346c2b\", \"stored_tokens\": 978, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Grapheme-to-phoneme conversion (g2p) transforms written words into spoken forms, crucial for text-to-speech and speech recognition. It handles silent letters, context-dependent pronunciations, and orthographic complexity, which vary significantly across languages. English, for example, has silent \"p\" in \"hour\" or \"cap\" and silent \"e\" altering vowel sounds. Writing systems differ: glottographic ones like English and Arabic encode sound but lack one-to-one grapheme-phoneme alignment; syllabaries assign symbols to syllables, while abjads omit vowels entirely.\n\nMost g2p research focuses on high-resource languages with abundant pronunciation data. Low-resource languages lack such data, but cross-linguistic transfer offers a solution. Systems like deri2016grapheme use weighted finite state transducers (wFSTs), selecting models based on language and phoneme distance from Phoible and URIEL. Neural networks combined with wFSTs and phoneme-level voting improve performance on small datasets. Kim’s universal model for Latin-script languages infers phonotactic rules from short texts, outperforming geographic or genetic data from WALS.\n\nOur multilingual g2p system treats g2p as a shared encoder-decoder problem. Each input is prefixed with an artificial token containing the ISO 639-3 language code, enabling implicit cross-language knowledge sharing. The encoder uses bidirectional LSTMs to capture context, while the decoder generates IPA output using global attention, trained to minimize cross-entropy. The model is trained on a cleaned Wiktionary corpus, partitioned into training and test sets, avoiding reliance on monolingual English data like the Carnegie Mellon Pronouncing Dictionary.\n\nPhoneme cleaning in Phoible replaces missing phonemes with the most similar one in the language’s inventory. This works well in German, where \"ä\" and \"ö\" are unified, but can misrepresent data—e.g., converting \"ç\" to \"z\" in German when \"ç\" is more appropriate. Suprasegmentals are often removed, which may lose crucial phonological information. We use provided cleaned transcriptions to ensure fair comparison.\n\nPerformance is evaluated using Phoneme Error Rate (PER), Word Error Rate (WER), and WER 100. PER measures phoneme-level differences via Levenshtein distance; WER counts mismatched words; WER 100 checks if the correct pronunciation appears in the top 100 predictions. These are averaged across languages with equal weighting. While phoneme similarity metrics could better reflect error severity, they are underreported and omitted.\n\nCompared to deri2016grapheme’s wFST baseline, our LangID model significantly outperforms it, especially on 229 adapted languages. Training on all 311 Wiktionary languages yields strong results, despite only 10,000 words per language (10% reserved for validation). Even the NoLangID version surpasses wFST in WER and WER 100. LangID-High, trained on high-resource languages, performs nearly as well as wFST in WER and PER but is more compact—15.4 MB vs. 197.5 MB for combined wFST models.\n\nOn unseen languages—those in the test set but absent from training—the LangID models slightly outperform NoLangID in WER and PER. This is surprising because the models lack embeddings for these languages. Yet, they still predict more plausible, common pronunciations, possibly due to negative associations or generalization. Language ID tokens improve performance when embeddings exist, as shown when the same word is processed with different language tokens—even when the script is mismatched, such as Arabic.\n\nLanguage embeddings show weak correlations with genetic relationships; only a few languages (e.g., Luxembourgish, Bavarian) cluster near German. Most vectors are not interpretable, making it hard to estimate embeddings for unseen languages. A better approach may involve using externally constructed typological features instead.\n\nPhoneme embeddings reveal strong regularities—similar graphemes in different languages map to phonetically similar phonemes. This structure explains the model’s strong performance in WER 100, where predictions close to the correct one are assigned higher probability. Filtering or reranking outputs could further improve results.\n\nTypological features from databases like Phoible and WALS are readily available and may predict orthographic rules. Exploring such features as predictors of spelling-to-sound mappings could enhance g2p accuracy. The artificial token approach could also be applied to monolingual English g2p, where loanword etymologies—tagged similarly to language IDs—could help resolve ambiguous spellings. Knowing a word’s origin may provide crucial clues for its pronunciation, especially for unassimilated loanwords.",
+          "stored_tokens": 997,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "32b995419b59057b0c5561486a85263be183881c14529cf0950f8d1b65dc5553",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1051, \"rendered_sha256\": \"32b995419b59057b0c5561486a85263be183881c14529cf0950f8d1b65dc5553\", \"stored_tokens\": 997, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":[\"efficient\",\"works without parallel data\",\"improves low-resource performance\"],\"approach\":\"Multisource NMT: source is orthography, target is IPA; shared encoder-decoder learns cross-language phonetic patterns.\",\"artificial_token\":\"<lang> prefix marks source language (e.g., <eng>real</eng>)\",\"data\":\"Deri2016 corpus from Wiktionary; cleaned for phonemic consistency.\",\"g2p_definition\":\"Converts written graphemes to phonemic representations; handles allophones, silent letters, and non-one-to-one mappings.\",\"inspiration\":\"Google's zero-shot NMT; enables low-resource language improvement via shared parameters.\",\"key_phenomena\":[\"allophones (e.g., English /p/ in 'pat' vs. 'spat')\",\"silent letters (e.g., 'hora' in Spanish)\",\"silent e affecting vowel (e.g., 'cape' vs. 'cap')\",\"multiple graphemes per phoneme (e.g., 'the')\",\"single grapheme for multiple phonemes (e.g., syllabaries)\"],\"model\":\"Bidirectional LSTM with global attention; trained jointly; uses OpenNMT.\",\"writing_systems\":[\"glottographic\",\"abjads lack full vowel representation\"]}",
+          "stored_tokens": 257,
+          "attempts": 3,
+          "fallback": false,
+          "state_sha256": "855f42627b009a8c66b467acfd2b82fe26d333454789521979722139cf5d159e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1791, \"rendered_sha256\": \"855f42627b009a8c66b467acfd2b82fe26d333454789521979722139cf5d159e\", \"stored_tokens\": 257, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":[\"efficient\",\"works without parallel data\",\"improves low-resource performance\"],\"approach\":\"Multisource NMT: source is orthography, target is IPA; shared encoder-decoder learns cross-language phonetic patterns.\",\"artificial_token\":\"<lang> prefix marks source language (e.g., <eng>real</eng>)\",\"data\":\"Deri2016 corpus from Wiktionary; cleaned for phonemic consistency.\",\"g2p_definition\":\"Converts written graphemes to phonemic representations; handles allophones, silent letters, and non-one-to-one mappings.\",\"inspiration\":\"Google's zero-shot NMT; enables low-resource language improvement via shared parameters.\",\"key_phenomena\":[\"allophones (e.g., English /p/ in 'pat' vs. 'spat')\",\"silent letters (e.g., 'hora' in Spanish)\",\"silent e affecting vowel (e.g., 'cape' vs. 'cap')\",\"multiple graphemes per phoneme (e.g., 'the')\",\"single grapheme for multiple phonemes (e.g., syllabaries)\"],\"model\":\"Bidirectional LSTM with global attention; trained jointly; uses OpenNMT.\",\"writing_systems\":[\"glottographic\",\"abjads lack full vowel representation\"]}",
+          "stored_tokens": 257,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "855f42627b009a8c66b467acfd2b82fe26d333454789521979722139cf5d159e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"advantages\":[\"efficient\",\"works without parallel data\",\"improves low-resource performance\",\"extends to monolingual g2p via etymology\"],\"approach\":\"Multisource NMT: source is orthography, target is IPA; shared encoder-decoder learns cross-language phonetic patterns; artificial token <lang> marks source language; etymology tagging proposed for monolingual English g2p\",\"artificial_token\":\"<lang> prefix marks source language (e.g., <eng>real</eng>); etymology tags proposed for monolingual g2p to aid pronunciation of loanwords\",\"data\":\"Deri2016 corpus from Wiktionary; cleaned for phonemic consistency; typological data from Phoible and WALS\",\"g2p_definition\":\"Converts written graphemes to phonemic representations; handles allophones, silent letters, and non-one-to-one mappings; etymology can guide pronunciation of loanwords with unassimilated spellings\",\"inspiration\":\"Google's zero-shot NMT; enables low-resource language improvement via shared parameters; typological features from databases like Phoible and WALS may predict orthographic rules\",\"key_phenomena\":[\"allophones (e.g., English /p/ in 'pat' vs. 'spat')\",\"silent letters (e.g., 'hora' in Spanish)\",\"silent e affecting vowel (e.g., 'cape' vs. 'cap')\",\"multiple graphemes per phoneme (e.g., 'the')\",\"single grapheme for multiple phonemes (e.g., syllabaries)\",\"loanword spelling ambiguity due to unassimilated spellings\"],\"model\":\"Bidirectional LSTM with global attention; trained jointly; uses OpenNMT\",\"potential_applications\":[\"monolingual English g2p using etymology\",\"predicting orthographic rules from typological features\"],\"typological_databases\":[\"Phoible\",\"WALS\"],\"writing_systems\":[\"glottographic\",\"abjads lack full vowel representation\"]}",
+          "stored_tokens": 403,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f14af5e885f5c5d5de4cedacd36c47a6b0889ef4d316a600573338391c74874c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1645, \"rendered_sha256\": \"f14af5e885f5c5d5de4cedacd36c47a6b0889ef4d316a600573338391c74874c\", \"stored_tokens\": 403, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
             "memory_json_canonicalized",
             "memory_accepted"
           ]
