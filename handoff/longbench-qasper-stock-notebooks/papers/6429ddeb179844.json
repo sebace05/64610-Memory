@@ -1,0 +1,461 @@
+{
+  "paper_id": "6429ddeb179844beb0b16c42a963103f82d33d798d8e8b1220627967f57eb4bf",
+  "native_paper": "1503.00841",
+  "block": "block-00",
+  "full_article": "Introduction\nWe posses a wealth of prior knowledge about many natural language processing tasks. For example, in text categorization, we know that words such as NBA, player, and basketball are strong indicators of the sports category BIBREF0 , and words like terrible, boring, and messing indicate a negative polarity while words like perfect, exciting, and moving suggest a positive polarity in sentiment classification.\nA key problem arisen here, is how to leverage such knowledge to guide the learning process, an interesting problem for both NLP and machine learning communities. Previous studies addressing the problem fall into several lines. First, to leverage prior knowledge to label data BIBREF1 , BIBREF2 . Second, to encode prior knowledge with a prior on parameters, which can be commonly seen in many Bayesian approaches BIBREF3 , BIBREF4 . Third, to formalise prior knowledge with additional variables and dependencies BIBREF5 . Last, to use prior knowledge to control the distributions over latent output variables BIBREF6 , BIBREF7 , BIBREF8 , which makes the output variables easily interpretable.\nHowever, a crucial problem, which has rarely been addressed, is the bias in the prior knowledge that we supply to the learning model. Would the model be robust or sensitive to the prior knowledge? Or, which kind of knowledge is appropriate for the task? Let's see an example: we may be a baseball fan but unfamiliar with hockey so that we can provide a few number of feature words of baseball, but much less of hockey for a baseball-hockey classification task. Such prior knowledge may mislead the model with heavy bias to baseball. If the model cannot handle this situation appropriately, the performance may be undesirable.\nIn this paper, we investigate into the problem in the framework of Generalized Expectation Criteria BIBREF7 . The study aims to reveal the factors of reducing the sensibility of the prior knowledge and therefore to make the model more robust and practical. To this end, we introduce auxiliary regularization terms in which our prior knowledge is formalized as distribution over output variables. Recall the example just mentioned, though we do not have enough knowledge to provide features for class hockey, it is easy for us to provide some neutral words, namely words that are not strong indicators of any class, like player here. As one of the factors revealed in this paper, supplying neutral feature words can boost the performance remarkably, making the model more robust.\nMore attractively, we do not need manual annotation to label these neutral feature words in our proposed approach.\nMore specifically, we explore three regularization terms to address the problem: (1) a regularization term associated with neutral features; (2) the maximum entropy of class distribution regularization term; and (3) the KL divergence between reference and predicted class distribution. For the first manner, we simply use the most common features as neutral features and assume the neutral features are distributed uniformly over class labels. For the second and third one, we assume we have some knowledge about the class distribution which will be detailed soon later.\nTo summarize, the main contributions of this work are as follows:\nThe rest of the paper is structured as follows: In Section 2, we briefly describe the generalized expectation criteria and present the proposed regularization terms. In Section 3, we conduct extensive experiments to justify the proposed methods. We survey related work in Section 4, and summarize our work in Section 5.\nMethod\nWe address the robustness problem on top of GE-FL BIBREF0 , a GE method which leverages labeled features as prior knowledge. A labeled feature is a strong indicator of a specific class and is manually provided to the classifier. For example, words like amazing, exciting can be labeled features for class positive in sentiment classification.\nGeneralized Expectation Criteria\nGeneralized expectation (GE) criteria BIBREF7 provides us a natural way to directly constrain the model in the preferred direction. For example, when we know the proportion of each class of the dataset in a classification task, we can guide the model to predict out a pre-specified class distribution.\nFormally, in a parameter estimation objective function, a GE term expresses preferences on the value of some constraint functions about the model's expectation. Given a constraint function $G({\\rm x}, y)$ , a conditional model distribution $p_\\theta (y|\\rm x)$ , an empirical distribution $\\tilde{p}({\\rm x})$ over input samples and a score function $S$ , a GE term can be expressed as follows:\n$$S(E_{\\tilde{p}({\\rm x})}[E_{p_\\theta (y|{\\rm x})}[G({\\rm x}, y)]])$$   (Eq. 4)\nLearning from Labeled Features\nDruck et al. ge-fl proposed GE-FL to learn from labeled features using generalized expectation criteria. When given a set of labeled features $K$ , the reference distribution over classes of these features is denoted by $\\hat{p}(y| x_k), k \\in K$ . GE-FL introduces the divergence between this reference distribution and the model predicted distribution $p_\\theta (y | x_k)$ , as a term of the objective function:\n$$\\mathcal {O} = \\sum _{k \\in K} KL(\\hat{p}(y|x_k) || p_\\theta (y | x_k)) + \\sum _{y,i} \\frac{\\theta _{yi}^2}{2 \\sigma ^2}$$   (Eq. 6)\nwhere $\\theta _{yi}$ is the model parameter which indicates the importance of word $i$ to class $y$ . The predicted distribution $p_\\theta (y | x_k)$ can be expressed as follows: $ p_\\theta (y | x_k) = \\frac{1}{C_k} \\sum _{\\rm x} p_\\theta (y|{\\rm x})I(x_k) $\nin which $I(x_k)$ is 1 if feature $k$ occurs in instance ${\\rm x}$ and 0 otherwise, $C_k = \\sum _{\\rm x} I(x_k)$ is the number of instances with a non-zero value of feature $k$ , and $p_\\theta (y|{\\rm x})$ takes a softmax form as follows: $ p_\\theta (y|{\\rm x}) = \\frac{1}{Z(\\rm x)}\\exp (\\sum _i \\theta _{yi}x_i). $\nTo solve the optimization problem, L-BFGS can be used for parameter estimation.\nIn the framework of GE, this term can be obtained by setting the constraint function $G({\\rm x}, y) = \\frac{1}{C_k} \\vec{I} (y)I(x_k)$ , where $\\vec{I}(y)$ is an indicator vector with 1 at the index corresponding to label $y$ and 0 elsewhere.\nRegularization Terms\nGE-FL reduces the heavy load of instance annotation and performs well when we provide prior knowledge with no bias. In our experiments, we observe that comparable numbers of labeled features for each class have to be supplied. But as mentioned before, it is often the case that we are not able to provide enough knowledge for some of the classes. For the baseball-hockey classification task, as shown before, GE-FL will predict most of the instances as baseball. In this section, we will show three terms to make the model more robust.\nNeutral features are features that are not informative indicator of any classes, for instance, word player to the baseball-hockey classification task. Such features are usually frequent words across all categories. When we set the preference distribution of the neutral features to be uniform distributed, these neutral features will prevent the model from biasing to the class that has a dominate number of labeled features.\nFormally, given a set of neutral features $K^{^{\\prime }}$ , the uniform distribution is $\\hat{p}_u(y|x_k) = \\frac{1}{|C|}, k \\in K^{^{\\prime }}$ , where $|C|$ is the number of classes. The objective function with the new term becomes\n$$\\mathcal {O}_{NE} = \\mathcal {O} + \\sum _{k \\in K^{^{\\prime }}} KL(\\hat{p}_u(y|x_k) || p_\\theta (y | x_k)).$$   (Eq. 9)\nNote that we do not need manual annotation to provide neutral features. One simple way is to take the most common features as neutral features. Experimental results show that this strategy works successfully.\nAnother way to prevent the model from drifting from the desired direction is to constrain the predicted class distribution on unlabeled data. When lacking knowledge about the class distribution of the data, one feasible way is to take maximum entropy principle, as below:\n$$\\mathcal {O}_{ME} = \\mathcal {O} + \\lambda \\sum _{y} p(y) \\log p(y)$$   (Eq. 11)\nwhere $p(y)$ is the predicted class distribution, given by $ p(y) = \\frac{1}{|X|} \\sum _{\\rm x} p_\\theta (y | \\rm x). $ To control the influence of this term on the overall objective function, we can tune $\\lambda $ according to the difference in the number of labeled features of each class. In this paper, we simply set $\\lambda $ to be proportional to the total number of labeled features, say $\\lambda = \\beta |K|$ .\nThis maximum entropy term can be derived by setting the constraint function to $G({\\rm x}, y) = \\vec{I}(y)$ . Therefore, $E_{p_\\theta (y|{\\rm x})}[G({\\rm x}, y)]$ is just the model distribution $p_\\theta (y|{\\rm x})$ and its expectation with the empirical distribution $\\tilde{p}(\\rm x)$ is simply the average over input samples, namely $p(y)$ . When $S$ takes the maximum entropy form, we can derive the objective function as above.\nSometimes, we have already had much knowledge about the corpus, and can estimate the class distribution roughly without labeling instances. Therefore, we introduce the KL divergence between the predicted and reference class distributions into the objective function.\nGiven the preference class distribution $\\hat{p}(y)$ , we modify the objective function as follows:\n$$\\mathcal {O}_{KL} &= \\mathcal {O} + \\lambda KL(\\hat{p}(y) || p(y))$$   (Eq. 13)\nSimilarly, we set $\\lambda = \\beta |K|$ .\nThis divergence term can be derived by setting the constraint function to $G({\\rm x}, y) = \\vec{I}(y)$ and setting the score function to $S(\\hat{p}, p) = \\sum _i \\hat{p}_i \\log \\frac{\\hat{p}_i}{p_i}$ , where $p$ and $\\hat{p}$ are distributions. Note that this regularization term involves the reference class distribution which will be discussed later.\nExperiments\nIn this section, we first justify the approach when there exists unbalance in the number of labeled features or in class distribution. Then, to test the influence of $\\lambda $ , we conduct some experiments with the method which incorporates the KL divergence of class distribution. Last, we evaluate our approaches in 9 commonly used text classification datasets. We set $\\lambda = 5|K|$ by default in all experiments unless there is explicit declaration. The baseline we choose here is GE-FL BIBREF0 , a method based on generalization expectation criteria.\nData Preparation\nWe evaluate our methods on several commonly used datasets whose themes range from sentiment, web-page, science to medical and healthcare. We use bag-of-words feature and remove stopwords in the preprocess stage. Though we have labels of all documents, we do not use them during the learning process, instead, we use the label of features.\nThe movie dataset, in which the task is to classify the movie reviews as positive or negtive, is used for testing the proposed approaches with unbalanced labeled features, unbalanced datasets or different $\\lambda $ parameters. All unbalanced datasets are constructed based on the movie dataset by randomly removing documents of the positive class. For each experiment, we conduct 10-fold cross validation.\nAs described in BIBREF0 , there are two ways to obtain labeled features. The first way is to use information gain. We first calculate the mutual information of all features according to the labels of the documents and select the top 20 as labeled features for each class as a feature pool. Note that using information gain requires the document label, but this is only to simulate how we human provide prior knowledge to the model. The second way is to use LDA BIBREF9 to select features. We use the same selection process as BIBREF0 , where they first train a LDA on the dataset, and then select the most probable features of each topic (sorted by $P(w_i|t_j)$ , the probability of word $w_i$ given topic $t_j$ ).\nSimilar to BIBREF10 , BIBREF0 , we estimate the reference distribution of the labeled features using a heuristic strategy. If there are $|C|$ classes in total, and $n$ classes are associated with a feature $k$ , the probability that feature $k$ is related with any one of the $n$ classes is $\\frac{0.9}{n}$ and with any other class is $\\frac{0.1}{|C| - n}$ .\nNeutral features are the most frequent words after removing stop words, and their reference distributions are uniformly distributed. We use the top 10 frequent words as neutral features in all experiments.\nWith Unbalanced Labeled Features\nIn this section, we evaluate our approach when there is unbalanced knowledge on the categories to be classified. The labeled features are obtained through information gain. Two settings are chosen:\n(a) We randomly select $t \\in [1, 20]$ features from the feature pool for one class, and only one feature for the other. The original balanced movie dataset is used (positive:negative=1:1).\n(b) Similar to (a), but the dataset is unbalanced, obtained by randomly removing 75% positive documents (positive:negative=1:4).\nAs shown in Figure 1 , Maximum entropy principle shows improvement only on the balanced case. An obvious reason is that maximum entropy only favors uniform distribution.\nIncorporating Neutral features performs similarly to maximum entropy since we assume that neutral words are uniformly distributed. Its accuracy decreases slowly when the number of labeled features becomes larger ( $t>4$ ) (Figure 1 (a)), suggesting that the model gradually biases to the class with more labeled features, just like GE-FL.\nIncorporating the KL divergence of class distribution performs much better than GE-FL on both balanced and unbalanced datasets. This shows that it is effective to control the unbalance in labeled features and in the dataset.\nWith Balanced Labeled Features\nWe also compare with the baseline when the labeled features are balanced. Similar to the experiment above, the labeled features are obtained by information gain. Two settings are experimented with:\n(a) We randomly select $t \\in [1, 20]$ features from the feature pool for each class, and conduct comparisons on the original balanced movie dataset (positive:negtive=1:1).\n(b) Similar to (a), but the class distribution is unbalanced, by randomly removing 75% positive documents (positive:negative=1:4).\nResults are shown in Figure 2 . When the dataset is balanced (Figure 2 (a)), there is little difference between GE-FL and our methods. The reason is that the proposed regularization terms provide no additional knowledge to the model and there is no bias in the labeled features. On the unbalanced dataset (Figure 2 (b)), incorporating KL divergence is much better than GE-FL since we provide additional knowledge(the true class distribution), but maximum entropy and neutral features are much worse because forcing the model to approach the uniform distribution misleads it.\nWith Unbalanced Class Distributions\nOur methods are also evaluated on datasets with different unbalanced class distributions. We manually construct several movie datasets with class distributions of 1:2, 1:3, 1:4 by randomly removing 50%, 67%, 75% positive documents. The original balanced movie dataset is used as a control group. We test with both balanced and unbalanced labeled features. For the balanced case, we randomly select 10 features from the feature pool for each class, and for the unbalanced case, we select 10 features for one class, and 1 feature for the other. Results are shown in Figure 3 .\nFigure 3 (a) shows that when the dataset and the labeled features are both balanced, there is little difference between our methods and GE-FL(also see Figure 2 (a)). But when the class distribution becomes more unbalanced, the difference becomes more remarkable. Performance of neutral features and maximum entropy decrease significantly but incorporating KL divergence increases remarkably. This suggests if we have more accurate knowledge about class distribution, KL divergence can guide the model to the right direction.\nFigure 3 (b) shows that when the labeled features are unbalanced, our methods significantly outperforms GE-FL. Incorporating KL divergence is robust enough to control unbalance both in the dataset and in labeled features while the other three methods are not so competitive.\nThe Influence of λ\\lambda \nWe present the influence of $\\lambda $ on the method that incorporates KL divergence in this section. Since we simply set $\\lambda = \\beta |K|$ , we just tune $\\beta $ here. Note that when $\\beta = 0$ , the newly introduced regularization term is disappeared, and thus the model is actually GE-FL. Again, we test the method with different $\\lambda $ in two settings:\n(a) We randomly select $t \\in [1, 20]$ features from the feature pool for one class, and only one feature for the other class. The original balanced movie dataset is used (positive:negative=1:1).\n(b) Similar to (a), but the dataset is unbalanced, obtained by randomly removing 75% positive documents (positive:negative=1:4).\nResults are shown in Figure 4 . As expected, $\\lambda $ reflects how strong the regularization is. The model tends to be closer to our preferences with the increasing of $\\lambda $ on both cases.\nUsing LDA Selected Features\nWe compare our methods with GE-FL on all the 9 datasets in this section. Instead of using features obtained by information gain, we use LDA to select labeled features. Unlike information gain, LDA does not employ any instance labels to find labeled features. In this setting, we can build classification models without any instance annotation, but just with labeled features.\nTable 1 shows that our three methods significantly outperform GE-FL. Incorporating neutral features performs better than GE-FL on 7 of the 9 datasets, maximum entropy is better on 8 datasets, and KL divergence better on 7 datasets.\nLDA selects out the most predictive features as labeled features without considering the balance among classes. GE-FL does not exert any control on such an issue, so the performance is severely suffered. Our methods introduce auxiliary regularization terms to control such a bias problem and thus promote the model significantly.\nRelated Work\nThere have been much work that incorporate prior knowledge into learning, and two related lines are surveyed here. One is to use prior knowledge to label unlabeled instances and then apply a standard learning algorithm. The other is to constrain the model directly with prior knowledge.\nLiu et al.text manually labeled features which are highly predictive to unsupervised clustering assignments and use them to label unlabeled data. Chang et al.guiding proposed constraint driven learning. They first used constraints and the learned model to annotate unlabeled instances, and then updated the model with the newly labeled data. Daumé daume2008cross proposed a self training method in which several models are trained on the same dataset, and only unlabeled instances that satisfy the cross task knowledge constraints are used in the self training process.\nMaCallum et al.gec proposed generalized expectation(GE) criteria which formalised the knowledge as constraint terms about the expectation of the model into the objective function.Graça et al.pr proposed posterior regularization(PR) framework which projects the model's posterior onto a set of distributions that satisfy the auxiliary constraints. Druck et al.ge-fl explored constraints of labeled features in the framework of GE by forcing the model's predicted feature distribution to approach the reference distribution. Andrzejewski et al.andrzejewski2011framework proposed a framework in which general domain knowledge can be easily incorporated into LDA. Altendorf et al.altendorf2012learning explored monotonicity constraints to improve the accuracy while learning from sparse data. Chen et al.chen2013leveraging tried to learn comprehensible topic models by leveraging multi-domain knowledge.\nMann and McCallum simple,generalized incorporated not only labeled features but also other knowledge like class distribution into the objective function of GE-FL. But they discussed only from the semi-supervised perspective and did not investigate into the robustness problem, unlike what we addressed in this paper.\nThere are also some active learning methods trying to use prior knowledge. Raghavan et al.feedback proposed to use feedback on instances and features interlacedly, and demonstrated that feedback on features boosts the model much. Druck et al.active proposed an active learning method which solicits labels on features rather than on instances and then used GE-FL to train the model.\nConclusion and Discussions\nThis paper investigates into the problem of how to leverage prior knowledge robustly in learning models. We propose three regularization terms on top of generalized expectation criteria. As demonstrated by the experimental results, the performance can be considerably improved when taking into account these factors. Comparative results show that our proposed methods is more effective and works more robustly against baselines. To the best of our knowledge, this is the first work to address the robustness problem of leveraging knowledge, and may inspire other research.\nWe then present more detailed discussions about the three regularization methods. Incorporating neutral features is the simplest way of regularization, which doesn't require any modification of GE-FL but just finding out some common features. But as Figure 1 (a) shows, only using neutral features are not strong enough to handle extremely unbalanced labeled features.\nThe maximum entropy regularization term shows the strong ability of controlling unbalance.\nThis method doesn't need any extra knowledge, and is thus suitable when we know nothing about the corpus. But this method assumes that the categories are uniformly distributed, which may not be the case in practice, and it will have a degraded performance if the assumption is violated (see Figure 1 (b), Figure 2 (b), Figure 3 (a)).\nThe KL divergence performs much better on unbalanced corpora than other methods. The reason is that KL divergence utilizes the reference class distribution and doesn't make any assumptions. The fact suggests that additional knowledge does benefit the model.\nHowever, the KL divergence term requires providing the true class distribution. Sometimes, we may have the exact knowledge about the true distribution, but sometimes we may not. Fortunately, the model is insensitive to the true distribution and therefore a rough estimation of the true distribution is sufficient. In our experiments, when the true class distribution is 1:2, where the reference class distribution is set to 1:1.5/1:2/1:2.5, the accuracy is 0.755/0.756/0.760 respectively. This provides us the possibility to perform simple computing on the corpus to obtain the distribution in reality. Or, we can set the distribution roughly with domain expertise.",
+  "source_tokens": 4975,
+  "recent_text": {
+    "source_start": 12711,
+    "source_end": 22920,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8761,
+        "chunk_sha256": "02488b6ffe70ff5ffa790e02eae34e1b995f2f76f2632649670c6c86c2f5cfb1",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Prior knowledge in NLP (e.g., \"NBA\", \"basketball\" for sports; \"terrible\", \"perfect\" for sentiment) can bias models if unbalanced.  \n- Key issue: models are sensitive to biased prior knowledge (e.g., more baseball features → model favors baseball even without hockey data).  \n- Proposed solution: use **Generalized Expectation Criteria (GE-FL)** framework to formalize prior knowledge as distribution over outputs.  \n- Three regularization terms to reduce bias and improve robustness:  \n  1. **Neutral features**: common words (e.g., \"player\") not strongly tied to any class; assumed uniformly distributed across classes.  \n     - No manual annotation needed; use most frequent features.  \n     - Prevents overfitting to dominant classes.  \n  2. **Maximum entropy (ME) regularization**: encourages uniform class distribution on unlabeled data.  \n     - Term: $ \\lambda \\sum_y p(y) \\log p(y) $; $ \\lambda \\propto |K| $ (total labeled features).  \n     - Prevents model drift when class distribution is unknown.  \n  3. **KL divergence between reference and predicted class distribution**: enforces alignment with known class proportions.  \n- Neutral features and ME term jointly improve robustness, especially when labeled features are imbalanced.  \n- GE-FL baseline uses KL divergence between labeled feature distributions and model predictions.  \n- Model parameters $ \\theta_{yi} $ represent word importance; softmax output: $ p_\\theta(y|x) = \\frac{1}{Z(x)} \\exp(\\sum_i \\theta_{yi} x_i) $.  \n- Neutral features reduce sensitivity to biased priors; maximum entropy regularizes class distribution.  \n- All terms are added to objective function without requiring manual labeling of neutral features.  \n- Experimental results show significant performance boost with neutral features and ME term.",
+        "state_sha256": "5378f5137ce02b02da1d382af3b96aa50426b13101875278cb57c948114516d5",
+        "stored_tokens": 392,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8761,
+        "source_end": 18320,
+        "chunk_sha256": "1c4d92c6094ebc2f475974c20a3d151155bae349624dc6709144128966cf304e",
+        "previous_state_sha256": "5378f5137ce02b02da1d382af3b96aa50426b13101875278cb57c948114516d5",
+        "state": "- Prior knowledge (e.g., class-specific features) can bias models if unbalanced; models favor classes with more labeled features.  \n- **Generalized Expectation Criteria (GE-FL)** formalizes prior knowledge as a distribution over outputs.  \n- Three regularization terms improve robustness:  \n  1. **Neutral features**: most frequent words (e.g., \"player\") assumed uniformly distributed across classes; no manual labeling needed; reduces overfitting to dominant classes.  \n  2. **Maximum entropy (ME)**: encourages uniform class distribution on unlabeled data; term: $ \\lambda \\sum_y p(y) \\log p(y) $; $ \\lambda \\propto |K| $; prevents drift when class distribution is unknown.  \n  3. **KL divergence**: enforces alignment between predicted and reference class distributions; objective: $ \\mathcal{O}_{KL} = \\mathcal{O} + \\lambda KL(\\hat{p}(y) || p(y)) $; $ \\lambda = \\beta |K| $.  \n- Neutral features and ME term jointly reduce bias, especially in imbalanced labeled data.  \n- KL divergence term is derived by setting constraint $ G(x,y) = \\vec{I}(y) $ and score $ S(\\hat{p}, p) = \\sum_i \\hat{p}_i \\log \\frac{\\hat{p}_i}{p_i} $.  \n- Reference class distribution estimated heuristically: for feature $k$, if $n$ classes have it, $P(k \\to \\text{class}) = \\frac{0.9}{n} + \\frac{0.1}{|C|-n} $.  \n- Neutral features: top 10 frequent words; assumed uniform distribution.  \n- Experiments on 9 datasets (sentiment, web, science, medical) using bag-of-words + stopword removal; labels not used during training; labeled features from:  \n  - Information gain: top 20 features per class (requires document labels for simulation).  \n  - LDA: top features per topic (no label needed).  \n- **Unbalanced labeled features**:  \n  - (a) Balanced dataset: ME improves only in balanced case; neutral features perform similarly; accuracy drops as $t > 4$.  \n  - (b) Unbalanced dataset (1:4): KL divergence outperforms GE-FL; ME and neutral features degrade.  \n- **Balanced labeled features**:  \n  - Balanced dataset: minimal difference vs GE-FL; no bias in features.  \n  - Unbalanced dataset (1:4): KL divergence significantly better than GE-FL; ME and neutral features worse (force uniformity, mislead model).  \n- **Unbalanced class distributions** (1:2, 1:3, 1:4):  \n  - KL divergence performance improves sharply with imbalance; neutral and ME degrade.  \n  - With unbalanced labeled features: KL divergence robustly controls bias in both data and features.  \n- **Influence of $ \\lambda $**: higher $ \\lambda $ → stronger regularization → model closer to reference distribution; $ \\lambda = 5|K| $ default.  \n- **LDA-selected features**: no instance labels needed; LDA selects predictive features without class balance awareness.  \n  - All methods outperform GE-FL: neutral features (7/9), ME (8/9), KL (7/9).  \n- KL divergence effectively controls bias from unbalanced features or class distributions; superior to ME and neutral features in real-world imbalance scenarios.",
+        "state_sha256": "1ac0d3b059fdd07ebe819235163c5db9450276884049deb14d06280cce2d3f58",
+        "stored_tokens": 747,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18320,
+        "source_end": 22920,
+        "chunk_sha256": "c1a99ecdd97ccb1ed5290f6cd0864daf266f8792f01b130b13ea4540191ca803",
+        "previous_state_sha256": "1ac0d3b059fdd07ebe819235163c5db9450276884049deb14d06280cce2d3f58",
+        "state": "- Prior knowledge can bias models if unbalanced; models favor classes with more labeled features.  \n- **Generalized Expectation (GE)** formalizes prior knowledge as constraints on model expectations.  \n- **GE-FL** extends GE by enforcing predicted feature distributions to match reference class distributions via KL divergence.  \n- Three regularization terms improve robustness:  \n  1. **Neutral features**: top 10 frequent words (e.g., \"player\"); assumed uniform across classes; no labeling needed; reduces overfitting to dominant classes.  \n  2. **Maximum entropy (ME)**: encourages uniform class distribution; term: $ \\lambda \\sum_y p(y) \\log p(y) $; $ \\lambda \\propto |K| $; works well when class distribution is unknown but degrades if uniformity is violated.  \n  3. **KL divergence**: aligns predicted and reference class distributions; objective: $ \\mathcal{O}_{KL} = \\mathcal{O} + \\lambda KL(\\hat{p}(y) || p(y)) $; $ \\lambda = \\beta |K| $; robust to imbalance; no assumptions about class distribution.  \n- Neutral features: simple, no model change; insufficient for extreme imbalance.  \n- ME: effective at controlling imbalance; assumes uniform class distribution; performs poorly when assumption is invalid.  \n- KL divergence: superior in unbalanced data; uses reference distribution; robust to estimation errors; accuracy stable even with rough estimates (e.g., 1:2 → 1:1.5/1:2/1:2.5 → 0.755–0.760).  \n- Reference class distribution estimated heuristically: for feature $k$, $P(k \\to \\text{class}) = \\frac{0.9}{n} + \\frac{0.1}{|C|-n}$.  \n- KL divergence outperforms ME and neutral features in real-world imbalance scenarios.  \n- LDA-selected features: no instance labels needed; predictive without class balance awareness; all methods outperform GE-FL (neutral: 7/9, ME: 8/9, KL: 7/9).  \n- KL divergence robustly controls bias from unbalanced features or class distributions.  \n- $ \\lambda $ controls regularization strength; higher $ \\lambda $ → stronger alignment; default $ \\lambda = 5|K| $.  \n- Methods compared: GE, PR, self-training, active learning (e.g., Druck, Raghavan); KL divergence most effective in robustness.  \n- This work is first to address robustness of prior knowledge in learning; provides practical, scalable regularization.  \n- KL divergence benefits from domain knowledge; rough estimation sufficient; model insensitive to estimation error.",
+        "state_sha256": "5d19e8c78bef08e8e8df0af4081ac23097ed5ddbebc35d18d4e20329ac71df67",
+        "stored_tokens": 579,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8761,
+        "chunk_sha256": "02488b6ffe70ff5ffa790e02eae34e1b995f2f76f2632649670c6c86c2f5cfb1",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{}",
+        "state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "stored_tokens": 1,
+        "repair_calls": 2,
+        "fallback": true
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8761,
+        "source_end": 18320,
+        "chunk_sha256": "1c4d92c6094ebc2f475974c20a3d151155bae349624dc6709144128966cf304e",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"experiments\":[\"Tested on 9 text datasets (sentiment, web, science, medical)\",\"10-fold cross-validation used\",\"Movie dataset used for unbalanced feature/class settings\"],\"feature_selection\":[\"Information gain: top 20 features per class using mutual info with labels (simulates human prior)\",\"LDA: selects top features by P(w_i|t_j) without using labels\"],\"key_benefit\":\"KL divergence effectively controls bias from unbalanced labeled features or class distributions, providing accurate prior knowledge to the model\",\"kl_divergence\":\"Regularizes class distribution via KL(\\\\hat{p}(y) || p(y)) in objective function.\",\"lambda_influence\":\"Higher \\\\beta increases regularization strength; model approaches preferred class distribution as \\\\lambda grows\",\"lambda_setting\":\"Set \\\\lambda = \\\\beta |K|; default \\\\lambda = 5|K| in experiments.\",\"lda_comparison\":\"LDA selects features without labels; GE-FL fails due to no bias control; KL divergence and other methods improve performance across all 9 datasets\",\"max_entropy\":\"Favors uniform distribution; performs poorly on unbalanced data; misleads model by forcing uniformity\",\"neutral_features\":\"Top 10 frequent words; uniformly distributed; performance degrades as labeled features increase (t>4)\",\"objective_function\":\"Modified as \\\\mathcal{O}_{KL} = \\\\mathcal{O} + \\\\lambda KL(\\\\hat{p}(y) || p(y))\",\"performance\":\"KL divergence outperforms GE-FL and maximum entropy on unbalanced data; robust to both feature and class imbalance; improves accuracy when true class distribution is known.\",\"reference_distribution\":\"Estimated heuristically: for feature k with n classes, P(k\\\\to class) = 0.9/n for its classes, 0.1/(|C|-n) for others; neutral features (top 10 frequent words) uniformly distributed.\",\"unbalanced_settings\":[\"Labeled features: one class gets t∈[1,20] features, other gets 1\",\"Class distribution: balanced (1:1) or unbalanced (1:4) via removing positive docs\"]}",
+        "state_sha256": "33425a31db4b519d4bad4c148d75c25e1e7bc9e5a7c722c7c22c4440fa640a8a",
+        "stored_tokens": 437,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18320,
+        "source_end": 22920,
+        "chunk_sha256": "c1a99ecdd97ccb1ed5290f6cd0864daf266f8792f01b130b13ea4540191ca803",
+        "previous_state_sha256": "33425a31db4b519d4bad4c148d75c25e1e7bc9e5a7c722c7c22c4440fa640a8a",
+        "state": "{\"comparison_summary\":\"KL > max entropy > neutral features in performance; KL requires only rough distribution estimate; max entropy fails under non-uniformity; neutral features insufficient for extreme imbalance\",\"experiments\":[\"Tested on 9 text datasets (sentiment, web, science, medical)\",\"10-fold cross-validation used\",\"Movie dataset used for unbalanced feature/class settings\"],\"feature_selection\":[\"Information gain: top 20 features per class using mutual info with labels\",\"LDA: selects top features by P(w_i|t_j) without labels\",\"Neutral features: top 10 frequent words, uniformly distributed\"],\"key_benefit\":\"KL divergence controls bias from unbalanced features or class distributions, provides accurate prior knowledge\",\"kl_divergence\":\"Regularizes class distribution via KL(\\\\hat{p}(y) || p(y)) in objective function; outperforms GE-FL and max entropy on unbalanced data; robust to feature and class imbalance; works with rough class distribution estimates\",\"lambda_influence\":\"Higher \\\\beta increases regularization strength; model approaches preferred class distribution as \\\\lambda grows\",\"lambda_setting\":\"Set \\\\lambda = \\\\beta |K|; default \\\\lambda = 5|K|\",\"lda_comparison\":\"LDA selects features without labels; GE-FL fails without bias control; KL divergence and other methods improve performance across all datasets\",\"max_entropy\":\"Favors uniform class distribution; performs poorly on unbalanced data; degrades when assumption violated (Fig 1b, 2b, 3a)\",\"neutral_features\":\"Simplest regularization; no GE-FL modification needed; ineffective for extreme imbalance (Fig 1a)\",\"objective_function\":\"Modified as \\\\mathcal{O}_{KL} = \\\\mathcal{O} + \\\\lambda KL(\\\\hat{p}(y) || p(y))\",\"performance\":\"KL divergence consistently outperforms max entropy and GE-FL; robust to imbalance; accuracy stable under rough distribution estimates (e.g., 1:2 → 0.755–0.760)\",\"prior_knowledge_methods\":[\"GE-FL: forces predicted feature distribution to match reference via constraints\",\"PR: projects posterior onto constrained distributions\",\"Self-training: only uses instances satisfying cross-task constraints\",\"Active learning: solicits feature labels, then trains with GE-FL\"],\"reference_distribution\":\"Heuristically estimated: for feature k with n classes, P(k→class) = 0.9/n for its classes, 0.1/(|C|-n) for others; neutral features uniformly distributed\",\"robustness\":\"KL divergence is most robust; works with rough or estimated class distributions; first work to address robustness of prior knowledge in learning\",\"unbalanced_settings\":[\"Labeled features: one class gets t∈[1,20] features, other gets 1\",\"Class distribution: balanced (1:1) or unbalanced (1:4) via removing positive docs\"]}",
+        "state_sha256": "c3625340ebf95dc059e9285807a7f035f935d5bed672d60bb66bbdd984ba5898",
+        "stored_tokens": 594,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "159a474e0a7155a2d0b984cbb5215cdc853d721605b90154",
+      "question": "What are the three regularization terms?",
+      "references": [
+        "a regularization term associated with neutral features, the maximum entropy of class distribution regularization term, the KL divergence between reference and predicted class distribution",
+        "a regularization term associated with neutral features,  the maximum entropy of class distribution, KL divergence between reference and predicted class distribution"
+      ],
+      "native_question": "6becff2967fe7c5256fe0b00231765be5b9db9f1",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  2636,
+                  3206
+                ]
+              ],
+              "text": "More specifically, we explore three regularization terms to address the problem: (1) a regularization term associated with neutral features; (2) the maximum entropy of class distribution regularization term; and (3) the KL divergence between reference and predicted class distribution. For the first manner, we simply use the most common features as neutral features and assume the neutral features are distributed uniformly over class labels. For the second and third one, we assume we have some knowledge about the class distribution which will be detailed soon later."
+            }
+          ],
+          "id": "ea5858495aad50966177d146f5e71733ec1def94",
+          "kind": "text",
+          "reference": "a regularization term associated with neutral features, the maximum entropy of class distribution regularization term, the KL divergence between reference and predicted class distribution"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  2636,
+                  3206
+                ]
+              ],
+              "text": "More specifically, we explore three regularization terms to address the problem: (1) a regularization term associated with neutral features; (2) the maximum entropy of class distribution regularization term; and (3) the KL divergence between reference and predicted class distribution. For the first manner, we simply use the most common features as neutral features and assume the neutral features are distributed uniformly over class labels. For the second and third one, we assume we have some knowledge about the class distribution which will be detailed soon later."
+            }
+          ],
+          "id": "ec189863dfb5bfb83b9a2ff6f8d1e91a524931ce",
+          "kind": "text",
+          "reference": "a regularization term associated with neutral features,  the maximum entropy of class distribution, KL divergence between reference and predicted class distribution"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The three regularization terms are: (1) a regularization term associated with neutral features, (2) the maximum entropy of class distribution regularization term, and (3) the KL divergence between reference and predicted class distribution.",
+          "f1": 0.8400000000000001,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Incorporating neutral features, maximum entropy, and KL divergence.",
+          "f1": 0.5185185185185185,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Neutral features, maximum entropy (ME), and KL divergence.",
+          "f1": 0.5185185185185185,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-018-prose",
+          "context_sha256": "5d19e8c78bef08e8e8df0af4081ac23097ed5ddbebc35d18d4e20329ac71df67",
+          "messages_sha256": "29957c7c7dd97bdd311d5ab7033006c97e8280fc9a7fce1f97b42cc39c696dff",
+          "input_tokens": 763,
+          "output_tokens": 13
+        },
+        "json": {
+          "unit_id": "r-018-json",
+          "context_sha256": "c3625340ebf95dc059e9285807a7f035f935d5bed672d60bb66bbdd984ba5898",
+          "messages_sha256": "d85d40cb9c3f48ebe4cce165d1568fe7b6a473f0dd1bfc07b4b8a48f4c6d447e",
+          "input_tokens": 779,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-018-recent_text",
+          "context_sha256": "a1f69f53a3ecdfa81dfb6a8227c863902da351fbf0d3f14c47cd8e68f3b9a1ac",
+          "messages_sha256": "ec5d8955fa7fed80283ae8c10ef970e223bd12cb7123871dbbbe29c216b1367d",
+          "input_tokens": 2233,
+          "output_tokens": 15
+        },
+        "full_article": {
+          "unit_id": "r-018-full_article",
+          "context_sha256": "6429ddeb179844beb0b16c42a963103f82d33d798d8e8b1220627967f57eb4bf",
+          "messages_sha256": "ec8a778127f4693b55840e9731aa9eeceba0c9d6414c0d04c5d2ba523f56ecfc",
+          "input_tokens": 5159,
+          "output_tokens": 44
+        },
+        "no_context": {
+          "unit_id": "r-018-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "eb13096a8b8ce495b579ddec4008f3200f5401a4524c6109d032013ecb5c7c10",
+          "input_tokens": 185,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "6f949074854fa472b5be66cc1c3cf9d2c3dfe301bd437515",
+      "question": "How do they define robustness of a model?",
+      "references": [
+        "ability to accurately classify texts even when the amount of prior knowledge for different classes is unbalanced, and when the class distribution of the dataset is unbalanced",
+        "Low sensitivity to bias in prior knowledge"
+      ],
+      "native_question": "02428a8fec9788f6dc3a86b5d5f3aa679935678d",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6253,
+                  6788
+                ]
+              ],
+              "text": "GE-FL reduces the heavy load of instance annotation and performs well when we provide prior knowledge with no bias. In our experiments, we observe that comparable numbers of labeled features for each class have to be supplied. But as mentioned before, it is often the case that we are not able to provide enough knowledge for some of the classes. For the baseball-hockey classification task, as shown before, GE-FL will predict most of the instances as baseball. In this section, we will show three terms to make the model more robust."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12680,
+                  12869
+                ]
+              ],
+              "text": "(a) We randomly select $t \\in [1, 20]$ features from the feature pool for one class, and only one feature for the other. The original balanced movie dataset is used (positive:negative=1:1)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14877,
+                  15451
+                ]
+              ],
+              "text": "Our methods are also evaluated on datasets with different unbalanced class distributions. We manually construct several movie datasets with class distributions of 1:2, 1:3, 1:4 by randomly removing 50%, 67%, 75% positive documents. The original balanced movie dataset is used as a control group. We test with both balanced and unbalanced labeled features. For the balanced case, we randomly select 10 features from the feature pool for each class, and for the unbalanced case, we select 10 features for one class, and 1 feature for the other. Results are shown in Figure 3 ."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  15977,
+                  16251
+                ]
+              ],
+              "text": "Figure 3 (b) shows that when the labeled features are unbalanced, our methods significantly outperforms GE-FL. Incorporating KL divergence is robust enough to control unbalance both in the dataset and in labeled features while the other three methods are not so competitive."
+            }
+          ],
+          "id": "052bc9840f6733421ea17a3b28753bbec7a871d2",
+          "kind": "text",
+          "reference": "ability to accurately classify texts even when the amount of prior knowledge for different classes is unbalanced, and when the class distribution of the dataset is unbalanced"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  1116,
+                  1741
+                ]
+              ],
+              "text": "However, a crucial problem, which has rarely been addressed, is the bias in the prior knowledge that we supply to the learning model. Would the model be robust or sensitive to the prior knowledge? Or, which kind of knowledge is appropriate for the task? Let's see an example: we may be a baseball fan but unfamiliar with hockey so that we can provide a few number of feature words of baseball, but much less of hockey for a baseball-hockey classification task. Such prior knowledge may mislead the model with heavy bias to baseball. If the model cannot handle this situation appropriately, the performance may be undesirable."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  1742,
+                  2520
+                ]
+              ],
+              "text": "In this paper, we investigate into the problem in the framework of Generalized Expectation Criteria BIBREF7 . The study aims to reveal the factors of reducing the sensibility of the prior knowledge and therefore to make the model more robust and practical. To this end, we introduce auxiliary regularization terms in which our prior knowledge is formalized as distribution over output variables. Recall the example just mentioned, though we do not have enough knowledge to provide features for class hockey, it is easy for us to provide some neutral words, namely words that are not strong indicators of any class, like player here. As one of the factors revealed in this paper, supplying neutral feature words can boost the performance remarkably, making the model more robust."
+            }
+          ],
+          "id": "95ca58e8d9c9f3445447fc3bcfbd7d902489ddc8",
+          "kind": "text",
+          "reference": "Low sensitivity to bias in prior knowledge"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The model's resistance to bias in prior knowledge, especially when labeled features are unbalanced or class distributions are skewed.",
+          "f1": 0.4,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Robustness of a model is defined by its ability to maintain accuracy and stability in the presence of unbalanced features or class distributions, particularly through regularization methods like KL divergence that align predicted and reference class distributions.",
+          "f1": 0.2711864406779661,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Robustness is defined as KL divergence's ability to work with rough or estimated class distributions and maintain performance under feature and class imbalance.",
+          "f1": 0.2127659574468085,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-123-prose",
+          "context_sha256": "5d19e8c78bef08e8e8df0af4081ac23097ed5ddbebc35d18d4e20329ac71df67",
+          "messages_sha256": "0179701fc248ee1009a6846078fc75579832e88d71ea8730e81966ee124d2f66",
+          "input_tokens": 766,
+          "output_tokens": 43
+        },
+        "json": {
+          "unit_id": "r-123-json",
+          "context_sha256": "c3625340ebf95dc059e9285807a7f035f935d5bed672d60bb66bbdd984ba5898",
+          "messages_sha256": "43277c121d4e173d9a1bd4fde7b887cd078e82866ab59d65bd1ed65433ea6f86",
+          "input_tokens": 782,
+          "output_tokens": 28
+        },
+        "recent_text": {
+          "unit_id": "r-123-recent_text",
+          "context_sha256": "a1f69f53a3ecdfa81dfb6a8227c863902da351fbf0d3f14c47cd8e68f3b9a1ac",
+          "messages_sha256": "3b363cd165b5420c1db49248d2f3952b64f65fe985bb98fffbf312617122fd95",
+          "input_tokens": 2236,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-123-full_article",
+          "context_sha256": "6429ddeb179844beb0b16c42a963103f82d33d798d8e8b1220627967f57eb4bf",
+          "messages_sha256": "fe2273d694ac57da92fee708199e87bb0b0c60c0477f6f064bb3a339f9af4cf1",
+          "input_tokens": 5162,
+          "output_tokens": 24
+        },
+        "no_context": {
+          "unit_id": "r-123-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "74bf572d3180742991ca3729d90a120b6728e424a74b468567e8a4b3b8092315",
+          "input_tokens": 188,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "eb64a6b64d9837a23cd1824be1986861b0b23d98ff1c52b1",
+      "question": "What NLP tasks do they consider?",
+      "references": [
+        "text classification for themes including sentiment, web-page, science, medical and healthcare"
+      ],
+      "native_question": "76121e359dfe3f16c2a352bd35f28005f2a40da3",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9847,
+                  10405
+                ]
+              ],
+              "text": "In this section, we first justify the approach when there exists unbalance in the number of labeled features or in class distribution. Then, to test the influence of $\\lambda $ , we conduct some experiments with the method which incorporates the KL divergence of class distribution. Last, we evaluate our approaches in 9 commonly used text classification datasets. We set $\\lambda = 5|K|$ by default in all experiments unless there is explicit declaration. The baseline we choose here is GE-FL BIBREF0 , a method based on generalization expectation criteria."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10423,
+                  10761
+                ]
+              ],
+              "text": "We evaluate our methods on several commonly used datasets whose themes range from sentiment, web-page, science to medical and healthcare. We use bag-of-words feature and remove stopwords in the preprocess stage. Though we have labels of all documents, we do not use them during the learning process, instead, we use the label of features."
+            }
+          ],
+          "id": "2c0757cb906ecefa36648ada497fcc9bda53645f",
+          "kind": "text",
+          "reference": "text classification for themes including sentiment, web-page, science, medical and healthcare"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Text classification tasks.",
+          "f1": 0.28571428571428575,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Sentiment, web, science, and medical text analysis.",
+          "f1": 0.5555555555555556,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-189-prose",
+          "context_sha256": "5d19e8c78bef08e8e8df0af4081ac23097ed5ddbebc35d18d4e20329ac71df67",
+          "messages_sha256": "7ba18f27750369c7795ef1bf68ca98da7c3243a46c7b1b55addfd871dd5d9c6c",
+          "input_tokens": 764,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-189-json",
+          "context_sha256": "c3625340ebf95dc059e9285807a7f035f935d5bed672d60bb66bbdd984ba5898",
+          "messages_sha256": "b3dae1280062be0e046ad9fbb3df5682febc7245a1ce5a1e2d1f76bbb9c42bc6",
+          "input_tokens": 780,
+          "output_tokens": 13
+        },
+        "recent_text": {
+          "unit_id": "r-189-recent_text",
+          "context_sha256": "a1f69f53a3ecdfa81dfb6a8227c863902da351fbf0d3f14c47cd8e68f3b9a1ac",
+          "messages_sha256": "fca87825fcab3753629aa275b274c84186ba0ffdac65936792c9b9499e8e3b34",
+          "input_tokens": 2234,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-189-full_article",
+          "context_sha256": "6429ddeb179844beb0b16c42a963103f82d33d798d8e8b1220627967f57eb4bf",
+          "messages_sha256": "383bcaa550048cd93be0b7505bd5465437c4096acf6b870f25a6d5dd20ea45ba",
+          "input_tokens": 5160,
+          "output_tokens": 5
+        },
+        "no_context": {
+          "unit_id": "r-189-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "b1f512ff3f3cad3f76f852c1a4784c5d5b59e8186cb71c68b20acb23d28bac45",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

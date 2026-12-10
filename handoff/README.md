@@ -1,5 +1,9 @@
 # Evidence for the Modal handoff
 
+The [stock LongBench Qasper review index](longbench-qasper-stock-notebooks/README.md)
+links all 200 public questions to the full-article answer, the four other stock
+conditions, every notebook update and the original model calls.
+
 The [fine-tuned LongBench notebook review index](longbench-qasper-tuned-notebooks/README.md)
 links each public question to the source passages, intermediate paragraph and
 JSON notebooks, cited evidence, reader predictions and scores.

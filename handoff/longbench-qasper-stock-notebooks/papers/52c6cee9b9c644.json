@@ -1,0 +1,148 @@
+{
+  "paper_id": "52c6cee9b9c6445ce6f46dc921ced7c8cc205d9ef129381f060162ede8edd8b0",
+  "native_paper": "1903.07406",
+  "block": "block-04",
+  "full_article": "Introduction\nCancer is one of the leading causes of death in the world, with over 80,000 deaths registered in Canada in 2017 (Canadian Cancer Statistics 2017). A computer-aided system for cancer diagnosis usually involves a pathologist rendering a descriptive report after examining the tissue glass slides obtained from the biopsy of a patient. A pathology report contains specific analysis of cells and tissues, and other histopathological indicators that are crucial for diagnosing malignancies. An average sized laboratory may produces a large quantity of pathology reports annually (e.g., in excess of 50,000), but these reports are written in mostly unstructured text and with no direct link to the tissue sample. Furthermore, the report for each patient is a personalized document and offers very high variability in terminology due to lack of standards and may even include misspellings and missing punctuation, clinical diagnoses interspersed with complex explanations, different terminology to label the same malignancy, and information about multiple carcinoma appearances included in a single report BIBREF0 .\nIn Canada, each Provincial and Territorial Cancer Registry (PTCR) is responsible for collecting the data about cancer diseases and reporting them to Statistics Canada (StatCan). Every year, Canadian Cancer Registry (CCR) uses the information sources of StatCan to compile an annual report on cancer and tumor diseases. Many countries have their own cancer registry programs. These programs rely on the acquisition of diagnostic, treatment, and outcome information through manual processing and interpretation from various unstructured sources (e.g., pathology reports, autopsy/laboratory reports, medical billing summaries). The manual classification of cancer pathology reports is a challenging, time-consuming task and requires extensive training BIBREF0 .\nWith the continued growth in the number of cancer patients, and the increase in treatment complexity, cancer registries face a significant challenge in manually reviewing the large quantity of reports BIBREF1 , BIBREF0 . In this situation, Natural Language Processing (NLP) systems can offer a unique opportunity to automatically encode the unstructured reports into structured data. Since, the registries already have access to the large quantity of historically labeled and encoded reports, a supervised machine learning approach of feature extraction and classification is a compelling direction for making their workflow more effective and streamlined. If successful, such a solution would enable processing reports in much lesser time allowing trained personnel to focus on their research and analysis. However, developing an automated solution with high accuracy and consistency across wide variety of reports is a challenging problem.\nFor cancer registries, an important piece of information in a pathology report is the associated ICD-O code which describes the patient's histological diagnosis, as described by the World Health Organization's (WHO) International Classification of Diseases for Oncology BIBREF2 . Prediction of the primary diagnosis from a pathology report provides a valuable starting point for exploration of machine learning techniques for automated cancer surveillance. A major application for this purpose would be “auto-reporting” based on analysis of whole slide images, the digitization of the biopsy glass slides. Structured, summarized and categorized reports can be associated with the image content when searching in large archives. Such as system would be able to drastically increase the efficiency of diagnostic processes for the majority of cases where in spite of obvious primary diagnosis, still time and effort is required from the pathologists to write a descriptive report.\nThe primary objective of our study is to analyze the efficacy of existing machine learning approaches for the automated classification of pathology reports into different diagnosis categories. We demonstrate that TF-IDF feature vectors combined with linear SVM or XGBoost classifier can be an effective method for classification of the reports, achieving up to 83% accuracy. We also show that TF-IDF features are capable of identifying important keywords within a pathology report. Furthermore, we have created a new dataset consisting of 1,949 pathology reports across 37 primary diagnoses. Taken together, our exploratory experiments with a newly introduced dataset on pathology reports opens many new opportunities for researchers to develop a scalable and automatic information extraction from unstructured pathology reports.\nBackground\nNLP approaches for information extraction within the biomedical research areas range from rule-based systems BIBREF3 , to domain-specific systems using feature-based classification BIBREF1 , to the recent deep networks for end-to-end feature extraction and classification BIBREF0 . NLP has had varied degree of success with free-text pathology reports BIBREF4 . Various studies have acknowledge the success of NLP in interpreting pathology reports, especially for classification tasks or extracting a single attribute from a report BIBREF4 , BIBREF5 .\nThe Cancer Text Information Extraction System (caTIES) BIBREF6 is a framework developed in a caBIG project focuses on information extraction from pathology reports. Specifically, caTIES extracts information from surgical pathology reports (SPR) with good precision as well as recall.\nAnother system known as Open Registry BIBREF7 is capable of filtering the reports with disease codes containing cancer. In BIBREF8 , an approach called Automated Retrieval Console (ARC) is proposed which uses machine learning models to predict the degree of association of a given pathology or radiology with the cancer. The performance ranges from an F-measure of 0.75 for lung cancer to 0.94 for colorectal cancer. However, ARC uses domain-specific rules which hiders with the generalization of the approach to variety of pathology reports.\nThis research work is inspired by themes emerging in many of the above studies. Specifically, we are evaluating the task of predicting the primary diagnosis from the pathology report. Unlike previous approaches, the system does not rely on custom rule-based knowledge, domain specific features, balanced dataset with fewer number of classes.\nMaterials and Methods\nWe assembled a dataset of 1,949 cleaned pathology reports. Each report is associated with one of the 37 different primary diagnoses based on IDC-O codes. The reports are collected from four different body parts or primary sites from multiple patients. The distribution of reports across different primary diagnoses and primary sites is reported in tab:report-distribution. The dataset was developed in three steps as follows.\nCollecting pathology reports: The total of 11,112 pathology reports were downloaded from NCI's Genomic Data Commons (GDC) dataset in PDF format BIBREF9 . Out of all PDF files, 1,949 reports were selected across multiple patients from four specific primary sites—thymus, testis, lung, and kidney. The selection was primarily made based on the quality of PDF files.\nCleaning reports: The next step was to extract the text content from these reports. Due to the significant time expense of manually re-typing all the pathology reports, we developed a new strategy to prepare our dataset. We applied an Optical Character Recognition (OCR) software to convert the PDF reports to text files. Then, we manually inspected all generated text files to fix any grammar/spelling issues and irrelevant characters as an artefact produced by the OCR system.\nSplitting into training-testing data: We split the cleaned reports into 70% and 30% for training and testing, respectively. This split resulted in 1,364 training, and 585 testing reports.\nPre-Processing of Reports\nWe pre-processed the reports by setting their text content to lowercase and filtering out any non-alphanumeric characters. We used NLTK library to remove stopping words, e.g., `the', `an', `was', `if' and so on BIBREF10 . We then analyzed the reports to find common bigrams, such as “lung parenchyma”, “microscopic examination”, “lymph node” etc. We joined the biagrams with a hyphen, converting them into a single word. We further removed the words that occur less than 2% in each of the diagnostic category. As well, we removed the words that occur more than 90% across all the categories. We stored each pre-processed report in a separate text file.\nTF-IDF features\nTF-IDF stands for Term Frequency-Inverse Document Frequency, and it is a useful weighting scheme in information retrieval and text mining. TF-IDF signifies the importance of a term in a document within a corpus. It is important to note that a document here refers to a pathology report, a corpus refers to the collection of reports, and a term refers to a single word in a report. The TF-IDF weight for a term INLINEFORM0 in a document INLINEFORM1 is given by DISPLAYFORM0\nWe performed the following steps to transform a pathology report into a feature vector:\nCreate a set of vocabulary containing all unique words from all the pre-processed training reports.\nCreate a zero vector INLINEFORM0 of the same length as the vocabulary.\nFor each word INLINEFORM0 in a report INLINEFORM1 , set the corresponding index in INLINEFORM2 to INLINEFORM3 .\nThe resultant INLINEFORM0 is a feature vector for the report INLINEFORM1 and it is a highly sparse vector.\nKeyword extraction and topic modelling\nThe keyword extraction involves identifying important words within reports that summarizes its content. In contrast, the topic modelling allows grouping these keywords using an intelligent scheme, enabling users to further focus on certain aspects of a document. All the words in a pathology report are sorted according to their TF-IDF weights. The top INLINEFORM0 sorted words constitute the top INLINEFORM1 keywords for the report. The INLINEFORM2 is empirically set to 50 within this research. The extracted keywords are further grouped into different topics by using latent Dirichlet allocation (LDA) BIBREF11 . The keywords in a report are highlighted using the color theme based on their topics.\nEvaluation metrics\nEach model is evaluated using two standard NLP metrics—micro and macro averaged F-scores, the harmonic mean of related metrics precision and recall. For each diagnostic category INLINEFORM0 from a set of 37 different classes INLINEFORM1 , the number of true positives INLINEFORM2 , false positives INLINEFORM3 , and false negatives INLINEFORM4 , the micro F-score is defined as DISPLAYFORM0\nwhereas macro F-score is given by DISPLAYFORM0\nIn summary, micro-averaged metrics have class representation roughly proportional to their test set representation (same as accuracy for classification problem with a single label per data point), whereas macro-averaged metrics are averaged by class without weighting by class prevalence BIBREF12 .\nExperimental setting\nIn this study, we performed two different series of experiments: i) evaluating the performance of TF-IDF features and various machine learning classifiers on the task of predicting primary diagnosis from the text content of a given report, and ii) using TF-IDF and LDA techniques to highlight the important keywords within a report. For the first experiment series, training reports are pre-processed, then their TF-IDF features are extracted. The TF-IDF features and the training labels are used to train different classification models. These different classification models and their hyper-parameters are reported in tab:classifier. The performance of classifiers is measured quantitatively on the test dataset using the evaluation metrics discussed in the previous section. For the second experiment series, a random report is selected and its top 50 keywords are extracted using TF-IDF weights. These 50 keywords are highlighted using different colors based on their associated topic, which are extracted through LDA. A non-expert based qualitative inspection is performed on the extracted keywords and their corresponding topics.\nExperiment Series 1\nA classification model is trained to predict the primary diagnosis given the content of the cancer pathology report. The performance results on this task are reported in tab:results. We can observe that the XGBoost classifier outperformed all other models for both the micro F-score metric, with a score of 0.92, and the macro F-score metric, with a score of 0.31. This was an improvement of 7% for the micro F-score over the next best model, SVM-L, and a marginal improvement of 5% for macro F-score. It is interesting to note that SVM with linear kernels performs much better than SVM with RBF kernel, scoring 9% on the macro F-score and 12% more on the micro F-score. It is suspected that since words used in primary diagnosis itself occur in some reports, thus enabling the linear models to outperform complex models.\nExperiment Series 2\nfig:keywords shows the top 50 keywords highlighted using TF-IDF and LDA. The proposed approach has performed well in highlighting the important regions, for example the topic highlighted with a red color containing “presence range tumor necrosis” provides useful biomarker information to readers.\nConclusions\nWe proposed a simple yet efficient TF-IDF method to extract and corroborate useful keywords from pathology cancer reports. Encoding a pathology report for cancer and tumor surveillance is a laborious task, and sometimes it is subjected to human errors and variability in the interpretation. One of the most important aspects of encoding a pathology report involves extracting the primary diagnosis. This may be very useful for content-based image retrieval to combine with visual information. We used existing classification model and TF-IDF features to predict the primary diagnosis. We achieved up to 92% accuracy using XGBoost classifier. The prediction accuracy empowers the adoption of machine learning methods for automated information extraction from pathology reports.",
+  "source_tokens": 2733,
+  "recent_text": {
+    "source_start": 3812,
+    "source_end": 14089,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10546,
+        "chunk_sha256": "2049423a472a63817029887677b9d3afa1065ee605a17dde7998deebd15fefa9",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Cancer causes >80,000 deaths annually in Canada (2017); pathology reports are unstructured, variable, and lack standardization.  \n- Pathology reports contain key ICD-O codes for histological diagnosis; automated extraction improves cancer surveillance.  \n- Manual review of reports is time-consuming and labor-intensive; NLP offers scalable automation.  \n- TF-IDF + SVM/XGBoost achieves up to 83% accuracy in classifying pathology reports into 37 primary diagnoses.  \n- Dataset: 1,949 cleaned reports from 4 sites (thymus, testis, lung, kidney); each linked to one ICD-O diagnosis.  \n- Reports sourced from NCI’s Genomic Data Commons (GDC); 11,112 PDFs filtered for quality; 1,949 selected.  \n- Pre-processing: lowercase, remove non-alphanumeric, remove stop words, join bigrams (e.g., \"lung-parenchyma\"), remove words <2% or >90% across categories.  \n- TF-IDF weights term importance: high in document, low in corpus; used to create sparse feature vectors.  \n- Keywords: top 50 TF-IDF terms per report; grouped into topics via LDA for thematic analysis.  \n- Evaluation: micro/macro F-scores (harmonic mean of precision/recall) across 37 diagnosis classes.  \n- caTIES: extracts SPR data with good precision/recall; Open Registry filters cancer-related reports.  \n- ARC: predicts cancer association (F-measure 0.75–0.94); limited by domain-specific rules.  \n- System avoids custom rules or balanced datasets; uses generalizable ML on real-world unstructured text.  \n- Automated \"auto-reporting\" enables faster search in digital slide archives by linking structured data to images.  \n- Outcome: scalable, reproducible NLP pipeline for structured extraction from unstructured pathology reports.",
+        "state_sha256": "a370f2fe41f995b6ad3171d6c56add04b1945ec80c6246d27154c0c1ec4be913",
+        "stored_tokens": 410,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10546,
+        "source_end": 14089,
+        "chunk_sha256": "265f087529f1e19f9e163bddd91f92d614b025f68585ffc0d178634e8409aff3",
+        "previous_state_sha256": "a370f2fe41f995b6ad3171d6c56add04b1945ec80c6246d27154c0c1ec4be913",
+        "state": "- Cancer causes >80,000 deaths annually in Canada (2017); pathology reports are unstructured, variable, and lack standardization.  \n- Pathology reports contain key ICD-O codes for histological diagnosis; automated extraction improves cancer surveillance.  \n- Manual review is time-consuming; NLP enables scalable, automated extraction.  \n- Dataset: 1,949 cleaned reports (thymus, testis, lung, kidney) from NCI’s GDC; 11,112 PDFs filtered, 1,949 selected.  \n- Pre-processing: lowercase, remove non-alphanumeric, stop words, bigrams (e.g., \"lung-parenchyma\"), remove words <2% or >90% frequency.  \n- TF-IDF weights term importance (high in doc, low in corpus); creates sparse feature vectors.  \n- Top 50 TF-IDF terms per report grouped into topics via LDA for thematic analysis.  \n- Evaluation: micro F-score (weighted by class size), macro F-score (equal class weighting).  \n- Micro F-score ≈ accuracy; macro F-score averages across classes, less biased toward prevalent diagnoses.  \n- XGBoost achieves 92% micro F-score, 31% macro F-score — best performance; outperforms SVM, especially linear SVM (macro: 9%, micro: 12%).  \n- Linear SVM performs better than RBF due to presence of diagnosis-related terms in reports.  \n- LDA highlights key topics (e.g., \"presence range tumor necrosis\" in red) with biomarker relevance.  \n- Qualitative inspection confirms LDA+TF-IDF effectively identifies clinically meaningful keywords.  \n- System uses generalizable ML without custom rules or balanced datasets; works on real-world unstructured text.  \n- Automated \"auto-reporting\" links structured data to digital slide archives for faster content-based image retrieval.  \n- Outcome: robust, scalable NLP pipeline for primary diagnosis prediction and keyword extraction from pathology reports.  \n- Accuracy up to 92% with XGBoost; enables automated, reproducible extraction for cancer surveillance.",
+        "state_sha256": "542de9158b765578565bfb9daf7c3af2f3ff93bb49f32bf8e03c1ebf07287928",
+        "stored_tokens": 446,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10546,
+        "chunk_sha256": "2049423a472a63817029887677b9d3afa1065ee605a17dde7998deebd15fefa9",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"automated_nlp_benefit\":\"reduces manual review time, enables scalable extraction from unstructured reports\",\"cancer_deaths_canada_2017\":\"80000+\",\"data_cleaning\":\"OCR conversion followed by manual review for grammar and OCR artifacts\",\"data_collection\":\"11112 reports from NCI GDC, filtered for quality and site\",\"dataset_size\":\"1949 reports\",\"diagnoses_count\":\"37 primary diagnoses\",\"evaluation_metrics\":\"micro and macro F-scores (harmonic mean of precision and recall)\",\"icd_o_code\":\"standard for histological diagnosis by WHO\",\"key_advantage\":\"scalable, generalizable, uses existing labeled reports for supervised learning\",\"keyword_extraction\":\"top 50 TF-IDF words per report\",\"ml_approach\":\"TF-IDF features with SVM or XGBoost achieve up to 83% accuracy\",\"pathology_reports\":\"unstructured, variable terminology, misspellings, missing punctuation, multiple carcinoma descriptions\",\"preprocessing\":\"lowercase, remove non-alphanumeric, remove stop words, join bigrams (e.g., 'lung-parenchyma'), remove words <2% or >90% across categories\",\"primary_sites\":[\"thymus\",\"testis\",\"lung\",\"kidney\"],\"ptc_r_registry_role\":\"collect cancer data and report to Statistics Canada\",\"system_objective\":\"automate primary diagnosis prediction from pathology reports without rule-based or domain-specific features\",\"tfidf_definition\":\"term frequency-inverse document frequency; measures term importance in a report relative to corpus\",\"topic_modelling\":\"LDA groups keywords into topics; highlights keywords by topic color\",\"train_test_split\":\"70% training (1364), 30% testing (585)\"}",
+        "state_sha256": "9811080effc271783995d3d2f19d9a07d3680d9ea62e9bf425a39c2f23789868",
+        "stored_tokens": 360,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10546,
+        "source_end": 14089,
+        "chunk_sha256": "265f087529f1e19f9e163bddd91f92d614b025f68585ffc0d178634e8409aff3",
+        "previous_state_sha256": "9811080effc271783995d3d2f19d9a07d3680d9ea62e9bf425a39c2f23789868",
+        "state": "{\"accuracy_achieved\":\"up to 92% using XGBoost\",\"automated_nlp_benefit\":\"reduces manual review time, enables scalable extraction from unstructured reports\",\"cancer_deaths_canada_2017\":\"80000+\",\"data_cleaning\":\"OCR conversion followed by manual review for grammar and OCR artifacts\",\"data_collection\":\"11112 reports from NCI GDC, filtered for quality and site\",\"dataset_size\":\"1949 reports\",\"diagnoses_count\":\"37 primary diagnoses\",\"evaluation_metrics\":\"micro and macro F-scores (harmonic mean of precision and recall); micro F-score reflects class distribution in test set, macro F-score averages across classes without weighting\",\"icd_o_code\":\"standard for histological diagnosis by WHO\",\"key_advantage\":\"scalable, generalizable, uses existing labeled reports for supervised learning\",\"keyword_extraction\":\"top 50 TF-IDF words per report\",\"keyword_inspection\":\"non-expert qualitative review confirms relevance of highlighted keywords; red topic with 'presence range tumor necrosis' provides biomarker insights\",\"ml_approach\":\"TF-IDF features with SVM or XGBoost achieve up to 83% accuracy; XGBoost outperforms others with 92% micro F-score and 31% macro F-score\",\"pathology_reports\":\"unstructured, variable terminology, misspellings, missing punctuation, multiple carcinoma descriptions\",\"preprocessing\":\"lowercase, remove non-alphanumeric, remove stop words, join bigrams (e.g., 'lung-parenchyma'), remove words <2% or >90% across categories\",\"primary_sites\":[\"thymus\",\"testis\",\"lung\",\"kidney\"],\"ptc_r_registry_role\":\"collect cancer data and report to Statistics Canada\",\"svm_kernel_comparison\":\"linear kernel performs better than RBF kernel due to presence of diagnosis-related terms in reports\",\"system_objective\":\"automate primary diagnosis prediction from pathology reports without rule-based or domain-specific features\",\"tfidf_definition\":\"term frequency-inverse document frequency; measures term importance in a report relative to corpus\",\"topic_modelling\":\"LDA groups keywords into topics; highlights keywords by topic color\",\"train_test_split\":\"70% training (1364), 30% testing (585)\",\"xgboost_performance\":\"92% micro F-score, 31% macro F-score; outperforms SVM-L by 7% (micro) and 5% (macro)\"}",
+        "state_sha256": "15076e98ebebc27dad50b48cd51b36629bb2c726495c9ffb9e645e60fe9b0c9e",
+        "stored_tokens": 510,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "10f50fd914b227d12f503b3ef4ac5fe772e70f44557c17b5",
+      "question": "What features are used?",
+      "references": [
+        "Unanswerable"
+      ],
+      "native_question": "1eef2d2c296fdd10b08bf7b4ff7792cccf177d3b",
+      "source_annotations": [
+        {
+          "citations": [],
+          "id": "cffdf980d071309c1e5310f84ff074a457fb41f6",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "TF-IDF features are used.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "TF-IDF features are used.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "TF-IDF weights and LDA topics.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "TF-IDF features with SVM or XGBoost",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-163-prose",
+          "context_sha256": "542de9158b765578565bfb9daf7c3af2f3ff93bb49f32bf8e03c1ebf07287928",
+          "messages_sha256": "0d49ddbe48df870b0cb69b83b92083d06a853be6a63a25022d0858e3167541d4",
+          "input_tokens": 628,
+          "output_tokens": 10
+        },
+        "json": {
+          "unit_id": "r-163-json",
+          "context_sha256": "15076e98ebebc27dad50b48cd51b36629bb2c726495c9ffb9e645e60fe9b0c9e",
+          "messages_sha256": "0fe33c2d736e1b0747bd8b1561cf44b9fcdf9dd43cd6f631ef61a87281221bf1",
+          "input_tokens": 692,
+          "output_tokens": 11
+        },
+        "recent_text": {
+          "unit_id": "r-163-recent_text",
+          "context_sha256": "7ec1557995c59b1a6b0202b86e63e428346f3ff2f7e2f9e593e7f67c63787664",
+          "messages_sha256": "9f756efddfe8912ab15137ab871b9c5206ce84943919b34bc02e07ff3c2a6810",
+          "input_tokens": 2231,
+          "output_tokens": 8
+        },
+        "full_article": {
+          "unit_id": "r-163-full_article",
+          "context_sha256": "52c6cee9b9c6445ce6f46dc921ced7c8cc205d9ef129381f060162ede8edd8b0",
+          "messages_sha256": "b6edc4a4b776ca42af414deb587b4ae2111034c340428f5a6390b23044787106",
+          "input_tokens": 2915,
+          "output_tokens": 8
+        },
+        "no_context": {
+          "unit_id": "r-163-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "547f602125df1d5707e00da6e0d5d12da018ee72cd5db504f781c6157e4d313e",
+          "input_tokens": 183,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

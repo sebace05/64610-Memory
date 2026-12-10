@@ -1,0 +1,278 @@
+{
+  "paper_id": "0cc8f73bdbf9b91d943f36b3c59551c0a194bcfe10bb303e11356a4e8d7969c3",
+  "native_paper": "1908.07245",
+  "block": "block-06",
+  "full_article": "Introduction\nWord Sense Disambiguation (WSD) is a fundamental task and long-standing challenge in Natural Language Processing (NLP), which aims to find the exact sense of an ambiguous word in a particular context BIBREF0. Previous WSD approaches can be grouped into two main categories: knowledge-based and supervised methods.\nKnowledge-based WSD methods rely on lexical resources like WordNet BIBREF1 and usually exploit two kinds of lexical knowledge. The gloss, which defines a word sense meaning, is first utilized in Lesk algorithm BIBREF2 and then widely taken into account in many other approaches BIBREF3, BIBREF4. Besides, structural properties of semantic graphs are mainly used in graph-based algorithms BIBREF5, BIBREF6.\nTraditional supervised WSD methods BIBREF7, BIBREF8, BIBREF9 focus on extracting manually designed features and then train a dedicated classifier (word expert) for every target lemma.\nAlthough word expert supervised WSD methods perform better, they are less flexible than knowledge-based methods in the all-words WSD task BIBREF10. Recent neural-based methods are devoted to dealing with this problem. BIBREF11 present a supervised classifier based on Bi-LSTM, which shares parameters among all word types except the last layer. BIBREF10 convert WSD task to a sequence labeling task, thus building a unified model for all polysemous words. However, neither of them can totally beat the best word expert supervised methods.\nMore recently, BIBREF12 propose to leverage the gloss information from WordNet and model the semantic relationship between the context and gloss in an improved memory network. Similarly, BIBREF13 introduce a (hierarchical) co-attention mechanism to generate co-dependent representations for the context and gloss. Their attempts prove that incorporating gloss knowledge into supervised WSD approach is helpful, but they still have not achieved much improvement, because they may not make full use of gloss knowledge.\nIn this paper, we focus on how to better leverage gloss information in a supervised neural WSD system. Recently, the pre-trained language models, such as ELMo BIBREF14 and BERT BIBREF15, have shown their effectiveness to alleviate the effort of feature engineering. Especially, BERT has achieved excellent results in question answering (QA) and natural language inference (NLI). We construct context-gloss pairs from glosses of all possible senses (in WordNet) of the target word, thus treating WSD task as a sentence-pair classification problem. We fine-tune the pre-trained BERT model and achieve new state-of-the-art results on WSD task. In particular, our contribution is two-fold:\n1. We construct context-gloss pairs and propose three BERT-based models for WSD.\n2. We fine-tune the pre-trained BERT model, and the experimental results on several English all-words WSD benchmark datasets show that our approach significantly outperforms the state-of-the-art systems.\nMethodology\nIn this section, we describe our method in detail.\nMethodology ::: Task Definition\nIn WSD, a sentence $s$ usually consists of a series of words: $\\lbrace w_1,\\cdots ,w_m\\rbrace $, and some of the words $\\lbrace w_{i_1},\\cdots ,w_{i_k}\\rbrace $ are targets $\\lbrace t_1,\\cdots ,t_k\\rbrace $ need to be disambiguated. For each target $t$, its candidate senses $\\lbrace c_1,\\cdots ,c_n\\rbrace $ come from entries of its lemma in a pre-defined sense inventory (usually WordNet). Therefore, WSD task aims to find the most suitable entry (symbolized as unique sense key) for each target in a sentence. See a sentence example in Table TABREF1.\nMethodology ::: BERT\nBERT BIBREF15 is a new language representation model, and its architecture is a multi-layer bidirectional Transformer encoder. BERT model is pre-trained on a large corpus and two novel unsupervised prediction tasks, i.e., masked language model and next sentence prediction tasks are used in pre-training. When incorporating BERT into downstream tasks, the fine-tuning procedure is recommended. We fine-tune the pre-trained BERT model on WSD task.\nMethodology ::: BERT ::: BERT(Token-CLS)\nSince every target in a sentence needs to be disambiguated to find its exact sense, WSD task can be regarded as a token-level classification task. To incorporate BERT to WSD task, we take the final hidden state of the token corresponding to the target word (if more than one token, we average them) and add a classification layer for every target lemma, which is the same as the last layer of the Bi-LSTM model BIBREF11.\nMethodology ::: GlossBERT\nBERT can explicitly model the relationship of a pair of texts, which has shown to be beneficial to many pair-wise natural language understanding tasks. In order to fully leverage gloss information, we propose GlossBERT to construct context-gloss pairs from all possible senses of the target word in WordNet, thus treating WSD task as a sentence-pair classification problem.\nWe describe our construction method with an example (See Table TABREF1). There are four targets in this sentence, and here we take target word research as an example:\nMethodology ::: GlossBERT ::: Context-Gloss Pairs\nThe sentence containing target words is denoted as context sentence. For each target word, we extract glosses of all $N$ possible senses (here $N=4$) of the target word (research) in WordNet to obtain the gloss sentence. [CLS] and [SEP] marks are added to the context-gloss pairs to make it suitable for the input of BERT model. A similar idea is also used in aspect-based sentiment analysis BIBREF16.\nMethodology ::: GlossBERT ::: Context-Gloss Pairs with Weak Supervision\nBased on the previous construction method, we add weak supervised signals to the context-gloss pairs (see the highlighted part in Table TABREF1). The signal in the gloss sentence aims to point out the target word, and the signal in the context sentence aims to emphasize the target word considering the situation that a target word may occur more than one time in the same sentence.\nTherefore, each target word has $N$ context-gloss pair training instances ($label\\in \\lbrace yes, no\\rbrace $). When testing, we output the probability of $label=yes$ of each context-gloss pair and choose the sense corresponding to the highest probability as the prediction label of the target word. We experiment with three GlossBERT models:\nMethodology ::: GlossBERT ::: GlossBERT(Token-CLS)\nWe use context-gloss pairs as input. We highlight the target word by taking the final hidden state of the token corresponding to the target word (if more than one token, we average them) and add a classification layer ($label\\in \\lbrace yes, no\\rbrace $).\nMethodology ::: GlossBERT ::: GlossBERT(Sent-CLS)\nWe use context-gloss pairs as input. We take the final hidden state of the first token [CLS] as the representation of the whole sequence and add a classification layer ($label\\in \\lbrace yes, no\\rbrace $), which does not highlight the target word.\nMethodology ::: GlossBERT ::: GlossBERT(Sent-CLS-WS)\nWe use context-gloss pairs with weak supervision as input. We take the final hidden state of the first token [CLS] and add a classification layer ($label\\in \\lbrace yes, no\\rbrace $), which weekly highlight the target word by the weak supervision.\nExperiments ::: Datasets\nThe statistics of the WSD datasets are shown in Table TABREF12.\nExperiments ::: Datasets ::: Training Dataset\nFollowing previous work BIBREF13, BIBREF12, BIBREF10, BIBREF17, BIBREF9, BIBREF7, we choose SemCor3.0 as training corpus, which is the largest corpus manually annotated with WordNet sense for WSD.\nExperiments ::: Datasets ::: Evaluation Datasets\nWe evaluate our method on several English all-words WSD datasets. For a fair comparison, we use the benchmark datasets proposed by BIBREF17 which include five standard all-words fine-grained WSD datasets from the Senseval and SemEval competitions: Senseval-2 (SE2), Senseval-3 (SE3), SemEval-2007 (SE07), SemEval-2013 (SE13) and SemEval-2015 (SE15). Following BIBREF13, BIBREF12 and BIBREF10, we choose SE07, the smallest among these test sets, as the development set.\nExperiments ::: Datasets ::: WordNet\nSince BIBREF17 map all the sense annotations in these datasets from their original versions to WordNet 3.0, we extract word sense glosses from WordNet 3.0.\nExperiments ::: Settings\nWe use the pre-trained uncased BERT$_\\mathrm {BASE}$ model for fine-tuning, because we find that BERT$_\\mathrm {LARGE}$ model performs slightly worse than BERT$_\\mathrm {BASE}$ in this task. The number of Transformer blocks is 12, the number of the hidden layer is 768, the number of self-attention heads is 12, and the total number of parameters of the pre-trained model is 110M. When fine-tuning, we use the development set (SE07) to find the optimal settings for our experiments. We keep the dropout probability at 0.1, set the number of epochs to 4. The initial learning rate is 2e-5, and the batch size is 64.\nExperiments ::: Results\nTable TABREF19 shows the performance of our method on the English all-words WSD benchmark datasets. We compare our approach with previous methods.\nThe first block shows the MFS baseline, which selects the most frequent sense in the training corpus for each target word.\nThe second block shows two knowledge-based systems. Lesk$_{ext+emb}$ BIBREF4 is a variant of Lesk algorithm BIBREF2 by calculating the gloss-context overlap of the target word. Babelfy BIBREF6 is a unified graph-based approach which exploits the semantic network structure from BabelNet.\nThe third block shows two word expert traditional supervised systems. IMS BIBREF7 is a flexible framework which trains SVM classifiers and uses local features. And IMS$_{+emb}$ BIBREF9 is the best configuration of the IMS framework, which also integrates word embeddings as features.\nThe fourth block shows several recent neural-based methods. Bi-LSTM BIBREF11 is a baseline for neural models. Bi-LSTM$_{+ att. + LEX + POS}$ BIBREF10 is a multi-task learning framework for WSD, POS tagging, and LEX with self-attention mechanism, which converts WSD to a sequence learning task. GAS$_{ext}$ BIBREF12 is a variant of GAS which is a gloss-augmented variant of the memory network by extending gloss knowledge. CAN$^s$ and HCAN BIBREF13 are sentence-level and hierarchical co-attention neural network models which leverage gloss knowledge.\nIn the last block, we report the performance of our method. BERT(Token-CLS) is our baseline, which does not incorporate gloss information, and it performs slightly worse than previous traditional supervised methods and recent neural-based methods. It proves that directly using BERT cannot obtain performance growth. The other three methods outperform other models by a substantial margin, which proves that the improvements come from leveraging BERT to better exploit gloss information. It is worth noting that our method achieves significant improvements in SE07 and Verb over previous methods, which have the highest ambiguity level among all datasets and all POS tags respectively according to BIBREF17.\nMoreover, GlossBERT(Token-CLS) performs better than GlossBERT(Sent-CLS), which proves that highlighting the target word in the sentence is important. However, the weakly highlighting method GlossBERT(Sent-CLS-WS) performs best in most circumstances, which may result from its combination of the advantages of the other two methods.\nExperiments ::: Discussion\nThere are two main reasons for the great improvements of our experimental results. First, we construct context-gloss pairs and convert WSD problem to a sentence-pair classification task which is similar to NLI tasks and train only one classifier, which is equivalent to expanding the corpus. Second, we leverage BERT BIBREF15 to better exploit the gloss information. BERT model shows its advantage in dealing with sentence-pair classification tasks by its amazing improvement on QA and NLI tasks. This advantage comes from both of its two novel unsupervised prediction tasks.\nCompared with traditional word expert supervised methods, our GlossBERT shows its effectiveness to alleviate the effort of feature engineering and does not require training a dedicated classifier for every target lemma. Up to now, it can be said that the neural network method can totally beat the traditional word expert method. Compared with recent neural-based methods, our solution is more intuitive and can make better use of gloss knowledge. Besides, our approach demonstrates that when we fine-tune BERT on a downstream task, converting it into a sentence-pair classification task may be a good choice.\nConclusion\nIn this paper, we seek to better leverage gloss knowledge in a supervised neural WSD system. We propose a new solution to WSD by constructing context-gloss pairs and then converting WSD to a sentence-pair classification task. We fine-tune the pre-trained BERT model and achieve new state-of-the-art results on WSD task.\nAcknowledgments\nWe would like to thank the anonymous reviewers for their valuable comments. The research work is supported by National Natural Science Foundation of China (No. 61751201 and 61672162), Shanghai Municipal Science and Technology Commission (16JC1420401 and 17JC1404100), Shanghai Municipal Science and Technology Major Project (No.2018SHZDZX01) and ZJLab.",
+  "source_tokens": 2978,
+  "recent_text": {
+    "source_start": 4215,
+    "source_end": 13298,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8911,
+        "chunk_sha256": "5d97f4dd7ce493b2d5d99e6dcd8c3bed5f408fcb70a03f5d535861bff3037ab4",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- WSD: task of identifying the correct sense of an ambiguous word in context.  \n- Two main WSD approaches: knowledge-based (e.g., WordNet glosses, semantic graphs) and supervised (e.g., classifiers trained on features).  \n- Supervised methods: traditional ones use hand-crafted features; neural methods (e.g., Bi-LSTM) share parameters across word types but still underperform best word-expert models.  \n- Gloss information from WordNet improves supervised WSD when properly integrated.  \n- BERT-based models show promise: pre-trained BERT excels in NLP tasks like QA and NLI, reducing need for manual feature engineering.  \n- Key contribution: treat WSD as a sentence-pair classification problem by constructing context-gloss pairs from all WordNet senses of a target word.  \n- Context-gloss pairs: context sentence + gloss sentence (with [CLS] and [SEP]) for BERT input.  \n- Weak supervision: highlight target word in gloss (label=yes/no) to guide model; used in training and testing.  \n- Three GlossBERT models:  \n  - Token-CLS: uses target token’s hidden state; highlights target.  \n  - Sent-CLS: uses [CLS] token; no target highlighting.  \n  - Sent-CLS-WS: uses [CLS] with weak supervision to emphasize target.  \n- Training: SemCor3.0 (largest manually annotated WSD corpus).  \n- Evaluation: five benchmark datasets (SE2, SE3, SE07, SE13, SE15); SE07 used as development set.  \n- Glosses sourced from WordNet 3.0.  \n- Model setup: fine-tune uncased BERT_BASE (12 layers, 768 hidden units, 12 heads, 110M params).  \n- Hyperparameters: dropout=0.1, 4 epochs, learning rate=2e-5, optimized on SE07.  \n- Results: outperform state-of-the-art systems on all English all-words WSD benchmarks.  \n- Key insight: full use of gloss knowledge via context-gloss pairs and weak supervision improves performance.",
+        "state_sha256": "d56605a8885fe74fc000d0a1148a761f9cb49edae9ee49a6ac82814690013f7b",
+        "stored_tokens": 452,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8911,
+        "source_end": 13298,
+        "chunk_sha256": "c92ffbab62cf5108eb7440458676dd321fb04756438544c5c046a3777dc0608f",
+        "previous_state_sha256": "d56605a8885fe74fc000d0a1148a761f9cb49edae9ee49a6ac82814690013f7b",
+        "state": "- WSD: task of identifying correct sense of ambiguous word in context.  \n- Two main approaches: knowledge-based (e.g., WordNet, semantic graphs) and supervised (e.g., classifiers, neural models).  \n- Supervised methods: traditional use hand-crafted features; neural (e.g., Bi-LSTM) underperform word-expert models despite parameter sharing.  \n- Glosses from WordNet improve supervised WSD when properly integrated.  \n- BERT-based models show promise: pre-trained BERT excels in NLI/QA, reduces need for manual features.  \n- Key innovation: treat WSD as sentence-pair classification via context-gloss pairs (context + gloss with [CLS], [SEP]).  \n- Weak supervision: highlight target word in gloss (yes/no) to guide training/testing.  \n- Three GlossBERT variants:  \n  - Token-CLS: uses target token’s hidden state; highlights target.  \n  - Sent-CLS: uses [CLS]; no target highlighting.  \n  - Sent-CLS-WS: uses [CLS] with weak supervision; best performance overall.  \n- Training: on SemCor3.0 (largest manual WSD corpus).  \n- Evaluation: five benchmarks (SE2, SE3, SE07, SE13, SE15); SE07 used for development.  \n- Gloss source: WordNet 3.0.  \n- Model: fine-tuned uncased BERT_BASE (12 layers, 768 dim, 12 heads, 110M params).  \n- Hyperparams: dropout=0.1, 4 epochs, lr=2e-5, optimized on SE07.  \n- Results: outperforms all prior methods on English all-words WSD benchmarks.  \n- Key insight: full gloss utilization via context-gloss pairs + weak supervision drives gains.  \n- Performance comparison:  \n  - MFS baseline: selects most frequent sense; weak performance.  \n  - Knowledge-based: Lesk_ext+emb (gloss-context overlap), Babelfy (BabelNet graph).  \n  - Word expert: IMS (SVM + local features), IMS+emb (best IMS config with embeddings).  \n  - Neural: Bi-LSTM (baseline), Bi-LSTM+att+LEX+POS (multi-task), GAS_ext (gloss-augmented memory), CANs/HCAN (co-attention).  \n  - GlossBERT: BERT(Token-CLS) baseline performs worse than traditional/neural methods → gloss integration essential.  \n  - GlossBERT(Token-CLS) > GlossBERT(Sent-CLS) → target highlighting improves performance.  \n  - GlossBERT(Sent-CLS-WS) best overall → combines strengths of others.  \n- Why success?  \n  1. Context-gloss pairs convert WSD to sentence-pair classification (like NLI), effectively expanding training data.  \n  2. BERT excels at sentence-pair tasks due to unsupervised pre-training (NLI/QA).  \n- Advantages over traditional methods: no need for per-lemma classifiers; reduces feature engineering.  \n- Advantages over recent neural methods: more intuitive, better leverages gloss knowledge.  \n- Conclusion: gloss knowledge + BERT + sentence-pair formulation achieves state-of-the-art WSD performance.  \n- Batch size: 64.  \n- Best results on SE07 and Verb (highest ambiguity in datasets and POS tags).",
+        "state_sha256": "83c489614273f6fe237cd50e99732ef3d919525b03ea100521ca713e5557fadd",
+        "stored_tokens": 719,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8911,
+        "chunk_sha256": "5d97f4dd7ce493b2d5d99e6dcd8c3bed5f408fcb70a03f5d535861bff3037ab4",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"bert_model\":\"Pre-trained uncased BERT_BASE (12 layers, 768 hidden units, 12 heads, 110M params)\",\"context_gloss_pairs\":\"Built by pairing a sentence context with glosses of all possible WordNet senses; [CLS] and [SEP] tokens added for BERT input.\",\"datasets\":[\"SemCor3.0 (training)\",\"SE2, SE3, SE07, SE13, SE15 (evaluation)\",\"SE07 used as development set\"],\"gloss_role\":\"Defines word senses; used in Lesk algorithm and modern models to improve sense disambiguation.\",\"glossbert\":\"Proposes GlossBERT to create context-gloss pairs from all WordNet senses of a target word, using BERT for sentence-pair classification.\",\"glossbert_models\":[\"Token-CLS: highlights target token, classifies per sense with yes/no label\",\"Sent-CLS: uses [CLS] token, no target highlighting\",\"Sent-CLS-WS: uses [CLS] with weak supervision to highlight target\"],\"key_contribution\":\"Effective use of gloss information in supervised neural WSD via BERT-based models, achieving new state-of-the-art results.\",\"neural_wsd\":\"Recent neural methods use BERT to model context-gloss relationships, treating WSD as a sentence-pair classification problem.\",\"performance\":\"Outperforms state-of-the-art methods on all English all-words WSD benchmarks, especially with gloss integration.\",\"training_settings\":\"Dropout: 0.1, epochs: 4, learning rate: 2e-5, optimized on SE07\",\"weak_supervision\":\"Adds signals in context and gloss to point to target word, enabling better alignment during training.\",\"wordnet_source\":\"Glosses extracted from WordNet 3.0\",\"wsd_approaches\":[\"knowledge-based (uses lexical resources like WordNet, relies on gloss and semantic graph structures)\",\"supervised (uses classifiers trained on features, including word experts)\"],\"wsd_definition\":\"Task of identifying the correct sense of an ambiguous word in context.\"}",
+        "state_sha256": "0c6735e08bf2f1a98dbacd292dafecf3de1a0407cc926e8d366a7fe290d00c0f",
+        "stored_tokens": 425,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8911,
+        "source_end": 13298,
+        "chunk_sha256": "c92ffbab62cf5108eb7440458676dd321fb04756438544c5c046a3777dc0608f",
+        "previous_state_sha256": "0c6735e08bf2f1a98dbacd292dafecf3de1a0407cc926e8d366a7fe290d00c0f",
+        "state": "{\"advantages\":\"Reduces feature engineering effort; avoids per-lemma classifier training; more intuitive than recent neural models; effective gloss utilization; fine-tuning BERT on sentence-pair task is beneficial\",\"batch_size\":\"64\",\"bert_model\":\"Pre-trained uncased BERT_BASE (12 layers, 768 hidden units, 12 heads, 110M params)\",\"comparison_results\":\"BERT(Token-CLS) baseline underperforms traditional and neural methods; gloss integration leads to significant gains; GlossBERT(Token-CLS) > GlossBERT(Sent-CLS); GlossBERT(Sent-CLS-WS) performs best overall\",\"context_gloss_pairs\":\"Built by pairing sentence context with all WordNet senses; [CLS] and [SEP] tokens added; used to convert WSD into sentence-pair classification task\",\"datasets\":[\"SemCor3.0 (training)\",\"SE2, SE3, SE07, SE13, SE15 (evaluation)\",\"SE07 used as development set\"],\"gloss_role\":\"Defines word senses; enables sense disambiguation via Lesk and modern models\",\"glossbert\":\"Proposes GlossBERT to create context-gloss pairs from all WordNet senses using BERT for sentence-pair classification\",\"glossbert_models\":[\"Token-CLS: highlights target token, classifies per sense with yes/no label\",\"Sent-CLS: uses [CLS] token, no target highlighting\",\"Sent-CLS-WS: uses [CLS] with weak supervision to highlight target\"],\"improvement_reasons\":[\"Converts WSD to sentence-pair classification, equivalent to expanding corpus\",\"Leverages BERT's strength in sentence-pair tasks via unsupervised prediction tasks\"],\"key_contribution\":\"Effective integration of gloss information in supervised neural WSD via BERT, achieving state-of-the-art results\",\"neural_wsd\":\"Uses BERT to model context-gloss relationships, treats WSD as sentence-pair classification\",\"performance\":\"Outperforms all prior methods on English all-words WSD benchmarks, especially on SE07 and Verb (highest ambiguity datasets)\",\"training_settings\":\"Dropout: 0.1, epochs: 4, learning rate: 2e-5, optimized on SE07\",\"weak_supervision\":\"Adds context and gloss signals to target word, improves alignment during training\",\"wordnet_source\":\"Glosses from WordNet 3.0\",\"wsd_approaches\":[\"knowledge-based (e.g., Lesk, Babelfy, uses gloss and semantic graphs)\",\"supervised (e.g., IMS, IMS+emb, uses classifiers and features)\"],\"wsd_definition\":\"Task of identifying correct sense of an ambiguous word in context\"}",
+        "state_sha256": "8023182cf623f57d4fb40a822070f3b7d08df5ec2a7587debb07cb90ece18b9c",
+        "stored_tokens": 551,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "3bb91d7f22ae15ff9fc6475233052ad0981ad7e812f7eaa7",
+      "question": "Is SemCor3.0 reflective of English language data in general?",
+      "references": [
+        "Yes",
+        "Unanswerable"
+      ],
+      "native_question": "00050f7365e317dc0487e282a4c33804b58b1fb3",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7381,
+                  7577
+                ]
+              ],
+              "text": "Following previous work BIBREF13, BIBREF12, BIBREF10, BIBREF17, BIBREF9, BIBREF7, we choose SemCor3.0 as training corpus, which is the largest corpus manually annotated with WordNet sense for WSD."
+            }
+          ],
+          "id": "317e6b786995194b3e28ce83e510af13be46441c",
+          "kind": "text",
+          "reference": "Yes"
+        },
+        {
+          "citations": [],
+          "id": "5a64516e70ed061688a74cfa2029957f60b8500e",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "recent_text": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-114-prose",
+          "context_sha256": "83c489614273f6fe237cd50e99732ef3d919525b03ea100521ca713e5557fadd",
+          "messages_sha256": "cec8f1d8dfa4a6ba5f41ccc921bcb0620e5c9b43b64f261cdccafc965a653f80",
+          "input_tokens": 910,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-114-json",
+          "context_sha256": "8023182cf623f57d4fb40a822070f3b7d08df5ec2a7587debb07cb90ece18b9c",
+          "messages_sha256": "b05dc3a2bf55550c9e30584e972f868677bf8d53f203a7793a5321af5fdcb72a",
+          "input_tokens": 742,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-114-recent_text",
+          "context_sha256": "6313c41a25e1bf040cf074d1ad59d899e3d967298751cceb3e2abe542ae892d8",
+          "messages_sha256": "4c8c042152d67ff3ee9ff0f53f5e24d5af1d4ee0ab464ec6d85cd760a9eda51a",
+          "input_tokens": 2240,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-114-full_article",
+          "context_sha256": "0cc8f73bdbf9b91d943f36b3c59551c0a194bcfe10bb303e11356a4e8d7969c3",
+          "messages_sha256": "0d144b07202910371a40fe9efcca9f6ae59949389559c234dad0879683b9ba8a",
+          "input_tokens": 3169,
+          "output_tokens": 4
+        },
+        "no_context": {
+          "unit_id": "r-114-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "6a51666f7cb224a963be33865909b973da84c7857296cc1a69eb0eef01851f42",
+          "input_tokens": 192,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "168484fbdc83fc2e0c374e1d92ed08edca0c33669cd88a33",
+      "question": "Do they use large or small BERT?",
+      "references": [
+        "small BERT",
+        "small BERT"
+      ],
+      "native_question": "c5b0ed5db65051eebd858beaf303809aa815e8e5",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8314,
+                  8928
+                ]
+              ],
+              "text": "We use the pre-trained uncased BERT$_\\mathrm {BASE}$ model for fine-tuning, because we find that BERT$_\\mathrm {LARGE}$ model performs slightly worse than BERT$_\\mathrm {BASE}$ in this task. The number of Transformer blocks is 12, the number of the hidden layer is 768, the number of self-attention heads is 12, and the total number of parameters of the pre-trained model is 110M. When fine-tuning, we use the development set (SE07) to find the optimal settings for our experiments. We keep the dropout probability at 0.1, set the number of epochs to 4. The initial learning rate is 2e-5, and the batch size is 64."
+            }
+          ],
+          "id": "a05d070223e2235f35b76c4691659558b92f2b92",
+          "kind": "text",
+          "reference": "small BERT"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8314,
+                  8928
+                ]
+              ],
+              "text": "We use the pre-trained uncased BERT$_\\mathrm {BASE}$ model for fine-tuning, because we find that BERT$_\\mathrm {LARGE}$ model performs slightly worse than BERT$_\\mathrm {BASE}$ in this task. The number of Transformer blocks is 12, the number of the hidden layer is 768, the number of self-attention heads is 12, and the total number of parameters of the pre-trained model is 110M. When fine-tuning, we use the development set (SE07) to find the optimal settings for our experiments. We keep the dropout probability at 0.1, set the number of epochs to 4. The initial learning rate is 2e-5, and the batch size is 64."
+            }
+          ],
+          "id": "d2a82db012bbd75f87a131c88ccc19d91187a1a5",
+          "kind": "text",
+          "reference": "small BERT"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Small BERT.",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "recent_text": {
+          "prediction": "Small BERT.",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "prose": {
+          "prediction": "uncased BERT_BASE (12 layers, 768 dim, 12 heads, 110M params)",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Pre-trained uncased BERT_BASE (12 layers, 768 hidden units, 12 heads, 110M params)",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-117-prose",
+          "context_sha256": "83c489614273f6fe237cd50e99732ef3d919525b03ea100521ca713e5557fadd",
+          "messages_sha256": "57b5397ce06658af658d5b88875e8e8cd8ede8cab7be521f8fe48c3fec5cd32c",
+          "input_tokens": 905,
+          "output_tokens": 29
+        },
+        "json": {
+          "unit_id": "r-117-json",
+          "context_sha256": "8023182cf623f57d4fb40a822070f3b7d08df5ec2a7587debb07cb90ece18b9c",
+          "messages_sha256": "417678694eb174bd9d2793be5cbbc05403f365f7412ad88388ac4da34c51565a",
+          "input_tokens": 737,
+          "output_tokens": 32
+        },
+        "recent_text": {
+          "unit_id": "r-117-recent_text",
+          "context_sha256": "6313c41a25e1bf040cf074d1ad59d899e3d967298751cceb3e2abe542ae892d8",
+          "messages_sha256": "e522a58573202863bb5301d0ec043111ff2bb23db186766b71195c4d21f8e013",
+          "input_tokens": 2235,
+          "output_tokens": 5
+        },
+        "full_article": {
+          "unit_id": "r-117-full_article",
+          "context_sha256": "0cc8f73bdbf9b91d943f36b3c59551c0a194bcfe10bb303e11356a4e8d7969c3",
+          "messages_sha256": "c675e3ffb9122baa00046782646cfe3503408f8a507ceeb8871a10668c277402",
+          "input_tokens": 3164,
+          "output_tokens": 5
+        },
+        "no_context": {
+          "unit_id": "r-117-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "c957b4d664ee690d17df9beb58ffd38c74c6990610d383beb7c79d0d44af641c",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

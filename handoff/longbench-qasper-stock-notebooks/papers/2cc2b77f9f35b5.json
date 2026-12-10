@@ -1,0 +1,295 @@
+{
+  "paper_id": "2cc2b77f9f35b5b5df20f25b625932404afbcf932e498e05c5ada9c588a6f30d",
+  "native_paper": "1612.08205",
+  "block": "block-00",
+  "full_article": "Introduction\nOver the past two decades, the emergence of social media has enabled the proliferation of traceable human behavior. The content posted by users can reflect who their friends are, what topics they are interested in, or which company they are working for. At the same time, users are listing a number of profile fields to define themselves to others. The utilization of such metadata has proven important in facilitating further developments of applications in advertising BIBREF0 , personalization BIBREF1 , and recommender systems BIBREF2 . However, profile information can be limited, depending on the platform, or it is often deliberately omitted BIBREF3 . To uncloak this information, a number of studies have utilized social media users' footprints to approximate their profiles.\nThis paper explores the potential of predicting a user's industry –the aggregate of enterprises in a particular field– by identifying industry indicative text in social media. The accurate prediction of users' industry can have a big impact on targeted advertising by minimizing wasted advertising BIBREF4 and improved personalized user experience. A number of studies in the social sciences have associated language use with social factors such as occupation, social class, education, and income BIBREF5 , BIBREF6 , BIBREF7 , BIBREF8 . An additional goal of this paper is to examine such findings, and in particular the link between language and occupational class, through a data-driven approach.\nIn addition, we explore how meaning changes depending on the occupational context. By leveraging word embeddings, we seek to quantify how, for example, cloud might mean a separate concept (e.g., condensed water vapor) in the text written by users that work in environmental jobs while it might be used differently by users in technology occupations (e.g., Internet-based computing).\nSpecifically, this paper makes four main contributions. First, we build a large, industry-annotated dataset that contains over 20,000 blog users. In addition to their posted text, we also link a number of user metadata including their gender, location, occupation, introduction and interests.\nSecond, we build content-based classifiers for the industry prediction task and study the effect of incorporating textual features from the users' profile metadata using various meta-classification techniques, significantly improving both the overall accuracy and the average per industry accuracy.\nNext, after examining which words are indicative for each industry, we build vector-space representations of word meanings and calculate one deviation for each industry, illustrating how meaning is differentiated based on the users' industries. We qualitatively examine the resulting industry-informed semantic representations of words by listing the words per industry that are most similar to job related and general interest terms.\nFinally, we rank the different industries based on the normalized relative frequencies of emotionally charged words (positive and negative) and, in addition, discover that, for both genders, these frequencies do not statistically significantly correlate with an industry's gender dominance ratio.\nAfter discussing related work in Section SECREF2 , we present the dataset used in this study in Section SECREF3 . In Section SECREF4 we evaluate two feature selection methods and examine the industry inference problem using the text of the users' postings. We then augment our content-based classifier by building an ensemble that incorporates several metadata classifiers. We list the most industry indicative words and expose how each industrial semantic field varies with respect to a variety of terms in Section SECREF5 . We explore how the frequencies of emotionally charged words in each gender correlate with the industries and their respective gender dominance ratio and, finally, conclude in Section SECREF6 .\nRelated Work\nAlongside the wide adoption of social media by the public, researchers have been leveraging the newly available data to create and refine models of users' behavior and profiling. There exists a myriad research that analyzes language in order to profile social media users. Some studies sought to characterize users' personality BIBREF9 , BIBREF10 , while others sequenced the expressed emotions BIBREF11 , studied mental disorders BIBREF12 , and the progression of health conditions BIBREF13 . At the same time, a number of researchers sought to predict the social media users' age and/or gender BIBREF14 , BIBREF15 , BIBREF16 , while others targeted and analyzed the ethnicity, nationality, and race of the users BIBREF17 , BIBREF18 , BIBREF19 . One of the profile fields that has drawn a great deal of attention is the location of a user. Among others, Hecht et al. Hecht11 predicted Twitter users' locations using machine learning on nationwide and state levels. Later, Han et al. Han14 identified location indicative words to predict the location of Twitter users down to the city level.\nAs a separate line of research, a number of studies have focused on discovering the political orientation of users BIBREF15 , BIBREF20 , BIBREF21 . Finally, Li et al. Li14a proposed a way to model major life events such as getting married, moving to a new place, or graduating. In a subsequent study, BIBREF22 described a weakly supervised information extraction method that was used in conjunction with social network information to identify the name of a user's spouse, the college they attended, and the company where they are employed.\nThe line of work that is most closely related to our research is the one concerned with understanding the relation between people's language and their industry. Previous research from the fields of psychology and economics have explored the potential for predicting one's occupation from their ability to use math and verbal symbols BIBREF23 and the relationship between job-types and demographics BIBREF24 . More recently, Huang et al. Huang15 used machine learning to classify Sina Weibo users to twelve different platform-defined occupational classes highlighting the effect of homophily in user interactions. This work examined only users that have been verified by the Sina Weibo platform, introducing a potential bias in the resulting dataset. Finally, Preotiuc-Pietro et al. Preoctiuc15 predicted the occupational class of Twitter users using the Standard Occupational Classification (SOC) system, which groups the different jobs based on skill requirements. In that work, the data collection process was limited to only users that specifically mentioned their occupation in their self-description in a way that could be directly mapped to a SOC occupational class. The mapping between a substring of their self-description and a SOC occupational class was done manually. Because of the manual annotation step, their method was not scalable; moreover, because they identified the occupation class inside a user self-description, only a very small fraction of the Twitter users could be included (in their case, 5,191 users).\nBoth of these recent studies are based on micro-blogging platforms, which inherently restrict the number of characters that a post can have, and consequently the way that users can express themselves.\nMoreover, both studies used off-the-shelf occupational taxonomies (rather than self-declared occupation categories), resulting in classes that are either too generic (e.g., media, welfare and electronic are three of the twelve Sina Weibo categories), or too intermixed (e.g., an assistant accountant is in a different class from an accountant in SOC). To address these limitations, we investigate the industry prediction task in a large blog corpus consisting of over 20K American users, 40K web-blogs, and 560K blog posts.\nDataset\nWe compile our industry-annotated dataset by identifying blogger profiles located in the U.S. on the profile finder on http://www.blogger.com, and scraping only those users that had the industry profile element completed.\nFor each of these bloggers, we retrieve all their blogs, and for each of these blogs we download the 21 most recent blog postings. We then clean these blog posts of HTML tags and tokenize them, and drop those bloggers whose cumulative textual content in their posts is less than 600 characters. Following these guidelines, we identified all the U.S. bloggers with completed industry information.\nTraditionally, standardized industry taxonomies organize economic activities into groups based on similar production processes, products or services, delivery systems or behavior in financial markets. Following such assumptions and regardless of their many similarities, a tomato farmer would be categorized into a distinct industry from a tobacco farmer. As demonstrated in Preotiuc-Pietro et al. Preoctiuc15 such groupings can cause unwarranted misclassifications.\nThe Blogger platform provides a total of 39 different industry options. Even though a completed industry value is an implicit text annotation, we acknowledge the same problem noted in previous studies: some categories are too broad, while others are very similar. To remedy this and following Guibert et al. Guibert71, who argued that the denominations used in a classification must reflect the purpose of the study, we group the different Blogger industries based on similar educational background and similar technical terminology. To do that, we exclude very general categories and merge conceptually similar ones. Examples of broad categories are the Education and the Student options: a teacher could be teaching in any concentration, while a student could be enrolled in any discipline. Examples of conceptually similar categories are the Investment Banking and the Banking options.\nThe final set of categories is shown in Table TABREF1 , along with the number of users in each category. The resulting dataset consists of 22,880 users, 41,094 blogs, and 561,003 posts. Table TABREF2 presents additional statistics of our dataset.\nText-based Industry Modeling\nAfter collecting our dataset, we split it into three sets: a train set, a development set, and a test set. The sizes of these sets are 17,880, 2,500, and 2,500 users, respectively, with users randomly assigned to these sets. In all the experiments that follow, we evaluate our classifiers by training them on the train set, configure the parameters and measure performance on the development set, and finally report the prediction accuracy and results on the test set. Note that all the experiments are performed at user level, i.e., all the data for one user is compiled into one instance in our data sets.\nTo measure the performance of our classifiers, we use the prediction accuracy. However, as shown in Table TABREF1 , the available data is skewed across categories, which could lead to somewhat distorted accuracy numbers depending on how well a model learns to predict the most populous classes. Moreover, accuracy alone does not provide a great deal of insight into the individual performance per industry, which is one of the main objectives in this study. Therefore, in our results below, we report: (1) micro-accuracy ( INLINEFORM0 ), calculated as the percentage of correctly classified instances out of all the instances in the development (test) data; and (2) macro-accuracy ( INLINEFORM1 ), calculated as the average of the per-category accuracies, where the per-category accuracy is the percentage of correctly classified instances out of the instances belonging to one category in the development (test) data.\nLeveraging Blog Content\nIn this section, we seek the effectiveness of using solely textual features obtained from the users' postings to predict their industry.\nThe industry prediction baseline Majority is set by discovering the most frequently featured class in our training set and picking that class in all predictions in the respective development or testing set.\nAfter excluding all the words that are not used by at least three separate users in our training set, we build our AllWords model by counting the frequencies of all the remaining words and training a multinomial Naive Bayes classifier. As seen in Figure FIGREF3 , we can far exceed the Majority baseline performance by incorporating basic language signals into machine learning algorithms (173% INLINEFORM0 improvement).\nWe additionally explore the potential of improving our text classification task by applying a number of feature ranking methods and selecting varying proportions of top ranked features in an attempt to exclude noisy features. We start by ranking the different features, w, according to their Information Gain Ratio score (IGR) with respect to every industry, i, and training our classifier using different proportions of the top features. INLINEFORM0 INLINEFORM1\nEven though we find that using the top 95% of all the features already exceeds the performance of the All Words model on the development data, we further experiment with ranking our features with a more aggressive formula that heavily promotes the features that are tightly associated with any industry category. Therefore, for every word in our training set, we define our newly introduced ranking method, the Aggressive Feature Ranking (AFR), as: INLINEFORM0\nIn Figure FIGREF3 we illustrate the performance of all four methods in our industry prediction task on the development data. Note that for each method, we provide both the accuracy ( INLINEFORM0 ) and the average per-class accuracy ( INLINEFORM1 ). The Majority and All Words methods apply to all the features; therefore, they are represented as a straight line in the figure. The IGR and AFR methods are applied to varying subsets of the features using a 5% step.\nOur experiments demonstrate that the word choice that the users make in their posts correlates with their industry. The first observation in Figure FIGREF3 is that the INLINEFORM0 is proportional to INLINEFORM1 ; as INLINEFORM2 increases, so does INLINEFORM3 . Secondly, the best result on the development set is achieved by using the top 90% of the features using the AFR method. Lastly, the improvements of the IGR and AFR feature selections are not substantially better in comparison to All Words (at most 5% improvement between All Words and AFR), which suggest that only a few noisy features exist and most of the words play some role in shaping the “language\" of an industry.\nAs a final evaluation, we apply on the test data the classifier found to work best on the development data (AFR feature selection, top 90% features), for an INLINEFORM0 of 0.534 and INLINEFORM1 of 0.477.\nLeveraging User Metadata\nTogether with the industry information and the most recent postings of each blogger, we also download a number of accompanying profile elements. Using these additional elements, we explore the potential of incorporating users' metadata in our classifiers.\nTable TABREF7 shows the different user metadata we consider together with their coverage percentage (not all users provide a value for all of the profile elements). With the exception of the gender field, the remaining metadata elements shown in Table TABREF7 are completed by the users as a freely editable text field. This introduces a considerable amount of noise in the set of possible metadata values. Examples of noise in the occupation field include values such as “Retired”, “I work.”, or “momma” which are not necessarily informative for our industry prediction task.\nTo examine whether the metadata fields can help in the prediction of a user's industry, we build classifiers using the different metadata elements. For each metadata element that has a textual value, we use all the words in the training set for that field as features. The only two exceptions are the state field, which is encoded as one feature that can take one out of 50 different values representing the 50 U.S. states; and the gender field, which is encoded as a feature with a distinct value for each user gender option: undefined, male, or female.\nAs shown in Table TABREF9 , we build four different classifiers using the multinomial NB algorithm: Occu (which uses the words found in the occupation profile element), Intro (introduction), Inter (interests), and Gloc (combined gender, city, state).\nIn general, all the metadata classifiers perform better than our majority baseline ( INLINEFORM0 of 18.88%). For the Gloc classifier, this result is in alignment with previous studies BIBREF24 . However, the only metadata classifier that outperforms the content classifier is the Occu classifier, which despite missing and noisy occupation values exceeds the content classifier's performance by an absolute 3.2%.\nTo investigate the promise of combining the five different classifiers we have built so far, we calculate their inter-prediction agreement using Fleiss's Kappa BIBREF25 , as well as the lower prediction bounds using the double fault measure BIBREF26 . The Kappa values, presented in the lower left side of Table TABREF10 , express the classification agreement for categorical items, in this case the users' industry. Lower values, especially values below 30%, mean smaller agreement. Since all five classifiers have better-than-baseline accuracy, this low agreement suggests that their predictions could potentially be combined to achieve a better accumulated result.\nMoreover, the double fault measure values, which are presented in the top-right hand side of Table TABREF10 , express the proportion of test cases for which both of the two respective classifiers make false predictions, essentially providing the lowest error bound for the pairwise ensemble classifier performance. The lower those numbers are, the greater the accuracy potential of any meta-classification scheme that combines those classifiers. Once again, the low double fault measure values suggest potential gain from a combination of the base classifiers into an ensemble of models.\nAfter establishing the promise of creating an ensemble of classifiers, we implement two meta-classification approaches. First, we combine our classifiers using features concatenation (or early fusion). Starting with our content-based classifier (Text), we successively add the features derived from each metadata element. The results, both micro- and macro-accuracy, are presented in Table TABREF12 . Even though all these four feature concatenation ensembles outperform the content-based classifier in the development set, they fail to outperform the Occu classifier.\nSecond, we explore the potential of using stacked generalization (or late fusion) BIBREF27 . The base classifiers, referred to as L0 classifiers, are trained on different folds of the training set and used to predict the class of the remaining instances. Those predictions are then used together with the true label of the training instances to train a second classifier, referred to as the L1 classifier: this L1 is used to produce the final prediction on both the development data and the test data. Traditionally, stacking uses different machine learning algorithms on the same training data. However in our case, we use the same algorithm (multinomial NB) on heterogeneous data (i.e., different types of data such as content, occupation, introduction, interests, gender, city and state) in order to exploit all available sources of information.\nThe ensemble learning results on the development set are shown in Table TABREF12 . We notice a constant improvement for both metrics when adding more classifiers to our ensemble except for the Gloc classifier, which slightly reduces the performance. The best result is achieved using an ensemble of the Text, Occu, Intro, and Inter L0 classifiers; the respective performance on the test set is an INLINEFORM0 of 0.643 and an INLINEFORM1 of 0.564. Finally, we present in Figure FIGREF11 the prediction accuracy for the final classifier for each of the different industries in our test dataset. Evidently, some industries are easier to predict than others. For example, while the Real Estate and Religion industries achieve accuracy figures above 80%, other industries, such as the Banking industry, are predicted correctly in less than 17% of the time. Anecdotal evidence drawn from the examination of the confusion matrix does not encourage any strong association of the Banking class with any other. The misclassifications are roughly uniform across all other classes, suggesting that the users in the Banking industry use language in a non-distinguishing way.\nQualitative Analysis\nIn this section, we provide a qualitative analysis of the language of the different industries.\nTop-Ranked Words\nTo conduct a qualitative exploration of which words indicate the industry of a user, Table TABREF14 shows the three top-ranking content words for the different industries using the AFR method.\nNot surprisingly, the top ranked words align well with what we would intuitively expect for each industry. Even though most of these words are potentially used by many users regardless of their industry in our dataset, they are still distinguished by the AFR method because of the different frequencies of these words in the text of each industry.\nIndustry-specific Word Similarities\nNext, we examine how the meaning of a word is shaped by the context in which it is uttered. In particular, we qualitatively investigate how the speakers' industry affects meaning by learning vector-space representations of words that take into account such contextual information. To achieve this, we apply the contextualized word embeddings proposed by Bamman et al. Bamman14, which are based on an extension of the “skip-gram\" language model BIBREF28 .\nIn addition to learning a global representation for each word, these contextualized embeddings compute one deviation from the common word embedding representation for each contextual variable, in this case, an industry option. These deviations capture the terms' meaning variations (shifts in the INLINEFORM0 -dimensional space of the representations, where INLINEFORM1 in our experiments) in the text of the different industries, however all the embeddings are in the same vector space to allow for comparisons to one another.\nUsing the word representations learned for each industry, we present in Table TABREF16 the terms in the Technology and the Tourism industries that have the highest cosine similarity with a job-related word, customers. Similarly, Table TABREF17 shows the words in the Environment and the Tourism industries that are closest in meaning to a general interest word, food. More examples are given in the Appendix SECREF8 .\nThe terms that rank highest in each industry are noticeably different. For example, as seen in Table TABREF17 , while food in the Environment industry is similar to nutritionally and locally, in the Tourism industry the same word relates more to terms such as delicious and pastries. These results not only emphasize the existing differences in how people in different industries perceive certain terms, but they also demonstrate that those differences can effectively be captured in the resulting word embeddings.\nEmotional Orientation per Industry and Gender\nAs a final analysis, we explore how words that are emotionally charged relate to different industries. To quantify the emotional orientation of a text, we use the Positive Emotion and Negative Emotion categories in the Linguistic Inquiry and Word Count (LIWC) dictionary BIBREF29 . The LIWC dictionary contains lists of words that have been shown to correlate with the psychological states of people that use them; for example, the Positive Emotion category contains words such as “happy,” “pretty,” and “good.”\nFor the text of all the users in each industry we measure the frequencies of Positive Emotion and Negative Emotion words normalized by the text's length. Table TABREF20 presents the industries' ranking for both categories of words based on their relative frequencies in the text of each industry.\nWe further perform a breakdown per-gender, where we once again calculate the proportion of emotionally charged words in each industry, but separately for each gender. We find that the industry rankings of the relative frequencies INLINEFORM0 of emotionally charged words for the two genders are statistically significantly correlated, which suggests that regardless of their gender, users use positive (or negative) words with a relative frequency that correlates with their industry. (In other words, even if e.g., Fashion has a larger number of women users, both men and women working in Fashion will tend to use more positive words than the corresponding gender in another industry with a larger number of men users such as Automotive.)\nFinally, motivated by previous findings of correlations between job satisfaction and gender dominance in the workplace BIBREF30 , we explore the relationship between the usage of Positive Emotion and Negative Emotion words and the gender dominance in an industry. Although we find that there are substantial gender imbalances in each industry (Appendix SECREF9 ), we did not find any statistically significant correlation between the gender dominance ratio in the different industries and the usage of positive (or negative) emotional words in either gender in our dataset.\nConclusion\nIn this paper, we examined the task of predicting a social media user's industry. We introduced an annotated dataset of over 20,000 blog users and applied a content-based classifier in conjunction with two feature selection methods for an overall accuracy of up to 0.534, which represents a large improvement over the majority class baseline of 0.188.\nWe also demonstrated how the user metadata can be incorporated in our classifiers. Although concatenation of features drawn both from blog content and profile elements did not yield any clear improvements over the best individual classifiers, we found that stacking improves the prediction accuracy to an overall accuracy of 0.643, as measured on our test dataset. A more in-depth analysis showed that not all industries are equally easy to predict: while industries such as Real Estate and Religion are clearly distinguishable with accuracy figures over 0.80, others such as Banking are much harder to predict.\nFinally, we presented a qualitative analysis to provide some insights into the language of different industries, which highlighted differences in the top-ranked words in each industry, word semantic similarities, and the relative frequency of emotionally charged words.\nAcknowledgments\nThis material is based in part upon work supported by the National Science Foundation (#1344257) and by the John Templeton Foundation (#48503). Any opinions, findings, and conclusions or recommendations expressed in this material are those of the authors and do not necessarily reflect the views of the National Science Foundation or the John Templeton Foundation.\nAdditional Examples of Word Similarities",
+  "source_tokens": 5274,
+  "recent_text": {
+    "source_start": 16347,
+    "source_end": 27048,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10395,
+        "chunk_sha256": "d516884513d3f06cacffb9bfed35886c0d864cafdc54062f1ba4f662dc20a75a",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Social media user behavior and metadata (e.g., profile fields) can reveal occupational information, though often incomplete or omitted.  \n- This paper predicts user industry from social media text, aiming to improve targeted advertising and personalize user experiences.  \n- Language use correlates with occupation, social class, education, and income—validated by social science research.  \n- Key contribution: build large industry-annotated dataset of 22,880 U.S. bloggers (41,094 blogs, 561,003 posts).  \n- Dataset includes user metadata: gender, location, occupation, introduction, interests.  \n- Industry categories derived from Blogger’s 39 options, but merged for coherence:  \n  - Excluded broad categories (e.g., Education, Student).  \n  - Merged similar ones (e.g., Investment Banking, Banking).  \n- Final industry groups reflect educational background and technical terminology.  \n- Text-based classifiers trained on blog posts; improved accuracy via meta-classification using profile metadata.  \n- Word embeddings used to analyze semantic shifts: e.g., \"cloud\" means water vapor in environmental jobs, computing in tech.  \n- Identified industry-specific words most similar to job-related and general interest terms.  \n- Ranked industries by emotional word frequency (positive/negative); no significant correlation found between emotional tone and gender dominance ratio.  \n- Unlike prior work (e.g., Sina Weibo, Twitter), this study uses long-form blogs (not micro-blogs), enabling richer expression.  \n- Prior studies limited by: small sample size (e.g., 5,191 users), manual annotation, or off-the-shelf taxonomies (too broad or mixed).  \n- This work addresses these gaps with scalable, text-rich, and contextually grounded industry modeling.",
+        "state_sha256": "35302a88bbb55cf7fa98b5879acbb4303575cb68d128791f6b9eb38d867b3dc0",
+        "stored_tokens": 368,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10395,
+        "source_end": 20797,
+        "chunk_sha256": "d9b53a6a339bd302d0e91f2f1b1ce468be84be8436378a6bcbb66d172fbd43b2",
+        "previous_state_sha256": "35302a88bbb55cf7fa98b5879acbb4303575cb68d128791f6b9eb38d867b3dc0",
+        "state": "- Social media user behavior and metadata reveal occupational patterns, though often incomplete.  \n- Dataset: 22,880 U.S. bloggers (41,094 blogs, 561,030 posts), with user metadata (gender, location, occupation, intro, interests).  \n- Industry categories derived from Blogger’s 39 options; merged for coherence (e.g., Investment Banking → Banking); excluded broad categories (e.g., Education, Student).  \n- Key contribution: predict user industry from blog content and metadata, using scalable, text-rich, contextually grounded models.  \n- Experiments at user level: all user data compiled into one instance.  \n- Performance measured via:  \n  - Micro-accuracy: overall correct predictions (all instances).  \n  - Macro-accuracy: average per-industry accuracy (accounts for class imbalance).  \n- Baseline: Majority class (most frequent industry in training).  \n- Text-only models:  \n  - AllWords: Naive Bayes on words used by ≥3 users → 173% improvement over Majority.  \n  - Feature ranking: IGR and AFR methods; AFR prioritizes industry-tight words.  \n  - Best result: AFR + top 90% features → 53.4% micro, 47.7% macro on test set.  \n- Metadata models:  \n  - Occu (occupation), Intro (introduction), Inter (interests), Gloc (gender, city, state).  \n  - All outperform Majority baseline (18.88%); Occu beats content model by 3.2%.  \n- Ensemble methods:  \n  - Early fusion (feature concatenation): improves over content model but fails to beat Occu.  \n  - Late fusion (stacked generalization): L0 classifiers (Text, Occu, Intro, Inter) → L1 meta-classifier → 64.3% micro, 56.4% macro on test set.  \n- Industry prediction varies widely: Real Estate, Religion >80% accuracy; Banking <17% accuracy.  \n- Confusion matrix shows uniform misclassifications; Banking users use non-distinguishing language.  \n- Qualitative analysis: top-ranked words reveal industry-specific semantics (e.g., \"cloud\" = computing vs. environmental science).  \n- Emotional tone shows no significant correlation with gender dominance.  \n- Unlike prior work (e.g., Twitter, Sina Weibo), uses long-form blogs enabling richer, nuanced language.  \n- Prior studies limited by small samples, manual annotation, or broad taxonomies.  \n- This work addresses gaps with large-scale, text-rich, and metadata-informed modeling.",
+        "state_sha256": "2f0c9208e282c81a1a7c9ffc3f4a2b763c1984983062ec7172adb476451fdea2",
+        "stored_tokens": 562,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 20797,
+        "source_end": 27048,
+        "chunk_sha256": "b027e6be9807a664524adf96f0cce50113026910bec2c91e4b014b2471132251",
+        "previous_state_sha256": "2f0c9208e282c81a1a7c9ffc3f4a2b763c1984983062ec7172adb476451fdea2",
+        "state": "- Social media user behavior and metadata reveal occupational patterns, with long-form blogs enabling richer, nuanced language than short-form platforms.  \n- Dataset: 22,880 U.S. bloggers (41,094 blogs, 561,030 posts), including metadata (gender, location, occupation, intro, interests).  \n- Industry categories: derived from Blogger’s 39 options; merged for coherence (e.g., Investment Banking → Banking); excluded broad categories (e.g., Education, Student).  \n- Key contribution: predict user industry using scalable, text-rich, contextually grounded models with metadata.  \n- Performance metrics:  \n  - Micro-accuracy: overall prediction accuracy (all users).  \n  - Macro-accuracy: average per-industry accuracy (accounts for imbalance).  \n  - Baseline: Majority class (18.88% accuracy).  \n- Text-only models:  \n  - AllWords (Naive Bayes on words used by ≥3 users): 173% improvement over majority.  \n  - Feature selection: IGR and AFR; AFR prioritizes industry-tight words.  \n  - Best result: AFR + top 90% features → 53.4% micro, 47.7% macro.  \n- Metadata models:  \n  - Occu, Intro, Inter, Gloc all outperform baseline; Occu beats content model by 3.2%.  \n- Ensemble methods:  \n  - Early fusion: improves over content model but fails to beat Occu.  \n  - Late fusion (stacked): L0 classifiers (Text, Occu, Intro, Inter) → L1 meta-classifier → 64.3% micro, 56.4% macro.  \n- Industry prediction varies: Real Estate, Religion >80% accuracy; Banking <17% accuracy.  \n- Confusion matrix: uniform misclassifications; Banking users use non-distinguishing language.  \n- Top-ranked words: align with intuitive expectations; AFR captures industry-specific word frequencies despite overlap.  \n- Contextual word embeddings (Bamman et al.): model word meaning shifts by industry via skip-gram extensions. Each word has industry-specific deviations in vector space.  \n- Semantic similarities:  \n  - Technology vs. Tourism: \"customers\" → Technology: \"clients\", Tourism: \"visitors\".  \n  - Environment vs. Tourism: \"food\" → Environment: \"nutritionally, locally\", Tourism: \"delicious, pastries\".  \n- Emotional tone:  \n  - LIWC-based analysis: measures positive/negative emotion word frequencies per industry.  \n  - Industry rankings show consistent emotional orientation across genders.  \n  - Gender dominance in industry does not correlate with emotional word usage.  \n- Conclusion:  \n  - Up to 53.4% accuracy via content + AFR; 64.3% via late fusion.  \n  - Industry predictability varies: Real Estate, Religion >80%; Banking <17%.  \n  - Language analysis reveals distinct semantic and emotional patterns by industry.",
+        "state_sha256": "0aabb5a533854b1ae97242b5e054a07c4266003780111ecb35bfd11b17de60f1",
+        "stored_tokens": 643,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10395,
+        "chunk_sha256": "d516884513d3f06cacffb9bfed35886c0d864cafdc54062f1ba4f662dc20a75a",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"dataset\":\"22,880 users, 41,094 blogs, 561,003 posts; includes metadata like gender, location, occupation, introduction, and interests; industries grouped by educational background and technical terminology to improve accuracy.\",\"gender_correlation\":\"No significant statistical link between emotionally charged word frequencies and industry gender dominance ratios for either gender.\",\"key_findings\":\"Industry-indicative text enables accurate industry prediction; word embeddings show meaning shifts (e.g., 'cloud' differs in environmental vs. tech contexts); emotionally charged words' frequencies do not correlate with gender dominance in industries.\",\"limitations_of_prev_work\":\"Prior studies used micro-blogging platforms (limited expression), manual occupation mapping (small sample size), or generic taxonomies (e.g., Sina Weibo, SOC) leading to poor scalability or misclassification.\",\"main_contribution\":\"Predicts user industry from social media text using a large, industry-annotated dataset of 22,880 U.S. bloggers with 561,003 posts.\",\"methodology\":\"Uses content-based classifiers with profile metadata; applies feature selection, meta-classification, and ensemble methods to boost accuracy; analyzes most indicative words and semantic deviations per industry.\",\"semantic_analysis\":\"Word embeddings reveal industry-specific meanings; e.g., 'cloud' has distinct connotations in environmental vs. tech jobs; top similar words per industry show domain-specific language patterns.\"}",
+        "state_sha256": "b513f4d792e2ad43e170864b89648f0cb716ec5c8654558698f88f44b3945175",
+        "stored_tokens": 292,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10395,
+        "source_end": 20797,
+        "chunk_sha256": "d9b53a6a339bd302d0e91f2f1b1ce468be84be8436378a6bcbb66d172fbd43b2",
+        "previous_state_sha256": "b513f4d792e2ad43e170864b89648f0cb716ec5c8654558698f88f44b3945175",
+        "state": "{\"dataset\":\"22,880 users, 41,094 blogs, 561,003 posts; includes metadata like gender, location, occupation, introduction, and interests; industries grouped by educational background and technical terminology\",\"key_findings\":\"Textual content strongly correlates with industry; AFR feature selection (top 90%) achieves 53.4% micro-accuracy and 47.7% macro-accuracy on test set; Occu metadata classifier outperforms content model by 3.2%; ensemble of Text, Occu, Intro, Inter achieves 64.3% micro-accuracy and 56.4% macro-accuracy; some industries (e.g., Real Estate, Religion) are highly predictable (>80% accuracy); Banking industry is poorly predicted (<17% accuracy) due to non-distinguishing language\",\"limitations\":\"Metadata contains noise (e.g., 'Retired', 'I work.', 'momma'); gender, city, state fields have limited predictive power; Banking industry shows uniform misclassification; noisy features are few but persistent\",\"main_contribution\":\"Predicts user industry from social media text and metadata using large-scale, annotated dataset; demonstrates effectiveness of text features and ensemble models; reveals domain-specific language patterns and industry predictability disparities\",\"methodology\":\"Uses content-based classifiers with profile metadata; applies feature selection (IGR, AFR), meta-classification, and ensemble methods; all user data compiled into one instance per user\",\"performance_metrics\":\"Reports micro-accuracy (overall correct instances) and macro-accuracy (average per-industry accuracy); macro-accuracy better reflects per-industry performance; accuracy skewed by class distribution; AFR with top 90% features performs best on development set\"}",
+        "state_sha256": "64227a67664d4b5191fc01f7d57f585ca4d63204c6ad8400e20e654d2c65703e",
+        "stored_tokens": 364,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 20797,
+        "source_end": 27048,
+        "chunk_sha256": "b027e6be9807a664524adf96f0cce50113026910bec2c91e4b014b2471132251",
+        "previous_state_sha256": "64227a67664d4b5191fc01f7d57f585ca4d63204c6ad8400e20e654d2c65703e",
+        "state": "{\"dataset\":\"22,880 users, 41,094 blogs, 561,003 posts; includes metadata (gender, location, occupation, introduction, interests); industries grouped by education and technical terms\",\"key_findings\":\"AFR feature selection identifies industry-specific top words (e.g., 'customers' in Tech/Tourism); contextual embeddings show industry-specific word meanings (e.g., 'food' → 'nutritionally' in Environment vs. 'delicious' in Tourism); emotional word usage correlates with industry (higher positive emotion in Fashion, lower in Banking); gender differences in emotional tone exist but do not correlate with industry dominance; Real Estate and Religion >80% accuracy; Banking <17% accuracy; ensemble (Text, Occu, Intro, Inter) achieves 64.3% micro-accuracy and 56.4% macro-accuracy\",\"limitations\":\"Metadata noisy (e.g., 'Retired', 'I work.', 'momma'); gender, city, state weak predictors; Banking language non-distinguishing; emotional tone patterns consistent across genders within industries\",\"main_contribution\":\"Predicts user industry from text and metadata using large-scale dataset; reveals domain-specific language, semantic shifts, and emotional patterns; shows ensemble models outperform individual classifiers\",\"methodology\":\"Content-based classification with AFR feature selection; contextual embeddings (Bamman et al.) capture industry-specific word meanings; LIWC analysis measures emotional word frequency; stacking of metadata and text features improves accuracy\",\"performance_metrics\":\"Micro-accuracy (overall correct instances): up to 53.4%; macro-accuracy (per-industry average): 56.4%; ensemble model outperforms individual models; accuracy skewed by class distribution; Banking remains poorly predicted due to uniform language\"}",
+        "state_sha256": "06fedc3f1aeedb07467a4938a7497f86ec6a0e1ad92305791916e60ec86c040f",
+        "stored_tokens": 369,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "18576b9ee9994a46dc0c7d916a009ff6d0964991541010ee",
+      "question": "How many users do they look at?",
+      "references": [
+        "22,880 users",
+        "20,000"
+      ],
+      "native_question": "692c9c5d9ff9cd3e0ce8b5e4fa68dda9bd23dec1",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9806,
+                  10052
+                ]
+              ],
+              "text": "The final set of categories is shown in Table TABREF1 , along with the number of users in each category. The resulting dataset consists of 22,880 users, 41,094 blogs, and 561,003 posts. Table TABREF2 presents additional statistics of our dataset."
+            }
+          ],
+          "id": "32929172823419690738293baa338ad9a1831e43",
+          "kind": "text",
+          "reference": "22,880 users"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  1879,
+                  2171
+                ]
+              ],
+              "text": "Specifically, this paper makes four main contributions. First, we build a large, industry-annotated dataset that contains over 20,000 blog users. In addition to their posted text, we also link a number of user metadata including their gender, location, occupation, introduction and interests."
+            }
+          ],
+          "id": "b1a9077656e00a2c39fb6616743105a93dad1bda",
+          "kind": "text",
+          "reference": "20,000"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "22,880 users.",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "recent_text": {
+          "prediction": "Over 20,000 blog users.",
+          "f1": 0.4,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "22,880 users.",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "json": {
+          "prediction": "22,880 users.",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-029-prose",
+          "context_sha256": "0aabb5a533854b1ae97242b5e054a07c4266003780111ecb35bfd11b17de60f1",
+          "messages_sha256": "7d5c849e17215a7db930eb1c43538331654eb5a2b1331b6b6aea610874b0ba8e",
+          "input_tokens": 828,
+          "output_tokens": 9
+        },
+        "json": {
+          "unit_id": "r-029-json",
+          "context_sha256": "06fedc3f1aeedb07467a4938a7497f86ec6a0e1ad92305791916e60ec86c040f",
+          "messages_sha256": "c7620776a377a4fd487606ec89ffceb99759fa10ba2d26c0add6256d68178c2a",
+          "input_tokens": 554,
+          "output_tokens": 9
+        },
+        "recent_text": {
+          "unit_id": "r-029-recent_text",
+          "context_sha256": "7fe17bb1b0a2e7e1b2d70da4cfce59bbf7f74d20605224c57ef381ec6ee82ca4",
+          "messages_sha256": "03d3a5cfd2ec4b5e24fa942b82eb28e9f4ed1ca68dbcc2ad24310c5b49379c56",
+          "input_tokens": 2234,
+          "output_tokens": 12
+        },
+        "full_article": {
+          "unit_id": "r-029-full_article",
+          "context_sha256": "2cc2b77f9f35b5b5df20f25b625932404afbcf932e498e05c5ada9c588a6f30d",
+          "messages_sha256": "3f46cd4603373e638069e65c0db3c34d78aba2c177781ca4f2b201044b9f2690",
+          "input_tokens": 5460,
+          "output_tokens": 9
+        },
+        "no_context": {
+          "unit_id": "r-029-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "53adc1baf84db4e1420c5b8acf75079652f76ece916a684c9733b4715796edea",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "679cbfcf05ceb304bfbc0f4ea24597aeff90611a76a374a2",
+      "question": "What model did they use for their system?",
+      "references": [
+        "AllWords model by counting the frequencies of all the remaining words and training a multinomial Naive Bayes classifier"
+      ],
+      "native_question": "3b77b4defc8a139992bd0b07b5cf718382cb1a5f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11977,
+                  12397
+                ]
+              ],
+              "text": "After excluding all the words that are not used by at least three separate users in our training set, we build our AllWords model by counting the frequencies of all the remaining words and training a multinomial Naive Bayes classifier. As seen in Figure FIGREF3 , we can far exceed the Majority baseline performance by incorporating basic language signals into machine learning algorithms (173% INLINEFORM0 improvement)."
+            }
+          ],
+          "id": "ae94f690a8212e097a724778758f00c3cd4a04d0",
+          "kind": "text",
+          "reference": "AllWords model by counting the frequencies of all the remaining words and training a multinomial Naive Bayes classifier"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Content-based classifier with AFR feature selection and stacked generalization ensemble.",
+          "f1": 0.16,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Stacked generalization (late fusion) with multinomial NB.",
+          "f1": 0.09090909090909091,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Late fusion with text, occupation, introduction, and interests models.",
+          "f1": 0.08333333333333334,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Ensemble model using Text, Occu, Intro, and Inter features.",
+          "f1": 0.16666666666666669,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-167-prose",
+          "context_sha256": "0aabb5a533854b1ae97242b5e054a07c4266003780111ecb35bfd11b17de60f1",
+          "messages_sha256": "d4edfa43bd7262de50f07f7201a6dddd565c5f1e2c19f1208e481da3a4ed7e01",
+          "input_tokens": 829,
+          "output_tokens": 14
+        },
+        "json": {
+          "unit_id": "r-167-json",
+          "context_sha256": "06fedc3f1aeedb07467a4938a7497f86ec6a0e1ad92305791916e60ec86c040f",
+          "messages_sha256": "ad5915b3b8f3e6ab1dadef49322b9274dac8d087b10954a0e39bc810546968c1",
+          "input_tokens": 555,
+          "output_tokens": 16
+        },
+        "recent_text": {
+          "unit_id": "r-167-recent_text",
+          "context_sha256": "7fe17bb1b0a2e7e1b2d70da4cfce59bbf7f74d20605224c57ef381ec6ee82ca4",
+          "messages_sha256": "11e79a34181d234cb4ea4b3444938368fc9466c70122981780af14a3f077ceee",
+          "input_tokens": 2235,
+          "output_tokens": 14
+        },
+        "full_article": {
+          "unit_id": "r-167-full_article",
+          "context_sha256": "2cc2b77f9f35b5b5df20f25b625932404afbcf932e498e05c5ada9c588a6f30d",
+          "messages_sha256": "133c666193df8848995e230613a352c5db7e0882662cd42c64f5d11ce9776e51",
+          "input_tokens": 5461,
+          "output_tokens": 15
+        },
+        "no_context": {
+          "unit_id": "r-167-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "3dd23564ea25b8e4bf2ed15058ddfa111b982dfddf018310a13b201d7f6753c0",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

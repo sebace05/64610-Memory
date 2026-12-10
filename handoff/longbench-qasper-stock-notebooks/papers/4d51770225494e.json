@@ -1,0 +1,171 @@
+{
+  "paper_id": "4d51770225494e026272c6f075cb5f28df54fad4621ba0e051805815e1defe51",
+  "native_paper": "1605.07333",
+  "block": "block-07",
+  "full_article": "Introduction\nRelation classification is the task of assigning sentences with two marked entities to a predefined set of relations. The sentence “We poured the <e1>milk</e1> into the <e2>pumpkin mixture</e2>.”, for example, expresses the relation Entity-Destination(e1,e2). While early research mostly focused on support vector machines or maximum entropy classifiers BIBREF0 , BIBREF1 , recent research showed performance improvements by applying neural networks (NNs) BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 , BIBREF6 , BIBREF7 on the benchmark data from SemEval 2010 shared task 8 BIBREF8 .\nThis study investigates two different types of NNs: recurrent neural networks (RNNs) and convolutional neural networks (CNNs) as well as their combination. We make the following contributions:\n(1) We propose extended middle context, a new context representation for CNNs for relation classification. The extended middle context uses all parts of the sentence (the relation arguments, left of the relation arguments, between the arguments, right of the arguments) and pays special attention to the middle part.\n(2) We present connectionist bi-directional RNN models which are especially suited for sentence classification tasks since they combine all intermediate hidden layers for their final decision. Furthermore, the ranking loss function is introduced for the RNN model optimization which has not been investigated in the literature for relation classification before.\n(3) Finally, we combine CNNs and RNNs using a simple voting scheme and achieve new state-of-the-art results on the SemEval 2010 benchmark dataset.\nRelated Work\nIn 2010, manually annotated data for relation classification was released in the context of a SemEval shared task BIBREF8 . Shared task participants used, i.a., support vector machines or maximum entropy classifiers BIBREF0 , BIBREF1 . Recently, their results on this data set were outperformed by applying NNs BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 , BIBREF6 .\nzeng2014 built a CNN based only on the context between the relation arguments and extended it with several lexical features. kim2014 and others used convolutional filters of different sizes for CNNs. nguyen applied this to relation classification and obtained improvements over single filter sizes. deSantos2015 replaced the softmax layer of the CNN with a ranking layer. They showed improvements and published the best result so far on the SemEval dataset, to our knowledge.\nsocher used another NN architecture for relation classification: recursive neural networks that built recursive sentence representations based on syntactic parsing. In contrast, zhang investigated a temporal structured RNN with only words as input. They used a bi-directional model with a pooling layer on top.\nConvolutional Neural Networks (CNN)\nCNNs perform a discrete convolution on an input matrix with a set of different filters. For NLP tasks, the input matrix represents a sentence: Each column of the matrix stores the word embedding of the corresponding word. By applying a filter with a width of, e.g., three columns, three neighboring words (trigram) are convolved. Afterwards, the results of the convolution are pooled. Following collobertWeston, we perform max-pooling which extracts the maximum value for each filter and, thus, the most informative n-gram for the following steps. Finally, the resulting values are concatenated and used for classifying the relation expressed in the sentence.\nInput: Extended Middle Context\nOne of our contributions is a new input representation especially designed for relation classification. The contexts are split into three disjoint regions based on the two relation arguments: the left context, the middle context and the right context. Since in most cases the middle context contains the most relevant information for the relation, we want to focus on it but not ignore the other regions completely. Hence, we propose to use two contexts: (1) a combination of the left context, the left entity and the middle context; and (2) a combination of the middle context, the right entity and the right context. Due to the repetition of the middle context, we force the network to pay special attention to it. The two contexts are processed by two independent convolutional and max-pooling layers. After pooling, the results are concatenated to form the sentence representation. Figure FIGREF3 depicts this procedure. It shows an examplary sentence: “He had chest pain and <e1>headaches</e1> from <e2>mold</e2> in the bedroom.” If we only considered the middle context “from”, the network might be tempted to predict a relation like Entity-Origin(e1,e2). However, by also taking the left and right context into account, the model can detect the relation Cause-Effect(e2,e1). While this could also be achieved by integrating the whole context into the model, using the whole context can have disadvantages for longer sentences: The max pooling step can easily choose a value from a part of the sentence which is far away from the mention of the relation. With splitting the context into two parts, we reduce this danger. Repeating the middle context increases the chance for the max pooling step to pick a value from the middle context.\nConvolutional Layer\nFollowing previous work (e.g., BIBREF5 , BIBREF6 ), we use 2D filters spanning all embedding dimensions. After convolution, a max pooling operation is applied that stores only the highest activation of each filter. We apply filters with different window sizes 2-5 (multi-windows) as in BIBREF5 , i.e. spanning a different number of input words.\nRecurrent Neural Networks (RNN)\nTraditional RNNs consist of an input vector, a history vector and an output vector. Based on the representation of the current input word and the previous history vector, a new history is computed. Then, an output is predicted (e.g., using a softmax layer). In contrast to most traditional RNN architectures, we use the RNN for sentence modeling, i.e., we predict an output vector only after processing the whole sentence and not after each word. Training is performed using backpropagation through time BIBREF9 which unfolds the recurrent computations of the history vector for a certain number of time steps. To avoid exploding gradients, we use gradient clipping with a threshold of 10 BIBREF10 .\nInput of the RNNs\nInitial experiments showed that using trigrams as input instead of single words led to superior results. Hence, at timestep INLINEFORM0 we do not only give word INLINEFORM1 to the model but the trigram INLINEFORM2 by concatenating the corresponding word embeddings.\nConnectionist Bi-directional RNNs\nEspecially for relation classification, the processing of the relation arguments might be easier with knowledge of the succeeding words. Therefore in bi-directional RNNs, not only a history vector of word INLINEFORM0 is regarded but also a future vector. This leads to the following conditioned probability for the history INLINEFORM1 at time step INLINEFORM2 : DISPLAYFORM0\nThus, the network can be split into three parts: a forward pass which processes the original sentence word by word (Equation EQREF6 ); a backward pass which processes the reversed sentence word by word (Equation ); and a combination of both (Equation ). All three parts are trained jointly. This is also depicted in Figure FIGREF7 .\nCombining forward and backward pass by adding their hidden layer is similar to BIBREF7 . We, however, also add a connection to the previous combined hidden layer with weight INLINEFORM0 to be able to include all intermediate hidden layers into the final decision of the network (see Equation ). We call this “connectionist bi-directional RNN”.\nIn our experiments, we compare this RNN with uni-directional RNNs and bi-directional RNNs without additional hidden layer connections.\nWord Representations\nWords are represented by concatenated vectors: a word embedding and a position feature vector.\nPretrained word embeddings. In this study, we used the word2vec toolkit BIBREF11 to train embeddings on an English Wikipedia from May 2014. We only considered words appearing more than 100 times and added a special PADDING token for convolution. This results in an embedding training text of about 485,000 terms and INLINEFORM0 tokens. During model training, the embeddings are updated.\nPosition features. We incorporate randomly initialized position embeddings similar to zeng2014, nguyen and deSantos2015. In our RNN experiments, we investigate different possibilities of integrating position information: position embeddings, position embeddings with entity presence flags (flags indicating whether the current word is one of the relation arguments), and position indicators BIBREF7 .\nObjective Function: Ranking Loss\nRanking. We applied the ranking loss function proposed in deSantos2015 to train our models. It maximizes the distance between the true label INLINEFORM0 and the best competitive label INLINEFORM1 given a data point INLINEFORM2 . The objective function is DISPLAYFORM0\nwith INLINEFORM0 and INLINEFORM1 being the scores for the classes INLINEFORM2 and INLINEFORM3 respectively. The parameter INLINEFORM4 controls the penalization of the prediction errors and INLINEFORM5 and INLINEFORM6 are margins for the correct and incorrect classes. Following deSantos2015, we set INLINEFORM7 . We do not learn a pattern for the class Other but increase its difference to the best competitive label by using only the second summand in Equation EQREF10 during training.\nExperiments and Results\nWe used the relation classification dataset of the SemEval 2010 task 8 BIBREF8 . It consists of sentences which have been manually labeled with 19 relations (9 directed relations and one artificial class Other). 8,000 sentences have been distributed as training set and 2,717 sentences served as test set. For evaluation, we applied the official scoring script and report the macro F1 score which also served as the official result of the shared task.\nRNN and CNN models were implemented with theano BIBREF12 , BIBREF13 . For all our models, we use L2 regularization with a weight of 0.0001. For CNN training, we use mini batches of 25 training examples while we perform stochastic gradient descent for the RNN. The initial learning rates are 0.2 for the CNN and 0.01 for the RNN. We train the models for 10 (CNN) and 50 (RNN) epochs without early stopping. As activation function, we apply tanh for the CNN and capped ReLU for the RNN. For tuning the hyperparameters, we split the training data into two parts: 6.5k (training) and 1.5k (development) sentences. We also tuned the learning rate schedule on dev.\nBeside of training single models, we also report ensemble results for which we combined the presented single models with a voting process.\nPerformance of CNNs\nAs a baseline system, we implemented a CNN similar to the one described by zeng2014. It consists of a standard convolutional layer with filters with only one window size, followed by a softmax layer. As input it uses the middle context. In contrast to zeng2014, our CNN does not have an additional fully connected hidden layer. Therefore, we increased the number of convolutional filters to 1200 to keep the number of parameters comparable. With this, we obtain a baseline result of 73.0. After including 5 dimensional position features, the performance was improved to 78.6 (comparable to 78.9 as reported by zeng2014 without linguistic features).\nIn the next step, we investigate how this result changes if we successively add further features to our CNN: multi-windows for convolution (window sizes: 2,3,4,5 and 300 feature maps each), ranking layer instead of softmax and our proposed extended middle context. Table TABREF12 shows the results. Note that all numbers are produced by CNNs with a comparable number of parameters. We also report F1 for increasing the word embedding dimensionality from 50 to 400. The position embedding dimensionality is 5 in combination with 50 dimensional word embeddings and 35 with 400 dimensional word embeddings. Our results show that especially the ranking layer and the embedding size have an important impact on the performance.\nPerformance of RNNs\nAs a baseline for the RNN models, we apply a uni-directional RNN which predicts the relation after processing the whole sentence. With this model, we achieve an F1 score of 61.2 on the SemEval test set.\nAfterwards, we investigate the impact of different position features on the performance of uni-directional RNNs (position embeddings, position embeddings concatenated with a flag indicating whether the current word is an entity or not, and position indicators BIBREF7 ). The results indicate that position indicators (i.e. artificial words that indicate the entity presence) perform the best on the SemEval data. We achieve an F1 score of 73.4 with them. However, the difference to using position embeddings with entity flags is not statistically significant.\nSimilar to our CNN experiments, we successively vary the RNN models by using bi-directionality, by adding connections between the hidden layers (“connectionist”), by applying ranking instead of softmax to predict the relation and by increasing the word embedding dimension to 400.\nThe results in Table TABREF14 show that all of these variations lead to statistically significant improvements. Especially the additional hidden layer connections and the integration of the ranking layer have a large impact on the performance.\nCombination of CNNs and RNNs\nFinally, we combine our CNN and RNN models using a voting process. For each sentence in the test set, we apply several CNN and RNN models presented in Tables TABREF12 and TABREF14 and predict the class with the most votes. In case of a tie, we pick one of the most frequent classes randomly. The combination achieves an F1 score of 84.9 which is better than the performance of the two NN types alone. It, thus, confirms our assumption that the networks provide complementary information: while the RNN computes a weighted combination of all words in the sentence, the CNN extracts the most informative n-grams for the relation and only considers their resulting activations.\nComparison with State of the Art\nTable TABREF16 shows the results of our models ER-CNN (extended ranking CNN) and R-RNN (ranking RNN) in the context of other state-of-the-art models. Our proposed models obtain state-of-the-art results on the SemEval 2010 task 8 data set without making use of any linguistic features.\nConclusion\nIn this paper, we investigated different features and architectural choices for convolutional and recurrent neural networks for relation classification without using any linguistic features. For convolutional neural networks, we presented a new context representation for relation classification. Furthermore, we introduced connectionist recurrent neural networks for sentence classification tasks and performed the first experiments with ranking recurrent neural networks. Finally, we showed that even a simple combination of convolutional and recurrent neural networks improved results. With our neural models, we achieved new state-of-the-art results on the SemEval 2010 task 8 benchmark data.\nAcknowledgments\nHeike Adel is a recipient of the Google European Doctoral Fellowship in Natural Language Processing and this research is supported by this fellowship.\nThis research was also supported by Deutsche Forschungsgemeinschaft: grant SCHU 2246/4-2.",
+  "source_tokens": 3293,
+  "recent_text": {
+    "source_start": 5878,
+    "source_end": 15496,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9704,
+        "chunk_sha256": "538775157eeb29029743940a007e33379b1df6f69c19eeef2fbb9af66d2e8850",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Relation classification assigns sentences with two entities to predefined relations (e.g., \"We poured milk into pumpkin mixture\" → Entity-Destination).  \n- Early methods: SVMs, maximum entropy models; modern approaches use neural networks (NNs) for better performance on SemEval 2010 benchmark.  \n- This study evaluates RNNs, CNNs, and their combination for relation classification.  \n- Key contributions:  \n  - **Extended middle context**: Splits sentence into left, middle, right contexts; uses left+middle and middle+right for input; emphasizes middle context to avoid misclassification (e.g., \"from mold\" → Cause-Effect, not Entity-Origin).  \n  - **Connectionist bi-directional RNN**: Combines forward and backward passes with hidden layer connections to include all intermediate states; uses ranking loss for optimization.  \n  - **CNN-RNN hybrid**: Simple voting scheme achieves state-of-the-art results on SemEval 2010.  \n- CNNs: Apply 2D filters (widths 2–5) over word embeddings; use max-pooling to extract top n-grams; multi-window filters improve coverage.  \n- RNNs: Process entire sentence; use trigrams (word + two neighbors) as input; avoid exploding gradients via clipping (threshold 10).  \n- Position features: Add position embeddings; variants include entity presence flags and position indicators.  \n- Word representations: Combine word2vec embeddings (trained on 485k Wikipedia terms, >100 occurrences) with position features.  \n- Objective: Ranking loss (deSantos2015) maximizes distance between true label and best competing label; uses margins and penalization parameter (set to 1.0); treats \"Other\" class separately.  \n- Dataset: SemEval 2010 shared task 8 (manually annotated sentences with relations).  \n- Best results achieved via CNN-RNN voting on SemEval 2010 data.",
+        "state_sha256": "accdeff48553d65a535205f330b21cb3fa955f673415f07e0594ac1bc25005af",
+        "stored_tokens": 414,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9704,
+        "source_end": 15496,
+        "chunk_sha256": "0e3949a513faac7606b53837dc20546636769fbe41cd7b501b298be3ddf1436f",
+        "previous_state_sha256": "accdeff48553d65a535205f330b21cb3fa955f673415f07e0594ac1bc25005af",
+        "state": "- 19 relations (9 directed, 1 artificial \"Other\") in SemEval 2010 task 8.  \n- 8,000 training sentences, 2,717 test sentences; evaluated via macro F1 (official shared task metric).  \n- Models implemented in Theano; L2 regularization (0.0001); mini-batches of 25 (CNN), stochastic gradient descent (RNN).  \n- Initial learning rates: 0.2 (CNN), 0.01 (RNN); training epochs: 10 (CNN), 50 (RNN); no early stopping.  \n- Activation functions: tanh (CNN), capped ReLU (RNN).  \n- Hyperparameter tuning: 6.5k training / 1.5k dev set; learning rate schedule tuned on dev.  \n- Ensemble via voting: combine CNN and RNN models; tie-breaking by random selection of most frequent class.  \n- CNN baseline: single window, middle context, softmax; F1 = 73.0; + position features → 78.6 (comparable to zeng2014).  \n- CNN improvements: multi-window filters (2–5, 300 filters each), ranking layer (vs. softmax), extended middle context → F1 increases.  \n- Word embedding dim: 50 → 400; position embedding dim: 5 (50 dim) → 35 (400 dim); embedding size significantly impacts F1.  \n- RNN baseline: uni-directional; F1 = 61.2.  \n- Position features: position embeddings, entity flags, position indicators; best performance with position indicators (F1 = 73.4).  \n- RNN improvements: bi-directionality, connectionist hidden layer links, ranking layer, 400-dim embeddings → all yield statistically significant gains.  \n- Key gains: connectionist RNN and ranking layer have large impact.  \n- CNN-RNN voting ensemble: F1 = 84.9 — surpasses individual models; confirms complementary strengths: CNN captures n-grams, RNN models full sentence context.  \n- State-of-the-art results achieved without linguistic features.  \n- ER-CNN (extended ranking CNN) and R-RNN (ranking RNN) outperform prior SOTA on SemEval 2010.  \n- Extended middle context improves accuracy (e.g., \"from mold\" → Cause-Effect, not Entity-Origin).  \n- Ranking loss (deSantos2015) used; margin = 1.0; \"Other\" class treated separately.  \n- Word representations: word2vec (485k Wikipedia terms, >100 occurrences) + position features.",
+        "state_sha256": "df9c2a2bca556aae0ae238e74872f6d3538e37d17c6d9ad68f947b5543d0104b",
+        "stored_tokens": 585,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9704,
+        "chunk_sha256": "538775157eeb29029743940a007e33379b1df6f69c19eeef2fbb9af66d2e8850",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"CNN_input\":\"Uses extended middle context with max-pooling over filters of sizes 2–5; focuses on n-grams in middle context to avoid distant, irrelevant features.\",\"RNN_input\":\"Uses trigrams (word embeddings + position) instead of single words; improves performance.\",\"benchmark\":\"SemEval 2010 shared task 8 dataset, manually annotated.\",\"key_contributions\":[\"Extended middle context: splits sentence into left, middle, right; emphasizes middle part; uses two contexts (left+middle, middle+right) to improve relation detection.\",\"Connectionist bi-directional RNN: combines forward and backward passes with intermediate hidden layer connections for better sentence understanding.\",\"Ranking loss function: maximizes distance between true and best competing labels; improves classification accuracy.\"],\"models\":[\"Recurrent Neural Networks (RNNs)\",\"Convolutional Neural Networks (CNNs)\",\"Combined CNN-RNN\"],\"position_features\":\"Includes position embeddings, entity presence flags, and position indicators to capture context.\",\"relation_classification\":\"Task of assigning sentences with two entities to predefined relations (e.g., Entity-Destination).\",\"results\":\"State-of-the-art performance on SemEval 2010 dataset via CNN-RNN voting scheme.\",\"training\":\"Backpropagation through time; gradient clipping (threshold 10); ranking loss with margins set to 1.0; class 'Other' trained via second summand only.\",\"word_representations\":\"Word embeddings from word2vec (Wikipedia, 2014); words with >100 occurrences; padding token added.\"}",
+        "state_sha256": "f648b3108bc0564a0fb8d67cf57c1dc89cc431816cc4ade3fcfea43f74de456f",
+        "stored_tokens": 317,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9704,
+        "source_end": 15496,
+        "chunk_sha256": "0e3949a513faac7606b53837dc20546636769fbe41cd7b501b298be3ddf1436f",
+        "previous_state_sha256": "f648b3108bc0564a0fb8d67cf57c1dc89cc431816cc4ade3fcfea43f74de456f",
+        "state": "{\"CNN_input\":\"Uses extended middle context with max-pooling over filters (sizes 2–5); emphasizes middle n-grams; includes multi-windows (2,3,4,5) with 300 feature maps each; adds ranking layer instead of softmax; position features (5D) improve performance to 78.6 (vs. 73.0 baseline).\",\"RNN_input\":\"Uses trigrams with position embeddings, entity flags, and position indicators; bi-directional with hidden layer connections (connectionist); capped ReLU activation; ranking loss improves F1; position indicators yield best F1 (73.4); baseline uni-directional RNN achieves 61.2.\",\"benchmark\":\"SemEval 2010 shared task 8: 8,000 training, 2,717 test sentences; 19 relations (9 directed, 1 'Other'); macro F1 score used for evaluation.\",\"ensemble\":\"Voting scheme combines CNN and RNN predictions; tie-breaking via random selection of most frequent class; confirms complementary strengths: CNN captures n-grams, RNN models full sentence flow.\",\"key_contributions\":[\"Extended middle context: improves relation detection by focusing on central sentence parts.\",\"Connectionist bi-directional RNN: adds hidden layer connections for better sentence modeling.\",\"Ranking loss: enhances classification accuracy by maximizing true vs. competing label distances.\",\"Feature integration: position indicators and ranking layers significantly boost performance.\",\"Voting ensemble: combines CNN and RNN models for complementary feature extraction and prediction.\"],\"models\":[\"CNN (baseline: 73.0 → 78.6 with position features)\",\"RNN (baseline: 61.2 → 73.4 with position indicators)\",\"CNN-RNN ensemble (F1: 84.9, state-of-the-art)\"],\"position_features\":\"5D embeddings; entity presence flags; position indicators (best performance); combined with word embeddings to improve context modeling.\",\"relation_classification\":\"Assigns predefined relations (e.g., Entity-Destination) to sentences with two entities.\",\"results\":\"State-of-the-art F1: 84.9 via CNN-RNN voting; outperforms single models and prior SOTA without linguistic features; ranking layer and embedding size (50→400) have major impact.\",\"training\":\"Theano implementation; L2 regularization (0.0001); CNN: 10 epochs, mini-batches of 25, tanh activation, initial LR 0.2; RNN: 50 epochs, stochastic gradient descent, capped ReLU, initial LR 0.01; hyperparameter tuning via dev set (6.5k training, 1.5k dev); learning rate schedule tuned on dev.\",\"word_representations\":\"Word2vec (Wikipedia, 2014); words with >100 occurrences; embedding dim 50→400; position embedding dim 5 (50) → 35 (400); padding token added.\"}",
+        "state_sha256": "3e84d78fed8d9f06811fc56222af516c0eab802adab16c35f6d31968ae5ed443",
+        "stored_tokens": 629,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "06baf6c4ae0f97a3131aa06bfa2b4878bd99ef96659cbf9c",
+      "question": "How do they obtain the new context represetation?",
+      "references": [
+        "They use two independent convolutional and max-pooling layers on (1) a combination of the left context, the left entity and the middle context; and (2) a combination of the middle context, the right entity and the right context. They concatenated the two results after pooling to get the new context representation."
+      ],
+      "native_question": "0cfe0e33fbb100751fc0916001a5a19498ae8cb5",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  784,
+                  1100
+                ]
+              ],
+              "text": "(1) We propose extended middle context, a new context representation for CNNs for relation classification. The extended middle context uses all parts of the sentence (the relation arguments, left of the relation arguments, between the arguments, right of the arguments) and pays special attention to the middle part."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3499,
+                  5241
+                ]
+              ],
+              "text": "One of our contributions is a new input representation especially designed for relation classification. The contexts are split into three disjoint regions based on the two relation arguments: the left context, the middle context and the right context. Since in most cases the middle context contains the most relevant information for the relation, we want to focus on it but not ignore the other regions completely. Hence, we propose to use two contexts: (1) a combination of the left context, the left entity and the middle context; and (2) a combination of the middle context, the right entity and the right context. Due to the repetition of the middle context, we force the network to pay special attention to it. The two contexts are processed by two independent convolutional and max-pooling layers. After pooling, the results are concatenated to form the sentence representation. Figure FIGREF3 depicts this procedure. It shows an examplary sentence: “He had chest pain and <e1>headaches</e1> from <e2>mold</e2> in the bedroom.” If we only considered the middle context “from”, the network might be tempted to predict a relation like Entity-Origin(e1,e2). However, by also taking the left and right context into account, the model can detect the relation Cause-Effect(e2,e1). While this could also be achieved by integrating the whole context into the model, using the whole context can have disadvantages for longer sentences: The max pooling step can easily choose a value from a part of the sentence which is far away from the mention of the relation. With splitting the context into two parts, we reduce this danger. Repeating the middle context increases the chance for the max pooling step to pick a value from the middle context."
+            }
+          ],
+          "id": "cd8c64f6a8289f4678de3f7a71181b13221af9dc",
+          "kind": "text",
+          "reference": "They use two independent convolutional and max-pooling layers on (1) a combination of the left context, the left entity and the middle context; and (2) a combination of the middle context, the right entity and the right context. They concatenated the two results after pooling to get the new context representation."
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "By combining left context, left entity, middle context, and right entity, right context into two disjoint regions with repeated middle context to emphasize it.",
+          "f1": 0.4615384615384615,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "By using an extended middle context.",
+          "f1": 0.08695652173913045,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "By using extended middle context with max-pooling over filters (sizes 2–5) and multi-windows (2,3,4,5) with 300 feature maps each.",
+          "f1": 0.13333333333333333,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-082-prose",
+          "context_sha256": "df9c2a2bca556aae0ae238e74872f6d3538e37d17c6d9ad68f947b5543d0104b",
+          "messages_sha256": "c40c2f5abf4a14a909c6c692f6fe9639e240abec83a82734f1a52232008487ee",
+          "input_tokens": 773,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-082-json",
+          "context_sha256": "3e84d78fed8d9f06811fc56222af516c0eab802adab16c35f6d31968ae5ed443",
+          "messages_sha256": "86b99e212d155f50b7410219793d167661f29f7d0d60bb136cee84073769d45c",
+          "input_tokens": 817,
+          "output_tokens": 41
+        },
+        "recent_text": {
+          "unit_id": "r-082-recent_text",
+          "context_sha256": "84f5d4d32240eaee49892eaf477ddcfe0f76d94c51daedf58946d3385ee22519",
+          "messages_sha256": "08362df19c84a6d34ffdd66fd15ee4f5a5a7b6964ddc1b6f05fca54e3b9446ea",
+          "input_tokens": 2237,
+          "output_tokens": 8
+        },
+        "full_article": {
+          "unit_id": "r-082-full_article",
+          "context_sha256": "4d51770225494e026272c6f075cb5f28df54fad4621ba0e051805815e1defe51",
+          "messages_sha256": "0c205ae0cfdb6665d25058fdcfa16e576b6c4dc7515fe27734e13a497cceecbe",
+          "input_tokens": 3481,
+          "output_tokens": 30
+        },
+        "no_context": {
+          "unit_id": "r-082-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "4256dd26b358053e4bf50230028cd60bc34db6524b798ec813c622d7b2b3d72e",
+          "input_tokens": 189,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

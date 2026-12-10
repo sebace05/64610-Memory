@@ -1,0 +1,399 @@
+{
+  "paper_id": "b41a0ed6ba75547c8fc1949f5cc9a23387b3c67230d0c0754a0b00315c0d9741",
+  "native_paper": "2002.01320",
+  "block": "block-05",
+  "full_article": "Introduction\nEnd-to-end speech-to-text translation (ST) has attracted much attention recently BIBREF2, BIBREF3, BIBREF4, BIBREF5, BIBREF6 given its simplicity against cascading automatic speech recognition (ASR) and machine translation (MT) systems. The lack of labeled data, however, has become a major blocker for bridging the performance gaps between end-to-end models and cascading systems. Several corpora have been developed in recent years. post2013improved introduced a 38-hour Spanish-English ST corpus by augmenting the transcripts of the Fisher and Callhome corpora with English translations. di-gangi-etal-2019-must created the largest ST corpus to date from TED talks but the language pairs involved are out of English only. beilharz2019librivoxdeen created a 110-hour German-English ST corpus from LibriVox audiobooks. godard-etal-2018-low created a Moboshi-French ST corpus as part of a rare language documentation effort. woldeyohannis provided an Amharic-English ST corpus in the tourism domain. boito2019mass created a multilingual ST corpus involving 8 languages from a multilingual speech corpus based on Bible readings BIBREF7. Previous work either involves language pairs out of English, very specific domains, very low resource languages or a limited set of language pairs. This limits the scope of study, including the latest explorations on end-to-end multilingual ST BIBREF8, BIBREF9. Our work is mostly similar and concurrent to iranzosnchez2019europarlst who created a multilingual ST corpus from the European Parliament proceedings. The corpus we introduce has larger speech durations and more translation tokens. It is diversified with multiple speakers per transcript/translation. Finally, we provide additional out-of-domain test sets.\nIn this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of French (Fr), German (De), Dutch (Nl), Russian (Ru), Spanish (Es), Italian (It), Turkish (Tr), Persian (Fa), Swedish (Sv), Mongolian (Mn) and Chinese (Zh) speeches, with French and German ones having the largest durations among existing public corpora. We also collect an additional evaluation corpus from Tatoeba for French, German, Dutch, Russian and Spanish, resulting in a total of 9.3 hours of speech. Both corpora are created at the sentence level and do not require additional alignments or segmentation. Using the official Common Voice train-development-test split, we also provide baseline models, including, to our knowledge, the first end-to-end many-to-one multilingual ST models. CoVoST is released under CC0 license and free to use. The Tatoeba evaluation samples are also available under friendly CC licenses. All the data can be acquired at https://github.com/facebookresearch/covost.\nData Collection and Processing ::: Common Voice (CoVo)\nCommon Voice BIBREF10 is a crowdsourcing speech recognition corpus with an open CC0 license. Contributors record voice clips by reading from a bank of donated sentences. Each voice clip was validated by at least two other users. Most of the sentences are covered by multiple speakers, with potentially different genders, age groups or accents.\nRaw CoVo data contains samples that passed validation as well as those that did not. To build CoVoST, we only use the former one and reuse the official train-development-test partition of the validated data. As of January 2020, the latest CoVo 2019-06-12 release includes 29 languages. CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.\nValidated transcripts were sent to professional translators. Note that the translators had access to the transcripts but not the corresponding voice clips since clips would not carry additional information. Since transcripts were duplicated due to multiple speakers, we deduplicated the transcripts before sending them to translators. As a result, different voice clips of the same content (transcript) will have identical translations in CoVoST for train, development and test splits.\nIn order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentence-level BLEU BIBREF12 with the NLTK BIBREF13 implementation between the human translations and the automatic translations produced by a state-of-the-art system BIBREF14 (the French-English system was a Transformer big BIBREF15 separately trained on WMT14). We applied this method to these three language pairs only as we are confident about the quality of the corresponding systems. Translations with a score that was too low were manually inspected and sent back to the translators when needed. 2) We manually inspected examples where the source transcript was identical to the translation. 3) We measured the perplexity of the translations using a language model trained on a large amount of clean monolingual data BIBREF14. We manually inspected examples where the translation had a high perplexity and sent them back to translators accordingly. 4) We computed the ratio of English characters in the translations. We manually inspected examples with a low ratio and sent them back to translators accordingly. 5) Finally, we used VizSeq BIBREF16 to calculate similarity scores between transcripts and translations based on LASER cross-lingual sentence embeddings BIBREF17. Samples with low scores were manually inspected and sent back for translation when needed.\nWe also sanity check the overlaps of train, development and test sets in terms of transcripts and voice clips (via MD5 file hashing), and confirm they are totally disjoint.\nData Collection and Processing ::: Tatoeba (TT)\nTatoeba (TT) is a community built language learning corpus having sentences aligned across multiple languages with the corresponding speech partially available. Its sentences are on average shorter than those in CoVoST (see also Table TABREF2) given the original purpose of language learning. Sentences in TT are licensed under CC BY 2.0 FR and part of the speeches are available under various CC licenses.\nWe construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets. We collect (speech, transcript, English translation) triplets for the 5 languages and do not include those whose speech has a broken URL or is not CC licensed. We further filter these samples by sentence lengths (minimum 4 words including punctuations) to reduce the portion of short sentences. This makes the resulting evaluation set closer to real-world scenarios and more challenging.\nWe run the same quality checks for TT as for CoVoST but we do not find poor quality translations according to our criteria. Finally, we report the overlap between CoVo transcripts and TT sentences in Table TABREF5. We found a minimal overlap, which makes the TT evaluation set a suitable additional test set when training on CoVoST.\nData Analysis ::: Basic Statistics\nBasic statistics for CoVoST and TT are listed in Table TABREF2 including (unique) sentence counts, speech durations, speaker demographics (partially available) as well as vocabulary and token statistics (based on Moses-tokenized sentences by sacreMoses) on both transcripts and translations. We see that CoVoST has over 327 hours of German speeches and over 171 hours of French speeches, which, to our knowledge, corresponds to the largest corpus among existing public ST corpora (the second largest is 110 hours BIBREF18 for German and 38 hours BIBREF19 for French). Moreover, CoVoST has a total of 18 hours of Dutch speeches, to our knowledge, contributing the first public Dutch ST resource. CoVoST also has around 27-hour Russian speeches, 37-hour Italian speeches and 67-hour Persian speeches, which is 1.8 times, 2.5 times and 13.3 times of the previous largest public one BIBREF7. Most of the sentences (transcripts) in CoVoST are covered by multiple speakers with potentially different accents, resulting in a rich diversity in the speeches. For example, there are over 1,000 speakers and over 10 accents in the French and German development / test sets. This enables good coverage of speech variations in both model training and evaluation.\nData Analysis ::: Speaker Diversity\nAs we can see from Table TABREF2, CoVoST is diversified with a rich set of speakers and accents. We further inspect the speaker demographics in terms of sample distributions with respect to speaker counts, accent counts and age groups, which is shown in Figure FIGREF6, FIGREF7 and FIGREF8. We observe that for 8 of the 11 languages, at least 60% of the sentences (transcripts) are covered by multiple speakers. Over 80% of the French sentences have at least 3 speakers. And for German sentences, even over 90% of them have at least 5 speakers. Similarly, we see that a large portion of sentences are spoken in multiple accents for French, German, Dutch and Spanish. Speakers of each language also spread widely across different age groups (below 20, 20s, 30s, 40s, 50s, 60s and 70s).\nBaseline Results\nWe provide baselines using the official train-development-test split on the following tasks: automatic speech recognition (ASR), machine translation (MT) and speech translation (ST).\nBaseline Results ::: Experimental Settings ::: Data Preprocessing\nWe convert raw MP3 audio files from CoVo and TT into mono-channel waveforms, and downsample them to 16,000 Hz. For transcripts and translations, we normalize the punctuation, we tokenize the text with sacreMoses and lowercase it. For transcripts, we further remove all punctuation markers except for apostrophes. We use character vocabularies on all the tasks, with 100% coverage of all the characters. Preliminary experimentation showed that character vocabularies provided more stable training than BPE. For MT, the vocabulary is created jointly on both transcripts and translations. We extract 80-channel log-mel filterbank features, computed with a 25ms window size and 10ms window shift using torchaudio. The features are normalized to 0 mean and 1.0 standard deviation. We remove samples having more than 3,000 frames or more than 256 characters for GPU memory efficiency (less than 25 samples are removed for all languages).\nBaseline Results ::: Experimental Settings ::: Model Training\nOur ASR and ST models follow the architecture in berard2018end, but have 3 decoder layers like that in pino2019harnessing. For MT, we use a Transformer base architecture BIBREF15, but with 3 encoder layers, 3 decoder layers and 0.3 dropout. We use a batch size of 10,000 frames for ASR and ST, and a batch size of 4,000 tokens for MT. We train all models using Fairseq BIBREF20 for up to 200,000 updates. We use SpecAugment BIBREF21 for ASR and ST to alleviate overfitting.\nBaseline Results ::: Experimental Settings ::: Inference and Evaluation\nWe use a beam size of 5 for all models. We use the best checkpoint by validation loss for MT, and average the last 5 checkpoints for ASR and ST. For MT and ST, we report case-insensitive tokenized BLEU BIBREF22 using sacreBLEU BIBREF23. For ASR, we report word error rate (WER) and character error rate (CER) using VizSeq.\nBaseline Results ::: Automatic Speech Recognition (ASR)\nFor simplicity, we use the same model architecture for ASR and ST, although we do not leverage ASR models to pretrain ST model encoders later. Table TABREF18 shows the word error rate (WER) and character error rate (CER) for ASR models. We see that French and German perform the best given they are the two highest resource languages in CoVoST. The other languages are relatively low resource (especially Turkish and Swedish) and the ASR models are having difficulties to learn from this data.\nBaseline Results ::: Machine Translation (MT)\nMT models take transcripts (without punctuation) as inputs and outputs translations (with punctuation). For simplicity, we do not change the text preprocessing methods for MT to correct this mismatch. Moreover, this mismatch also exists in cascading ST systems, where MT model inputs are the outputs of an ASR model. Table TABREF20 shows the BLEU scores of MT models. We notice that the results are consistent with what we see from ASR models. For example thanks to abundant training data, French has a decent BLEU score of 29.8/25.4. German doesn't perform well, because of less richness of content (transcripts). The other languages are low resource in CoVoST and it is difficult to train decent models without additional data or pre-training techniques.\nBaseline Results ::: Speech Translation (ST)\nCoVoST is a many-to-one multilingual ST corpus. While end-to-end one-to-many and many-to-many multilingual ST models have been explored very recently BIBREF8, BIBREF9, many-to-one multilingual models, to our knowledge, have not. We hence use CoVoST to examine this setting. Table TABREF22 and TABREF23 show the BLEU scores for both bilingual and multilingual end-to-end ST models trained on CoVoST. We observe that combining speeches from multiple languages is consistently bringing gains to low-resource languages (all besides French and German). This includes combinations of distant languages, such as Ru+Fr, Tr+Fr and Zh+Fr. Moreover, some combinations do bring gains to high-resource language (French) as well: Es+Fr, Tr+Fr and Mn+Fr. We simply provide the most basic many-to-one multilingual baselines here, and leave the full exploration of the best configurations to future work. Finally, we note that for some language pairs, absolute BLEU numbers are relatively low as we restrict model training to the supervised data. We encourage the community to improve upon those baselines, for example by leveraging semi-supervised training.\nBaseline Results ::: Multi-Speaker Evaluation\nIn CoVoST, large portion of transcripts are covered by multiple speakers with different genders, accents and age groups. Besides the standard corpus-level BLEU scores, we also want to evaluate model output variance on the same content (transcript) but different speakers. We hence propose to group samples (and their sentence BLEU scores) by transcript, and then calculate average per-group mean and average coefficient of variation defined as follows:\nand\nwhere $G$ is the set of sentence BLEU scores grouped by transcript and $G^{\\prime } = \\lbrace g | g\\in G, |g|>1, \\textrm {Mean}(g) > 0 \\rbrace $.\n$\\textrm {BLEU}_{MS}$ provides a normalized quality score as oppose to corpus-level BLEU or unnormalized average of sentence BLEU. And $\\textrm {CoefVar}_{MS}$ is a standardized measure of model stability against different speakers (the lower the better). Table TABREF24 shows the $\\textrm {BLEU}_{MS}$ and $\\textrm {CoefVar}_{MS}$ of our ST models on CoVoST test set. We see that German and Persian have the worst $\\textrm {CoefVar}_{MS}$ (least stable) given their rich speaker diversity in the test set and relatively small train set (see also Figure FIGREF6 and Table TABREF2). Dutch also has poor $\\textrm {CoefVar}_{MS}$ because of the lack of training data. Multilingual models are consistantly more stable on low-resource languages. Ru+Fr, Tr+Fr, Fa+Fr and Zh+Fr even have better $\\textrm {CoefVar}_{MS}$ than all individual languages.\nConclusion\nWe introduce a multilingual speech-to-text translation corpus, CoVoST, for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. We also provide baseline results, including, to our knowledge, the first end-to-end many-to-one multilingual model for spoken language translation. CoVoST is free to use with a CC0 license, and the additional Tatoeba evaluation samples are also CC-licensed.",
+  "source_tokens": 3574,
+  "recent_text": {
+    "source_start": 7154,
+    "source_end": 15908,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9326,
+        "chunk_sha256": "ab66aa1ff7a242d952936f0d97dd9c08d721c7a6ae7d6de8188192b63c90d752",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- CoVoST: multilingual speech-to-text corpus (11 languages → English) built from Common Voice (CC0), with 708 hours of speech (French and German largest; French: ~171h, German: ~327h).  \n- Covers: Fr, De, Nl, Ru, Es, It, Tr, Fa, Sv, Mn, Zh. First public Dutch ST resource (18h).  \n- Total: over 11,000 speakers, >60 accents, multiple speakers per transcript (8/11 languages have ≥60% of sentences from multiple speakers).  \n- French & German: >90% of sentences from ≥5 speakers; French: >80% from ≥3 speakers.  \n- Speaker diversity: wide age range (below 20 to 70s); multiple accents in Fr, De, Nl, Es.  \n- Transcripts deduplicated before translation; identical transcripts → identical translations.  \n- Professional translations via translators (no access to voice clips); quality checked via:  \n  - BLEU (German, French, Russian) vs. ASR baselines (e.g., WMT14 Transformer)  \n  - Perplexity (language model on monolingual data)  \n  - English character ratio (low ratio → manual review)  \n  - LASER embeddings (VizSeq) → low similarity → manual review  \n- Train/dev/test sets fully disjoint (MD5-checked).  \n- Tatoeba evaluation set (9.3h): French, German, Dutch, Russian, Spanish; filtered for ≥4-word sentences; CC BY 2.0 FR/CC licenses; minimal overlap with CoVoST transcripts.  \n- Quality checks on Tatoeba show no poor translations; suitable out-of-domain test set.  \n- Baseline models: first end-to-end many-to-one multilingual ST models (using official CoVo train/dev/test splits).  \n- All data available at https://github.com/facebookresearch/covost (CC0 license; Tatoeba samples under CC BY).  \n- Previous ST corpora: limited to English, narrow domains, rare languages, or few language pairs (e.g., LibriVox: 110h German-English; Fisher/Callhome: 38h Spanish-English; TED: only English pairs).  \n- CoVoST outperforms prior public ST corpora in size (e.g., 1.8× Russian, 2.5× Italian, 13.3× Persian) and speaker diversity.  \n- Sentence-level alignment; no manual segmentation or alignment needed.",
+        "state_sha256": "2f7a3eb17ce981c0de3b903020d81eac421d117314f0957e1ed1a40bb7ed051b",
+        "stored_tokens": 550,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9326,
+        "source_end": 15908,
+        "chunk_sha256": "c158f12c06b0fcc8b6497f6d3e9f23fa59c29f743bbc9f9da153f051f5687f4e",
+        "previous_state_sha256": "2f7a3eb17ce981c0de3b903020d81eac421d117314f0957e1ed1a40bb7ed051b",
+        "state": "- CoVoST: multilingual speech-to-text corpus (11 languages → English) from Common Voice (CC0); 708h speech (French: ~171h, German: ~327h); covers Fr, De, Nl, Ru, Es, It, Tr, Fa, Sv, Mn, Zh.  \n- First public Dutch ST resource (18h); >11,000 speakers, >60 accents; 8/11 languages have ≥60% sentences from multiple speakers.  \n- French & German: >90% sentences from ≥5 speakers; French: >80% from ≥3 speakers; wide age range (under 20 to 70s); multiple accents in Fr, De, Nl, Es.  \n- Transcripts deduplicated; identical transcripts → identical translations.  \n- Professional translations via translators; quality checked by:  \n  - BLEU (vs. ASR baselines, e.g., WMT14)  \n  - Perplexity (monolingual LM)  \n  - English char ratio (low → manual review)  \n  - LASER embeddings (VizSeq) → low similarity → manual review  \n- Train/dev/test fully disjoint (MD5-checked); Tatoeba eval set (9.3h): Fr, De, Nl, Ru, Es; ≥4-word sentences; CC BY 2.0; minimal overlap with CoVoST.  \n- Tatoeba shows no poor translations; suitable out-of-domain test.  \n- Baseline models: first end-to-end many-to-one multilingual ST models (official CoVo splits).  \n- Data at https://github.com/facebookresearch/covost (CC0); Tatoeba under CC BY.  \n- Outperforms prior ST corpora in size (e.g., 1.8× Ru, 2.5× It, 13.3× Pers) and speaker diversity.  \n- Sentence-level alignment; no manual segmentation.  \n\n**Preprocessing**:  \n- MP3 → mono, 16kHz; transcripts: normalize punctuation, tokenize (sacreMoses), lowercase, remove punctuation except apostrophes; translations: same + punctuation preserved.  \n- Character vocabularies (100% coverage); BPE replaced due to stability.  \n- 80-channel log-mel features (25ms window, 10ms shift); normalized (mean 0, std 1).  \n- Remove samples: >3,000 frames or >256 chars (fewer than 25 removed per language).  \n\n**Training**:  \n- ASR/ST: berard2018end + 3 decoder layers (pino2019harnessing); MT: Transformer base (3 enc, 3 dec, 0.3 dropout).  \n- Batch: 10,000 frames (ASR/ST), 4,000 tokens (MT); train up to 200k updates (Fairseq).  \n- SpecAugment used for ASR/ST to reduce overfitting.  \n\n**Inference & Evaluation**:  \n- Beam size: 5; best checkpoint (val loss) for MT; last 5 checkpoints averaged for ASR/ST.  \n- MT/ST: case-insensitive BLEU (sacreBLEU); ASR: WER, CER (VizSeq).  \n\n**ASR Results**:  \n- French & German best (high-resource); Turkish, Swedish poor (low-resource).  \n\n**MT Results**:  \n- French: BLEU 29.8/25.4 (abundant data); German poor (low content diversity); other languages low-resource.  \n\n**ST Results**:  \n- First end-to-end many-to-one multilingual ST baselines.  \n- Combining languages improves low-resource performance (e.g., Ru+Fr, Tr+Fr, Zh+Fr); some help high-resource (e.g., Es+Fr, Mn+Fr).  \n- Absolute BLEU low due to supervised-only training; semi-supervised training encouraged.  \n\n**Multi-Speaker Evaluation**:  \n- Group samples by transcript; compute:  \n  - BLEUₘₛ: normalized per-transcript BLEU (better than corpus-level)  \n  - CoefVarₘₛ: model stability (lower = more stable)  \n- German, Persian worst (high diversity, small train); Dutch poor (insufficient training).  \n- Multilingual models more stable (e.g., Ru+Fr, Tr+Fr, Fa+Fr, Zh+Fr) → better CoefVarₘₛ than individual languages.  \n\n**Conclusion**: CoVoST enables first end-to-end many-to-one multilingual ST baselines; free (CC0), diverse, and supports speaker-level stability analysis.",
+        "state_sha256": "dafc93e383068a7cc2fa138a78943c96bf0d838fbfe101746ef8b74edccd983d",
+        "stored_tokens": 1012,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9326,
+        "chunk_sha256": "ab66aa1ff7a242d952936f0d97dd9c08d721c7a6ae7d6de8188192b63c90d752",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"accents\":\"over 60\",\"access\":\"https://github.com/facebookresearch/covost\",\"baseline_models\":\"first end-to-end many-to-one multilingual ST models\",\"corpus\":\"CoVoST\",\"languages\":[\"Fr\",\"De\",\"Nl\",\"Ru\",\"Es\",\"It\",\"Tr\",\"Fa\",\"Sv\",\"Mn\",\"Zh\"],\"largest_durations\":[\"Fr\",\"De\"],\"license\":\"CC0 (CoVoST), CC BY 2.0 FR (Tatoeba)\",\"overlap\":\"minimal between CoVo transcripts and TT sentences\",\"quality_checks\":[\"BLEU for De-En, Fr-En, Ru-En\",\"perplexity with monolingual LM\",\"English character ratio\",\"VizSeq with LASER embeddings\"],\"speaker_count\":\"over 11,000\",\"statistics\":{\"age_groups\":\"spread across <20, 20s, 30s, 40s, 50s, 60s, 70s\",\"speaker_diversity\":\"8/11 languages have ≥60% multi-speaker coverage; Fr: >80% with ≥3 speakers; De: >90% with ≥5 speakers\",\"speech_duration\":\"Fr: 171h, De: 327h, Ru: 27h, It: 37h, Fa: 67h\",\"unique_sentences\":\"high\"},\"tatoeba_duration_hours\":9.3,\"tatoeba_evaluation\":\"5 languages (Fr, De, Nl, Ru, Es)\",\"tatoeba_filter\":\"min 4 words, broken URLs or non-CC licenses excluded\",\"total_duration_hours\":708,\"train_dev_test\":\"official Common Voice split\",\"transcripts\":\"sentence-level, deduplicated\",\"translations\":\"professional, quality-checked via BLEU, perplexity, character ratio, LASER similarity\"}",
+        "state_sha256": "a3ddb373e40bc5a4e9dd211b7094841bf6e48e7590c2a7949bd0624c678116af",
+        "stored_tokens": 384,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9326,
+        "source_end": 15908,
+        "chunk_sha256": "c158f12c06b0fcc8b6497f6d3e9f23fa59c29f743bbc9f9da153f051f5687f4e",
+        "previous_state_sha256": "a3ddb373e40bc5a4e9dd211b7094841bf6e48e7590c2a7949bd0624c678116af",
+        "state": "{\"accents\":\"over 60\",\"access\":\"https://github.com/facebookresearch/covost\",\"baseline_models\":\"first end-to-end many-to-one multilingual ST models\",\"corpus\":\"CoVoST\",\"evaluation\":{\"asr_metrics\":\"WER and CER via VizSeq\",\"beam_size\":\"5\",\"mt_st_bleu\":\"case-insensitive tokenized BLEU via sacreBLEU\",\"multispeaker\":\"BLEU_MS (normalized per-transcript BLEU), CoefVar_MS (lower = more stable)\",\"st_findings\":\"multilingual combinations improve low-resource languages (e.g., Ru+Fr, Tr+Fr, Zh+Fr); some help high-resource (e.g., Es+Fr, Mn+Fr); German and Persian least stable; multilingual models more stable on low-resource languages\"},\"key_insights\":\"French and German perform best in ASR and MT due to high-resource data; low-resource languages struggle; combining multiple languages improves performance and stability; multilingual ST models show better speaker stability than monolingual ones\",\"languages\":[\"Fr\",\"De\",\"Nl\",\"Ru\",\"Es\",\"It\",\"Tr\",\"Fa\",\"Sv\",\"Mn\",\"Zh\"],\"largest_durations\":[\"Fr\",\"De\"],\"license\":\"CC0 (CoVoST), CC BY 2.0 FR (Tatoeba)\",\"model_architecture\":{\"asr_st\":\"based on berard2018end with 3 decoder layers\",\"augmentation\":\"SpecAugment for ASR and ST\",\"mt\":\"Transformer base with 3 encoder/decoder layers, 0.3 dropout\",\"training\":\"batch size 10,000 frames (ASR/ST), 4,000 tokens (MT), up to 200k updates, Fairseq\"},\"overlap\":\"minimal between CoVo transcripts and TT sentences\",\"preprocessing\":{\"audio\":\"downsampled to 16kHz, mono, log-mel features (80-channel, 25ms window, 10ms shift)\",\"filtering\":\"remove samples with >3,000 frames or >256 characters (fewer than 25 samples removed)\",\"text\":\"normalized punctuation, tokenized with sacreMoses, lowercase, punctuation removed from transcripts\",\"vocabulary\":\"character-based, 100% coverage, joint for MT on transcripts and translations\"},\"quality_checks\":[\"BLEU for De-En, Fr-En, Ru-En\",\"perplexity with monolingual LM\",\"English character ratio\",\"VizSeq with LASER embeddings\"],\"speaker_count\":\"over 11,000\",\"statistics\":{\"age_groups\":\"spread across <20, 20s, 30s, 40s, 50s, 60s, 70s\",\"speaker_diversity\":\"8/11 languages have ≥60% multi-speaker coverage; Fr: >80% with ≥3 speakers; De: >90% with ≥5 speakers\",\"speech_duration\":\"Fr: 171h, De: 327h, Ru: 27h, It: 37h, Fa: 67h\",\"unique_sentences\":\"high\"},\"tatoeba_duration_hours\":9.3,\"tatoeba_evaluation\":\"5 languages (Fr, De, Nl, Ru, Es)\",\"tatoeba_filter\":\"min 4 words, broken URLs or non-CC licenses excluded\",\"total_duration_hours\":708,\"train_dev_test\":\"official Common Voice split\",\"transcripts\":\"sentence-level, deduplicated\",\"translations\":\"professional, quality-checked via BLEU, perplexity, character ratio, LASER similarity\"}",
+        "state_sha256": "416188a33f4d5242a50a1eda8195aa44c88e3ba9fc8df9c462a83e11c9508ae7",
+        "stored_tokens": 753,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "bee3efb92996570d990ab04bfdf054835ef720b9dd1c6f5a",
+      "question": "How is the quality of the data empirically evaluated? ",
+      "references": [
+        "Validated transcripts were sent to professional translators., various sanity checks to the translations,  sanity check the overlaps of train, development and test sets",
+        "computed sentence-level BLEU, We manually inspected examples where the source transcript was identical to the translation, measured the perplexity of the translations, computed the ratio of English characters in the translations, calculate similarity scores between transcripts and translations"
+      ],
+      "native_question": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3749,
+                  4234
+                ]
+              ],
+              "text": "Validated transcripts were sent to professional translators. Note that the translators had access to the transcripts but not the corresponding voice clips since clips would not carry additional information. Since transcripts were duplicated due to multiple speakers, we deduplicated the transcripts before sending them to translators. As a result, different voice clips of the same content (transcript) will have identical translations in CoVoST for train, development and test splits."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4235,
+                  5720
+                ]
+              ],
+              "text": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentence-level BLEU BIBREF12 with the NLTK BIBREF13 implementation between the human translations and the automatic translations produced by a state-of-the-art system BIBREF14 (the French-English system was a Transformer big BIBREF15 separately trained on WMT14). We applied this method to these three language pairs only as we are confident about the quality of the corresponding systems. Translations with a score that was too low were manually inspected and sent back to the translators when needed. 2) We manually inspected examples where the source transcript was identical to the translation. 3) We measured the perplexity of the translations using a language model trained on a large amount of clean monolingual data BIBREF14. We manually inspected examples where the translation had a high perplexity and sent them back to translators accordingly. 4) We computed the ratio of English characters in the translations. We manually inspected examples with a low ratio and sent them back to translators accordingly. 5) Finally, we used VizSeq BIBREF16 to calculate similarity scores between transcripts and translations based on LASER cross-lingual sentence embeddings BIBREF17. Samples with low scores were manually inspected and sent back for translation when needed."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5721,
+                  5893
+                ]
+              ],
+              "text": "We also sanity check the overlaps of train, development and test sets in terms of transcripts and voice clips (via MD5 file hashing), and confirm they are totally disjoint."
+            }
+          ],
+          "id": "645889b8157862eec0c1488ba0473a121add1eec",
+          "kind": "text",
+          "reference": "Validated transcripts were sent to professional translators., various sanity checks to the translations,  sanity check the overlaps of train, development and test sets"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4235,
+                  5720
+                ]
+              ],
+              "text": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentence-level BLEU BIBREF12 with the NLTK BIBREF13 implementation between the human translations and the automatic translations produced by a state-of-the-art system BIBREF14 (the French-English system was a Transformer big BIBREF15 separately trained on WMT14). We applied this method to these three language pairs only as we are confident about the quality of the corresponding systems. Translations with a score that was too low were manually inspected and sent back to the translators when needed. 2) We manually inspected examples where the source transcript was identical to the translation. 3) We measured the perplexity of the translations using a language model trained on a large amount of clean monolingual data BIBREF14. We manually inspected examples where the translation had a high perplexity and sent them back to translators accordingly. 4) We computed the ratio of English characters in the translations. We manually inspected examples with a low ratio and sent them back to translators accordingly. 5) Finally, we used VizSeq BIBREF16 to calculate similarity scores between transcripts and translations based on LASER cross-lingual sentence embeddings BIBREF17. Samples with low scores were manually inspected and sent back for translation when needed."
+            }
+          ],
+          "id": "cb64593de11fe1cfcc9e999aafec21c0e3d7e70f",
+          "kind": "text",
+          "reference": "computed sentence-level BLEU, We manually inspected examples where the source transcript was identical to the translation, measured the perplexity of the translations, computed the ratio of English characters in the translations, calculate similarity scores between transcripts and translations"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The quality of the data is empirically evaluated using BLEU scores, perplexity, character ratio, and LASER cross-lingual sentence embeddings with manual inspection for low-scoring samples.",
+          "f1": 0.21818181818181817,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The quality of the data is empirically evaluated using BLEU scores, word error rate (WER), character error rate (CER), and coefficient of variation (CoefVar) for speaker diversity.",
+          "f1": 0.17543859649122806,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Quality is empirically evaluated using BLEU, perplexity, English char ratio, and LASER embeddings.",
+          "f1": 0.22222222222222224,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Through BLEU, perplexity, English character ratio, and VizSeq with LASER embeddings.",
+          "f1": 0.2325581395348837,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-060-prose",
+          "context_sha256": "dafc93e383068a7cc2fa138a78943c96bf0d838fbfe101746ef8b74edccd983d",
+          "messages_sha256": "16de2c7ed6db184577b0eb2ccb8c4c57689d0ea64d32f6611daf43ec9d6fd823",
+          "input_tokens": 1201,
+          "output_tokens": 22
+        },
+        "json": {
+          "unit_id": "r-060-json",
+          "context_sha256": "416188a33f4d5242a50a1eda8195aa44c88e3ba9fc8df9c462a83e11c9508ae7",
+          "messages_sha256": "fe1e6d3352e7b96351661bf68366c2a90075413ec6e71d9720a1f3186bb2dfb8",
+          "input_tokens": 942,
+          "output_tokens": 21
+        },
+        "recent_text": {
+          "unit_id": "r-060-recent_text",
+          "context_sha256": "25627f4b4fa749b3c58f1e18abe1e583e144a7e5f155bc8d1e4c3c7943bc67ab",
+          "messages_sha256": "0d9d2e42d0d4ca99dcf2b80c30a8094855c063b2a3d7eb77ea9ad96c2dcd112c",
+          "input_tokens": 2238,
+          "output_tokens": 41
+        },
+        "full_article": {
+          "unit_id": "r-060-full_article",
+          "context_sha256": "b41a0ed6ba75547c8fc1949f5cc9a23387b3c67230d0c0754a0b00315c0d9741",
+          "messages_sha256": "0cdec874217fbf151d9f21e11a3a023825b66eed94c7cb641ce7fc5183d51ab0",
+          "input_tokens": 3763,
+          "output_tokens": 39
+        },
+        "no_context": {
+          "unit_id": "r-060-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "00bcc4402028e3f399a4e1a6776b8795b02aa2c5609455216ec0d7813d939ca9",
+          "input_tokens": 190,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "e73ea6012e4dfc66d353142915ef35e7ea2c315e1566adfe",
+      "question": "How big is Augmented LibriSpeech dataset?",
+      "references": [
+        "Unanswerable",
+        "Unanswerable"
+      ],
+      "native_question": "ffde866b1203a01580eb33237a0bb9da71c75ecf",
+      "source_annotations": [
+        {
+          "citations": [],
+          "id": "0792ac6dc4d73f7154bf6ab7ac606695da31789c",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        },
+        {
+          "citations": [],
+          "id": "26ab084c437b086d3d733820be922c6e35e23f3b",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "recent_text": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-115-prose",
+          "context_sha256": "dafc93e383068a7cc2fa138a78943c96bf0d838fbfe101746ef8b74edccd983d",
+          "messages_sha256": "7c4eafd16a3360943c9502a76d099d49aa6e28d008c72ae270428e889e4d87d2",
+          "input_tokens": 1199,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-115-json",
+          "context_sha256": "416188a33f4d5242a50a1eda8195aa44c88e3ba9fc8df9c462a83e11c9508ae7",
+          "messages_sha256": "7fada26ca92e0c7ab1d7a41bbd1c0c72354c87c89670297bdc6c6fa5e24dad56",
+          "input_tokens": 940,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-115-recent_text",
+          "context_sha256": "25627f4b4fa749b3c58f1e18abe1e583e144a7e5f155bc8d1e4c3c7943bc67ab",
+          "messages_sha256": "9fa802fa67b518a2772f61595189cb7823735b75030532faa841e160551635cd",
+          "input_tokens": 2236,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-115-full_article",
+          "context_sha256": "b41a0ed6ba75547c8fc1949f5cc9a23387b3c67230d0c0754a0b00315c0d9741",
+          "messages_sha256": "0e80b38e6bec6527e3e4e39523f54fd35646800f182bb99fb5a8e0ef1b5f706e",
+          "input_tokens": 3761,
+          "output_tokens": 4
+        },
+        "no_context": {
+          "unit_id": "r-115-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "3795ced68471fd3cafb51be90fbd5d6065932b198ebca336f64166b9574a40b9",
+          "input_tokens": 188,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "b69e327bf637183397c7d975df8e1c45fa1ad9866b71e6d1",
+      "question": "Is Arabic one of the 11 languages in CoVost?",
+      "references": [
+        "No",
+        "No"
+      ],
+      "native_question": "8dc707a0daf7bff61a97d9d854283e65c0c85064",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3282,
+                  3748
+                ]
+              ],
+              "text": "Raw CoVo data contains samples that passed validation as well as those that did not. To build CoVoST, we only use the former one and reuse the official train-development-test partition of the validated data. As of January 2020, the latest CoVo 2019-06-12 release includes 29 languages. CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese."
+            }
+          ],
+          "id": "60b8c3954a0e32ac92d9cac8d9a898f5cbc9d5b6",
+          "kind": "text",
+          "reference": "No"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3282,
+                  3748
+                ]
+              ],
+              "text": "Raw CoVo data contains samples that passed validation as well as those that did not. To build CoVoST, we only use the former one and reuse the official train-development-test partition of the validated data. As of January 2020, the latest CoVo 2019-06-12 release includes 29 languages. CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese."
+            }
+          ],
+          "id": "f4d999ab855b6a79863a929685e622eb083ef46e",
+          "kind": "text",
+          "reference": "No"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "No",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "recent_text": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-122-prose",
+          "context_sha256": "dafc93e383068a7cc2fa138a78943c96bf0d838fbfe101746ef8b74edccd983d",
+          "messages_sha256": "53936ae771433bb7e7f140279011b7aaae6ff08fe0e3a4df3cc9f2da1c3af2ba",
+          "input_tokens": 1203,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-122-json",
+          "context_sha256": "416188a33f4d5242a50a1eda8195aa44c88e3ba9fc8df9c462a83e11c9508ae7",
+          "messages_sha256": "74b901b81125a4c5f20dc4c76cbe4cd387d4fe184c4f7e89de2122393b24ad8e",
+          "input_tokens": 944,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-122-recent_text",
+          "context_sha256": "25627f4b4fa749b3c58f1e18abe1e583e144a7e5f155bc8d1e4c3c7943bc67ab",
+          "messages_sha256": "654ff4173e8fe61e8a9901aca31185a7e70ffae6009ab0457f526339d532dfc9",
+          "input_tokens": 2240,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-122-full_article",
+          "context_sha256": "b41a0ed6ba75547c8fc1949f5cc9a23387b3c67230d0c0754a0b00315c0d9741",
+          "messages_sha256": "82ced47654d09588dd1557a323bdf15c74af873576fa27675b13328fc6beb752",
+          "input_tokens": 3765,
+          "output_tokens": 2
+        },
+        "no_context": {
+          "unit_id": "r-122-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "c0dfb97fdb49bfe7e5a61ddfe7e13d0564d5d0acf836893445724ad07d68a357",
+          "input_tokens": 192,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

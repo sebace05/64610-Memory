@@ -1,0 +1,304 @@
+{
+  "paper_id": "9fec1055f0d87e8dc0874e48afdf8d7f2e9b0078dc63df80b28b20c31637e573",
+  "native_paper": "1910.03634",
+  "block": "block-07",
+  "full_article": "Introduction\nNeural networks have been successfully used to describe images with text using sequence-to-sequence models BIBREF0. However, the results are simple and dry captions which are one or two phrases long. Humans looking at a painting see more than just objects. Paintings stimulate sentiments, metaphors and stories as well. Therefore, our goal is to have a neural network describe the painting artistically in a style of choice. As a proof of concept, we present a model which generates Shakespearean prose for a given painting as shown in Figure FIGREF1. Accomplishing this task is difficult with traditional sequence to sequence models since there does not exist a large collection of Shakespearean prose which describes paintings: Shakespeare's works describes a single painting shown in Figure FIGREF3. Fortunately we have a dataset of modern English poems which describe images BIBREF1 and line-by-line modern paraphrases of Shakespeare's plays BIBREF2. Our solution is therefore to combine two separately trained models to synthesize Shakespearean prose for a given painting.\nIntroduction ::: Related work\nA general end-to-end approach to sequence learning BIBREF3 makes minimal assumptions on the sequence structure. This model is widely used in tasks such as machine translation, text summarization, conversational modeling, and image captioning. A generative model using a deep recurrent architecture BIBREF0 has also beeen used for generating phrases describing an image. The task of synthesizing multiple lines of poetry for a given image BIBREF1 is accomplished by extracting poetic clues from images. Given the context image, the network associates image attributes with poetic descriptions using a convolutional neural net. The poem is generated using a recurrent neural net which is trained using multi-adversarial training via policy gradient.\nTransforming text from modern English to Shakespearean English using text \"style transfer\" is challenging. An end to end approach using a sequence-to-sequence model over a parallel text corpus BIBREF2 has been proposed based on machine translation. In the absence of a parallel text corpus, generative adversarial networks (GANs) have been used, which simultaneously train two models: a generative model which captures the data distribution, and a discriminative model which evaluates the performance of the generator. Using a target domain language model as a discriminator has also been employed BIBREF4, providing richer and more stable token-level feedback during the learning process. A key challenge in both image and text style transfer is separating content from style BIBREF5, BIBREF6, BIBREF7. Cross-aligned auto-encoder models have focused on style transfer using non-parallel text BIBREF7. Recently, a fine grained model for text style transfer has been proposed BIBREF8 which controls several factors of variation in textual data by using back-translation. This allows control over multiple attributes, such as gender and sentiment, and fine-grained control over the trade-off between content and style.\nMethods\nWe use a total three datasets: two datasets for generating an English poem from an image, and Shakespeare plays and their English translations for text style transfer.\nWe train a model for generating poems from images based on two datasets BIBREF1. The first dataset consists of image and poem pairs, namely a multi-modal poem dataset (MultiM-Poem), and the second dataset is a large poem corpus, namely a uni-modal poem dataset (UniM-Poem). The image and poem pairs are extended by adding the nearest three neighbor poems from the poem corpus without redundancy, and an extended image and poem pair dataset is constructed and denoted as MultiM-Poem(Ex)BIBREF1.\nWe use a collection of line-by-line modern paraphrases for 16 of Shakespeare’s plays BIBREF2, for training a style transfer network from English poems to Shakespearean prose. We use 18,395 sentences from the training data split. We keep 1,218 sentences in the validation data set and 1,462 sentences in our test set.\nMethods ::: Image To Poem Actor-Critic Model\nFor generating a poem from images we use an existing actor-critic architecture BIBREF1. This involves 3 parallel CNNs: an object CNN, sentiment CNN, and scene CNN, for feature extraction. These features are combined with a skip-thought model which provides poetic clues, which are then fed into a sequence-to-sequence model trained by policy gradient with 2 discriminator networks for rewards. This as a whole forms a pipeline that takes in an image and outputs a poem as shown on the top left of Figure FIGREF4. A CNN-RNN generative model acts as an agent. The parameters of this agent define a policy whose execution determines which word is selected as an action. When the agent selects all words in a poem, it receives a reward. Two discriminative networks, shown on the top right of Figure FIGREF4, are defined to serve as rewards concerning whether the generated poem properly describes the input image and whether the generated poem is poetic. The goal of the poem generation model is to generate a sequence of words as a poem for an image to maximize the expected return.\nMethods ::: Shakespearizing Poetic Captions\nFor Shakespearizing modern English texts, we experimented with various types of sequence to sequence models. Since the size of the parallel translation data available is small, we leverage a dictionary providing a mapping between Shakespearean words and modern English words to retrofit pre-trained word embeddings. Incorporating this extra information improves the translation task. The large number of shared word types between the source and target sentences indicates that sharing the representation between them is beneficial.\nMethods ::: Shakespearizing Poetic Captions ::: Seq2Seq with Attention\nWe use a sequence-to-sequence model which consists of a single layer unidrectional LSTM encoder and a single layer LSTM decoder and pre-trained retrofitted word embeddings shared between source and target sentences. We experimented with two different types of attention: global attention BIBREF9, in which the model makes use of the output from the encoder and decoder for the current time step only, and Bahdanau attention BIBREF10, where computing attention requires the output of the decoder from the prior time step. We found that global attention performs better in practice for our task of text style transfer.\nMethods ::: Shakespearizing Poetic Captions ::: Seq2Seq with a Pointer Network\nSince a pair of corresponding Shakespeare and modern English sentences have significant vocabulary overlap we extend the sequence-to-sequence model mentioned above using pointer networks BIBREF11 that provide location based attention and have been used to enable copying of tokens directly from the input. Moreover, there are lot of proper nouns and rare words which might not be predicted by a vanilla sequence to sequence model.\nMethods ::: Shakespearizing Poetic Captions ::: Prediction\nFor both seq2seq models, we use the attention matrices returned at each decoder time step during inference, to compute the next word in the translated sequence if the decoder output at the current time step is the UNK token. We replace the UNKs in the target output with the highest aligned, maximum attention, source word. The seq2seq model with global attention gives the best results with an average target BLEU score of 29.65 on the style transfer dataset, compared with an average target BLEU score of 26.97 using the seq2seq model with pointer networks.\nResults\nWe perform a qualitative analysis of the Shakespearean prose generated for the input paintings. We conducted a survey, in which we presented famous paintings including those shown in Figures FIGREF1 and FIGREF10 and the corresponding Shakespearean prose generated by the model, and asked 32 students to rate them on the basis of content, creativity and similarity to Shakespearean style on a Likert scale of 1-5. Figure FIGREF12 shows the result of our human evaluation.\nThe average content score across the paintings is 3.7 which demonstrates that the prose generated is relevant to the painting. The average creativity score is 3.9 which demonstrates that the model captures more than basic objects in the painting successfully using poetic clues in the scene. The average style score is 3.9 which demonstrates that the prose generated is perceived to be in the style of Shakespeare.\nWe also perform a quantitative analysis of style transfer by generating BLEU scores for the model output using the style transfer dataset. The variation of the BLEU scores with the source sentence lengths is shown in Figure FIGREF11. As expected, the BLEU scores decrease with increase in source sentence lengths.\nResults ::: Implementation\nAll models were trained on Google Colab with a single GPU using Python 3.6 and Tensorflow 2.0. The number of hidden units for the encoder and decoder is 1,576 and 256 for seq2seq with global attention and seq2seq with pointer networks respectively. Adam optimizer was used with the default learning rate of 0.001. The model was trained for 25 epochs. We use pre-trained retrofitted word embeddings of dimension 192.\nResults ::: Limitations\nSince we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer as shown in Figure FIGREF12 for \"Starry Night\" with a low average content score. This happens when the style transfer dataset does not have similar words in the training set of sentences. A solution would be to expand the style transfer dataset, for a better representation of the poem data.\nResults ::: Conclusions and Future Work\nIn conclusion, combining two pipelines with an intermediate representation works well in practice. We observe that a CNN-RNN based image-to-poem net combined with a seq2seq model with parallel text corpus for text style transfer synthesizes Shakespeare-style prose for a given painting. For the seq2seq model used, we observe that it performs better in practice using global attention as compared with local attention. We make our models and code publicly available BIBREF12. In future work we would like to experiment with GANs in the absence of non-parallel datasets, so that we can use varied styles for text style transfer. We would also like to experiment with cross aligned auto-encoders, which form a latent content representation, to efficiently separate style and content.",
+  "source_tokens": 2114,
+  "recent_text": {
+    "source_start": 342,
+    "source_end": 10500,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10185,
+        "chunk_sha256": "d716f82ec2c2766d08e067afa8a578b58627ad253a65cbe4d4fb8f0d399045e0",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Goal: Generate Shakespearean prose for paintings using neural networks, moving beyond simple captions to capture sentiment, metaphor, and story.  \n- Proof of concept: Model generates Shakespearean prose from paintings via two-stage pipeline: image → poem → Shakespearean style transfer.  \n- Datasets:  \n  - MultiM-Poem (image-poem pairs) + UniM-Poem (poem corpus) → extended to MultiM-Poem(Ex) for richer poetic clues.  \n  - 18,395 sentences of modern English paraphrases of 16 Shakespeare plays (training), 1,218 validation, 1,462 test.  \n- Image-to-poem model:  \n  - Actor-critic architecture with 3 CNNs (object, sentiment, scene) + skip-thought model for poetic clues.  \n  - RNN-based agent trained via policy gradient with 2 discriminators: one for image relevance, one for poetic quality.  \n- Shakespearean style transfer:  \n  - Seq2Seq with global attention outperforms pointer networks and local attention.  \n  - Uses retrofitted word embeddings (192-dim) from Shakespeare-to-modern dictionary.  \n  - BLEU score: 29.65 (global attention) vs. 26.97 (pointer networks).  \n- Inference: When decoder outputs UNK, replace with highest-attention source word.  \n- Human evaluation (32 students, Likert 1–5):  \n  - Content: avg 3.7 (relevant to painting).  \n  - Creativity: avg 3.9 (captures objects, metaphors, scenes).  \n  - Style: avg 3.9 (perceived as Shakespearean).  \n- Limitation: Poor performance on \"Starry Night\" (low content score) due to lack of shared vocabulary in style transfer data.  \n- Key insight: Intermediate poetic representation bridges image and style transfer.  \n- Future work: Expand style transfer dataset to improve content alignment and generalization.  \n- Implementation: Trained on Google Colab (1 GPU), Python 3.6, TensorFlow 2.0, 25 epochs, Adam optimizer (lr=0.001).  \n- Models and code publicly available.",
+        "state_sha256": "bdbb7d4179cadd0d6078b70d78dc3139de6f784b5b3fd7cffadf54a44d2160c4",
+        "stored_tokens": 477,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10185,
+        "source_end": 10500,
+        "chunk_sha256": "7ac58d19f4cbca2e35108fee6fbbc85136dc4b257d40cbfd7b4e9b19a7331a7d",
+        "previous_state_sha256": "bdbb7d4179cadd0d6078b70d78dc3139de6f784b5b3fd7cffadf54a44d2160c4",
+        "state": "- Goal: Generate Shakespearean prose for paintings using neural networks, capturing sentiment, metaphor, and story beyond simple captions.  \n- Proof of concept: Two-stage pipeline: image → poem → Shakespearean style transfer.  \n- Datasets:  \n  - MultiM-Poem(Ex) + UniM-Poem (poem corpus) → 18,395 training, 1,218 validation, 1,462 test sentences (modern English paraphrases of 16 Shakespeare plays).  \n- Image-to-poem model:  \n  - Actor-critic architecture with 3 CNNs (object, sentiment, scene) + skip-thought model for poetic clues.  \n  - RNN-based agent trained via policy gradient with 2 discriminators: image relevance, poetic quality.  \n- Shakespearean style transfer:  \n  - Seq2Seq with global attention (BLEU 29.65) outperforms pointer networks (26.97).  \n  - Retrofitted 192-dim embeddings from Shakespeare-to-modern dictionary.  \n  - Inference: Replace UNK with highest-attention source word.  \n- Human evaluation (32 students, Likert 1–5):  \n  - Content: avg 3.7 (relevant to painting).  \n  - Creativity: avg 3.9 (captures objects, metaphors, scenes).  \n  - Style: avg 3.9 (perceived as Shakespearean).  \n- Limitation: Poor performance on \"Starry Night\" due to lack of shared vocabulary in style transfer data.  \n- Key insight: Intermediate poetic representation bridges image and style transfer.  \n- Future work:  \n  - Explore GANs without non-parallel datasets to enable varied text styles.  \n  - Test cross-aligned auto-encoders to create latent content representation, enabling efficient style-content separation.  \n- Implementation: Google Colab (1 GPU), Python 3.6, TensorFlow 2.0, 25 epochs, Adam optimizer (lr=0.001).  \n- Models and code publicly available.",
+        "state_sha256": "797ffe79da9f07e378732b20346ce0ae242879a2128ad3178903b08872e3647e",
+        "stored_tokens": 439,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10185,
+        "chunk_sha256": "d716f82ec2c2766d08e067afa8a578b58627ad253a65cbe4d4fb8f0d399045e0",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"conclusion\":\"Combining image-to-poem and style transfer models effectively generates Shakespearean prose; global attention performs best in style transfer\",\"datasets\":[\"MultiM-Poem (extended)\",\"UniM-Poem\",\"18,395 line-by-line modern paraphrases of 16 Shakespeare plays\"],\"goal\":\"Generate Shakespearean prose from paintings using a two-stage neural model\",\"image_to_poem_model\":\"Actor-critic with 3 CNNs (object, sentiment, scene), skip-thought model, policy gradient training, 2 discriminators for image relevance and poetic quality\",\"key_findings\":[\"Average content score: 3.7\",\"Average creativity score: 3.9\",\"Average style score: 3.9\",\"Global attention outperforms pointer networks (BLEU: 29.65 vs 26.97)\"],\"limitations\":[\"Poor performance on paintings like 'Starry Night' due to lack of similar vocabulary in style transfer data\",\"No end-to-end dataset\"],\"methodology\":\"Two-stage pipeline: image → modern poem → Shakespearean prose\",\"style_transfer_model\":\"Seq2Seq with global attention using retrofitted word embeddings (192D), shared between source and target\",\"technical_details\":{\"encoder_decoder\":\"single-layer LSTM\",\"hidden_units\":{\"seq2seq_global\":1576,\"seq2seq_pointer\":256},\"optimizer\":\"Adam (lr=0.001)\",\"training\":\"25 epochs, Google Colab, single GPU\"}}",
+        "state_sha256": "3d95b20511564e28a3f2ddb0dbd294af96fe4a1e0b910755d593deee65e81159",
+        "stored_tokens": 306,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10185,
+        "source_end": 10500,
+        "chunk_sha256": "7ac58d19f4cbca2e35108fee6fbbc85136dc4b257d40cbfd7b4e9b19a7331a7d",
+        "previous_state_sha256": "3d95b20511564e28a3f2ddb0dbd294af96fe4a1e0b910755d593deee65e81159",
+        "state": "{\"conclusion\":\"Shakespearean prose generation from images is effective using a two-stage model; global attention in style transfer yields better results than pointer networks\",\"datasets\":[\"MultiM-Poem (extended)\",\"UniM-Poem\",\"18,395 line-by-line modern paraphrases of 16 Shakespeare plays\"],\"future_work\":[\"Experiment with GANs without parallel datasets to enable diverse style transfer\",\"Explore cross-aligned auto-encoders to separate style and content in latent space\"],\"goal\":\"Generate Shakespearean prose from paintings via image-to-poem and style transfer\",\"image_to_poem_model\":\"Actor-critic with 3 CNNs (object, sentiment, scene), skip-thought model, policy gradient training, 2 discriminators for image relevance and poetic quality\",\"key_findings\":[\"Average content score: 3.7\",\"Average creativity score: 3.9\",\"Average style score: 3.9\",\"Global attention outperforms pointer networks (BLEU: 29.65 vs 26.97)\"],\"limitations\":[\"Poor performance on paintings like 'Starry Night' due to lack of style-matching vocabulary\",\"No end-to-end dataset\",\"Limited to parallel data in current setup\"],\"methodology\":\"Two-stage pipeline: image → modern poem → Shakespearean prose\",\"style_transfer_model\":\"Seq2Seq with global attention using retrofitted 192D embeddings, shared between source and target\",\"technical_details\":{\"encoder_decoder\":\"single-layer LSTM\",\"hidden_units\":{\"seq2seq_global\":1576,\"seq2seq_pointer\":256},\"optimizer\":\"Adam (lr=0.001)\",\"training\":\"25 epochs, Google Colab, single GPU\"}}",
+        "state_sha256": "9a30fc120dee3d1af1f9918597891f44522fb4ed611d20dba47cc6d9bddf8fad",
+        "stored_tokens": 349,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "6eec5b0ef38f64f6a545677f730b4ea1c980db6d380de966",
+      "question": "What models are used for painting embedding and what for language style transfer?",
+      "references": [
+        "generating a poem from images we use an existing actor-critic architecture, various types of sequence to sequence models"
+      ],
+      "native_question": "72e4e26d0dd79c590c28b10938952a9f9497ff1e",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4118,
+                  5197
+                ]
+              ],
+              "text": "For generating a poem from images we use an existing actor-critic architecture BIBREF1. This involves 3 parallel CNNs: an object CNN, sentiment CNN, and scene CNN, for feature extraction. These features are combined with a skip-thought model which provides poetic clues, which are then fed into a sequence-to-sequence model trained by policy gradient with 2 discriminator networks for rewards. This as a whole forms a pipeline that takes in an image and outputs a poem as shown on the top left of Figure FIGREF4. A CNN-RNN generative model acts as an agent. The parameters of this agent define a policy whose execution determines which word is selected as an action. When the agent selects all words in a poem, it receives a reward. Two discriminative networks, shown on the top right of Figure FIGREF4, are defined to serve as rewards concerning whether the generated poem properly describes the input image and whether the generated poem is poetic. The goal of the poem generation model is to generate a sequence of words as a poem for an image to maximize the expected return."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5242,
+                  5773
+                ]
+              ],
+              "text": "For Shakespearizing modern English texts, we experimented with various types of sequence to sequence models. Since the size of the parallel translation data available is small, we leverage a dictionary providing a mapping between Shakespearean words and modern English words to retrofit pre-trained word embeddings. Incorporating this extra information improves the translation task. The large number of shared word types between the source and target sentences indicates that sharing the representation between them is beneficial."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5845,
+                  6461
+                ]
+              ],
+              "text": "We use a sequence-to-sequence model which consists of a single layer unidrectional LSTM encoder and a single layer LSTM decoder and pre-trained retrofitted word embeddings shared between source and target sentences. We experimented with two different types of attention: global attention BIBREF9, in which the model makes use of the output from the encoder and decoder for the current time step only, and Bahdanau attention BIBREF10, where computing attention requires the output of the decoder from the prior time step. We found that global attention performs better in practice for our task of text style transfer."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6541,
+                  6971
+                ]
+              ],
+              "text": "Since a pair of corresponding Shakespeare and modern English sentences have significant vocabulary overlap we extend the sequence-to-sequence model mentioned above using pointer networks BIBREF11 that provide location based attention and have been used to enable copying of tokens directly from the input. Moreover, there are lot of proper nouns and rare words which might not be predicted by a vanilla sequence to sequence model."
+            }
+          ],
+          "id": "9d801ade77a69a8fa474b803c87c57d4c9e6a33f",
+          "kind": "text",
+          "reference": "generating a poem from images we use an existing actor-critic architecture, various types of sequence to sequence models"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "CNN-RNN model for painting embedding; seq2seq with global attention for language style transfer.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "CNN-RNN model for painting embedding; seq2seq with global attention for language style transfer.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Painting embedding: CNNs (object, sentiment, scene) and skip-thought model; language style transfer: Seq2Seq with global attention.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Painting embedding: 3 CNNs (object, sentiment, scene); language style transfer: Seq2Seq with global attention.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-078-prose",
+          "context_sha256": "797ffe79da9f07e378732b20346ce0ae242879a2128ad3178903b08872e3647e",
+          "messages_sha256": "61d5159104f26910a01ca333e23ff8f93ba882efefcedc8183d9603c7a1dac33",
+          "input_tokens": 630,
+          "output_tokens": 31
+        },
+        "json": {
+          "unit_id": "r-078-json",
+          "context_sha256": "9a30fc120dee3d1af1f9918597891f44522fb4ed611d20dba47cc6d9bddf8fad",
+          "messages_sha256": "7d0bc2684a3e2aa1bf1682f01d8604f226449a2e169c3abfbfcc0c5821bf638a",
+          "input_tokens": 541,
+          "output_tokens": 27
+        },
+        "recent_text": {
+          "unit_id": "r-078-recent_text",
+          "context_sha256": "62b0bca2b73ae442b9e0bb4b22a3052c244afe9f93cfc046862ab51c0e2fcf50",
+          "messages_sha256": "450a483e715cfc7be08a343bbadd14447bd684dee3c2babcd0496e3da89e1bcd",
+          "input_tokens": 2239,
+          "output_tokens": 20
+        },
+        "full_article": {
+          "unit_id": "r-078-full_article",
+          "context_sha256": "9fec1055f0d87e8dc0874e48afdf8d7f2e9b0078dc63df80b28b20c31637e573",
+          "messages_sha256": "c0d43585b732366a358d65d942f2b3418e4a4085bc94ca14ae5172a5e0685fdf",
+          "input_tokens": 2305,
+          "output_tokens": 20
+        },
+        "no_context": {
+          "unit_id": "r-078-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "9874b4a92c4076af57f72b7abae396aa157303d78b51416ca1f04b49a3482fc7",
+          "input_tokens": 192,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "3b83a9c5c4dc7fa170724ce8378a276b8cbef90a62b13603",
+      "question": "What limitations do the authors demnostrate of their model?",
+      "references": [
+        "Since we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer",
+        "we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer as shown in Figure FIGREF12 for \"Starry Night\" with a low average content score"
+      ],
+      "native_question": "58ee0cbf1d8e3711c617b1cd3d7aca8620e26187",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  9266,
+                  9678
+                ]
+              ],
+              "text": "Since we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer as shown in Figure FIGREF12 for \"Starry Night\" with a low average content score. This happens when the style transfer dataset does not have similar words in the training set of sentences. A solution would be to expand the style transfer dataset, for a better representation of the poem data."
+            }
+          ],
+          "id": "b75ec56dbd434aeaf97b2b8a41d4bfbcc239b624",
+          "kind": "text",
+          "reference": "Since we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  9266,
+                  9678
+                ]
+              ],
+              "text": "Since we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer as shown in Figure FIGREF12 for \"Starry Night\" with a low average content score. This happens when the style transfer dataset does not have similar words in the training set of sentences. A solution would be to expand the style transfer dataset, for a better representation of the poem data."
+            }
+          ],
+          "id": "c4facc3454e4bd02043424afb1ab08428d4c788f",
+          "kind": "text",
+          "reference": "we do not have an end-to-end dataset, the generated English poem may not work well with Shakespeare style transfer as shown in Figure FIGREF12 for \"Starry Night\" with a low average content score"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The generated English poem may not work well with Shakespeare style transfer when the style transfer dataset lacks similar words.",
+          "f1": 0.6666666666666666,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The generated English poem may not work well with Shakespeare style transfer when the style transfer dataset lacks similar words.",
+          "f1": 0.6666666666666666,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Poor performance on \"Starry Night\" due to lack of shared vocabulary in style transfer data.",
+          "f1": 0.2222222222222222,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Poor performance on paintings like 'Starry Night' due to lack of style-matching vocabulary and no end-to-end dataset.",
+          "f1": 0.1702127659574468,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-107-prose",
+          "context_sha256": "797ffe79da9f07e378732b20346ce0ae242879a2128ad3178903b08872e3647e",
+          "messages_sha256": "5f11a8c622c7311372e0efa4f1fb07bfd6b6d675d947822f35364861f7b650f2",
+          "input_tokens": 628,
+          "output_tokens": 20
+        },
+        "json": {
+          "unit_id": "r-107-json",
+          "context_sha256": "9a30fc120dee3d1af1f9918597891f44522fb4ed611d20dba47cc6d9bddf8fad",
+          "messages_sha256": "3acd1bed5ca303c590cb9b76ab21c62972dfa4e7359cfc2b1b9f9308630d70ab",
+          "input_tokens": 539,
+          "output_tokens": 26
+        },
+        "recent_text": {
+          "unit_id": "r-107-recent_text",
+          "context_sha256": "62b0bca2b73ae442b9e0bb4b22a3052c244afe9f93cfc046862ab51c0e2fcf50",
+          "messages_sha256": "2ecfdb6d3d19f391dc36a5344adb7ced6bc985413e4eeb523dd6ebd4dc564977",
+          "input_tokens": 2237,
+          "output_tokens": 22
+        },
+        "full_article": {
+          "unit_id": "r-107-full_article",
+          "context_sha256": "9fec1055f0d87e8dc0874e48afdf8d7f2e9b0078dc63df80b28b20c31637e573",
+          "messages_sha256": "f40e44c166e6ebc0be019fc538374aec5e136a3c469344f7ca5f6f2ed01b594f",
+          "input_tokens": 2303,
+          "output_tokens": 22
+        },
+        "no_context": {
+          "unit_id": "r-107-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "f89b9a194cf51bc6bd8bae3217902e9b0f6888fe7f1e044c253c0dfae2740950",
+          "input_tokens": 190,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

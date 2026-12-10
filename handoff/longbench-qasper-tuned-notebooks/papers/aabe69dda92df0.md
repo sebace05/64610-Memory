@@ -1,6 +1,6 @@
 # QASPER paper 2002.04181
 
-Public block 4 · 2 source chunks · [Exact data and annotations](aabe69dda92df0.json) · [All questions](../README.md)
+Public block 4 · 2 source chunks · [Exact data and annotations](aabe69dda92df0.json) · [All questions](../README.md) · [Stock results for this paper](../../longbench-qasper-stock-notebooks/papers/aabe69dda92df0.md)
 
 ## Questions
 

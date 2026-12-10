@@ -1,0 +1,179 @@
+{
+  "paper_id": "440590ce4115b510dea847a2149a2e810bd4cd0bd901ff002e89a7c6bddcfe9e",
+  "native_paper": "1707.05236",
+  "block": "block-06",
+  "full_article": "Introduction\nWriting errors can occur in many different forms – from relatively simple punctuation and determiner errors, to mistakes including word tense and form, incorrect collocations and erroneous idioms. Automatically identifying all of these errors is a challenging task, especially as the amount of available annotated data is very limited. Rei2016 showed that while some error detection algorithms perform better than others, it is additional training data that has the biggest impact on improving performance.\nBeing able to generate realistic artificial data would allow for any grammatically correct text to be transformed into annotated examples containing writing errors, producing large amounts of additional training examples. Supervised error generation systems would also provide an efficient method for anonymising the source corpus – error statistics from a private corpus can be aggregated and applied to a different target text, obscuring sensitive information in the original examination scripts. However, the task of creating incorrect data is somewhat more difficult than might initially appear – naive methods for error generation can create data that does not resemble natural errors, thereby making downstream systems learn misleading or uninformative patterns.\nPrevious work on artificial error generation (AEG) has focused on specific error types, such as prepositions and determiners BIBREF0 , BIBREF1 , or noun number errors BIBREF2 . Felice2014a investigated the use of linguistic information when generating artificial data for error correction, but also restricting the approach to only five error types. There has been very limited research on generating artificial data for all types, which is important for general-purpose error detection systems. For example, the error types investigated by Felice2014a cover only 35.74% of all errors present in the CoNLL 2014 training dataset, providing no additional information for the majority of errors.\nIn this paper, we investigate two supervised approaches for generating all types of artificial errors. We propose a framework for generating errors based on statistical machine translation (SMT), training a model to translate from correct into incorrect sentences. In addition, we describe a method for learning error patterns from an annotated corpus and transplanting them into error-free text. We evaluate the effect of introducing artificial data on two error detection benchmarks. Our results show that each method provides significant improvements over using only the available training set, and a combination of both gives an absolute improvement of 4.3% in INLINEFORM0 , without requiring any additional annotated data.\nError Generation Methods\nWe investigate two alternative methods for AEG. The models receive grammatically correct text as input and modify certain tokens to produce incorrect sequences. The alternative versions of each sentence are aligned using Levenshtein distance, allowing us to identify specific words that need to be marked as errors. While these alignments are not always perfect, we found them to be sufficient for practical purposes, since alternative alignments of similar sentences often result in the same binary labeling. Future work could explore more advanced alignment methods, such as proposed by felice-bryant-briscoe.\nIn Section SECREF4 , this automatically labeled data is then used for training error detection models.\nMachine Translation\nWe treat AEG as a translation task – given a correct sentence as input, the system would learn to translate it to contain likely errors, based on a training corpus of parallel data. Existing SMT approaches are already optimised for identifying context patterns that correspond to specific output sequences, which is also required for generating human-like errors. The reverse of this idea, translating from incorrect to correct sentences, has been shown to work well for error correction tasks BIBREF2 , BIBREF3 , and round-trip translation has also been shown to be promising for correcting grammatical errors BIBREF4 .\nFollowing previous work BIBREF2 , BIBREF5 , we build a phrase-based SMT error generation system. During training, error-corrected sentences in the training data are treated as the source, and the original sentences written by language learners as the target. Pialign BIBREF6 is used to create a phrase translation table directly from model probabilities. In addition to default features, we add character-level Levenshtein distance to each mapping in the phrase table, as proposed by Felice:2014-CoNLL. Decoding is performed using Moses BIBREF7 and the language model used during decoding is built from the original erroneous sentences in the learner corpus. The IRSTLM Toolkit BIBREF8 is used for building a 5-gram language model with modified Kneser-Ney smoothing BIBREF9 .\nPattern Extraction\nWe also describe a method for AEG using patterns over words and part-of-speech (POS) tags, extracting known incorrect sequences from a corpus of annotated corrections. This approach is based on the best method identified by Felice2014a, using error type distributions; while they covered only 5 error types, we relax this restriction and learn patterns for generating all types of errors.\nThe original and corrected sentences in the corpus are aligned and used to identify short transformation patterns in the form of (incorrect phrase, correct phrase). The length of each pattern is the affected phrase, plus up to one token of context on both sides. If a word form changes between the incorrect and correct text, it is fully saved in the pattern, otherwise the POS tags are used for matching.\nFor example, the original sentence `We went shop on Saturday' and the corrected version `We went shopping on Saturday' would produce the following pattern:\n(VVD shop_VV0 II, VVD shopping_VVG II)\nAfter collecting statistics from the background corpus, errors can be inserted into error-free text. The learned patterns are now reversed, looking for the correct side of the tuple in the input sentence. We only use patterns with frequency INLINEFORM0 , which yields a total of 35,625 patterns from our training data. For each input sentence, we first decide how many errors will be generated (using probabilities from the background corpus) and attempt to create them by sampling from the collection of applicable patterns. This process is repeated until all the required errors have been generated or the sentence is exhausted. During generation, we try to balance the distribution of error types as well as keeping the same proportion of incorrect and correct sentences as in the background corpus BIBREF10 . The required POS tags were generated with RASP BIBREF11 , using the CLAWS2 tagset.\nError Detection Model\nWe construct a neural sequence labeling model for error detection, following the previous work BIBREF12 , BIBREF13 . The model receives a sequence of tokens as input and outputs a prediction for each position, indicating whether the token is correct or incorrect in the current context. The tokens are first mapped to a distributed vector space, resulting in a sequence of word embeddings. Next, the embeddings are given as input to a bidirectional LSTM BIBREF14 , in order to create context-dependent representations for every token. The hidden states from forward- and backward-LSTMs are concatenated for each word position, resulting in representations that are conditioned on the whole sequence. This concatenated vector is then passed through an additional feedforward layer, and a softmax over the two possible labels (correct and incorrect) is used to output a probability distribution for each token. The model is optimised by minimising categorical cross-entropy with respect to the correct labels. We use AdaDelta BIBREF15 for calculating an adaptive learning rate during training, which accounts for a higher baseline performance compared to previous results.\nEvaluation\nWe trained our error generation models on the public FCE training set BIBREF16 and used them to generate additional artificial training data. Grammatically correct text is needed as the starting point for inserting artificial errors, and we used two different sources: 1) the corrected version of the same FCE training set on which the system is trained (450K tokens), and 2) example sentences extracted from the English Vocabulary Profile (270K tokens).. While there are other text corpora that could be used (e.g., Wikipedia and news articles), our development experiments showed that keeping the writing style and vocabulary close to the target domain gives better results compared to simply including more data.\nWe evaluated our detection models on three benchmarks: the FCE test data (41K tokens) and the two alternative annotations of the CoNLL 2014 Shared Task dataset (30K tokens) BIBREF3 . Each artificial error generation system was used to generate 3 different versions of the artificial data, which were then combined with the original annotated dataset and used for training an error detection system. Table TABREF1 contains example sentences from the error generation systems, highlighting each of the edits that are marked as errors.\nThe error detection results can be seen in Table TABREF4 . We use INLINEFORM0 as the main evaluation measure, which was established as the preferred measure for error correction and detection by the CoNLL-14 shared task BIBREF3 . INLINEFORM1 calculates a weighted harmonic mean of precision and recall, which assigns twice as much importance to precision – this is motivated by practical applications, where accurate predictions from an error detection system are more important compared to coverage. For comparison, we also report the performance of the error detection system by Rei2016, trained using the same FCE dataset.\nThe results show that error detection performance is substantially improved by making use of artificially generated data, created by any of the described methods. When comparing the error generation system by Felice2014a (FY14) with our pattern-based (PAT) and machine translation (MT) approaches, we see that the latter methods covering all error types consistently improve performance. While the added error types tend to be less frequent and more complicated to capture, the added coverage is indeed beneficial for error detection. Combining the pattern-based approach with the machine translation system (Ann+PAT+MT) gave the best overall performance on all datasets. The two frameworks learn to generate different types of errors, and taking advantage of both leads to substantial improvements in error detection.\nWe used the Approximate Randomisation Test BIBREF17 , BIBREF18 to calculate statistical significance and found that the improvement for each of the systems using artificial data was significant over using only manual annotation. In addition, the final combination system is also significantly better compared to the Felice2014a system, on all three datasets. While Rei2016 also report separate experiments that achieve even higher performance, these models were trained on a considerably larger proprietary corpus. In this paper we compare error detection frameworks trained on the same publicly available FCE dataset, thereby removing the confounding factor of dataset size and only focusing on the model architectures.\nThe error generation methods can generate alternative versions of the same input text – the pattern-based method randomly samples the error locations, and the SMT system can provide an n-best list of alternative translations. Therefore, we also investigated the combination of multiple error-generated versions of the input files when training error detection models. Figure FIGREF6 shows the INLINEFORM0 score on the development set, as the training data is increased by using more translations from the n-best list of the SMT system. These results reveal that allowing the model to see multiple alternative versions of the same file gives a distinct improvement – showing the model both correct and incorrect variations of the same sentences likely assists in learning a discriminative model.\nRelated Work\nOur work builds on prior research into AEG. Brockett2006 constructed regular expressions for transforming correct sentences to contain noun number errors. Rozovskaya2010a learned confusion sets from an annotated corpus in order to generate preposition errors. Foster2009 devised a tool for generating errors for different types using patterns provided by the user or collected automatically from an annotated corpus. However, their method uses a limited number of edit operations and is thus unable to generate complex errors. Cahill2013 compared different training methodologies and showed that artificial errors helped correct prepositions. Felice2014a learned error type distributions for generating five types of errors, and the system in Section SECREF3 is an extension of this model. While previous work focused on generating a specific subset of error types, we explored two holistic approaches to AEG and showed that they are able to significantly improve error detection performance.\nConclusion\nThis paper investigated two AEG methods, in order to create additional training data for error detection. First, we explored a method using textual patterns learned from an annotated corpus, which are used for inserting errors into correct input text. In addition, we proposed formulating error generation as an MT framework, learning to translate from grammatically correct to incorrect sentences.\nThe addition of artificial data to the training process was evaluated on three error detection annotations, using the FCE and CoNLL 2014 datasets. Making use of artificial data provided improvements for all data generation methods. By relaxing the type restrictions and generating all types of errors, our pattern-based method consistently outperformed the system by Felice2014a. The combination of the pattern-based method with the machine translation approach gave further substantial improvements and the best performance on all datasets.",
+  "source_tokens": 2688,
+  "recent_text": {
+    "source_start": 3541,
+    "source_end": 14143,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10637,
+        "chunk_sha256": "349cb2f1430c778b72c477149194bc9e66aae338a40e7d1c5f100d12eebc898e",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Writing errors vary widely (punctuation, tense, collocations, idioms); limited annotated data hampers error detection.  \n- Artificial error generation (AEG) creates labeled error data, enabling training and anonymization of sensitive corpora.  \n- Naive AEG methods produce unnatural errors, leading to misleading patterns.  \n- Prior AEG work focuses on specific error types (e.g., prepositions, determiners, noun number), covering only ~35.74% of CoNLL-2014 errors.  \n- This paper proposes two supervised AEG methods:  \n  - **SMT-based**: Treats error generation as translation from correct → incorrect sentences using phrase-based SMT.  \n    - Source: error-corrected sentences; target: original learner sentences.  \n    - Uses Pialign for phrase table, Levenshtein distance for character-level error modeling.  \n    - Decoding with Moses; language model built from erroneous sentences (5-gram, Kneser-Ney smoothing via IRSTLM).  \n  - **Pattern-based**: Extracts (incorrect, correct) phrase patterns from annotated corrections.  \n    - Patterns include up to one token of context; use POS tags if word form unchanged.  \n    - Filters patterns by frequency; 35,625 patterns from training data.  \n    - Inserts errors probabilistically, balancing error type distribution and sentence proportions.  \n    - POS tagging via RASP (CLAWS2 tagset).  \n- Both methods generate realistic, human-like errors; alignments via Levenshtein are sufficient for labeling.  \n- Error detection model: neural sequence labeling with bidirectional LSTM.  \n  - Word embeddings → bidirectional LSTM → concatenated hidden states → feedforward layer → softmax over (correct/incorrect).  \n  - Optimized with AdaDelta for adaptive learning rate.  \n- Evaluation: trained on FCE training set (450K tokens from corrected FCE + 270K from English Vocabulary Profile).  \n- Tested on: FCE test (41K tokens), CoNLL-2014 (30K tokens).  \n- Evaluation metric: INLINEFORM0 (weighted harmonic mean of precision and recall, with twice the weight on precision).  \n- Results: AEG improves error detection performance; pattern-based and SMT methods outperform Felice2014a (limited to 5 error types).  \n- Combined approach (Ann+PAT+MT) achieves best performance, with +4.3% absolute improvement over baseline.  \n- All methods require no additional annotated data; generate realistic, diverse errors covering all error types.",
+        "state_sha256": "fd2e9d03da19bb5e8da8c10d62c16cac97ff81b6a0a4ba13c6dcb3b5a6bdb264",
+        "stored_tokens": 543,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10637,
+        "source_end": 14143,
+        "chunk_sha256": "fa26694bcf5fa860ca7dfd7934a4933ea4a7c91d4248659db1a270e293aca0f7",
+        "previous_state_sha256": "fd2e9d03da19bb5e8da8c10d62c16cac97ff81b6a0a4ba13c6dcb3b5a6bdb264",
+        "state": "- Writing errors vary widely (punctuation, tense, collocations, idioms); limited annotated data hampers error detection.  \n- Artificial error generation (AEG) creates labeled error data, enabling training and anonymization of sensitive corpora.  \n- Naive AEG methods produce unnatural errors, leading to misleading patterns.  \n- Prior AEG work focuses on specific error types (e.g., prepositions, determiners, noun number), covering only ~35.74% of CoNLL-2014 errors.  \n- Proposed AEG methods:  \n  - **SMT-based**: Treats error generation as translation from correct → incorrect sentences using phrase-based SMT.  \n    - Source: error-corrected sentences; target: original learner sentences.  \n    - Uses Pialign for phrase table, Levenshtein distance for character-level error modeling.  \n    - Decoding with Moses; language model built from erroneous sentences (5-gram, Kneser-Ney smoothing via IRSTLM).  \n  - **Pattern-based**: Extracts (incorrect, correct) phrase patterns from annotated corrections.  \n    - Patterns include up to one token of context; use POS tags if word form unchanged.  \n    - Filters by frequency; 35,625 patterns from training data.  \n    - Inserts errors probabilistically, balancing error type distribution and sentence proportions.  \n    - POS tagging via RASP (CLAWS2 tagset).  \n- Both methods generate realistic, human-like errors; Levenshtein alignments suffice for labeling.  \n- Error detection model: neural sequence labeling with bidirectional LSTM.  \n  - Word embeddings → bidirectional LSTM → concatenated hidden states → feedforward layer → softmax over (correct/incorrect).  \n  - Optimized with AdaDelta for adaptive learning rate.  \n- Evaluation: trained on FCE training set (450K tokens from corrected FCE + 270K from English Vocabulary Profile).  \n- Tested on: FCE test (41K tokens), CoNLL-2014 (30K tokens).  \n- Metric: INLINEFORM0 (weighted harmonic mean of precision and recall, twice weight on precision).  \n- Results: AEG improves error detection; pattern-based and SMT methods outperform Felice2014a (limited to 5 error types).  \n- Combined approach (Ann+PAT+MT) achieves best performance, +4.3% absolute improvement over baseline.  \n- All methods require no additional annotated data; generate realistic, diverse errors covering all error types.  \n- Statistical significance: Approximate Randomisation Test (BIBREF17, BIBREF18) confirms improvements over manual annotation; final combination significantly outperforms Felice2014a on all datasets.  \n- Multiple error versions improve detection: pattern-based method randomly samples error locations; SMT provides n-best translations.  \n- Training on multiple alternative versions (from n-best list) improves INLINEFORM0 on dev set, showing benefit of seeing correct and incorrect variations of same sentence.  \n- Related work: Brockett2006 (regex for noun number), Rozovskaya2010a (confusion sets for prepositions), Foster2009 (user-provided patterns), Cahill2013 (artificial errors help prepositions), Felice2014a (5 error types).  \n- Our work extends Felice2014a by generating all error types via holistic AEG methods.  \n- Pattern-based method consistently outperforms Felice2014a; combined (PAT+MT) yields best performance across all datasets.  \n- All methods trained on same public FCE dataset, eliminating dataset size bias; results focus on model architecture impact.",
+        "state_sha256": "011d06014119cb53dfc4b12b40bf1526ef2887e51abb2b48b212cb67e173e841",
+        "stored_tokens": 781,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10637,
+        "chunk_sha256": "349cb2f1430c778b72c477149194bc9e66aae338a40e7d1c5f100d12eebc898e",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"data_sources\":[\"FCE training set (450K tokens)\",\"English Vocabulary Profile (270K tokens)\"],\"error_types\":\"includes prepositions, determiners, noun number, tenses, collocations, idioms; covers 100% of errors in CoNLL 2014 dataset\",\"evaluation\":{\"baseline\":\"Rei2016 on FCE dataset\",\"datasets\":[\"FCE test (41K tokens)\",\"CoNLL 2014 (30K tokens)\"],\"metrics\":\"INLINEFORM0 (weighted harmonic mean of precision and recall, twice as much weight on precision)\"},\"limitations\":\"alignments via Levenshtein are imperfect but sufficient; future work could use advanced alignment methods like felice-bryant-briscoe\",\"methods\":{\"pattern_extraction\":\"extracts (incorrect, correct) patterns from annotated corrections; includes up to one token context; uses POS tags if forms don't change; filters patterns by frequency; balances error type distribution and sentence proportions; uses RASP for POS tagging\",\"smt\":\"uses phrase-based machine translation; correct sentences as target, error-corrected as source; adds character-level Levenshtein distance; decodes with Moses and IRSTLM 5-gram LM with Kneser-Ney smoothing\"},\"results\":{\"best_performance\":\"Ann+PAT+MT combination outperforms individual methods on all datasets\",\"improvement\":\"4.3% absolute gain in INLINEFORM0 when combining MT and pattern-based methods\",\"key_insight\":\"generating all error types improves detection coverage; combined methods capture diverse, realistic errors\"}}",
+        "state_sha256": "feb8d85d58749a7e4ab2a67f0a6506e9698abe27616809a053f0ad6dad984987",
+        "stored_tokens": 328,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10637,
+        "source_end": 14143,
+        "chunk_sha256": "fa26694bcf5fa860ca7dfd7934a4933ea4a7c91d4248659db1a270e293aca0f7",
+        "previous_state_sha256": "feb8d85d58749a7e4ab2a67f0a6506e9698abe27616809a053f0ad6dad984987",
+        "state": "{\"data_sources\":[\"FCE training set (450K tokens)\",\"English Vocabulary Profile (270K tokens)\"],\"error_types\":\"includes prepositions, determiners, noun number, tenses, collocations, idioms; covers 100% of errors in CoNLL 2014 dataset\",\"evaluation\":{\"baseline\":\"Rei2016 on FCE dataset\",\"datasets\":[\"FCE test (41K tokens)\",\"CoNLL 2014 (30K tokens)\"],\"metrics\":\"INLINEFORM0 (weighted harmonic mean, twice as much weight on precision)\",\"statistical_significance\":\"improvements significant via Approximate Randomisation Test (BIBREF17, BIBREF18); final combination system significantly better than Felice2014a on all datasets\"},\"limitations\":\"alignments via Levenshtein are imperfect but sufficient; future work could use advanced alignment methods like felice-bryant-briscoe\",\"methods\":{\"error_generation\":\"pattern-based: randomly samples error locations; SMT: provides n-best list of translations; combining multiple error versions improves model discriminability\",\"pattern_extraction\":\"extracts (incorrect, correct) patterns from annotated corrections; includes up to one token context; uses POS tags if forms don't change; filters by frequency; balances error type distribution and sentence proportions; uses RASP for POS tagging\",\"smt\":\"phrase-based MT; correct sentences as target, error-corrected as source; adds character-level Levenshtein distance; decodes with Moses and IRSTLM 5-gram LM with Kneser-Ney smoothing\"},\"results\":{\"best_performance\":\"Ann+PAT+MT combination achieves best results on all datasets\",\"improvement\":\"4.3% absolute gain in INLINEFORM0 when combining MT and pattern-based methods; artificial data significantly boosts performance over manual annotation; multiple error versions from n-best list enhance learning\",\"key_insight\":\"generating all error types improves detection coverage; combining multiple error variants (correct and incorrect) helps model learn discriminative features; holistic error generation outperforms targeted approaches like Felice2014a\"}}",
+        "state_sha256": "e23885e251f1333a32018037eaaac39999d9886d6b9927fcafff9e5dc2ee0620",
+        "stored_tokens": 437,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "1fc62062641bf85a160d7465aefb91870235e6c815b392cf",
+      "question": "What was the baseline used?",
+      "references": [
+        "error detection system by Rei2016",
+        "error detection system by Rei2016"
+      ],
+      "native_question": "7b4992e2d26577246a16ac0d1efc995ab4695d24",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9225,
+                  9850
+                ]
+              ],
+              "text": "The error detection results can be seen in Table TABREF4 . We use INLINEFORM0 as the main evaluation measure, which was established as the preferred measure for error correction and detection by the CoNLL-14 shared task BIBREF3 . INLINEFORM1 calculates a weighted harmonic mean of precision and recall, which assigns twice as much importance to precision – this is motivated by practical applications, where accurate predictions from an error detection system are more important compared to coverage. For comparison, we also report the performance of the error detection system by Rei2016, trained using the same FCE dataset."
+            }
+          ],
+          "id": "14fe821ecd8a4a20d30dc7bef012a749d9e1b5a3",
+          "kind": "text",
+          "reference": "error detection system by Rei2016"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9225,
+                  9850
+                ]
+              ],
+              "text": "The error detection results can be seen in Table TABREF4 . We use INLINEFORM0 as the main evaluation measure, which was established as the preferred measure for error correction and detection by the CoNLL-14 shared task BIBREF3 . INLINEFORM1 calculates a weighted harmonic mean of precision and recall, which assigns twice as much importance to precision – this is motivated by practical applications, where accurate predictions from an error detection system are more important compared to coverage. For comparison, we also report the performance of the error detection system by Rei2016, trained using the same FCE dataset."
+            }
+          ],
+          "id": "e80c81d447afde2dc18cb876c034996fce43339c",
+          "kind": "text",
+          "reference": "error detection system by Rei2016"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "INLINEFORM0",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The baseline used was the Felice2014a system.",
+          "f1": 0.20000000000000004,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Felice2014a",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Rei2016 on FCE dataset",
+          "f1": 0.22222222222222224,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-159-prose",
+          "context_sha256": "011d06014119cb53dfc4b12b40bf1526ef2887e51abb2b48b212cb67e173e841",
+          "messages_sha256": "c0d5f4d3f8f314b826c4d8d2327a277cc18058f5103ba5b7d2d1ffa55bdd1182",
+          "input_tokens": 964,
+          "output_tokens": 8
+        },
+        "json": {
+          "unit_id": "r-159-json",
+          "context_sha256": "e23885e251f1333a32018037eaaac39999d9886d6b9927fcafff9e5dc2ee0620",
+          "messages_sha256": "dacbca1df31c3878c5a5f35c43194ff82758d95e818693bc2721a6c1675df2ca",
+          "input_tokens": 621,
+          "output_tokens": 11
+        },
+        "recent_text": {
+          "unit_id": "r-159-recent_text",
+          "context_sha256": "356ce2f9bed8c98d0fea04e4b92c4f3fafbccf89655d7b6399eae098fae9abe5",
+          "messages_sha256": "7e868d453594ce56cd51418982bdcc25e5645f972cae879b7a092d8dd1a7ed5f",
+          "input_tokens": 2232,
+          "output_tokens": 15
+        },
+        "full_article": {
+          "unit_id": "r-159-full_article",
+          "context_sha256": "440590ce4115b510dea847a2149a2e810bd4cd0bd901ff002e89a7c6bddcfe9e",
+          "messages_sha256": "40d444486984afec86817b320ad17cc3a168f6927d019b26ce1702923a8411f5",
+          "input_tokens": 2871,
+          "output_tokens": 4
+        },
+        "no_context": {
+          "unit_id": "r-159-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "0486e0571e693d5e0a8c95939a56f4f855e84dcd5e40a15d8a49b95dab569b54",
+          "input_tokens": 184,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 # LongBench Qasper notebooks for qualitative review
 
+The [stock evaluation on these same 200 questions](../longbench-qasper-stock-notebooks/README.md)
+includes the full articles, stock bullet and JSON histories, all five reader predictions and the raw run archives.
+
 Snapshot of the public evaluation on 2026-12-09 at 23:57 -05:00. The index links all 200 questions from 148 papers. Each paper includes its source passages in the order the writer saw them, every saved paragraph and JSON update, and the model answers for each available condition.
 
 | Notebook allowance | Audited public blocks | Papers | Questions | Notebook histories | Updates | Fallbacks |

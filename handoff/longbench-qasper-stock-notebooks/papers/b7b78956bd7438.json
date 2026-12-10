@@ -1,0 +1,565 @@
+{
+  "paper_id": "b7b78956bd74385ea5c7b89220ae45d5db662c610cfe755456bd7be204e79422",
+  "native_paper": "1808.10245",
+  "block": "block-05",
+  "full_article": "Introduction\nAbusive language refers to any type of insult, vulgarity, or profanity that debases the target; it also can be anything that causes aggravation BIBREF0 , BIBREF1 . Abusive language is often reframed as, but not limited to, offensive language BIBREF2 , cyberbullying BIBREF3 , othering language BIBREF4 , and hate speech BIBREF5 .\nRecently, an increasing number of users have been subjected to harassment, or have witnessed offensive behaviors online BIBREF6 . Major social media companies (i.e. Facebook, Twitter) have utilized multiple resources—artificial intelligence, human reviewers, user reporting processes, etc.—in effort to censor offensive language, yet it seems nearly impossible to successfully resolve the issue BIBREF7 , BIBREF8 .\nThe major reason of the failure in abusive language detection comes from its subjectivity and context-dependent characteristics BIBREF9 . For instance, a message can be regarded as harmless on its own, but when taking previous threads into account it may be seen as abusive, and vice versa. This aspect makes detecting abusive language extremely laborious even for human annotators; therefore it is difficult to build a large and reliable dataset BIBREF10 .\nPreviously, datasets openly available in abusive language detection research on Twitter ranged from 10K to 35K in size BIBREF9 , BIBREF11 . This quantity is not sufficient to train the significant number of parameters in deep learning models. Due to this reason, these datasets have been mainly studied by traditional machine learning methods. Most recently, Founta et al. founta2018large introduced Hate and Abusive Speech on Twitter, a dataset containing 100K tweets with cross-validated labels. Although this corpus has great potential in training deep models with its significant size, there are no baseline reports to date.\nThis paper investigates the efficacy of different learning models in detecting abusive language. We compare accuracy using the most frequently studied machine learning classifiers as well as recent neural network models. Reliable baseline results are presented with the first comparative study on this dataset. Additionally, we demonstrate the effect of different features and variants, and describe the possibility for further improvements with the use of ensemble models.\nRelated Work\nThe research community introduced various approaches on abusive language detection. Razavi et al. razavi2010offensive applied Naïve Bayes, and Warner and Hirschberg warner2012detecting used Support Vector Machine (SVM), both with word-level features to classify offensive language. Xiang et al. xiang2012detecting generated topic distributions with Latent Dirichlet Allocation BIBREF12 , also using word-level features in order to classify offensive tweets.\nMore recently, distributed word representations and neural network models have been widely applied for abusive language detection. Djuric et al. djuric2015hate used the Continuous Bag Of Words model with paragraph2vec algorithm BIBREF13 to more accurately detect hate speech than that of the plain Bag Of Words models. Badjatiya et al. badjatiya2017deep implemented Gradient Boosted Decision Trees classifiers using word representations trained by deep learning models. Other researchers have investigated character-level representations and their effectiveness compared to word-level representations BIBREF14 , BIBREF15 .\nAs traditional machine learning methods have relied on feature engineering, (i.e. n-grams, POS tags, user information) BIBREF1 , researchers have proposed neural-based models with the advent of larger datasets. Convolutional Neural Networks and Recurrent Neural Networks have been applied to detect abusive language, and they have outperformed traditional machine learning classifiers such as Logistic Regression and SVM BIBREF15 , BIBREF16 . However, there are no studies investigating the efficiency of neural models with large-scale datasets over 100K.\nMethodology\nThis section illustrates our implementations on traditional machine learning classifiers and neural network based models in detail. Furthermore, we describe additional features and variant models investigated.\nTraditional Machine Learning Models\nWe implement five feature engineering based machine learning classifiers that are most often used for abusive language detection. In data preprocessing, text sequences are converted into Bag Of Words (BOW) representations, and normalized with Term Frequency-Inverse Document Frequency (TF-IDF) values. We experiment with word-level features using n-grams ranging from 1 to 3, and character-level features from 3 to 8-grams. Each classifier is implemented with the following specifications:\nNaïve Bayes (NB): Multinomial NB with additive smoothing constant 1\nLogistic Regression (LR): Linear LR with L2 regularization constant 1 and limited-memory BFGS optimization\nSupport Vector Machine (SVM): Linear SVM with L2 regularization constant 1 and logistic loss function\nRandom Forests (RF): Averaging probabilistic predictions of 10 randomized decision trees\nGradient Boosted Trees (GBT): Tree boosting with learning rate 1 and logistic loss function\nNeural Network based Models\nAlong with traditional machine learning approaches, we investigate neural network based models to evaluate their efficacy within a larger dataset. In particular, we explore Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), and their variant models. A pre-trained GloVe BIBREF17 representation is used for word-level features.\nCNN: We adopt Kim's kim2014convolutional implementation as the baseline. The word-level CNN models have 3 convolutional filters of different sizes [1,2,3] with ReLU activation, and a max-pooling layer. For the character-level CNN, we use 6 convolutional filters of various sizes [3,4,5,6,7,8], then add max-pooling layers followed by 1 fully-connected layer with a dimension of 1024.\nPark and Fung park2017one proposed a HybridCNN model which outperformed both word-level and character-level CNNs in abusive language detection. In order to evaluate the HybridCNN for this dataset, we concatenate the output of max-pooled layers from word-level and character-level CNN, and feed this vector to a fully-connected layer in order to predict the output.\nAll three CNN models (word-level, character-level, and hybrid) use cross entropy with softmax as their loss function and Adam BIBREF18 as the optimizer.\nRNN: We use bidirectional RNN BIBREF19 as the baseline, implementing a GRU BIBREF20 cell for each recurrent unit. From extensive parameter-search experiments, we chose 1 encoding layer with 50 dimensional hidden states and an input dropout probability of 0.3. The RNN models use cross entropy with sigmoid as their loss function and Adam as the optimizer.\nFor a possible improvement, we apply a self-matching attention mechanism on RNN baseline models BIBREF21 so that they may better understand the data by retrieving text sequences twice. We also investigate a recently introduced method, Latent Topic Clustering (LTC) BIBREF22 . The LTC method extracts latent topic information from the hidden states of RNN, and uses it for additional information in classifying the text data.\nFeature Extension\nWhile manually analyzing the raw dataset, we noticed that looking at the tweet one has replied to or has quoted, provides significant contextual information. We call these, “context tweets\". As humans can better understand a tweet with the reference of its context, our assumption is that computers also benefit from taking context tweets into account in detecting abusive language.\nAs shown in the examples below, (2) is labeled abusive due to the use of vulgar language. However, the intention of the user can be better understood with its context tweet (1).\n(1) I hate when I'm sitting in front of the bus and somebody with a wheelchair get on.\nINLINEFORM0 (2) I hate it when I'm trying to board a bus and there's already an as**ole on it.\nSimilarly, context tweet (3) is important in understanding the abusive tweet (4), especially in identifying the target of the malice.\n(3) Survivors of #Syria Gas Attack Recount `a Cruel Scene'.\nINLINEFORM0 (4) Who the HELL is “LIKE\" ING this post? Sick people....\nHuang et al. huang2016modeling used several attributes of context tweets for sentiment analysis in order to improve the baseline LSTM model. However, their approach was limited because the meta-information they focused on—author information, conversation type, use of the same hashtags or emojis—are all highly dependent on data.\nIn order to avoid data dependency, text sequences of context tweets are directly used as an additional feature of neural network models. We use the same baseline model to convert context tweets to vectors, then concatenate these vectors with outputs of their corresponding labeled tweets. More specifically, we concatenate max-pooled layers of context and labeled tweets for the CNN baseline model. As for RNN, the last hidden states of context and labeled tweets are concatenated.\nDataset\nHate and Abusive Speech on Twitter BIBREF10 classifies tweets into 4 labels, “normal\", “spam\", “hateful\" and “abusive\". We were only able to crawl 70,904 tweets out of 99,996 tweet IDs, mainly because the tweet was deleted or the user account had been suspended. Table shows the distribution of labels of the crawled data.\nData Preprocessing\nIn the data preprocessing steps, user IDs, URLs, and frequently used emojis are replaced as special tokens. Since hashtags tend to have a high correlation with the content of the tweet BIBREF23 , we use a segmentation library BIBREF24 for hashtags to extract more information.\nFor character-level representations, we apply the method Zhang et al. zhang2015character proposed. Tweets are transformed into one-hot encoded vectors using 70 character dimensions—26 lower-cased alphabets, 10 digits, and 34 special characters including whitespace.\nTraining and Evaluation\nIn training the feature engineering based machine learning classifiers, we truncate vector representations according to the TF-IDF values (the top 14,000 and 53,000 for word-level and character-level representations, respectively) to avoid overfitting. For neural network models, words that appear only once are replaced as unknown tokens.\nSince the dataset used is not split into train, development, and test sets, we perform 10-fold cross validation, obtaining the average of 5 tries; we divide the dataset randomly by a ratio of 85:5:10, respectively. In order to evaluate the overall performance, we calculate the weighted average of precision, recall, and F1 scores of all four labels, “normal”, “spam”, “hateful”, and “abusive”.\nEmpirical Results\nAs shown in Table , neural network models are more accurate than feature engineering based models (i.e. NB, SVM, etc.) except for the LR model—the best LR model has the same F1 score as the best CNN model.\nAmong traditional machine learning models, the most accurate in classifying abusive language is the LR model followed by ensemble models such as GBT and RF. Character-level representations improve F1 scores of SVM and RF classifiers, but they have no positive effect on other models.\nFor neural network models, RNN with LTC modules have the highest accuracy score, but there are no significant improvements from its baseline model and its attention-added model. Similarly, HybridCNN does not improve the baseline CNN model. For both CNN and RNN models, character-level features significantly decrease the accuracy of classification.\nThe use of context tweets generally have little effect on baseline models, however they noticeably improve the scores of several metrics. For instance, CNN with context tweets score the highest recall and F1 for “hateful\" labels, and RNN models with context tweets have the highest recall for “abusive\" tweets.\nDiscussion and Conclusion\nWhile character-level features are known to improve the accuracy of neural network models BIBREF16 , they reduce classification accuracy for Hate and Abusive Speech on Twitter. We conclude this is because of the lack of labeled data as well as the significant imbalance among the different labels. Unlike neural network models, character-level features in traditional machine learning classifiers have positive results because we have trained the models only with the most significant character elements using TF-IDF values.\nVariants of neural network models also suffer from data insufficiency. However, these models show positive performances on “spam\" (14%) and “hateful\" (4%) tweets—the lower distributed labels. The highest F1 score for “spam\" is from the RNN-LTC model (0.551), and the highest for “hateful\" is CNN with context tweets (0.309). Since each variant model excels in different metrics, we expect to see additional improvements with the use of ensemble models of these variants in future works.\nIn this paper, we report the baseline accuracy of different learning models as well as their variants on the recently introduced dataset, Hate and Abusive Speech on Twitter. Experimental results show that bidirectional GRU networks with LTC provide the most accurate results in detecting abusive language. Additionally, we present the possibility of using ensemble models of variant models and features for further improvements.\nAcknowledgments\nK. Jung is with the Department of Electrical and Computer Engineering, ASRI, Seoul National University, Seoul, Korea. This work was supported by the National Research Foundation of Korea (NRF) funded by the Korea government (MSIT) (No. 2016M3C4A7952632), the Technology Innovation Program (10073144) funded by the Ministry of Trade, Industry & Energy (MOTIE, Korea).\nWe would also like to thank Yongkeun Hwang and Ji Ho Park for helpful discussions and their valuable insights.",
+  "source_tokens": 2895,
+  "recent_text": {
+    "source_start": 4227,
+    "source_end": 13849,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9766,
+        "chunk_sha256": "3df26db11c294bcc823dcba917db15ace963603587dd52730b337e1307b2233d",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Abusive language: insults, vulgarity, profanity; context-dependent; reframed as offensive language, cyberbullying, hate speech, othering.  \n- Subjectivity and context make detection laborious; human annotators struggle; reliable large datasets hard to build.  \n- Existing datasets: 10K–35K tweets (insufficient for deep learning); Founta et al. (2018) introduced 100K-tweet dataset (Hate and Abusive Speech on Twitter) with cross-validated labels—first large-scale dataset for deep learning.  \n- Key challenge: no baseline studies on neural models with >100K data.  \n- Traditional ML models: Naïve Bayes, Logistic Regression, SVM, Random Forests, Gradient Boosted Trees—use word/character n-grams (1–3/3–8), TF-IDF, feature engineering.  \n- Neural models: CNN (word, character, hybrid), RNN (bidirectional GRU), attention-enhanced RNN, Latent Topic Clustering (LTC).  \n- CNN baseline: 3 filters [1,2,3] (word), 6 filters [3–8] (char), ReLU, max-pooling, 1024-dim FC layer; hybrid combines word+char outputs.  \n- RNN baseline: GRU, 50-dim hidden state, 0.3 dropout; loss: cross-entropy + sigmoid; optimizer: Adam.  \n- Attention & LTC: self-matching attention improves RNN understanding; LTC extracts latent topics from RNN states.  \n- Context tweets: critical for understanding abusive language; e.g., vulgar language may be harmless in context.  \n- Feature extension: context tweets directly used as features—max-pooled (CNN) or concatenated hidden states (RNN).  \n- Dataset: 70,904 tweets (out of 99,996) crawled; labels: normal, spam, hateful, abusive.  \n- Preprocessing: user IDs, URLs, emojis → special tokens; hashtags segmented for content extraction.  \n- Character-level features: use Zhang et al. method.  \n- Study goal: evaluate ML and neural models on large dataset; establish baselines; explore context and ensemble improvements.",
+        "state_sha256": "10dbbc627b2a82bc60c61ddd344a4c42e0c43d0c9c8f2b8121dee813ee7da90d",
+        "stored_tokens": 480,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9766,
+        "source_end": 13849,
+        "chunk_sha256": "49bb4ccb5615cb403146e761e011dc7d50e34f7e706c8e0fe0b607ee91b7e3f8",
+        "previous_state_sha256": "10dbbc627b2a82bc60c61ddd344a4c42e0c43d0c9c8f2b8121dee813ee7da90d",
+        "state": "- Abusive language: insults, vulgarity, profanity; context-dependent; reframed as offensive language, cyberbullying, hate speech, othering.  \n- Detection challenged by subjectivity, context, and data imbalance; human annotators struggle; large, reliable datasets rare.  \n- Key dataset: 70,904 tweets (from 99,996) labeled as normal, spam, hateful, abusive; first large-scale dataset for deep learning (Founta et al., 2018).  \n- Preprocessing: user IDs, URLs, emojis → special tokens; hashtags segmented; character-level features via one-hot encoding (70 dims: 26 letters, 10 digits, 34 special chars).  \n- Feature engineering: TF-IDF truncation (top 14K words, 53K chars) to prevent overfitting; rare words (appearing once) replaced with unknown tokens.  \n- Data split: 85:5:10 train/dev/test; 10-fold cross-validation (5 runs) due to no predefined splits.  \n- Evaluation: weighted average of precision, recall, F1 across four labels.  \n- Traditional ML models: LR best (F1 ≈ CNN), followed by GBT and RF; character-level features boost SVM/RF but not others.  \n- Neural models: CNN (word/char filters, ReLU, max-pooling, 1024-dim FC), RNN (bidirectional GRU, 50-dim, 0.3 dropout), attention-enhanced RNN, LTC (latent topic clustering).  \n- Baseline results: RNN with LTC achieves highest accuracy; no significant gain over baseline in attention or hybrid CNN.  \n- Character-level features: improve SVM/RF but **reduce accuracy** in neural models—due to data imbalance and lack of labels.  \n- Context tweets: minimal impact on baseline models; boost recall—CNN with context: best recall/F1 for \"hateful\"; RNN with context: best recall for \"abusive\".  \n- Performance by label: RNN-LTC best on \"spam\" (F1: 0.551), CNN+context best on \"hateful\" (F1: 0.309); models excel in different metrics.  \n- Conclusion: neural models (especially RNN-LTC) outperform traditional ML; character-level features harmful in neural models due to imbalance; ensemble models of variants show promise for future improvement.",
+        "state_sha256": "0cb40fbfada5a5b3350a408a51bee36bd7d0539bba84d782ffc2ef95b8bf69b0",
+        "stored_tokens": 526,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9766,
+        "chunk_sha256": "3df26db11c294bcc823dcba917db15ace963603587dd52730b337e1307b2233d",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"abusive_language\":\"insults, vulgarity, profanity that debases target; includes offensive language, cyberbullying, othering, hate speech\",\"baseline_study\":\"first comparative study on large abusive language dataset; establishes reliable performance benchmarks for ML and neural models\",\"context_tweets\":\"contextual tweets (replies/quotes) provide critical contextual cues; used as additional features by concatenating max-pooled or hidden state vectors\",\"contextual_subjectivity\":\"abusive language is context-dependent; same message can be harmless or abusive based on prior conversation\",\"data_limitations\":\"smaller than full dataset due to deleted or suspended tweets; no baseline studies for large-scale abusive language detection\",\"dataset\":\"Hate and Abusive Speech on Twitter (100K tweets); 70,904 crawled due to deletions/suspensions; labeled: normal, spam, hateful, abusive\",\"dataset_size\":\"70.9K tweets\",\"feature_engineering\":[\"word-level n-grams (1-3)\",\"character-level n-grams (3-8)\",\"TF-IDF normalization\",\"user metadata, POS tags\"],\"feature_extension\":\"context tweets directly fed into models to improve detection accuracy; avoids reliance on metadata\",\"model_performance\":\"neural models outperform traditional ML; CNN and RNN show strong results on large datasets\",\"neural_models\":[\"CNN (word, character, hybrid)\",\"RNN (bidirectional GRU)\",\"attention-enhanced RNN\",\"Latent Topic Clustering (LTC)\"],\"traditional_models\":[\"Naive Bayes\",\"Logistic Regression\",\"SVM\",\"Random Forests\",\"Gradient Boosted Trees\"]}",
+        "state_sha256": "a503a801e8a3d3b40ec79687913f9ccacf142598c5b83d12620bc73f27b9d2b8",
+        "stored_tokens": 327,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9766,
+        "source_end": 13849,
+        "chunk_sha256": "49bb4ccb5615cb403146e761e011dc7d50e34f7e706c8e0fe0b607ee91b7e3f8",
+        "previous_state_sha256": "a503a801e8a3d3b40ec79687913f9ccacf142598c5b83d12620bc73f27b9d2b8",
+        "state": "{\"abusive_language\":\"insults, vulgarity, profanity that debases target; includes offensive language, cyberbullying, othering, hate speech\",\"baseline_study\":\"first comparative study on large abusive language dataset; establishes reliable performance benchmarks for ML and neural models\",\"context_tweets\":\"contextual tweets (replies/quotes) provide critical contextual cues; used as additional features by concatenating max-pooled or hidden state vectors; improve recall and F1 for 'hateful' and 'abusive' labels in CNN and RNN models; little effect on traditional models\",\"contextual_subjectivity\":\"abusive language is context-dependent; same message can be harmless or abusive based on prior conversation\",\"data_limitations\":\"smaller than full dataset due to deleted or suspended tweets; no baseline studies for large-scale abusive language detection; lack of labeled data; significant label imbalance\",\"dataset\":\"Hate and Abusive Speech on Twitter (100K tweets); 70,904 crawled due to deletions/suspensions; labeled: normal, spam, hateful, abusive\",\"dataset_size\":\"70.9K tweets\",\"feature_engineering\":[\"word-level n-grams (1-3)\",\"character-level n-grams (3-8)\",\"TF-IDF normalization (top 14K words, top 53K characters)\",\"user metadata, POS tags\",\"one-hot encoding of 70 character dimensions: 26 lowercase letters, 10 digits, 34 special chars including whitespace\"],\"feature_extension\":\"context tweets directly fed into models to improve detection accuracy; avoids reliance on metadata; boosts recall and F1 for 'hateful' and 'abusive' labels\",\"key_findings\":\"character-level features improve traditional models but hurt neural models due to data imbalance; neural models excel on low-frequency labels (spam, hateful); ensemble models of variants and features recommended for future improvement\",\"model_performance\":\"neural models outperform traditional ML on large datasets; RNN with LTC achieves highest accuracy; character-level features reduce accuracy in neural models; traditional models show better performance with character-level features\",\"neural_models\":[\"CNN (word, character, hybrid)\",\"RNN (bidirectional GRU)\",\"attention-enhanced RNN\",\"Latent Topic Clustering (LTC)\"],\"performance_comparison\":\"LR model performs best among traditional models; GBT and RF follow; character-level features improve SVM and RF but not others; RNN-LTC has highest accuracy; CNN and RNN with context tweets show strong recall for 'hateful' and 'abusive' labels\",\"traditional_models\":[\"Naive Bayes\",\"Logistic Regression\",\"SVM\",\"Random Forests\",\"Gradient Boosted Trees\"]}",
+        "state_sha256": "96f2a95b327759a6849ac58e0dee620813a51ae28e04afa7554200756775e3c9",
+        "stored_tokens": 544,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "9fb085a1f47673d1907f2378c90843b4b6e8622a14fe1fa9",
+      "question": "What additional features and context are proposed?",
+      "references": [
+        "using tweets that one has replied or quoted to as contextual information",
+        "text sequences of context tweets"
+      ],
+      "native_question": "8a1c0ef69b6022a0642ca131a8eacb5c97016640",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7250,
+                  7632
+                ]
+              ],
+              "text": "While manually analyzing the raw dataset, we noticed that looking at the tweet one has replied to or has quoted, provides significant contextual information. We call these, “context tweets\". As humans can better understand a tweet with the reference of its context, our assumption is that computers also benefit from taking context tweets into account in detecting abusive language."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7633,
+                  7810
+                ]
+              ],
+              "text": "As shown in the examples below, (2) is labeled abusive due to the use of vulgar language. However, the intention of the user can be better understood with its context tweet (1)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7811,
+                  7897
+                ]
+              ],
+              "text": "(1) I hate when I'm sitting in front of the bus and somebody with a wheelchair get on."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7898,
+                  7992
+                ]
+              ],
+              "text": "INLINEFORM0 (2) I hate it when I'm trying to board a bus and there's already an as**ole on it."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7993,
+                  8126
+                ]
+              ],
+              "text": "Similarly, context tweet (3) is important in understanding the abusive tweet (4), especially in identifying the target of the malice."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8127,
+                  8186
+                ]
+              ],
+              "text": "(3) Survivors of #Syria Gas Attack Recount `a Cruel Scene'."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8187,
+                  8256
+                ]
+              ],
+              "text": "INLINEFORM0 (4) Who the HELL is “LIKE\" ING this post? Sick people...."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8257,
+                  8586
+                ]
+              ],
+              "text": "Huang et al. huang2016modeling used several attributes of context tweets for sentiment analysis in order to improve the baseline LSTM model. However, their approach was limited because the meta-information they focused on—author information, conversation type, use of the same hashtags or emojis—are all highly dependent on data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8587,
+                  9068
+                ]
+              ],
+              "text": "In order to avoid data dependency, text sequences of context tweets are directly used as an additional feature of neural network models. We use the same baseline model to convert context tweets to vectors, then concatenate these vectors with outputs of their corresponding labeled tweets. More specifically, we concatenate max-pooled layers of context and labeled tweets for the CNN baseline model. As for RNN, the last hidden states of context and labeled tweets are concatenated."
+            }
+          ],
+          "id": "de04c54cac657e5b8a5ed650a855a2bc2b29bb9d",
+          "kind": "text",
+          "reference": "using tweets that one has replied or quoted to as contextual information"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8587,
+                  9068
+                ]
+              ],
+              "text": "In order to avoid data dependency, text sequences of context tweets are directly used as an additional feature of neural network models. We use the same baseline model to convert context tweets to vectors, then concatenate these vectors with outputs of their corresponding labeled tweets. More specifically, we concatenate max-pooled layers of context and labeled tweets for the CNN baseline model. As for RNN, the last hidden states of context and labeled tweets are concatenated."
+            }
+          ],
+          "id": "e9529d7bee73ab821db1cc1c7b07e83740a17818",
+          "kind": "text",
+          "reference": "text sequences of context tweets"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Context tweets and character-level representations are proposed as additional features.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Context tweets and character-level features are proposed as additional features.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Character-level features and context (e.g., tweets with context) are proposed.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Contextual tweets (replies/quotes) are concatenated as max-pooled or hidden state vectors and used as additional features.",
+          "f1": 0.28571428571428575,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-003-prose",
+          "context_sha256": "0cb40fbfada5a5b3350a408a51bee36bd7d0539bba84d782ffc2ef95b8bf69b0",
+          "messages_sha256": "fa2cadaa07fa7e977df952e6edb28c4236d449b074fcd83a351b841febda3756",
+          "input_tokens": 711,
+          "output_tokens": 17
+        },
+        "json": {
+          "unit_id": "r-003-json",
+          "context_sha256": "96f2a95b327759a6849ac58e0dee620813a51ae28e04afa7554200756775e3c9",
+          "messages_sha256": "adb7c71d3ba65433be4c40c418c6806c141ff4997e40982592cccf4052f42fb1",
+          "input_tokens": 730,
+          "output_tokens": 26
+        },
+        "recent_text": {
+          "unit_id": "r-003-recent_text",
+          "context_sha256": "e7380d0d0f7e495f0c1d0d3cb9006b225d4bc7dba6b24c651b9ca69744555550",
+          "messages_sha256": "ad5b817bce3f02f7cf1c8afd6596ddd5c35c4c21a5d4f96a8865eabbe9f88dfd",
+          "input_tokens": 2233,
+          "output_tokens": 13
+        },
+        "full_article": {
+          "unit_id": "r-003-full_article",
+          "context_sha256": "b7b78956bd74385ea5c7b89220ae45d5db662c610cfe755456bd7be204e79422",
+          "messages_sha256": "54ec19c97b01074b1c3aec0881556c302cb952fe46a17ca5eaf354685a7284f0",
+          "input_tokens": 3080,
+          "output_tokens": 13
+        },
+        "no_context": {
+          "unit_id": "r-003-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "20dad9c0f074abd93d30da669dd2dc3e2677ca466ffd6a56f078767bfcfbf33b",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "bd9de91e4f20f4d0e8cbd1d442c97022e5410cc9a814aa0e",
+      "question": "What learning models are used on the dataset?",
+      "references": [
+        "Naïve Bayes (NB), Logistic Regression (LR), Support Vector Machine (SVM), Random Forests (RF), Gradient Boosted Trees (GBT),  Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN)",
+        "Naïve Bayes (NB), Logistic Regression (LR), Support Vector Machine (SVM), Random Forests (RF), Gradient Boosted Trees (GBT), CNN, RNN"
+      ],
+      "native_question": "48088a842f7a433d3290eb45eb0d4c6ab1d8f13c",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4227,
+                  4716
+                ]
+              ],
+              "text": "We implement five feature engineering based machine learning classifiers that are most often used for abusive language detection. In data preprocessing, text sequences are converted into Bag Of Words (BOW) representations, and normalized with Term Frequency-Inverse Document Frequency (TF-IDF) values. We experiment with word-level features using n-grams ranging from 1 to 3, and character-level features from 3 to 8-grams. Each classifier is implemented with the following specifications:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4717,
+                  4784
+                ]
+              ],
+              "text": "Naïve Bayes (NB): Multinomial NB with additive smoothing constant 1"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4785,
+                  4891
+                ]
+              ],
+              "text": "Logistic Regression (LR): Linear LR with L2 regularization constant 1 and limited-memory BFGS optimization"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4892,
+                  4993
+                ]
+              ],
+              "text": "Support Vector Machine (SVM): Linear SVM with L2 regularization constant 1 and logistic loss function"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4994,
+                  5082
+                ]
+              ],
+              "text": "Random Forests (RF): Averaging probabilistic predictions of 10 randomized decision trees"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5083,
+                  5174
+                ]
+              ],
+              "text": "Gradient Boosted Trees (GBT): Tree boosting with learning rate 1 and logistic loss function"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5203,
+                  5548
+                ]
+              ],
+              "text": "Along with traditional machine learning approaches, we investigate neural network based models to evaluate their efficacy within a larger dataset. In particular, we explore Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), and their variant models. A pre-trained GloVe BIBREF17 representation is used for word-level features."
+            }
+          ],
+          "id": "470a78ae3411fb86f9feafacf6b5d092111521c6",
+          "kind": "text",
+          "reference": "Naïve Bayes (NB), Logistic Regression (LR), Support Vector Machine (SVM), Random Forests (RF), Gradient Boosted Trees (GBT),  Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN)"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4227,
+                  4716
+                ]
+              ],
+              "text": "We implement five feature engineering based machine learning classifiers that are most often used for abusive language detection. In data preprocessing, text sequences are converted into Bag Of Words (BOW) representations, and normalized with Term Frequency-Inverse Document Frequency (TF-IDF) values. We experiment with word-level features using n-grams ranging from 1 to 3, and character-level features from 3 to 8-grams. Each classifier is implemented with the following specifications:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4717,
+                  4784
+                ]
+              ],
+              "text": "Naïve Bayes (NB): Multinomial NB with additive smoothing constant 1"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4785,
+                  4891
+                ]
+              ],
+              "text": "Logistic Regression (LR): Linear LR with L2 regularization constant 1 and limited-memory BFGS optimization"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4892,
+                  4993
+                ]
+              ],
+              "text": "Support Vector Machine (SVM): Linear SVM with L2 regularization constant 1 and logistic loss function"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4994,
+                  5082
+                ]
+              ],
+              "text": "Random Forests (RF): Averaging probabilistic predictions of 10 randomized decision trees"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5083,
+                  5174
+                ]
+              ],
+              "text": "Gradient Boosted Trees (GBT): Tree boosting with learning rate 1 and logistic loss function"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5203,
+                  5548
+                ]
+              ],
+              "text": "Along with traditional machine learning approaches, we investigate neural network based models to evaluate their efficacy within a larger dataset. In particular, we explore Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), and their variant models. A pre-trained GloVe BIBREF17 representation is used for word-level features."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5549,
+                  5932
+                ]
+              ],
+              "text": "CNN: We adopt Kim's kim2014convolutional implementation as the baseline. The word-level CNN models have 3 convolutional filters of different sizes [1,2,3] with ReLU activation, and a max-pooling layer. For the character-level CNN, we use 6 convolutional filters of various sizes [3,4,5,6,7,8], then add max-pooling layers followed by 1 fully-connected layer with a dimension of 1024."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5933,
+                  6297
+                ]
+              ],
+              "text": "Park and Fung park2017one proposed a HybridCNN model which outperformed both word-level and character-level CNNs in abusive language detection. In order to evaluate the HybridCNN for this dataset, we concatenate the output of max-pooled layers from word-level and character-level CNN, and feed this vector to a fully-connected layer in order to predict the output."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6298,
+                  6450
+                ]
+              ],
+              "text": "All three CNN models (word-level, character-level, and hybrid) use cross entropy with softmax as their loss function and Adam BIBREF18 as the optimizer."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6451,
+                  6806
+                ]
+              ],
+              "text": "RNN: We use bidirectional RNN BIBREF19 as the baseline, implementing a GRU BIBREF20 cell for each recurrent unit. From extensive parameter-search experiments, we chose 1 encoding layer with 50 dimensional hidden states and an input dropout probability of 0.3. The RNN models use cross entropy with sigmoid as their loss function and Adam as the optimizer."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6807,
+                  7231
+                ]
+              ],
+              "text": "For a possible improvement, we apply a self-matching attention mechanism on RNN baseline models BIBREF21 so that they may better understand the data by retrieving text sequences twice. We also investigate a recently introduced method, Latent Topic Clustering (LTC) BIBREF22 . The LTC method extracts latent topic information from the hidden states of RNN, and uses it for additional information in classifying the text data."
+            }
+          ],
+          "id": "e6aacde7e633a1c1e25d0f09d0082f458b470cf0",
+          "kind": "text",
+          "reference": "Naïve Bayes (NB), Logistic Regression (LR), Support Vector Machine (SVM), Random Forests (RF), Gradient Boosted Trees (GBT), CNN, RNN"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Naïve Bayes, Logistic Regression, SVM, Random Forests, Gradient Boosted Trees, CNN, RNN, HybridCNN, and RNN with LTC and attention mechanisms.",
+          "f1": 0.6153846153846154,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Naïve Bayes, Logistic Regression, SVM, Random Forests, Gradient Boosted Trees, CNN, RNN, HybridCNN, and RNN with LTC.",
+          "f1": 0.6666666666666667,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Traditional ML models (LR, GBT, RF, SVM, CNN) and neural models (CNN, RNN, attention-enhanced RNN, LTC).",
+          "f1": 0.34285714285714286,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "CNN, RNN, LSTM, SVM, Naive Bayes, Random Forests, Gradient Boosted Trees, Logistic Regression, attention-enhanced RNN, Latent Topic Clustering.",
+          "f1": 0.5945945945945946,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-149-prose",
+          "context_sha256": "0cb40fbfada5a5b3350a408a51bee36bd7d0539bba84d782ffc2ef95b8bf69b0",
+          "messages_sha256": "a66d0c12dd8183b161a1808e8863924c302fac46a82bc183b1a4b571592c36f9",
+          "input_tokens": 712,
+          "output_tokens": 33
+        },
+        "json": {
+          "unit_id": "r-149-json",
+          "context_sha256": "96f2a95b327759a6849ac58e0dee620813a51ae28e04afa7554200756775e3c9",
+          "messages_sha256": "e662dda762b4231b6731b2673a9f9c916b81df126bb649627ec446b1fa927044",
+          "input_tokens": 731,
+          "output_tokens": 39
+        },
+        "recent_text": {
+          "unit_id": "r-149-recent_text",
+          "context_sha256": "e7380d0d0f7e495f0c1d0d3cb9006b225d4bc7dba6b24c651b9ca69744555550",
+          "messages_sha256": "e7ba819e247b29709fb15dc3550da0ee78851aa1be4cdf8f08fed11dfa880603",
+          "input_tokens": 2234,
+          "output_tokens": 35
+        },
+        "full_article": {
+          "unit_id": "r-149-full_article",
+          "context_sha256": "b7b78956bd74385ea5c7b89220ae45d5db662c610cfe755456bd7be204e79422",
+          "messages_sha256": "3c1c64a395c2ec08ccdd84ba1e37b536f2156771320cec5e446cfe52d369ba9c",
+          "input_tokens": 3081,
+          "output_tokens": 38
+        },
+        "no_context": {
+          "unit_id": "r-149-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "01e9bbc937a63877c86d6f6f52b5dfba30f7d41d7ec064a63fc275067debddbf",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

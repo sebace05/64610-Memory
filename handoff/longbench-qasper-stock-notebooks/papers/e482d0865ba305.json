@@ -1,0 +1,471 @@
+{
+  "paper_id": "e482d0865ba305eaed1a73db2d79d972df65a76e30976386cf720ff2190ea7bf",
+  "native_paper": "1908.05828",
+  "block": "block-03",
+  "full_article": "Introduction\nNamed Entity Recognition (NER) is a foremost NLP task to label each atomic elements of a sentence into specific categories like \"PERSON\", \"LOCATION\", \"ORGANIZATION\" and othersBIBREF0. There has been an extensive NER research on English, German, Dutch and Spanish language BIBREF1, BIBREF2, BIBREF3, BIBREF4, BIBREF5, and notable research on low resource South Asian languages like HindiBIBREF6, IndonesianBIBREF7 and other Indian languages (Kannada, Malayalam, Tamil and Telugu)BIBREF8. However, there has been no study on developing neural NER for Nepali language. In this paper, we propose a neural based Nepali NER using latest state-of-the-art architecture based on grapheme-level which doesn't require any hand-crafted features and no data pre-processing.\nRecent neural architecture like BIBREF1 is used to relax the need to hand-craft the features and need to use part-of-speech tag to determine the category of the entity. However, this architecture have been studied for languages like English, and German and not been applied to languages like Nepali which is a low resource language i.e limited data set to train the model. Traditional methods like Hidden Markov Model (HMM) with rule based approachesBIBREF9,BIBREF10, and Support Vector Machine (SVM) with manual feature-engineeringBIBREF11 have been applied but they perform poor compared to neural. However, there has been no research in Nepali NER using neural network. Therefore, we created the named entity annotated dataset partly with the help of Dataturk to train a neural model. The texts used for this dataset are collected from various daily news sources from Nepal around the year 2015-2016.\nFollowing are our contributions:\nWe present a novel Named Entity Recognizer (NER) for Nepali language. To best of our knowledge we are the first to propose neural based Nepali NER.\nAs there are not good quality dataset to train NER we release a dataset to support future research\nWe perform empirical evaluation of our model with state-of-the-art models with relative improvement of upto 10%\nIn this paper, we present works similar to ours in Section SECREF2. We describe our approach and dataset statistics in Section SECREF3 and SECREF4, followed by our experiments, evaluation and discussion in Section SECREF5, SECREF6, and SECREF7. We conclude with our observations in Section SECREF8.\nTo facilitate further research our code and dataset will be made available at github.com/link-yet-to-be-updated\nRelated Work\nThere has been a handful of research on Nepali NER task based on approaches like Support Vector Machine and gazetteer listBIBREF11 and Hidden Markov Model and gazetteer listBIBREF9,BIBREF10.\nBIBREF11 uses SVM along with features like first word, word length, digit features and gazetteer (person, organization, location, middle name, verb, designation and others). It uses one vs rest classification model to classify each word into different entity classes. However, it does not the take context word into account while training the model. Similarly, BIBREF9 and BIBREF10 uses Hidden Markov Model with n-gram technique for extracting POS-tags. POS-tags with common noun, proper noun or combination of both are combined together, then uses gazetteer list as look-up table to identify the named entities.\nResearchers have shown that the neural networks like CNNBIBREF12, RNNBIBREF13, LSTMBIBREF14, GRUBIBREF15 can capture the semantic knowledge of language better with the help of pre-trained embbeddings like word2vecBIBREF16, gloveBIBREF17 or fasttextBIBREF18.\nSimilar approaches has been applied to many South Asian languages like HindiBIBREF6, IndonesianBIBREF7, BengaliBIBREF19 and In this paper, we present the neural network architecture for NER task in Nepali language, which doesn't require any manual feature engineering nor any data pre-processing during training. First we are comparing BiLSTMBIBREF14, BiLSTM+CNNBIBREF20, BiLSTM+CRFBIBREF1, BiLSTM+CNN+CRFBIBREF2 models with CNN modelBIBREF0 and Stanford CRF modelBIBREF21. Secondly, we show the comparison between models trained on general word embeddings, word embedding + character-level embedding, word embedding + part-of-speech(POS) one-hot encoding and word embedding + grapheme clustered or sub-word embeddingBIBREF22. The experiments were performed on the dataset that we created and on the dataset received from ILPRL lab. Our extensive study shows that augmenting word embedding with character or grapheme-level representation and POS one-hot encoding vector yields better results compared to using general word embedding alone.\nApproach\nIn this section, we describe our approach in building our model. This model is partly inspired from multiple models BIBREF20,BIBREF1, andBIBREF2\nApproach ::: Bidirectional LSTM\nWe used Bi-directional LSTM to capture the word representation in forward as well as reverse direction of a sentence. Generally, LSTMs take inputs from left (past) of the sentence and computes the hidden state. However, it is proven beneficialBIBREF23 to use bi-directional LSTM, where, hidden states are computed based from right (future) of sentence and both of these hidden states are concatenated to produce the final output as $h_t$=[$\\overrightarrow{h_t}$;$\\overleftarrow{h_t}$], where $\\overrightarrow{h_t}$, $\\overleftarrow{h_t}$ = hidden state computed in forward and backward direction respectively.\nApproach ::: Features ::: Word embeddings\nWe have used Word2Vec BIBREF16, GloVe BIBREF17 and FastText BIBREF18 word vectors of 300 dimensions. These vectors were trained on the corpus obtained from Nepali National Corpus. This pre-lemmatized corpus consists of 14 million words from books, web-texts and news papers. This corpus was mixed with the texts from the dataset before training CBOW and skip-gram version of word2vec using gensim libraryBIBREF24. This trained model consists of vectors for 72782 unique words.\nLight pre-processing was performed on the corpus before training it. For example, invalid characters or characters other than Devanagari were removed but punctuation and numbers were not removed. We set the window context at 10 and the rare words whose count is below 5 are dropped. These word embeddings were not frozen during the training session because fine-tuning word embedding help achieve better performance compared to frozen oneBIBREF20.\nWe have used fasttext embeddings in particular because of its sub-word representation ability, which is very useful in highly inflectional language as shown in Table TABREF25. We have trained the word embedding in such a way that the sub-word size remains between 1 and 4. We particularly chose this size because in Nepali language a single letter can also be a word, for example e, t, C, r, l, n, u and a single character (grapheme) or sub-word can be formed after mixture of dependent vowel signs with consonant letters for example, C + O + = CO, here three different consonant letters form a single sub-word.\nThe two-dimensional visualization of an example word npAl is shown in FIGREF14. Principal Component Analysis (PCA) technique was used to generate this visualization which helps use to analyze the nearest neighbor words of a given sample word. 84 and 104 nearest neighbors were observed using word2vec and fasttext embedding respectively on the same corpus.\nApproach ::: Features ::: Character-level embeddings\nBIBREF20 and BIBREF2 successfully presented that the character-level embeddings, extracted using CNN, when combined with word embeddings enhances the NER model performance significantly, as it is able to capture morphological features of a word. Figure FIGREF7 shows the grapheme-level CNN used in our model, where inputs to CNN are graphemes. Character-level CNN is also built in similar fashion, except the inputs are characters. Grapheme or Character -level embeddings are randomly initialized from [0,1] with real values with uniform distribution of dimension 30.\nApproach ::: Features ::: Grapheme-level embeddings\nGrapheme is atomic meaningful unit in writing system of any languages. Since, Nepali language is highly morphologically inflectional, we compared grapheme-level representation with character-level representation to evaluate its effect. For example, in character-level embedding, each character of a word npAl results into n + + p + A + l has its own embedding. However, in grapheme level, a word npAl is clustered into graphemes, resulting into n + pA + l. Here, each grapheme has its own embedding. This grapheme-level embedding results good scores on par with character-level embedding in highly inflectional languages like Nepali, because graphemes also capture syntactic information similar to characters. We created grapheme clusters using uniseg package which is helpful in unicode text segmentations.\nApproach ::: Features ::: Part-of-speech (POS) one hot encoding\nWe created one-hot encoded vector of POS tags and then concatenated with pre-trained word embeddings before passing it to BiLSTM network. A sample of data is shown in figure FIGREF13.\nDataset Statistics ::: OurNepali dataset\nSince, we there was no publicly available standard Nepali NER dataset and did not receive any dataset from the previous researchers, we had to create our own dataset. This dataset contains the sentences collected from daily newspaper of the year 2015-2016. This dataset has three major classes Person (PER), Location (LOC) and Organization (ORG). Pre-processing was performed on the text before creation of the dataset, for example all punctuations and numbers besides ',', '-', '|' and '.' were removed. Currently, the dataset is in standard CoNLL-2003 IO formatBIBREF25.\nSince, this dataset is not lemmatized originally, we lemmatized only the post-positions like Ek, kO, l, mA, m, my, jF, sg, aEG which are just the few examples among 299 post positions in Nepali language. We obtained these post-positions from sanjaalcorps and added few more to match our dataset. We will be releasing this list in our github repository. We found out that lemmatizing the post-positions boosted the F1 score by almost 10%.\nIn order to label our dataset with POS-tags, we first created POS annotated dataset of 6946 sentences and 16225 unique words extracted from POS-tagged Nepali National Corpus and trained a BiLSTM model with 95.14% accuracy which was used to create POS-tags for our dataset.\nThe dataset released in our github repository contains each word in newline with space separated POS-tags and Entity-tags. The sentences are separated by empty newline. A sample sentence from the dataset is presented in table FIGREF13.\nDataset Statistics ::: ILPRL dataset\nAfter much time, we received the dataset from Bal Krishna Bal, ILPRL, KU. This dataset follows standard CoNLL-2003 IOB formatBIBREF25 with POS tags. This dataset is prepared by ILPRL Lab, KU and KEIV Technologies. Few corrections like correcting the NER tags had to be made on the dataset. The statistics of both the dataset is presented in table TABREF23.\nTable TABREF24 presents the total entities (PER, LOC, ORG and MISC) from both of the dataset used in our experiments. The dataset is divided into three parts with 64%, 16% and 20% of the total dataset into training set, development set and test set respectively.\nExperiments\nIn this section, we present the details about training our neural network. The neural network architecture are implemented using PyTorch framework BIBREF26. The training is performed on a single Nvidia Tesla P100 SXM2. We first run our experiment on BiLSTM, BiLSTM-CNN, BiLSTM-CRF BiLSTM-CNN-CRF using the hyper-parameters mentioned in Table TABREF30. The training and evaluation was done on sentence-level. The RNN variants are initialized randomly from $(-\\sqrt{k},\\sqrt{k})$ where $k=\\frac{1}{hidden\\_size}$.\nFirst we loaded our dataset and built vocabulary using torchtext library. This eased our process of data loading using its SequenceTaggingDataset class. We trained our model with shuffled training set using Adam optimizer with hyper-parameters mentioned in table TABREF30. All our models were trained on single layer of LSTM network. We found out Adam was giving better performance and faster convergence compared to Stochastic Gradient Descent (SGD). We chose those hyper-parameters after many ablation studies. The dropout of 0.5 is applied after LSTM layer.\nFor CNN, we used 30 different filters of sizes 3, 4 and 5. The embeddings of each character or grapheme involved in a given word, were passed through the pipeline of Convolution, Rectified Linear Unit and Max-Pooling. The resulting vectors were concatenated and applied dropout of 0.5 before passing into linear layer to obtain the embedding size of 30 for the given word. This resulting embedding is concatenated with word embeddings, which is again concatenated with one-hot POS vector.\nExperiments ::: Tagging Scheme\nCurrently, for our experiments we trained our model on IO (Inside, Outside) format for both the dataset, hence the dataset does not contain any B-type annotation unlike in BIO (Beginning, Inside, Outside) scheme.\nExperiments ::: Early Stopping\nWe used simple early stopping technique where if the validation loss does not decrease after 10 epochs, the training was stopped, else the training will run upto 100 epochs. In our experience, training usually stops around 30-50 epochs.\nExperiments ::: Hyper-parameters Tuning\nWe ran our experiment looking for the best hyper-parameters by changing learning rate from (0,1, 0.01, 0.001, 0.0001), weight decay from [$10^{-1}$, $10^{-2}$, $10^{-3}$, $10^{-4}$, $10^{-5}$, $10^{-6}$, $10^{-7}$], batch size from [1, 2, 4, 8, 16, 32, 64, 128], hidden size from [8, 16, 32, 64, 128, 256, 512 1024]. Table TABREF30 shows all other hyper-parameter used in our experiment for both of the dataset.\nExperiments ::: Effect of Dropout\nFigure FIGREF31 shows how we end up choosing 0.5 as dropout rate. When the dropout layer was not used, the F1 score are at the lowest. As, we slowly increase the dropout rate, the F1 score also gradually increases, however after dropout rate = 0.5, the F1 score starts falling down. Therefore, we have chosen 0.5 as dropout rate for all other experiments performed.\nEvaluation\nIn this section, we present the details regarding evaluation and comparison of our models with other baselines.\nTable TABREF25 shows the study of various embeddings and comparison among each other in OurNepali dataset. Here, raw dataset represents such dataset where post-positions are not lemmatized. We can observe that pre-trained embeddings significantly improves the score compared to randomly initialized embedding. We can deduce that Skip Gram models perform better compared CBOW models for word2vec and fasttext. Here, fastText_Pretrained represents the embedding readily available in fastText website, while other embeddings are trained on the Nepali National Corpus as mentioned in sub-section SECREF11. From this table TABREF25, we can clearly observe that model using fastText_Skip Gram embeddings outperforms all other models.\nTable TABREF35 shows the model architecture comparison between all the models experimented. The features used for Stanford CRF classifier are words, letter n-grams of upto length 6, previous word and next word. This model is trained till the current function value is less than $1\\mathrm {e}{-2}$. The hyper-parameters of neural network experiments are set as shown in table TABREF30. Since, word embedding of character-level and grapheme-level is random, their scores are near.\nAll models are evaluated using CoNLL-2003 evaluation scriptBIBREF25 to calculate entity-wise precision, recall and f1 score.\nDiscussion\nIn this paper we present that we can exploit the power of neural network to train the model to perform downstream NLP tasks like Named Entity Recognition even in Nepali language. We showed that the word vectors learned through fasttext skip gram model performs better than other word embedding because of its capability to represent sub-word and this is particularly important to capture morphological structure of words and sentences in highly inflectional like Nepali. This concept can come handy in other Devanagari languages as well because the written scripts have similar syntactical structure.\nWe also found out that stemming post-positions can help a lot in improving model performance because of inflectional characteristics of Nepali language. So when we separate out its inflections or morphemes, we can minimize the variations of same word which gives its root word a stronger word vector representations compared to its inflected versions.\nWe can clearly imply from tables TABREF23, TABREF24, and TABREF35 that we need more data to get better results because OurNepali dataset volume is almost ten times bigger compared to ILPRL dataset in terms of entities.\nConclusion and Future work\nIn this paper, we proposed a novel NER for Nepali language and achieved relative improvement of upto 10% and studies different factors effecting the performance of the NER for Nepali language.\nWe also present a neural architecture BiLSTM+CNN(grapheme-level) which turns out to be performing on par with BiLSTM+CNN(character-level) under the same configuration. We believe this will not only help Nepali language but also other languages falling under the umbrellas of Devanagari languages. Our model BiLSTM+CNN(grapheme-level) and BiLSTM+CNN(G)+POS outperforms all other model experimented in OurNepali and ILPRL dataset respectively.\nSince this is the first named entity recognition research in Nepal language using neural network, there are many rooms for improvement. We believe initializing the grapheme-level embedding with fasttext embeddings might help boosting the performance, rather than randomly initializing it. In future, we plan to apply other latest techniques like BERT, ELMo and FLAIR to study its effect on low-resource language like Nepali. We also plan to improve the model using cross-lingual or multi-lingual parameter sharing techniques by jointly training with other Devanagari languages like Hindi and Bengali.\nFinally, we would like to contribute our dataset to Nepali NLP community to move forward the research going on in language understanding domain. We believe there should be special committee to create and maintain such dataset for Nepali NLP and organize various competitions which would elevate the NLP research in Nepal.\nSome of the future works are listed below:\nProper initialization of grapheme level embedding from fasttext embeddings.\nApply robust POS-tagger for Nepali dataset\nLemmatize the OurNepali dataset with robust and efficient lemmatizer\nImprove Nepali language score with cross-lingual learning techniques\nCreate more dataset using Wikipedia/Wikidata framework\nAcknowledgments\nThe authors of this paper would like to express sincere thanks to Bal Krishna Bal, Kathmandu University Professor for providing us the POS-tagged Nepali NER data.",
+  "source_tokens": 4263,
+  "recent_text": {
+    "source_start": 9874,
+    "source_end": 18969,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9200,
+        "chunk_sha256": "47f7ebbf9606f490a9cea588c96d0f87c0352fae700068e0e38d566688df7df7",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Named Entity Recognition (NER) labels sentence elements into categories like PERSON, LOCATION, ORGANIZATION.  \n- Extensive NER research exists for English, German, Dutch, Spanish; limited for South Asian languages (Hindi, Indonesian, Kannada, Malayalam, Tamil, Telugu).  \n- **No prior neural NER research for Nepali language**.  \n- Proposed: neural NER for Nepali using **grapheme-level architecture**, no hand-crafted features or data pre-processing.  \n- Traditional methods (HMM, SVM with rule-based features) perform poorly compared to neural models.  \n- Dataset created using daily news from Nepal (2015–2016), partially annotated via Dataturk.  \n- **Contributions**:  \n  - First neural NER model for Nepali.  \n  - Released public dataset to support future research.  \n  - Achieved up to **10% relative improvement** over state-of-the-art models.  \n- Related work: SVM + gazetteer (BIBREF11), HMM + n-gram + gazetteer (BIBREF9, BIBREF10).  \n- Neural models (CNN, RNN, LSTM, GRU) outperform traditional methods by capturing semantic context via pre-trained embeddings (Word2Vec, GloVe, FastText).  \n- Applied to South Asian languages: Hindi, Indonesian, Bengali.  \n- Model comparison: BiLSTM, BiLSTM+CNN, BiLSTM+CRF, CNN, Stanford CRF.  \n- Feature comparison:  \n  - Word embeddings (Word2Vec, GloVe, FastText) trained on Nepali National Corpus (14M words, pre-lemmatized).  \n  - FastText preferred due to sub-word capability; sub-word size set to 1–4 to handle inflectional morphology.  \n  - Word embeddings fine-tuned (not frozen) during training.  \n  - Character-level embeddings: CNN on characters (input: individual chars), initialized uniformly (dim 30).  \n  - Grapheme-level embeddings: clusters of meaningful units (e.g., \"n+pA+l\" from \"npAl\"); better for inflectional languages.  \n  - Grapheme clustering via **uniseg** for Unicode segmentation.  \n- POS one-hot encoding added to word embeddings before BiLSTM input.  \n- Dataset: **in-house created**, no public standard available; used for training and evaluation.  \n- Code and dataset available at: github.com/link-yet-to-be-updated.  \n- Key insight: **Grapheme-level features outperform character-level** in highly inflectional languages like Nepali due to better syntactic and morphological capture.",
+        "state_sha256": "727231dc9c8bb0785d620db179dcad7c75b6ba48e80aa00f9ce498c4c03a00d3",
+        "stored_tokens": 564,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9200,
+        "source_end": 18123,
+        "chunk_sha256": "b401955bae4d1c751b60a650f145995c4c09fde852ccab9374600f409dc22d7b",
+        "previous_state_sha256": "727231dc9c8bb0785d620db179dcad7c75b6ba48e80aa00f9ce498c4c03a00d3",
+        "state": "- Named Entity Recognition (NER) for Nepali: first neural NER model; no prior research in Nepali.  \n- NER labels: PERSON (PER), LOCATION (LOC), ORGANIZATION (ORG), MISC.  \n- Dataset: in-house created from 2015–2016 daily Nepali news; **CoNLL-2003 IO format** (no B-type tags).  \n- Pre-processing: removed punctuations except ',', '-', '|', '.'; numbers excluded.  \n- Lemmatization: applied only to 299 post-positions (e.g., Ek, kO, mA); boosted F1 by ~10%.  \n- POS tagging: trained BiLSTM on 6946 sentences, 16,225 words (from Nepali National Corpus) → 95.14% accuracy.  \n- Dataset split: 64% training, 16% dev, 20% test.  \n- Two datasets used: **OurNepali** (larger, ~10× more entities than ILPRL) and **ILPRL** (from KU/KEIV, corrected for NER tags).  \n- Model architecture: implemented in PyTorch; single-layer BiLSTM; trained on Tesla P100.  \n- Hyper-parameters: Adam optimizer (better convergence than SGD); dropout = 0.5 (optimal F1); batch size, hidden size, learning rate, weight decay tuned via ablation.  \n- Early stopping: halt if validation loss doesn’t improve for 10 epochs (training stops ~30–50 epochs).  \n- Features:  \n  - Word embeddings: FastText Skip-gram (best performance); trained on Nepali National Corpus (14M words, pre-lemmatized).  \n  - Character-level: CNN with 30 filters (size 3–5), ReLU, max-pooling → concatenated with word embeddings.  \n  - Grapheme-level: clusters via **uniseg**; better than character-level in inflectional languages.  \n  - POS one-hot encoding added before BiLSTM input.  \n- Feature fusion: character/grapheme embeddings + word embeddings + POS vector → concatenated.  \n- Evaluation: CoNLL-2003 script; entity-wise precision, recall, F1.  \n- Key results:  \n  - FastText Skip-gram embeddings outperform all others.  \n  - Grapheme-level BiLSTM+CNN performs on par with character-level under same setup.  \n  - BiLSTM+CNN(grapheme-level) + POS outperforms all models on ILPRL; BiLSTM+CNN(G)+POS on OurNepali.  \n- Relative improvement: up to **10%** over state-of-the-art.  \n- Key insight: lemmatizing post-positions and using grapheme-level features improve performance due to inflectional morphology.  \n- Future work:  \n  - Initialize grapheme embeddings with FastText.  \n  - Test BERT, ELMo, FLAIR for low-resource languages.  \n  - Explore cross-lingual/multi-lingual training (e.g., with Hindi, Bengali).  \n- Dataset and code: available at github.com/link-yet-to-be-updated.  \n- Generalization: approach applicable to other Devanagari languages (similar morphology).",
+        "state_sha256": "735860b2ffe3aba1d39abc7e3e164d9969d764088ee7a220efec1875123dc8a0",
+        "stored_tokens": 714,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18123,
+        "source_end": 18969,
+        "chunk_sha256": "ccce1d7695bd15074092c57a2c3a4d7befd5623088093e11d1f374a1c9eeb84c",
+        "previous_state_sha256": "735860b2ffe3aba1d39abc7e3e164d9969d764088ee7a220efec1875123dc8a0",
+        "state": "- Named Entity Recognition (NER) for Nepali: first neural NER model; no prior research in Nepali.  \n- NER labels: PERSON (PER), LOCATION (LOC), ORGANIZATION (ORG), MISC.  \n- Dataset: in-house created from 2015–2016 daily Nepali news; **CoNLL-2003 IO format** (no B-type tags).  \n- Pre-processing: removed punctuations except ',', '-', '|', '.'; numbers excluded.  \n- Lemmatization: applied to 299 post-positions (e.g., Ek, kO, mA); boosted F1 by ~10%.  \n- POS tagging: trained BiLSTM on 6946 sentences, 16,225 words (Nepali National Corpus) → 95.14% accuracy.  \n- Dataset split: 64% training, 16% dev, 20% test.  \n- Two datasets: **OurNepali** (~10× more entities than ILPRL) and **ILPRL** (from KU/KEIV, corrected for NER tags).  \n- Model: PyTorch; single-layer BiLSTM; trained on Tesla P100.  \n- Hyper-params: Adam optimizer (better convergence than SGD); dropout = 0.5 (optimal F1); batch size, hidden size, learning rate, weight decay tuned via ablation.  \n- Early stopping: halt if validation loss doesn’t improve for 10 epochs (training stops ~30–50 epochs).  \n- Features:  \n  - Word embeddings: FastText Skip-gram (best performance); trained on 14M-word Nepali National Corpus (pre-lemmatized).  \n  - Character-level: CNN with 30 filters (size 3–5), ReLU, max-pooling → concatenated with word embeddings.  \n  - Grapheme-level: clusters via **uniseg**; better than character-level in inflectional languages.  \n  - POS one-hot encoding added before BiLSTM input.  \n- Feature fusion: character/grapheme + word + POS → concatenated.  \n- Evaluation: CoNLL-2003 script; entity-wise precision, recall, F1.  \n- Key results:  \n  - FastText Skip-gram embeddings best.  \n  - Grapheme-level BiLSTM+CNN performs on par with character-level.  \n  - BiLSTM+CNN(G)+POS outperforms all models on ILPRL and OurNepali.  \n- Relative improvement: up to **10%** over state-of-the-art.  \n- Key insight: lemmatizing post-positions and grapheme-level features improve performance due to inflectional morphology.  \n- Future work:  \n  - Initialize grapheme embeddings from FastText.  \n  - Apply robust POS tagger to Nepali dataset.  \n  - Lemmatize OurNepali with robust, efficient lemmatizer.  \n  - Improve Nepali NLP via cross-lingual learning (e.g., Hindi, Bengali).  \n  - Create larger datasets using Wikipedia/Wikidata framework.  \n- Dataset and code: available at github.com/link-yet-to-be-updated.  \n- Generalization: approach applicable to other Devanagari languages.  \n- Call to action: propose special committee to create/maintain Nepali NLP datasets and organize competitions to advance research in Nepal.  \n- Acknowledgments: Thanks to Bal Krishna Bal (KU Professor) for providing POS-tagged Nepali NER data.",
+        "state_sha256": "06464e7c7783e61b9d8d39bead7d9ecfe1994c34263c1883329b86daad8769cc",
+        "stored_tokens": 761,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9200,
+        "chunk_sha256": "47f7ebbf9606f490a9cea588c96d0f87c0352fae700068e0e38d566688df7df7",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"comparison\":[\"BiLSTM\",\"BiLSTM+CNN\",\"BiLSTM+CRF\",\"BiLSTM+CNN+CRF\",\"CNN\",\"Stanford CRF\"],\"dataset\":{\"availability\":\"publicly available on github.com/link-yet-to-be-updated\",\"creation_method\":\"partly annotated using Dataturk\",\"notes\":\"no public standard dataset existed prior\",\"source\":\"daily news sources from Nepal (2015-2016)\"},\"embedding_details\":{\"grapheme_embeddings\":{\"benefit\":\"captures syntactic and morphological info\",\"example\":\"npAl → n + pA + l\",\"method\":\"uniseg package for clustering\"},\"pos_encoding\":\"one-hot vectors concatenated before BiLSTM\",\"word_embeddings\":{\"corpus\":\"Nepali National Corpus (14M words)\",\"fasttext_special\":\"sub-word size 1-4; supports inflectional morphology\",\"preprocessing\":\"removed invalid/non-Devanagari chars; kept punctuation/numbers; window=10; rare words (count<5) dropped\",\"training\":\"fine-tuned during training\"}},\"evaluation\":\"tested on self-created dataset and ILPRL lab dataset\",\"features\":[\"word embeddings (Word2Vec, GloVe, FastText)\",\"character-level CNN\",\"grapheme-level embeddings\",\"POS one-hot encoding\"],\"key_contributions\":[\"novel neural NER model for Nepali\",\"released annotated dataset for Nepali NER\",\"empirical evaluation shows up to 10% improvement over state-of-the-art\"],\"key_insight\":\"grapheme-level representation effective in highly inflectional languages like Nepali\",\"languages\":[\"English\",\"German\",\"Dutch\",\"Spanish\",\"Hindi\",\"Indonesian\",\"Kannada\",\"Malayalam\",\"Tamil\",\"Telugu\",\"Bengali\"],\"low_resource_languages\":[\"Nepali\"],\"model_architecture\":\"BiLSTM with grapheme-level embeddings\",\"performance\":\"better than general word embeddings; grapheme + POS + character features yield best results\",\"status\":\"first neural NER model proposed for Nepali\",\"task\":\"Named Entity Recognition (NER) for Nepali language\"}",
+        "state_sha256": "252db5e1020ca0e11cb9ed821031d5cba11e25e69a7b469580b938acf24f63ba",
+        "stored_tokens": 423,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9200,
+        "source_end": 18123,
+        "chunk_sha256": "b401955bae4d1c751b60a650f145995c4c09fde852ccab9374600f409dc22d7b",
+        "previous_state_sha256": "252db5e1020ca0e11cb9ed821031d5cba11e25e69a7b469580b938acf24f63ba",
+        "state": "{\"comparison\":[\"BiLSTM\",\"BiLSTM+CNN\",\"BiLSTM+CRF\",\"BiLSTM+CNN+CRF\",\"CNN\",\"Stanford CRF\"],\"dataset\":{\"ILPRL\":\"from ILPRL KU; IOB format; corrections made\",\"availability\":\"publicly available on github\",\"classes\":[\"PER\",\"LOC\",\"ORG\"],\"format\":\"CoNLL-2003 IO\",\"lemmatization\":\"only post-positions (e.g., Ek, kO) lemmatized; boosted F1 by ~10%\",\"pos_tagging\":\"trained BiLSTM on 6946 sentences; 95.14% accuracy\",\"preprocessing\":\"removed punctuations except ',', '-', '|', '.'\",\"source\":\"daily news 2015-2016\",\"split\":\"64% train, 16% dev, 20% test\"},\"embedding_details\":{\"character_cnn\":{\"filters\":\"30 sizes 3,4,5\",\"pipeline\":\"Conv→ReLU→MaxPool→dropout 0.5\"},\"grapheme_embeddings\":{\"benefit\":\"captures morphology\",\"example\":\"npAl → n + pA + l\",\"method\":\"uniseg\",\"pretrained\":\"used fastText; improves performance\"},\"pos_encoding\":\"one-hot before BiLSTM\",\"word_embeddings\":{\"corpus\":\"Nepali National Corpus\",\"model\":\"Skip-gram > CBOW; fastText_SkipGram best\",\"preprocessing\":\"removed invalid chars; window=10; rare words dropped\"}},\"evaluation\":{\"format\":\"IO (no B-tags)\",\"method\":\"CoNLL-2003\",\"metrics\":\"precision, recall, F1\"},\"features\":[\"word embeddings\",\"character CNN\",\"grapheme embeddings\",\"POS one-hot\"],\"future_work\":[\"test BERT/ELMo/FLAIR\",\"cross-lingual training with Hindi/Bengali\",\"pretrain grapheme embeddings\"],\"key_contributions\":[\"first neural NER for Nepali\",\"released annotated dataset\",\"10% F1 improvement\"],\"key_insight\":\"grapheme and post-position lemmatization critical for inflectional languages\",\"languages\":[\"Nepali\",\"Devanagari\"],\"low_resource_languages\":[\"Nepali\"],\"model_architecture\":\"BiLSTM+grapheme CNN\",\"performance\":\"outperforms all baselines in both datasets\",\"status\":\"first neural NER for Nepali\",\"task\":\"NER for Nepali\",\"training\":{\"batch_size\":[1,2,4,8,16,32,64,128],\"dropout\":\"0.5\",\"early_stopping\":\"stop after 10 epochs without improvement\",\"framework\":\"PyTorch\",\"hardware\":\"Tesla P100\",\"hidden_size\":[8,16,32,64,128,256,512,1024],\"optimizer\":\"Adam\"}}",
+        "state_sha256": "e42421a127516748aeb80463ff3939866c1f3a50d461fbf4e7e9559a91d86a06",
+        "stored_tokens": 587,
+        "repair_calls": 1,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18123,
+        "source_end": 18969,
+        "chunk_sha256": "ccce1d7695bd15074092c57a2c3a4d7befd5623088093e11d1f374a1c9eeb84c",
+        "previous_state_sha256": "e42421a127516748aeb80463ff3939866c1f3a50d461fbf4e7e9559a91d86a06",
+        "state": "{\"acknowledgments\":\"thanks to Bal Krishna Bal, Kathmandu University for providing POS-tagged Nepali NER data\",\"comparison\":[\"BiLSTM\",\"BiLSTM+CNN\",\"BiLSTM+CRF\",\"BiLSTM+CNN+CRF\",\"CNN\",\"Stanford CRF\"],\"dataset\":{\"ILPRL\":\"from ILPRL KU; IOB format; corrections made\",\"availability\":\"publicly available on github\",\"classes\":[\"PER\",\"LOC\",\"ORG\"],\"format\":\"CoNLL-2003 IO\",\"lemmatization\":\"only post-positions (e.g., Ek, kO) lemmatized; boosted F1 by ~10%\",\"pos_tagging\":\"trained BiLSTM on 6946 sentences; 95.14% accuracy\",\"preprocessing\":\"removed punctuations except ',', '-', '|', '.'\",\"source\":\"daily news 2015-2016\",\"split\":\"64% train, 16% dev, 20% test\"},\"embedding_details\":{\"character_cnn\":{\"filters\":\"30 sizes 3,4,5\",\"pipeline\":\"Conv→ReLU→MaxPool→dropout 0.5\"},\"grapheme_embeddings\":{\"benefit\":\"captures morphology\",\"example\":\"npAl → n + pA + l\",\"initialization\":\"proper initialization from fastText embeddings proposed\",\"method\":\"uniseg\",\"pretrained\":\"used fastText; improves performance\"},\"pos_encoding\":\"one-hot before BiLSTM\",\"word_embeddings\":{\"corpus\":\"Nepali National Corpus\",\"model\":\"Skip-gram > CBOW; fastText_SkipGram best\",\"preprocessing\":\"removed invalid chars; window=10; rare words dropped\"}},\"evaluation\":{\"format\":\"IO (no B-tags)\",\"method\":\"CoNLL-2003\",\"metrics\":\"precision, recall, F1\"},\"features\":[\"word embeddings\",\"character CNN\",\"grapheme embeddings\",\"POS one-hot\"],\"future_work\":[\"proper grapheme embedding initialization from fastText\",\"robust POS tagging for Nepali\",\"lemmatize OurNepali dataset with efficient lemmatizer\",\"cross-lingual learning to improve Nepali performance\",\"create new datasets using Wikipedia/Wikidata\"],\"key_contributions\":[\"first neural NER for Nepali\",\"released annotated dataset\",\"10% F1 improvement\"],\"key_insight\":\"grapheme and post-position lemmatization critical for inflectional languages\",\"languages\":[\"Nepali\",\"Devanagari\"],\"low_resource_languages\":[\"Nepali\"],\"model_architecture\":\"BiLSTM+grapheme CNN\",\"performance\":\"outperforms all baselines in both datasets\",\"status\":\"first neural NER for Nepali\",\"task\":\"NER for Nepali\",\"training\":{\"batch_size\":[1,2,4,8,16,32,64,128],\"dropout\":\"0.5\",\"early_stopping\":\"stop after 10 epochs without improvement\",\"framework\":\"PyTorch\",\"hardware\":\"Tesla P100\",\"hidden_size\":[8,16,32,64,128,256,512,1024],\"optimizer\":\"Adam\"}}",
+        "state_sha256": "7bb28fdb3ae88f96bf29b2082c91096e1ed899be5139e03af1374a7196f5913e",
+        "stored_tokens": 648,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ac6538e9c173ba7b453d6bf62480d56eb3761b5f6f73c328",
+      "question": "How many different types of entities exist in the dataset?",
+      "references": [
+        "OurNepali contains 3 different types of entities, ILPRL contains 4 different types of entities",
+        "three"
+      ],
+      "native_question": "1462eb312944926469e7cee067dfc7f1267a2a8c",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: Dataset statistics"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11012,
+                  11274
+                ]
+              ],
+              "text": "Table TABREF24 presents the total entities (PER, LOC, ORG and MISC) from both of the dataset used in our experiments. The dataset is divided into three parts with 64%, 16% and 20% of the total dataset into training set, development set and test set respectively."
+            }
+          ],
+          "id": "0ab22973fee7967eba952361618cefeba1f1b9bf",
+          "kind": "cites_float",
+          "reference": "OurNepali contains 3 different types of entities, ILPRL contains 4 different types of entities"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9098,
+                  9670
+                ]
+              ],
+              "text": "Since, we there was no publicly available standard Nepali NER dataset and did not receive any dataset from the previous researchers, we had to create our own dataset. This dataset contains the sentences collected from daily newspaper of the year 2015-2016. This dataset has three major classes Person (PER), Location (LOC) and Organization (ORG). Pre-processing was performed on the text before creation of the dataset, for example all punctuations and numbers besides ',', '-', '|' and '.' were removed. Currently, the dataset is in standard CoNLL-2003 IO formatBIBREF25."
+            }
+          ],
+          "id": "a8696acdb8f68288772ce9d245e240fb4aeb52b1",
+          "kind": "text",
+          "reference": "three"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Three different types of entities exist in the dataset: Person (PER), Location (LOC), and Organization (ORG).",
+          "f1": 0.2758620689655172,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Four types of entities exist in the dataset: PER, LOC, ORG, and MISC.",
+          "f1": 0.23076923076923075,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Four types of entities: PERSON (PER), LOCATION (LOC), ORGANIZATION (ORG), MISC.",
+          "f1": 0.23999999999999996,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Three: PER, LOC, ORG.",
+          "f1": 0.4,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-083-prose",
+          "context_sha256": "06464e7c7783e61b9d8d39bead7d9ecfe1994c34263c1883329b86daad8769cc",
+          "messages_sha256": "5a1574abf87dbec5b7a10ffd4ff33411e3f8b00b114009df82d316ce71efb434",
+          "input_tokens": 949,
+          "output_tokens": 23
+        },
+        "json": {
+          "unit_id": "r-083-json",
+          "context_sha256": "7bb28fdb3ae88f96bf29b2082c91096e1ed899be5139e03af1374a7196f5913e",
+          "messages_sha256": "78b5ce614cb1133e7d85fe2cca6f8a5df05a66971cd8890e7a191238c9ba9239",
+          "input_tokens": 837,
+          "output_tokens": 10
+        },
+        "recent_text": {
+          "unit_id": "r-083-recent_text",
+          "context_sha256": "156d3a2aa1dbac5c1be3dc4edf92816be4506a5ddf14031efd73987c1bfdd9bf",
+          "messages_sha256": "7b18d92d6cc50c7c87266224406a0de7d0b6171f5097a9a66b3a4ff22d74bb8a",
+          "input_tokens": 2237,
+          "output_tokens": 21
+        },
+        "full_article": {
+          "unit_id": "r-083-full_article",
+          "context_sha256": "e482d0865ba305eaed1a73db2d79d972df65a76e30976386cf720ff2190ea7bf",
+          "messages_sha256": "2d5cb1223f3ac689ab87cf05a6ed478d4aab16bebcc8dc67a9253484b7520a7b",
+          "input_tokens": 4451,
+          "output_tokens": 24
+        },
+        "no_context": {
+          "unit_id": "r-083-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "b564c042443ede794ef2220249a61cfc94839911cfdd759702829a2c5064cebf",
+          "input_tokens": 189,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "9c060535b14310dff1d863489d6ecd52f7ecffda0dcc9fcb",
+      "question": "What is the size of the dataset?",
+      "references": [
+        "Dataset contains 3606 total sentences and 79087 total entities.",
+        "ILPRL contains 548 sentences, OurNepali contains 3606 sentences"
+      ],
+      "native_question": "a1b3e2107302c5a993baafbe177684ae88d6f505",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10655,
+                  11011
+                ]
+              ],
+              "text": "After much time, we received the dataset from Bal Krishna Bal, ILPRL, KU. This dataset follows standard CoNLL-2003 IOB formatBIBREF25 with POS tags. This dataset is prepared by ILPRL Lab, KU and KEIV Technologies. Few corrections like correcting the NER tags had to be made on the dataset. The statistics of both the dataset is presented in table TABREF23."
+            },
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: Dataset statistics"
+            }
+          ],
+          "id": "1c7d2b4e7a7288363900695e3f734b474ac94407",
+          "kind": "cites_float",
+          "reference": "Dataset contains 3606 total sentences and 79087 total entities."
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: Dataset statistics"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9057,
+                  9097
+                ]
+              ],
+              "text": "Dataset Statistics ::: OurNepali dataset"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9098,
+                  9670
+                ]
+              ],
+              "text": "Since, we there was no publicly available standard Nepali NER dataset and did not receive any dataset from the previous researchers, we had to create our own dataset. This dataset contains the sentences collected from daily newspaper of the year 2015-2016. This dataset has three major classes Person (PER), Location (LOC) and Organization (ORG). Pre-processing was performed on the text before creation of the dataset, for example all punctuations and numbers besides ',', '-', '|' and '.' were removed. Currently, the dataset is in standard CoNLL-2003 IO formatBIBREF25."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10618,
+                  10654
+                ]
+              ],
+              "text": "Dataset Statistics ::: ILPRL dataset"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10655,
+                  11011
+                ]
+              ],
+              "text": "After much time, we received the dataset from Bal Krishna Bal, ILPRL, KU. This dataset follows standard CoNLL-2003 IOB formatBIBREF25 with POS tags. This dataset is prepared by ILPRL Lab, KU and KEIV Technologies. Few corrections like correcting the NER tags had to be made on the dataset. The statistics of both the dataset is presented in table TABREF23."
+            }
+          ],
+          "id": "dac08766c09fd6a4a1ed8d8c83e5ae76f0f4d548",
+          "kind": "cites_float",
+          "reference": "ILPRL contains 548 sentences, OurNepali contains 3606 sentences"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The dataset size is not specified in the article.",
+          "f1": 0.125,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "The size of the dataset is not specified.",
+          "f1": 0.13333333333333333,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-144-prose",
+          "context_sha256": "06464e7c7783e61b9d8d39bead7d9ecfe1994c34263c1883329b86daad8769cc",
+          "messages_sha256": "5d88200b132bdaf666d266722ed8c7c5dd7fb88c0dadc7dc405d311b24291860",
+          "input_tokens": 946,
+          "output_tokens": 10
+        },
+        "json": {
+          "unit_id": "r-144-json",
+          "context_sha256": "7bb28fdb3ae88f96bf29b2082c91096e1ed899be5139e03af1374a7196f5913e",
+          "messages_sha256": "bc02a0b924bc184ae9dc716f67cef213d536293af78b936420724a43066220f2",
+          "input_tokens": 834,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-144-recent_text",
+          "context_sha256": "156d3a2aa1dbac5c1be3dc4edf92816be4506a5ddf14031efd73987c1bfdd9bf",
+          "messages_sha256": "3eb00860b454918acda0157b0b899ee55b78eb314785ccdab151f6160f2fc42f",
+          "input_tokens": 2234,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-144-full_article",
+          "context_sha256": "e482d0865ba305eaed1a73db2d79d972df65a76e30976386cf720ff2190ea7bf",
+          "messages_sha256": "a62ad6e5b503606244bc62d7fb8beb872f9629d13c3796e42f645d3cbda389a4",
+          "input_tokens": 4448,
+          "output_tokens": 11
+        },
+        "no_context": {
+          "unit_id": "r-144-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "93d5a92a6c7e66a6adb593492ae637cfeef6bc2dd3ba7c359f80a78d8391eed8",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "547c0b203cd3f5e26ebf4709ca03599db12e8d1bb08bc1ba",
+      "question": "How many sentences does the dataset contain?",
+      "references": [
+        "3606",
+        "6946"
+      ],
+      "native_question": "d51dc36fbf6518226b8e45d4c817e07e8f642003",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: Dataset statistics"
+            }
+          ],
+          "id": "68ea8331d1a22735cca49b307b6b131a9d504574",
+          "kind": "cites_float",
+          "reference": "3606"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10109,
+                  10381
+                ]
+              ],
+              "text": "In order to label our dataset with POS-tags, we first created POS annotated dataset of 6946 sentences and 16225 unique words extracted from POS-tagged Nepali National Corpus and trained a BiLSTM model with 95.14% accuracy which was used to create POS-tags for our dataset."
+            }
+          ],
+          "id": "e64987455032c51186bf784c43932e95010a9b50",
+          "kind": "text",
+          "reference": "6946"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-192-prose",
+          "context_sha256": "06464e7c7783e61b9d8d39bead7d9ecfe1994c34263c1883329b86daad8769cc",
+          "messages_sha256": "5658889f87d480130f5d78dc8bbb578864e3e2cf902b6da0850ff7ea3db8ccfa",
+          "input_tokens": 946,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-192-json",
+          "context_sha256": "7bb28fdb3ae88f96bf29b2082c91096e1ed899be5139e03af1374a7196f5913e",
+          "messages_sha256": "1a93e6d5b6db529ae0be04d90caad626fc870681c2b3e7d274072642d079d89d",
+          "input_tokens": 834,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-192-recent_text",
+          "context_sha256": "156d3a2aa1dbac5c1be3dc4edf92816be4506a5ddf14031efd73987c1bfdd9bf",
+          "messages_sha256": "cbff9a84bc28a71429481dd5b0cd8f224d30c9cfdde800efdbe32daef51b4e4a",
+          "input_tokens": 2234,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-192-full_article",
+          "context_sha256": "e482d0865ba305eaed1a73db2d79d972df65a76e30976386cf720ff2190ea7bf",
+          "messages_sha256": "8642c25eaa2d2cac2b3c0ecef20b5c0d4c6b09c0dff7be476f4b28803e123da2",
+          "input_tokens": 4448,
+          "output_tokens": 4
+        },
+        "no_context": {
+          "unit_id": "r-192-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "a9e8fb4e276e04a06887ac65be69d344797f6d604a25a02e8947040b1a8dd05f",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

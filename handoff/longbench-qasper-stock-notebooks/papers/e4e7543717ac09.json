@@ -1,0 +1,310 @@
+{
+  "paper_id": "e4e7543717ac090aec090a04fc8c2c183032731eda55024642b37669cf78df4a",
+  "native_paper": "1707.03569",
+  "block": "block-02",
+  "full_article": "Introduction\nAutomatic classification of sentiment has mainly focused on categorizing tweets in either two (binary sentiment analysis) or three (ternary sentiment analysis) categories BIBREF0 . In this work we study the problem of fine-grained sentiment classification where tweets are classified according to a five-point scale ranging from VeryNegative to VeryPositive. To illustrate this, Table TABREF3 presents examples of tweets associated with each of these categories. Five-point scales are widely adopted in review sites like Amazon and TripAdvisor, where a user's sentiment is ordered with respect to its intensity. From a sentiment analysis perspective, this defines a classification problem with five categories. In particular, Sebastiani et al. BIBREF1 defined such classification problems whose categories are explicitly ordered to be ordinal classification problems. To account for the ordering of the categories, learners are penalized according to how far from the true class their predictions are.\nAlthough considering different scales, the various settings of sentiment classification are related. First, one may use the same feature extraction and engineering approaches to represent the text spans such as word membership in lexicons, morpho-syntactic statistics like punctuation or elongated word counts BIBREF2 , BIBREF3 . Second, one would expect that knowledge from one task can be transfered to the others and this would benefit the performance. Knowing that a tweet is “Positive” in the ternary setting narrows the classification decision between the VeryPositive and Positive categories in the fine-grained setting. From a research perspective this raises the question of whether and how one may benefit when tackling such related tasks and how one can transfer knowledge from one task to another during the training phase.\nOur focus in this work is to exploit the relation between the sentiment classification settings and demonstrate the benefits stemming from combining them. To this end, we propose to formulate the different classification problems as a multitask learning problem and jointly learn them. Multitask learning BIBREF4 has shown great potential in various domains and its benefits have been empirically validated BIBREF5 , BIBREF6 , BIBREF7 , BIBREF8 using different types of data and learning approaches. An important benefit of multitask learning is that it provides an elegant way to access resources developed for similar tasks. By jointly learning correlated tasks, the amount of usable data increases. For instance, while for ternary classification one can label data using distant supervision with emoticons BIBREF9 , there is no straightforward way to do so for the fine-grained problem. However, the latter can benefit indirectly, if the ternary and fine-grained tasks are learned jointly.\nThe research question that the paper attempts to answer is the following: Can twitter sentiment classification problems, and fine-grained sentiment classification in particular, benefit from multitask learning? To answer the question, the paper brings the following two main contributions: (i) we show how jointly learning the ternary and fine-grained sentiment classification problems in a multitask setting improves the state-of-the-art performance, and (ii) we demonstrate that recurrent neural networks outperform models previously proposed without access to huge corpora while being flexible to incorporate different sources of data.\nMultitask Learning for Twitter Sentiment Classification\nIn his work, Caruana BIBREF4 proposed a multitask approach in which a learner takes advantage of the multiplicity of interdependent tasks while jointly learning them. The intuition is that if the tasks are correlated, the learner can learn a model jointly for them while taking into account the shared information which is expected to improve its generalization ability. People express their opinions online on various subjects (events, products..), on several languages and in several styles (tweets, paragraph-sized reviews..), and it is exactly this variety that motivates the multitask approaches. Specifically for Twitter for instance, the different settings of classification like binary, ternary and fine-grained are correlated since their difference lies in the sentiment granularity of the classes which increases while moving from binary to fine-grained problems.\nThere are two main decisions to be made in our approach: the learning algorithm, which learns a decision function, and the data representation. With respect to the former, neural networks are particularly suitable as one can design architectures with different properties and arbitrary complexity. Also, as training neural network usually relies on back-propagation of errors, one can have shared parts of the network trained by estimating errors on the joint tasks and others specialized for particular tasks. Concerning the data representation, it strongly depends on the data type available. For the task of sentiment classification of tweets with neural networks, distributed embeddings of words have shown great potential. Embeddings are defined as low-dimensional, dense representations of words that can be obtained in an unsupervised fashion by training on large quantities of text BIBREF10 .\nConcerning the neural network architecture, we focus on Recurrent Neural Networks (RNNs) that are capable of modeling short-range and long-range dependencies like those exhibited in sequence data of arbitrary length like text. While in the traditional information retrieval paradigm such dependencies are captured using INLINEFORM0 -grams and skip-grams, RNNs learn to capture them automatically BIBREF11 . To circumvent the problems with capturing long-range dependencies and preventing gradients from vanishing, the long short-term memory network (LSTM) was proposed BIBREF12 . In this work, we use an extended version of LSTM called bidirectional LSTM (biLSTM). While standard LSTMs access information only from the past (previous words), biLSTMs capture both past and future information effectively BIBREF13 , BIBREF11 . They consist of two LSTM networks, for propagating text forward and backwards with the goal being to capture the dependencies better. Indeed, previous work on multitask learning showed the effectiveness of biLSTMs in a variety of problems: BIBREF14 tackled sequence prediction, while BIBREF6 and BIBREF15 used biLSTMs for Named Entity Recognition and dependency parsing respectively.\nFigure FIGREF2 presents the architecture we use for multitask learning. In the top-left of the figure a biLSTM network (enclosed by the dashed line) is fed with embeddings INLINEFORM0 that correspond to the INLINEFORM1 words of a tokenized tweet. Notice, as discussed above, the biLSTM consists of two LSTMs that are fed with the word sequence forward and backwards. On top of the biLSTM network one (or more) hidden layers INLINEFORM2 transform its output. The output of INLINEFORM3 is led to the softmax layers for the prediction step. There are INLINEFORM4 softmax layers and each is used for one of the INLINEFORM5 tasks of the multitask setting. In tasks such as sentiment classification, additional features like membership of words in sentiment lexicons or counts of elongated/capitalized words can be used to enrich the representation of tweets before the classification step BIBREF3 . The lower part of the network illustrates how such sources of information can be incorporated to the process. A vector “Additional Features” for each tweet is transformed from the hidden layer(s) INLINEFORM6 and then is combined by concatenation with the transformed biLSTM output in the INLINEFORM7 layer.\nExperimental setup\nOur goal is to demonstrate how multitask learning can be successfully applied on the task of sentiment classification of tweets. The particularities of tweets are to be short and informal text spans. The common use of abbreviations, creative language etc., makes the sentiment classification problem challenging. To validate our hypothesis, that learning the tasks jointly can benefit the performance, we propose an experimental setting where there are data from two different twitter sentiment classification problems: a fine-grained and a ternary. We consider the fine-grained task to be our primary task as it is more challenging and obtaining bigger datasets, e.g. by distant supervision, is not straightforward and, hence we report the performance achieved for this task.\nTernary and fine-grained sentiment classification were part of the SemEval-2016 “Sentiment Analysis in Twitter” task BIBREF16 . We use the high-quality datasets the challenge organizers released. The dataset for fine-grained classification is split in training, development, development_test and test parts. In the rest, we refer to these splits as train, development and test, where train is composed by the training and the development instances. Table TABREF7 presents an overview of the data. As discussed in BIBREF16 and illustrated in the Table, the fine-grained dataset is highly unbalanced and skewed towards the positive sentiment: only INLINEFORM0 of the training examples are labeled with one of the negative classes.\nFeature representation We report results using two different feature sets. The first one, dubbed nbow, is a neural bag-of-words that uses text embeddings to generate low-dimensional, dense representations of the tweets. To construct the nbow representation, given the word embeddings dictionary where each word is associated with a vector, we apply the average compositional function that averages the embeddings of the words that compose a tweet. Simple compositional functions like average were shown to be robust and efficient in previous work BIBREF17 . Instead of training embeddings from scratch, we use the pre-trained on tweets GloVe embeddings of BIBREF10 . In terms of resources required, using only nbow is efficient as it does not require any domain knowledge. However, previous research on sentiment analysis showed that using extra resources, like sentiment lexicons, can benefit significantly the performance BIBREF3 , BIBREF2 . To validate this and examine at which extent neural networks and multitask learning benefit from such features we evaluate the models using an augmented version of nbow, dubbed nbow+. The feature space of the latter, is augmented using 1,368 extra features consisting mostly of counts of punctuation symbols ('!?#@'), emoticons, elongated words and word membership features in several sentiment lexicons. Due to space limitations, for a complete presentation of these features, we refer the interested reader to BIBREF2 , whose open implementation we used to extract them.\nEvaluation measure To reproduce the setting of the SemEval challenges BIBREF16 , we optimize our systems using as primary measure the macro-averaged Mean Absolute Error ( INLINEFORM0 ) given by: INLINEFORM1\nwhere INLINEFORM0 is the number of categories, INLINEFORM1 is the set of instances whose true class is INLINEFORM2 , INLINEFORM3 is the true label of the instance INLINEFORM4 and INLINEFORM5 the predicted label. The measure penalizes decisions far from the true ones and is macro-averaged to account for the fact that the data are unbalanced. Complementary to INLINEFORM6 , we report the performance achieved on the micro-averaged INLINEFORM7 measure, which is a commonly used measure for classification.\nThe models To evaluate the multitask learning approach, we compared it with several other models. Support Vector Machines (SVMs) are maximum margin classification algorithms that have been shown to achieve competitive performance in several text classification problems BIBREF16 . SVM INLINEFORM0 stands for an SVM with linear kernel and an one-vs-rest approach for the multi-class problem. Also, SVM INLINEFORM1 is an SVM with linear kernel that employs the crammer-singer strategy BIBREF18 for the multi-class problem. Logistic regression (LR) is another type of linear classification method, with probabilistic motivation. Again, we use two types of Logistic Regression depending on the multi-class strategy: LR INLINEFORM2 that uses an one-vs-rest approach and multinomial Logistic Regression also known as the MaxEnt classifier that uses a multinomial criterion.\nBoth SVMs and LRs as discussed above treat the problem as a multi-class one, without considering the ordering of the classes. For these four models, we tuned the hyper-parameter INLINEFORM0 that controls the importance of the L INLINEFORM1 regularization part in the optimization problem with grid-search over INLINEFORM2 using 10-fold cross-validation in the union of the training and development data and then retrained the models with the selected values. Also, to account for the unbalanced classification problem we used class weights to penalize more the errors made on the rare classes. These weights were inversely proportional to the frequency of each class. For the four models we used the implementations of Scikit-learn BIBREF19 .\nFor multitask learning we use the architecture shown in Figure FIGREF2 , which we implemented with Keras BIBREF20 . The embeddings are initialized with the 50-dimensional GloVe embeddings while the output of the biLSTM network is set to dimension 50. The activation function of the hidden layers is the hyperbolic tangent. The weights of the layers were initialized from a uniform distribution, scaled as described in BIBREF21 . We used the Root Mean Square Propagation optimization method. We used dropout for regularizing the network. We trained the network using batches of 128 examples as follows: before selecting the batch, we perform a Bernoulli trial with probability INLINEFORM0 to select the task to train for. With probability INLINEFORM1 we pick a batch for the fine-grained sentiment classification problem, while with probability INLINEFORM2 we pick a batch for the ternary problem. As shown in Figure FIGREF2 , the error is backpropagated until the embeddings, that we fine-tune during the learning process. Notice also that the weights of the network until the layer INLINEFORM3 are shared and therefore affected by both tasks.\nTo tune the neural network hyper-parameters we used 5-fold cross validation. We tuned the probability INLINEFORM0 of dropout after the hidden layers INLINEFORM1 and for the biLSTM for INLINEFORM2 , the size of the hidden layer INLINEFORM3 and the probability INLINEFORM4 of the Bernoulli trials from INLINEFORM5 . During training, we monitor the network's performance on the development set and apply early stopping if the performance on the validation set does not improve for 5 consecutive epochs.\nExperimental results Table TABREF9 illustrates the performance of the models for the different data representations. The upper part of the Table summarizes the performance of the baselines. The entry “Balikas et al.” stands for the winning system of the 2016 edition of the challenge BIBREF2 , which to the best of our knowledge holds the state-of-the-art. Due to the stochasticity of training the biLSTM models, we repeat the experiment 10 times and report the average and the standard deviation of the performance achieved.\nSeveral observations can be made from the table. First notice that, overall, the best performance is achieved by the neural network architecture that uses multitask learning. This entails that the system makes use of the available resources efficiently and improves the state-of-the-art performance. In conjunction with the fact that we found the optimal probability INLINEFORM0 , this highlights the benefits of multitask learning over single task learning. Furthermore, as described above, the neural network-based models have only access to the training data as the development are hold for early stopping. On the other hand, the baseline systems were retrained on the union of the train and development sets. Hence, even with fewer resources available for training on the fine-grained problem, the neural networks outperform the baselines. We also highlight the positive effect of the additional features that previous research proposed. Adding the features both in the baselines and in the biLSTM-based architectures improves the INLINEFORM1 scores by several points.\nLastly, we compare the performance of the baseline systems with the performance of the state-of-the-art system of BIBREF2 . While BIBREF2 uses n-grams (and character-grams) with INLINEFORM0 , the baseline systems (SVMs, LRs) used in this work use the nbow+ representation, that relies on unigrams. Although they perform on par, the competitive performance of nbow highlights the potential of distributed representations for short-text classification. Further, incorporating structure and distributed representations leads to the gains of the biLSTM network, in the multitask and single task setting.\nSimilar observations can be drawn from Figure FIGREF10 that presents the INLINEFORM0 scores. Again, the biLSTM network with multitask learning achieves the best performance. It is also to be noted that although the two evaluation measures are correlated in the sense that the ranking of the models is the same, small differences in the INLINEFORM1 have large effect on the scores of the INLINEFORM2 measure.\nConclusion\nIn this paper, we showed that by jointly learning the tasks of ternary and fine-grained classification with a multitask learning model, one can greatly improve the performance on the second. This opens several avenues for future research. Since sentiment is expressed in different textual types like tweets and paragraph-sized reviews, in different languages (English, German, ..) and in different granularity levels (binary, ternary,..) one can imagine multitask approaches that could benefit from combining such resources. Also, while we opted for biLSTM networks here, one could use convolutional neural networks or even try to combine different types of networks and tasks to investigate the performance effect of multitask learning. Lastly, while our approach mainly relied on the foundations of BIBREF4 , the internal mechanisms and the theoretical guarantees of multitask learning remain to be better understood.\nAcknowledgements\nThis work is partially supported by the CIFRE N 28/2015.",
+  "source_tokens": 3564,
+  "recent_text": {
+    "source_start": 7999,
+    "source_end": 18344,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10744,
+        "chunk_sha256": "8f507ca05243269774110cf2b73526a71687b68bcd90f6478121690160cf75e1",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Sentiment classification on tweets ranges from binary to fine-grained (5-point scale: VeryNegative to VeryPositive).  \n- Five-point scales mirror real-world review sites (e.g., Amazon, TripAdvisor), where sentiment intensity is ordered.  \n- This defines an **ordinal classification** problem, where predictions are penalized based on distance from true class.  \n- Ternary (3-class) and fine-grained (5-class) tasks are related: knowledge from ternary classification helps narrow decisions in fine-grained settings.  \n- **Multitask learning (ML)** jointly trains related tasks to improve performance by sharing learned representations.  \n- ML benefits include: increased data utility, better generalization, and transfer of knowledge (e.g., ternary labels help fine-grained predictions).  \n- Distant supervision (e.g., via emoticons) is feasible for ternary but not fine-grained; joint learning enables indirect benefit.  \n- Proposed approach: jointly learn ternary and fine-grained sentiment classification using multitask learning.  \n- Key contributions: (1) Improved state-of-the-art performance via multitask learning; (2) RNNs outperform prior models, especially with large corpora.  \n- Caruana’s ML framework leverages correlated tasks to improve generalization through shared information.  \n- Twitter’s diversity (language, style, brevity) justifies multitask approaches.  \n- Neural networks, especially **biLSTM**, are well-suited: capture long/short-range dependencies in text sequences.  \n- **biLSTM** processes text forward and backward, capturing context better than standard LSTMs.  \n- Architecture: biLSTM → hidden layers → 5 softmax outputs (one per task).  \n- Additional features (punctuation, emoticons, elongated words, lexicon membership) are combined via concatenation with biLSTM output.  \n- Feature sets:  \n  - **nbow**: average of GloVe word embeddings (efficient, no domain knowledge).  \n  - **nbow+**: nbow augmented with 1,368 features (e.g., punctuation counts, sentiment lexicon memberships).  \n- Data from SemEval-2016 \"Sentiment Analysis in Twitter\" challenge.  \n- Fine-grained dataset is highly unbalanced: only ~10% of training examples are negative.  \n- Fine-grained task is primary focus due to higher difficulty and lack of easy labeling.  \n- Multitask learning enables better performance by leveraging shared structure across classification scales.",
+        "state_sha256": "96e1371dc4471fd622fec12ad3d919e9800c0f215677191c1b8a5643d4fb5fcd",
+        "stored_tokens": 517,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10744,
+        "source_end": 18344,
+        "chunk_sha256": "c58389bf424bd499d3a59f576b2559cbfbb485d9e8cf694e3b67a35183292a8e",
+        "previous_state_sha256": "96e1371dc4471fd622fec12ad3d919e9800c0f215677191c1b8a5643d4fb5fcd",
+        "state": "- Sentiment classification on tweets uses binary to fine-grained (5-point) scales, mirroring real-world platforms (e.g., Amazon, TripAdvisor).  \n- Defines an **ordinal classification** problem: predictions penalized by distance from true class.  \n- Ternary (3-class) and fine-grained (5-class) tasks are related; ternary knowledge aids fine-grained decisions.  \n- **Multitask learning (ML)** jointly trains ternary and fine-grained tasks, improving performance via shared representations.  \n- ML benefits: better generalization, increased data utility, and knowledge transfer (e.g., ternary helps fine-grained).  \n- Distant supervision feasible for ternary but not fine-grained; joint learning enables indirect gains.  \n- Proposed approach: jointly learn ternary and fine-grained sentiment using multitask learning with biLSTM.  \n- Key contributions: (1) State-of-the-art performance via ML; (2) biLSTM outperforms prior models, especially with large data.  \n- Caruana’s framework leverages correlated tasks to improve generalization through shared information.  \n- Twitter’s linguistic diversity justifies multitask learning.  \n- **biLSTM** captures long/short-range dependencies; processes text forward and backward.  \n- Architecture: biLSTM → hidden layers → 5 softmax outputs (one per task).  \n- Features: concatenated with biLSTM output: punctuation, emoticons, elongated words, lexicon membership.  \n- Feature sets:  \n  - **nbow**: GloVe word embeddings (efficient, no domain knowledge).  \n  - **nbow+**: nbow + 1,368 features (e.g., punctuation counts, lexicon memberships).  \n- Data: SemEval-2016 \"Sentiment Analysis in Twitter\" challenge.  \n- Fine-grained dataset unbalanced: ~10% negative examples.  \n- Fine-grained task is primary due to higher difficulty and labeling cost.  \n- Multitask learning improves performance by leveraging shared structure.  \n- **Evaluation**: macro-averaged Mean Absolute Error (MAE) penalizes distant predictions; micro-averaged MAE reported as complement.  \n- Baselines: SVM (linear, one-vs-rest, Crammer-Singer), Logistic Regression (one-vs-rest, multinomial).  \n- All baselines treat classes as unordered; use class weights to handle imbalance.  \n- Neural network: biLSTM with 50-d GloVe embeddings, tanh hidden layers, uniform weight init, RMSProp, dropout.  \n- Training: batches of 128; Bernoulli trials select task (prob. for fine-grained vs. ternary); shared weights until final layer.  \n- Hyperparameter tuning: 5-fold CV; dropout, biLSTM size, Bernoulli probability. Early stopping after 5 epochs.  \n- Results: multitask biLSTM achieves best performance; outperforms baselines despite limited training data.  \n- nbow+ features improve performance in both baselines and biLSTM models.  \n- nbow alone matches state-of-the-art (Balikas et al.), showing strength of distributed representations.  \n- biLSTM + multitask achieves best MAE; macro and micro scores correlate, but small differences impact results.  \n- Future work: extend to other text types, languages, and models (CNNs, hybrid networks); deeper theoretical understanding of ML mechanisms.",
+        "state_sha256": "8eae01370e9e84204998ff67430e338d92103b8a39be585187f84ae3780425aa",
+        "stored_tokens": 713,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10744,
+        "chunk_sha256": "8f507ca05243269774110cf2b73526a71687b68bcd90f6478121690160cf75e1",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"data_incorporation\":\"Additional features (e.g., lexicon membership, punctuation) are combined via concatenation with biLSTM output in hidden layers to enrich tweet representations.\",\"experimental_setup\":\"Based on SemEval-2016 Twitter sentiment datasets; fine-grained task is primary due to higher challenge and data scarcity; data split: train, development, test; highly unbalanced, skewed toward positive sentiment.\",\"feature_representations\":\"nbow: average of pre-trained GloVe word embeddings; nbow+: includes 1,368 features like punctuation counts, emoticons, elongated words, and sentiment lexicon memberships.\",\"key_contributions\":\"1) Multitask learning improves fine-grained sentiment classification performance over state-of-the-art; 2) biLSTM outperforms prior models, especially with large corpora and diverse data sources.\",\"multitask_learning\":\"Jointly learning ternary and fine-grained tasks improves performance; leverages shared information to enhance generalization; increases usable data by combining correlated tasks.\",\"neural_approach\":\"Uses bidirectional LSTM (biLSTM) to model both past and future word dependencies in tweets; outperforms traditional models and avoids gradient vanishing.\",\"sentiment_scales\":\"Five-point scale from VeryNegative to VeryPositive; used in review sites like Amazon and TripAdvisor; ordered categories define ordinal classification problems.\",\"task_relations\":\"Binary, ternary, and fine-grained sentiment classification are related by increasing granularity; ternary knowledge (e.g., 'Positive') narrows fine-grained decisions (e.g., between Positive and VeryPositive).\"}",
+        "state_sha256": "c48cb04af95f439be9b6f7554d1110fd1b100c23f6d6fefe4c3c9466772ff513",
+        "stored_tokens": 324,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10744,
+        "source_end": 18344,
+        "chunk_sha256": "c58389bf424bd499d3a59f576b2559cbfbb485d9e8cf694e3b67a35183292a8e",
+        "previous_state_sha256": "c48cb04af95f439be9b6f7554d1110fd1b100c23f6d6fefe4c3c9466772ff513",
+        "state": "{\"conclusion\":\"Multitask learning effectively combines ternary and fine-grained tasks to boost performance; scalable to other text types, languages, and granularities; future work includes exploring CNNs, hybrid architectures, and deeper theoretical understanding of multitask mechanisms.\",\"data_incorporation\":\"Combine lexicon membership, punctuation, emoticons, elongated words with biLSTM outputs via concatenation to enrich tweet representations.\",\"experimental_setup\":\"SemEval-2016 Twitter sentiment dataset; primary task is fine-grained classification due to high challenge and data scarcity; data split: train, dev, test; highly unbalanced, skewed toward positive sentiment; macro-averaged Mean Absolute Error (MAE) as primary evaluation metric; micro-averaged MAE reported as complementary measure.\",\"feature_representations\":\"nbow: average of pre-trained GloVe embeddings; nbow+: includes 1,368 features (punctuation, emoticons, elongated words, lexicon memberships); nbow outperforms unigram-based baselines, showing strength of distributed representations in short-text classification.\",\"key_contributions\":\"1) Multitask learning improves fine-grained sentiment classification performance over state-of-the-art; 2) biLSTM outperforms prior models, especially with large corpora and diverse data sources; 3) multitask learning leverages shared information, enhances generalization, and improves performance even with limited training data.\",\"multitask_learning\":\"Jointly learns ternary and fine-grained tasks; shared layers improve generalization; uses Bernoulli trials to randomly select tasks during training (fine-grained with prob p1, ternary with prob p2); weights up to layer L3 are shared; optimal dropout (p0) and hidden layer size (h) tuned via 5-fold CV; early stopping applied after 5 epochs without improvement.\",\"neural_approach\":\"Uses biLSTM with 50-dim GloVe embeddings and 50-dim output; hyperbolic tangent activation; uniform weight initialization; RMSProp optimization; dropout for regularization; batch size 128; training on train set only (dev set for early stopping); architecture implemented in Keras.\",\"performance_comparison\":\"Neural multitask model achieves best performance; outperforms SVMs, LRs, and baseline models despite limited training data; gains from additional features (punctuation, emoticons, etc.) in both baselines and biLSTM models; nbow+ features improve MAE scores by several points; biLSTM with multitask learning surpasses state-of-the-art (Balikas et al.) in fine-grained classification; MAE measures are correlated but small differences have large impact on scores.\",\"sentiment_scales\":\"Five-point scale (VeryNegative to VeryPositive); ordered categories define ordinal classification; ternary knowledge (e.g., Positive) narrows fine-grained decisions (e.g., between Positive and VeryPositive).\",\"task_relations\":\"Binary, ternary, and fine-grained tasks are hierarchically related; increasing granularity; ternary acts as a filter for fine-grained decisions.\"}",
+        "state_sha256": "a17a9f034d11c1865384ddcce8a8c6a4615a848f7dbfed6e0e1edff8c3411f47",
+        "stored_tokens": 634,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "680ef767fe2a990615d0bc1cb1bf5f7d23c8766209138826",
+      "question": "By how much did they improve?",
+      "references": [
+        "They decrease MAE in 0.34"
+      ],
+      "native_question": "e431661f17347607c3d3d9764928385a8f3d9650",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5314,
+                  6522
+                ]
+              ],
+              "text": "Concerning the neural network architecture, we focus on Recurrent Neural Networks (RNNs) that are capable of modeling short-range and long-range dependencies like those exhibited in sequence data of arbitrary length like text. While in the traditional information retrieval paradigm such dependencies are captured using INLINEFORM0 -grams and skip-grams, RNNs learn to capture them automatically BIBREF11 . To circumvent the problems with capturing long-range dependencies and preventing gradients from vanishing, the long short-term memory network (LSTM) was proposed BIBREF12 . In this work, we use an extended version of LSTM called bidirectional LSTM (biLSTM). While standard LSTMs access information only from the past (previous words), biLSTMs capture both past and future information effectively BIBREF13 , BIBREF11 . They consist of two LSTM networks, for propagating text forward and backwards with the goal being to capture the dependencies better. Indeed, previous work on multitask learning showed the effectiveness of biLSTMs in a variety of problems: BIBREF14 tackled sequence prediction, while BIBREF6 and BIBREF15 used biLSTMs for Named Entity Recognition and dependency parsing respectively."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11478,
+                  12345
+                ]
+              ],
+              "text": "The models To evaluate the multitask learning approach, we compared it with several other models. Support Vector Machines (SVMs) are maximum margin classification algorithms that have been shown to achieve competitive performance in several text classification problems BIBREF16 . SVM INLINEFORM0 stands for an SVM with linear kernel and an one-vs-rest approach for the multi-class problem. Also, SVM INLINEFORM1 is an SVM with linear kernel that employs the crammer-singer strategy BIBREF18 for the multi-class problem. Logistic regression (LR) is another type of linear classification method, with probabilistic motivation. Again, we use two types of Logistic Regression depending on the multi-class strategy: LR INLINEFORM2 that uses an one-vs-rest approach and multinomial Logistic Regression also known as the MaxEnt classifier that uses a multinomial criterion."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14733,
+                  15258
+                ]
+              ],
+              "text": "Experimental results Table TABREF9 illustrates the performance of the models for the different data representations. The upper part of the Table summarizes the performance of the baselines. The entry “Balikas et al.” stands for the winning system of the 2016 edition of the challenge BIBREF2 , which to the best of our knowledge holds the state-of-the-art. Due to the stochasticity of training the biLSTM models, we repeat the experiment 10 times and report the average and the standard deviation of the performance achieved."
+            },
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 3 The scores on MAEM for the systems. The best (lowest) score is shown in bold and is achieved in the multitask setting with the biLSTM architecture of Figure 1."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10766,
+                  10972
+                ]
+              ],
+              "text": "Evaluation measure To reproduce the setting of the SemEval challenges BIBREF16 , we optimize our systems using as primary measure the macro-averaged Mean Absolute Error ( INLINEFORM0 ) given by: INLINEFORM1"
+            }
+          ],
+          "id": "7e68608ebda5c00afedf94a68b6d3c51d8e3f334",
+          "kind": "cites_float",
+          "reference": "They decrease MAE in 0.34"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The performance improvement was not specified in the article.",
+          "f1": 0.16666666666666666,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The performance improved by several points with additional features and multitask learning.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Improved by several points in MAE scores with nbow+ features.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-020-prose",
+          "context_sha256": "8eae01370e9e84204998ff67430e338d92103b8a39be585187f84ae3780425aa",
+          "messages_sha256": "396f814435ac301268e3696b7bb5d0381912f44798e226c258321c46b97cd994",
+          "input_tokens": 897,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-020-json",
+          "context_sha256": "a17a9f034d11c1865384ddcce8a8c6a4615a848f7dbfed6e0e1edff8c3411f47",
+          "messages_sha256": "7eb1afc26d3d6eff145214c9c5d60a7c75664e29778dfd51215100d15d2258e0",
+          "input_tokens": 818,
+          "output_tokens": 15
+        },
+        "recent_text": {
+          "unit_id": "r-020-recent_text",
+          "context_sha256": "9a90284f651c5f4e9445d17d39eb38343ea6d9de6c7e4f2280bee0e19c53fa77",
+          "messages_sha256": "4cc2853e77439455c388c545e0c68bbc2201939548cab6d857c2db48e9992900",
+          "input_tokens": 2233,
+          "output_tokens": 15
+        },
+        "full_article": {
+          "unit_id": "r-020-full_article",
+          "context_sha256": "e4e7543717ac090aec090a04fc8c2c183032731eda55024642b37669cf78df4a",
+          "messages_sha256": "af64daff3e7724643e779c2d8d23be1779d8d6e94d5e5c475cccf1ef2b7c29b1",
+          "input_tokens": 3748,
+          "output_tokens": 11
+        },
+        "no_context": {
+          "unit_id": "r-020-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "9499f611cdfead7f8568473cebfe430d71417cd82bd6cb34a6db881e284e088d",
+          "input_tokens": 185,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "981e544c9c90888f266707622e41e2c06b1b9b8ce6af525f",
+      "question": "What dataset did they use?",
+      "references": [
+        " high-quality datasets  from SemEval-2016 “Sentiment Analysis in Twitter” task",
+        " SemEval-2016 “Sentiment Analysis in Twitter”"
+      ],
+      "native_question": "876700622bd6811d903e65314ac75971bbe23dcc",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8520,
+                  9248
+                ]
+              ],
+              "text": "Ternary and fine-grained sentiment classification were part of the SemEval-2016 “Sentiment Analysis in Twitter” task BIBREF16 . We use the high-quality datasets the challenge organizers released. The dataset for fine-grained classification is split in training, development, development_test and test parts. In the rest, we refer to these splits as train, development and test, where train is composed by the training and the development instances. Table TABREF7 presents an overview of the data. As discussed in BIBREF16 and illustrated in the Table, the fine-grained dataset is highly unbalanced and skewed towards the positive sentiment: only INLINEFORM0 of the training examples are labeled with one of the negative classes."
+            }
+          ],
+          "id": "403234711fc0279d426151f1b0bd9e1ee057775c",
+          "kind": "text",
+          "reference": " high-quality datasets  from SemEval-2016 “Sentiment Analysis in Twitter” task"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8520,
+                  9248
+                ]
+              ],
+              "text": "Ternary and fine-grained sentiment classification were part of the SemEval-2016 “Sentiment Analysis in Twitter” task BIBREF16 . We use the high-quality datasets the challenge organizers released. The dataset for fine-grained classification is split in training, development, development_test and test parts. In the rest, we refer to these splits as train, development and test, where train is composed by the training and the development instances. Table TABREF7 presents an overview of the data. As discussed in BIBREF16 and illustrated in the Table, the fine-grained dataset is highly unbalanced and skewed towards the positive sentiment: only INLINEFORM0 of the training examples are labeled with one of the negative classes."
+            }
+          ],
+          "id": "ddcff40ac3fdcf1842519fff6a77cd3810d75b8d",
+          "kind": "text",
+          "reference": " SemEval-2016 “Sentiment Analysis in Twitter”"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The SemEval-2016 “Sentiment Analysis in Twitter” task datasets.",
+          "f1": 0.8750000000000001,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The high-quality datasets released by the SemEval-2016 “Sentiment Analysis in Twitter” task organizers.",
+          "f1": 0.7999999999999999,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "SemEval-2016 \"Sentiment Analysis in Twitter\" challenge.",
+          "f1": 0.5454545454545454,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "SemEval-2016 Twitter sentiment dataset.",
+          "f1": 0.22222222222222224,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-116-prose",
+          "context_sha256": "8eae01370e9e84204998ff67430e338d92103b8a39be585187f84ae3780425aa",
+          "messages_sha256": "ac1e1fe6a0a5a79b41815092e16579c46cc4c5fc351ed5a4157982f49b0e2b15",
+          "input_tokens": 896,
+          "output_tokens": 17
+        },
+        "json": {
+          "unit_id": "r-116-json",
+          "context_sha256": "a17a9f034d11c1865384ddcce8a8c6a4615a848f7dbfed6e0e1edff8c3411f47",
+          "messages_sha256": "d9f9c615c07ea6cd488f8e40accf65517944cb043c84e739a1eab6c8043752fe",
+          "input_tokens": 817,
+          "output_tokens": 12
+        },
+        "recent_text": {
+          "unit_id": "r-116-recent_text",
+          "context_sha256": "9a90284f651c5f4e9445d17d39eb38343ea6d9de6c7e4f2280bee0e19c53fa77",
+          "messages_sha256": "3e06848af88f506a4c3464b0afed163e51e4b5f5ba8f0b8285b2ed0efecfd2e8",
+          "input_tokens": 2232,
+          "output_tokens": 25
+        },
+        "full_article": {
+          "unit_id": "r-116-full_article",
+          "context_sha256": "e4e7543717ac090aec090a04fc8c2c183032731eda55024642b37669cf78df4a",
+          "messages_sha256": "b00ea13b045d23f55ed5dad18afbc93117cdc9306ce2381fdf9bdbd089061534",
+          "input_tokens": 3747,
+          "output_tokens": 19
+        },
+        "no_context": {
+          "unit_id": "r-116-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "139706fb633fbb10e0338663e407be3a15e6b89037bfd6b307aa29a8154919cc",
+          "input_tokens": 184,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

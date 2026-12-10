@@ -1,6 +1,6 @@
 # QASPER paper 1912.01772
 
-Public block 5 · 3 source chunks · [Exact data and annotations](c81ecc30be5ff5.json) · [All questions](../README.md)
+Public block 5 · 3 source chunks · [Exact data and annotations](c81ecc30be5ff5.json) · [All questions](../README.md) · [Stock results for this paper](../../longbench-qasper-stock-notebooks/papers/c81ecc30be5ff5.md)
 
 ## Questions
 

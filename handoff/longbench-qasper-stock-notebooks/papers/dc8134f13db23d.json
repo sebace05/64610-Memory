@@ -1,0 +1,310 @@
+{
+  "paper_id": "dc8134f13db23dcebed48e4bf814bc190f050a2a2bc2f6ef2c710afb13b077c5",
+  "native_paper": "1911.10049",
+  "block": "block-06",
+  "full_article": "Introduction\nWord embeddings are representations of words in numerical form, as vectors of typically several hundred dimensions. The vectors are used as an input to machine learning models; for complex language processing tasks these are typically deep neural networks. The embedding vectors are obtained from specialized learning tasks, based on neural networks, e.g., word2vec BIBREF0, GloVe BIBREF1, FastText BIBREF2, ELMo BIBREF3, and BERT BIBREF4. For training, the embeddings algorithms use large monolingual corpora that encode important information about word meaning as distances between vectors. In order to enable downstream machine learning on text understanding tasks, the embeddings shall preserve semantic relations between words, and this is true even across languages.\nProbably the best known word embeddings are produced by the word2vec method BIBREF5. The problem with word2vec embeddings is their failure to express polysemous words. During training of an embedding, all senses of a given word (e.g., paper as a material, as a newspaper, as a scientific work, and as an exam) contribute relevant information in proportion to their frequency in the training corpus. This causes the final vector to be placed somewhere in the weighted middle of all words' meanings. Consequently, rare meanings of words are poorly expressed with word2vec and the resulting vectors do not offer good semantic representations. For example, none of the 50 closest vectors of the word paper is related to science.\nThe idea of contextual embeddings is to generate a different vector for each context a word appears in and the context is typically defined sentence-wise. To a large extent, this solves the problems with word polysemy, i.e. the context of a sentence is typically enough to disambiguate different meanings of a word for humans and so it is for the learning algorithms. In this work, we describe high-quality models for contextual embeddings, called ELMo BIBREF3, precomputed for seven morphologically rich, less-resourced languages: Slovenian, Croatian, Finnish, Estonian, Latvian, Lithuanian, and Swedish. ELMo is one of the most successful approaches to contextual word embeddings. At time of its creation, ELMo has been shown to outperform previous word embeddings BIBREF3 like word2vec and GloVe on many NLP tasks, e.g., question answering, named entity extraction, sentiment analysis, textual entailment, semantic role labeling, and coreference resolution.\nThis report is split into further five sections. In section SECREF2, we describe the contextual embeddings ELMo. In Section SECREF3, we describe the datasets used and in Section SECREF4 we describe preprocessing and training of the embeddings. We describe the methodology for evaluation of created vectors and results in Section SECREF5. We present conclusion in Section SECREF6 where we also outline plans for further work.\nELMo\nTypical word embeddings models or representations, such as word2vec BIBREF0, GloVe BIBREF1, or FastText BIBREF2, are fast to train and have been pre-trained for a number of different languages. They do not capture the context, though, so each word is always given the same vector, regardless of its context or meaning. This is especially problematic for polysemous words. ELMo (Embeddings from Language Models) embedding BIBREF3 is one of the state-of-the-art pretrained transfer learning models, that remedies the problem and introduces a contextual component.\nELMo model`s architecture consists of three neural network layers. The output of the model after each layer gives one set of embeddings, altogether three sets. The first layer is a CNN layer, which operates on a character level. It is context independent, so each word always gets the same embedding, regardless of its context. It is followed by two biLM layers. A biLM layer consists of two concatenated LSTMs. In the first LSTM, we try to predict the following word, based on the given past words, where each word is represented by the embeddings from the CNN layer. In the second LSTM, we try to predict the preceding word, based on the given following words. It is equivalent to the first LSTM, just reading the text in reverse.\nIn NLP tasks, any set of these embeddings may be used; however, a weighted average is usually used. The weights of the average are learned during the training of the model for the specific task. Additionally, an entire ELMo model can be fine-tuned on a specific end task.\nAlthough ELMo is trained on character level and is able to handle out-of-vocabulary words, a vocabulary file containing most common tokens is used for efficiency during training and embedding generation. The original ELMo model was trained on a one billion word large English corpus, with a given vocabulary file of about 800,000 words. Later, ELMo models for other languages were trained as well, but limited to larger languages with many resources, like German and Japanese.\nELMo ::: ELMoForManyLangs\nRecently, ELMoForManyLangs BIBREF6 project released pre-trained ELMo models for a number of different languages BIBREF7. These models, however, were trained on a significantly smaller datasets. They used 20-million-words data randomly sampled from the raw text released by the CoNLL 2017 Shared Task - Automatically Annotated Raw Texts and Word Embeddings BIBREF8, which is a combination of Wikipedia dump and common crawl. The quality of these models is questionable. For example, we compared the Latvian model by ELMoForManyLangs with a model we trained on a complete (wikidump + common crawl) Latvian corpus, which has about 280 million tokens. The difference of each model on the word analogy task is shown in Figure FIGREF16 in Section SECREF5. As the results of the ELMoForManyLangs embeddings are significantly worse than using the full corpus, we can conclude that these embeddings are not of sufficient quality. For that reason, we computed ELMo embeddings for seven languages on much larger corpora. As this effort requires access to large amount of textual data and considerable computational resources, we made the precomputed models publicly available by depositing them to Clarin repository.\nTraining Data\nWe trained ELMo models for seven languages: Slovenian, Croatian, Finnish, Estonian, Latvian, Lithuanian and Swedish. To obtain high-quality embeddings, we used large monolingual corpora from various sources for each language. Some corpora are available online under permissive licences, others are available only for research purposes or have limited availability. The corpora used in training datasets are a mix of news articles and general web crawl, which we preprocessed and deduplicated. Below we shortly describe the used corpora in alphabetical order of the involved languages. Their names and sizes are summarized in Table TABREF3.\nCroatian dataset include hrWaC 2.1 corpus BIBREF9, Riznica BIBREF10, and articles of Croatian branch of Styria media house, made available to us through partnership in a joint project. hrWaC was built by crawling the .hr internet domain in 2011 and 2014. Riznica is composed of Croatian fiction and non-fiction prose, poetry, drama, textbooks, manuals, etc. The Styria dataset consists of 570,219 news articles published on the Croatian 24sata news portal and niche portals related to 24sata.\nEstonian dataset contains texts from two sources, CoNLL 2017 Shared Task - Automatically Annotated Raw Texts and Word Embeddings BIBREF8, and news articles made available to us by Ekspress Meedia due to partnership in the project. Ekspress Meedia dataset is composed of Estonian news articles between years 2009 and 2019. The CoNLL 2017 corpus is composed of Estonian Wikipedia and webcrawl.\nFinnish dataset contains articles by Finnish news agency STT, Finnish part of the CoNLL 2017 dataset, and Ylilauta downloadable version BIBREF11. STT news articles were published between years 1992 and 2018. Ylilauta is a Finnish online discussion board; the corpus contains parts of the discussions from 2012 to 2014.\nLatvian dataset consists only of the Latvian portion of the ConLL 2017 corpus.\nLithuanian dataset is composed of Lithuanian Wikipedia articles from 2018, DGT-UD corpus, and LtTenTen. DGT-UD is a parallel corpus of 23 official languages of the EU, composed of JRC DGT translation memory of European law, automatically annotated with UD-Pipe 1.2. LtTenTen is Lithuanian web corpus made up of texts collected from the internet in April 2014 BIBREF12.\nSlovene dataset is formed from the Gigafida 2.0 corpus BIBREF13. It is a general language corpus composed of various sources, mostly newspapers, internet pages, and magazines, but also fiction and non-fiction prose, textbooks, etc.\nSwedish dataset is composed of STT Swedish articles and Swedish part of CoNLL 2017. The Finnish news agency STT publishes some of its articles in Swedish language. They were made available to us through partnership in a joint project. The corpus contains those articles from 1992 to 2017.\nPreprocessing and Training\nPrior to training the ELMo models, we sentence and word tokenized all the datasets. The text was formatted in such a way that each sentence was in its own line with tokens separated by white spaces. CoNLL 2017, DGT-UD and LtTenTen14 corpora were already pre-tokenized. We tokenized the others using the NLTK library and its tokenizers for each of the languages. There is no tokenizer for Croatian in NLTK library, so we used Slovene tokenizer instead. After tokenization, we deduplicated the datasets for each language separately, using the Onion (ONe Instance ONly) tool for text deduplication. We applied the tool on paragraph level for corpora that did not have sentences shuffled and on sentence level for the rest. We considered 9-grams with duplicate content threshold of 0.9.\nFor each language we prepared a vocabulary file, containing roughly one million most common tokens, i.e. tokens that appear at least $n$ times in the corpus, where $n$ is between 15 and 25, depending on the dataset size. We included the punctuation marks among the tokens. We trained each ELMo model using default values used to train the original English ELMo (large) model.\nEvaluation\nWe evaluated the produced ELMo models for all languages using two evaluation tasks: a word analogy task and named entity recognition (NER) task. Below, we first shortly describe each task, followed by the evaluation results.\nEvaluation ::: Word Analogy Task\nThe word analogy task was popularized by mikolov2013distributed. The goal is to find a term $y$ for a given term $x$ so that the relationship between $x$ and $y$ best resembles the given relationship $a : b$. There are two main groups of categories: 5 semantic and 10 syntactic. To illustrate a semantic relationship, consider for example that the word pair $a : b$ is given as “Finland : Helsinki”. The task is to find the term $y$ corresponding to the relationship “Sweden : $y$”, with the expected answer being $y=$ Stockholm. In syntactic categories, the two words in a pair have a common stem (in some cases even same lemma), with all the pairs in a given category having the same morphological relationship. For example, given the word pair “long : longer”, we see that we have an adjective in its base form and the same adjective in a comparative form. That task is then to find the term $y$ corresponding to the relationship “dark : $y$”, with the expected answer being $y=$ darker, that is a comparative form of the adjective dark.\nIn the vector space, the analogy task is transformed into vector arithmetic and search for nearest neighbours, i.e. we compute the distance between vectors: d(vec(Finland), vec(Helsinki)) and search for word $y$ which would give the closest result in distance d(vec(Sweden), vec($y$)). In the analogy dataset the analogies are already pre-specified, so we are measuring how close are the given pairs. In the evaluation below, we use analogy datasets for all tested languages based on the English dataset by BIBREF14 . Due to English-centered bias of this dataset, we used a modified dataset which was first written in Slovene language and then translated into other languages BIBREF15.\nAs each instance of analogy contains only four words, without any context, the contextual models (such as ELMo) do not have enough context to generate sensible embeddings. We therefore used some additional text to form simple sentences using the four analogy words, while taking care that their noun case stays the same. For example, for the words \"Rome\", \"Italy\", \"Paris\" and \"France\" (forming the analogy Rome is to Italy as Paris is to $x$, where the correct answer is $x=$France), we formed the sentence \"If the word Rome corresponds to the word Italy, then the word Paris corresponds to the word France\". We generated embeddings for those four words in the constructed sentence, substituted the last word with each word in our vocabulary and generated the embeddings again. As typical for non-contextual analogy task, we measure the cosine distance ($d$) between the last word ($w_4$) and the combination of the first three words ($w_2-w_1+w_3$). We use the CSLS metric BIBREF16 to find the closest candidate word ($w_4$). If we find the correct word among the five closest words, we consider that entry as successfully identified. The proportion of correctly identified words forms a statistic called accuracy@5, which we report as the result.\nWe first compare existing Latvian ELMo embeddings from ELMoForManyLangs project with our Latvian embeddings, followed by the detailed analysis of our ELMo embeddings. We trained Latvian ELMo using only CoNLL 2017 corpora. Since this is the only language, where we trained the embedding model on exactly the same corpora as ELMoForManyLangs models, we chose it for comparison between our ELMo model with ELMoForManyLangs. In other languages, additional or other corpora were used, so a direct comparison would also reflect the quality of the corpora used for training. In Latvian, however, only the size of the training dataset is different. ELMoForManyLangs uses only 20 million tokens and we use the whole corpus of 270 million tokens.\nThe Latvian ELMo model from ELMoForManyLangs project performs significantly worse than EMBEDDIA ELMo Latvian model on all categories of word analogy task (Figure FIGREF16). We also include the comparison with our Estonian ELMo embeddings in the same figure. This comparison shows that while differences between our Latvian and Estonian embeddings can be significant for certain categories, the accuracy score of ELMoForManyLangs is always worse than either of our models. The comparison of Estonian and Latvian models leads us to believe that a few hundred million tokens is a sufficiently large corpus to train ELMo models (at least for word analogy task), but 20-million token corpora used in ELMoForManyLangs are too small.\nThe results for all languages and all ELMo layers, averaged over semantic and syntactic categories, are shown in Table TABREF17. The embeddings after the first LSTM layer perform best in semantic categories. In syntactic categories, the non-contextual CNN layer performs the best. Syntactic categories are less context dependent and much more morphology and syntax based, so it is not surprising that the non-contextual layer performs well. The second LSTM layer embeddings perform the worst in syntactic categories, though still outperforming CNN layer embeddings in semantic categories. Latvian ELMo performs worse compared to other languages we trained, especially in semantic categories, presumably due to smaller training data size. Surprisingly, the original English ELMo performs very poorly in syntactic categories and only outperforms Latvian in semantic categories. The low score can be partially explained by English model scoring $0.00$ in one syntactic category “opposite adjective”, which we have not been able to explain.\nEvaluation ::: Named Entity Recognition\nFor evaluation of ELMo models on a relevant downstream task, we used named entity recognition (NER) task. NER is an information extraction task that seeks to locate and classify named entity mentions in unstructured text into pre-defined categories such as the person names, organizations, locations, medical codes, time expressions, quantities, monetary values, percentages, etc. To allow comparison of results between languages, we used an adapted version of this task, which uses a reduced set of labels, available in NER datasets for all processed languages. The labels in the used NER datasets are simplified to a common label set of three labels (person - PER, location - LOC, organization - ORG). Each word in the NER dataset is labeled with one of the three mentioned labels or a label 'O' (other, i.e. not a named entity) if it does not fit any of the other three labels. The number of words having each label is shown in Table TABREF19.\nTo measure the performance of ELMo embeddings on the NER task we proceeded as follows. We embedded the text in the datasets sentence by sentence, producing three vectors (one from each ELMo layer) for each token in a sentence. We calculated the average of the three vectors and used it as the input of our recognition model. The input layer was followed by a single LSTM layer with 128 LSTM cells and a dropout layer, randomly dropping 10% of the neurons on both the output and the recurrent branch. The final layer of our model was a time distributed softmax layer with 4 neurons.\nWe used ADAM optimiser BIBREF17 with the learning rate 0.01 and $10^{-5}$ learning rate decay. We used categorical cross-entropy as a loss function and trained the model for 3 epochs. We present the results using the Macro $F_1$ score, that is the average of $F_1$-scores for each of the three NE classes (the class Other is excluded).\nSince the differences between the tested languages depend more on the properties of the NER datasets than on the quality of embeddings, we can not directly compare ELMo models. For this reason, we take the non-contextual fastText embeddings as a baseline and predict named entities using them. The architecture of the model using fastText embeddings is the same as the one using ELMo embeddings, except that the input uses 300 dimensional fastText embedding vectors, and the model was trained for 5 epochs (instead of 3 as for ELMo). In both cases (ELMo and fastText) we trained and evaluated the model five times, because there is some random component involved in initialization of the neural network model. By training and evaluating multiple times, we minimise this random component.\nThe results are presented in Table TABREF21. We included the evaluation of the original ELMo English model in the same table. NER models have little difficulty distinguishing between types of named entities, but recognizing whether a word is a named entity or not is more difficult. For languages with the smallest NER datasets, Croatian and Lithuanian, ELMo embeddings show the largest improvement over fastText embeddings. However, we can observe significant improvements with ELMo also on English and Finnish, which are among the largest datasets (English being by far the largest). Only on Slovenian dataset did ELMo perform slightly worse than fastText, on all other EMBEDDIA languages, the ELMo embeddings improve the results.\nConclusion\nWe prepared precomputed ELMo contextual embeddings for seven languages: Croatian, Estonian, Finnish, Latvian, Lithuanian, Slovenian, and Swedish. We present the necessary background on embeddings and contextual embeddings, the details of training the embedding models, and their evaluation. We show that the size of used training sets importantly affects the quality of produced embeddings, and therefore the existing publicly available ELMo embeddings for the processed languages are inadequate. We trained new ELMo embeddings on larger training sets and analysed their properties on the analogy task and on the NER task. The results show that the newly produced contextual embeddings produce substantially better results compared to the non-contextual fastText baseline. In future work, we plan to use the produced contextual embeddings on the problems of news media industry. The pretrained ELMo models will be deposited to the CLARIN repository by the time of the final version of this paper.\nAcknowledgments\nThe work was partially supported by the Slovenian Research Agency (ARRS) core research programme P6-0411. This paper is supported by European Union's Horizon 2020 research and innovation programme under grant agreement No 825153, project EMBEDDIA (Cross-Lingual Embeddings for Less-Represented Languages in European News Media). The results of this publication reflects only the authors' view and the EU Commission is not responsible for any use that may be made of the information it contains.",
+  "source_tokens": 4590,
+  "recent_text": {
+    "source_start": 11308,
+    "source_end": 20882,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9129,
+        "chunk_sha256": "9f0416170b5eb997ba4fed4451213d1a2d94dc788a1342e0c2b53fde5da52b80",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Word embeddings: numerical vectors representing words, used in NLP models; trained on large corpora to capture semantic relationships.  \n- Classic models (word2vec, GloVe, FastText): static embeddings; each word has one fixed vector, failing to handle polysemy (e.g., \"paper\" as material, newspaper, exam).  \n- Contextual embeddings: generate different vectors per context (e.g., sentence level), resolving polysemy.  \n- ELMo (Embeddings from Language Models): state-of-the-art contextual model with three embedding sets:  \n  - CNN layer: character-level, context-independent embedding.  \n  - Two biLM layers: bidirectional LSTMs predicting next/previous words; context-aware.  \n  - Final embeddings: weighted average of all three sets; weights learned during task-specific training.  \n- ELMoForManyLangs: pre-trained models for multiple languages using only 20M words (from CoNLL 2017); quality poor—significantly worse than full-corpus models (e.g., Latvian: 280M tokens vs. 20M).  \n- This work trains high-quality ELMo models for 7 morphologically rich, low-resource languages: Slovenian, Croatian, Finnish, Estonian, Latvian, Lithuanian, Swedish.  \n- Training data: large monolingual corpora (news + web crawl), preprocessed and deduplicated.  \n- Language-specific datasets:  \n  - Croatian: hrWaC 2.1 (crawled .hr domain), Riznica (fiction/prose), Styria news (570k articles).  \n  - Estonian: CoNLL 2017 (Wikipedia + web), Ekspress Meedia (2009–2019 news).  \n  - Finnish: STT (1992–2018), CoNLL 2017, Ylilauta (2012–2014 forum).  \n  - Latvian: only CoNLL 2017.  \n  - Lithuanian: Wikipedia (2018), DGT-UD (EU law), LtTenTen (2014 web).  \n  - Slovene: Gigafida 2.0 (newspapers, internet, fiction, textbooks).  \n  - Swedish: STT (1992–2017), CoNLL 2017 (Swedish part).  \n- Preprocessing: sentence and word tokenization.  \n- Models trained on full corpora (e.g., 280M Latvian tokens) for superior quality.  \n- Final ELMo models publicly available via Clarin repository.  \n- Contextual embeddings outperform static ones in semantic accuracy, especially for polysemous words.",
+        "state_sha256": "e8dcdd5654e81107fcdcb9a12ebf2ef32f6f52f478ee25adeee528427793b6d2",
+        "stored_tokens": 603,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9129,
+        "source_end": 18380,
+        "chunk_sha256": "20b37e00f2a99b8bbd02e0e1a676fb0938339bcde6125e921bc4c737ed9269bf",
+        "previous_state_sha256": "e8dcdd5654e81107fcdcb9a12ebf2ef32f6f52f478ee25adeee528427793b6d2",
+        "state": "- Word embeddings: numerical vectors capturing word semantics; static models (e.g., word2vec, GloVe) fix word vectors, failing with polysemy; contextual models (e.g., ELMo) generate context-dependent vectors.  \n- ELMo: uses three embedding sets—CNN (character-level, context-independent), two bidirectional LSTMs (context-aware), final embedding is weighted average with task-specific weights.  \n- ELMoForManyLangs: pre-trained on 20M words (e.g., Latvian: 20M vs. 280M); quality poor due to small corpora.  \n- This work trains high-quality ELMo models for 7 morphologically rich, low-resource languages: Slovenian, Croatian, Finnish, Estonian, Latvian, Lithuanian, Swedish.  \n- Training data: large monolingual corpora (news + web), preprocessed and deduplicated.  \n- Preprocessing: tokenization via NLTK (except Croatian, used Slovene tokenizer); deduplication via Onion tool at paragraph/sentence level using 9-grams with 0.9 threshold.  \n- Vocabulary: ~1M most frequent tokens (appearing ≥15–25 times); includes punctuation.  \n- Training: uses default English ELMo (large) settings.  \n- Evaluation: word analogy and named entity recognition (NER) tasks.  \n- Word analogy: measures semantic/syntactic relationships (e.g., Finland: Helsinki → Sweden: ? → Stockholm); transformed into vector arithmetic; cosine distance with CSLS metric; accuracy@5 (correct answer among top 5).  \n- Analogy dataset: adapted from English (BIBREF14), translated to Slovene then to other languages (BIBREF15); sentences constructed with analogy words to provide context.  \n- Latvian comparison: ELMoForManyLangs (20M tokens) vs. this work (270M tokens); our model significantly outperforms; shows 20M tokens insufficient for quality embeddings.  \n- Performance:  \n  - First LSTM layer best in semantic categories; non-contextual CNN best in syntactic (morphology/syntax-driven).  \n  - Second LSTM layer worst in syntactic; English ELMo fails in syntactic (e.g., 0.00 in \"opposite adjective\").  \n  - Latvian model lags due to smaller data; other languages perform better.  \n- NER task: classifies entities into PER, LOC, ORG, or O; uses simplified label set across languages.  \n- Method: sentence-level embedding (3 layers → average → LSTM with 128 cells, 10% dropout → softmax).  \n- Training: ADAM optimizer, lr=0.01, decay=1e-5, 3 epochs, categorical cross-entropy.  \n- Baseline: fastText embeddings (300d) with same model architecture, trained for 5 epochs.  \n- NER results: macro F1 score; no direct cross-language comparison due to dataset variability.  \n- Key insight: 200M+ tokens sufficient for ELMo quality; small corpora (e.g., 20M) yield poor performance.  \n- Final models publicly available via Clarin.",
+        "state_sha256": "8f904f443435b4ba6669a871305775779354d9d0ed743f693945f4b6e33a9e0a",
+        "stored_tokens": 692,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18380,
+        "source_end": 20882,
+        "chunk_sha256": "13571c25f1f753ec23190801431d47af31df7cbb112d86aaba398ccd837bf5b3",
+        "previous_state_sha256": "8f904f443435b4ba6669a871305775779354d9d0ed743f693945f4b6e33a9e0a",
+        "state": "- Word embeddings: numerical vectors capturing word semantics; static models (e.g., word2vec, GloVe) fix vectors, fail with polysemy; contextual models (e.g., ELMo) generate context-dependent vectors.  \n- ELMo: uses CNN (character-level, context-independent) and two bidirectional LSTMs (context-aware); final embedding is weighted average with task-specific weights.  \n- ELMoForManyLangs: pre-trained on 20M words (e.g., Latvian: 20M); poor quality due to small corpora.  \n- This work trains high-quality ELMo models for 7 morphologically rich, low-resource languages: Slovenian, Croatian, Finnish, Estonian, Latvian, Lithuanian, Swedish.  \n- Training data: large monolingual corpora (news + web), preprocessed and deduplicated.  \n- Preprocessing: tokenization via NLTK (except Croatian, used Slovene tokenizer); deduplication via Onion tool (9-grams, 0.9 threshold) at paragraph/sentence level.  \n- Vocabulary: ~1M most frequent tokens (≥15–25 occurrences); includes punctuation.  \n- Training: uses default English ELMo (large) settings; models trained and evaluated 5 times to reduce initialization randomness.  \n- Evaluation: word analogy (semantic/syntactic relationships, vector arithmetic, cosine distance with CSLS, accuracy@5) and NER (PER, LOC, ORG, O; simplified labels).  \n- Analogy dataset: adapted from English (BIBREF14), translated to target languages (BIBREF15); sentences include analogy words for context.  \n- NER method: sentence-level embedding (3 layers → average → LSTM, 128 cells, 10% dropout → softmax).  \n- Training: ADAM optimizer, lr=0.01, decay=1e-5, 3 epochs, categorical cross-entropy.  \n- Baseline: fastText (300d) with same architecture, trained 5 epochs.  \n- Performance:  \n  - First LSTM best in semantic tasks; CNN best in syntactic (morphology/syntax-driven).  \n  - Second LSTM worst in syntactic; English ELMo fails in syntactic (e.g., 0.00 in \"opposite adjective\").  \n  - Latvian lags due to small data; others perform better.  \n  - ELMo consistently outperforms fastText: largest gains on Croatian and Lithuanian (smallest NER datasets); also improves on English and Finnish; only slightly worse on Slovenian.  \n- Key insight: 200M+ tokens needed for high-quality ELMo embeddings; 20M tokens insufficient.  \n- Final models publicly available via CLARIN.  \n- ELMo embeddings show substantial improvement over fastText across all languages except Slovenian.  \n- Future work: apply embeddings to news media industry problems.  \n- Supported by ARRS P6-0411 and EU Horizon 2020 EMBEDDIA (grant 825153).",
+        "state_sha256": "0b8e457dc4abda3cb326f3b44c850ecd7420698a9348413f3e86573294fbd67b",
+        "stored_tokens": 662,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9129,
+        "chunk_sha256": "9f0416170b5eb997ba4fed4451213d1a2d94dc788a1342e0c2b53fde5da52b80",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"ELMo\":\"State-of-the-art contextual embedding model with three layers: a CNN for character-level features and two biLM layers (LSTMs) for forward and backward context. Outputs three sets of embeddings, typically averaged with learned weights.\",\"ELMoForManyLangs\":\"Pre-trained ELMo models for multiple languages trained on a 20-million-word dataset (CoNLL 2017 corpus), resulting in lower quality due to small training data; outperformed by models trained on full corpora.\",\"availability\":\"High-quality ELMo models for the seven languages are publicly available in the Clarin repository.\",\"contextual_embeddings\":\"Embeddings that generate different vectors based on word context (e.g., sentence level), solving polysemy issues by disambiguating word meanings.\",\"corpus_sizes\":{\"Croatian\":\"hrWaC (2011-2014), Riznica, 24sata news articles\",\"Estonian\":\"CoNLL 2017, Ekspress Meedia (2009–2019)\",\"Finnish\":\"STT (1992–2018), CoNLL 2017, Ylilauta (2012–2014)\",\"Latvian\":\"280 million tokens\",\"Lithuanian\":\"Wikipedia (2018), DGT-UD, LtTenTen (2014)\",\"Slovenian\":\"Gigafida 2.0\",\"Swedish\":\"STT (1992–2017), CoNLL 2017\"},\"evaluation\":\"Models evaluated on word analogy tasks; full-corpus ELMo models outperform ELMoForManyLangs significantly.\",\"key_limitations\":\"Word2vec fails with polysemous words due to averaging all senses; ELMoForManyLangs models are of low quality due to small training data.\",\"languages\":[\"Slovenian\",\"Croatian\",\"Finnish\",\"Estonian\",\"Latvian\",\"Lithuanian\",\"Swedish\"],\"training_data\":\"Large monolingual corpora including news articles, web crawls, Wikipedia, and specialized datasets. Sources include hrWaC, Riznica, STT, CoNLL 2017, Ylilauta, DGT-UD, Gigafida 2.0, and LtTenTen.\",\"word_embeddings\":\"Numerical vector representations of words used in machine learning models, such as word2vec, GloVe, FastText, ELMo, and BERT.\"}",
+        "state_sha256": "78099cd59a2ac12b7bfb792e76200b1441a25d4e56d02c496c449c668de8b166",
+        "stored_tokens": 544,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9129,
+        "source_end": 18380,
+        "chunk_sha256": "20b37e00f2a99b8bbd02e0e1a676fb0938339bcde6125e921bc4c737ed9269bf",
+        "previous_state_sha256": "78099cd59a2ac12b7bfb792e76200b1441a25d4e56d02c496c449c668de8b166",
+        "state": "{\"ELMo\":\"State-of-the-art contextual embedding model with CNN for character-level features and two biLM (LSTM) layers for forward and backward context; outputs three embedding sets, typically averaged with learned weights.\",\"ELMoForManyLangs\":\"Pre-trained ELMo models for multiple languages trained on 20-million-word datasets (e.g., CoNLL 2017), resulting in low quality due to small training data; outperformed by full-corpus models.\",\"contextual_embeddings\":\"Word embeddings that vary by context (e.g., sentence level), resolving polysemy by disambiguating word meanings.\",\"corpus_sizes\":{\"Croatian\":\"hrWaC (2011–2014), Riznica, 24sata news articles\",\"Estonian\":\"CoNLL 2017, Ekspress Meedia (2009–2019)\",\"Finnish\":\"STT (1992–2018), CoNLL 2017, Ylilauta (2012–2014)\",\"Latvian\":\"CoNLL 2017 (270M tokens)\",\"Lithuanian\":\"Wikipedia (2018), DGT-UD, LtTenTen (2014)\",\"Slovenian\":\"Gigafida 2.0\",\"Swedish\":\"STT (1992–2017), CoNLL 2017\"},\"evaluation\":\"Two tasks: word analogy and named entity recognition (NER).\",\"key_limitations\":\"Word2vec fails with polysemous words due to averaging; ELMoForManyLangs models suffer from small training data; English ELMo underperforms in syntactic tasks.\",\"languages\":[\"Slovenian\",\"Croatian\",\"Finnish\",\"Estonian\",\"Latvian\",\"Lithuanian\",\"Swedish\"],\"ner\":\"NER task classifies entities into PER, LOC, ORG, or O; evaluated via Macro F1 score; model uses averaged ELMo layer vectors, LSTM (128 cells), dropout (10%), time-distributed softmax; trained 3 epochs with Adam optimizer (lr=0.01, decay=1e-5); fastText (300d) used as baseline (trained 5 epochs); language differences in performance stem more from dataset properties than embedding quality.\",\"training_process\":\"Corpora pre-tokenized (CoNLL 2017, DGT-UD, LtTenTen14); others tokenized using NLTK (Slovene tokenizer used for Croatian); deduplicated at paragraph or sentence level using Onion tool with 9-gram threshold of 0.9; vocabulary: ~1M most frequent tokens (appearing ≥15–25 times), including punctuation; trained with default English ELMo (large) settings.\",\"word_analogy\":\"Task measures semantic and syntactic relationships (e.g., Finland: Helsinki → Sweden: ? → Stockholm); transformed into vector arithmetic using cosine distance and CSLS metric; accuracy@5: correct answer among top 5 candidates. Latvian ELMo (270M tokens) outperforms ELMoForManyLangs (20M tokens) significantly; first LSTM layer best in semantic tasks; non-contextual CNN layer best in syntactic tasks; second LSTM layer worst in syntactic tasks; English ELMo performs poorly in syntactic categories (e.g., 0.00 in 'opposite adjective').\",\"word_embeddings\":\"Numerical vector representations of words used in ML models (e.g., word2vec, GloVe, FastText, ELMo, BERT).\"}",
+        "state_sha256": "e07fd9c874f74f69003262ed6fafb8e6b16e1031f69983d8d32211c2a4862841",
+        "stored_tokens": 781,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 2,
+        "source_start": 18380,
+        "source_end": 20882,
+        "chunk_sha256": "13571c25f1f753ec23190801431d47af31df7cbb112d86aaba398ccd837bf5b3",
+        "previous_state_sha256": "e07fd9c874f74f69003262ed6fafb8e6b16e1031f69983d8d32211c2a4862841",
+        "state": "{\"ELMo\":\"State-of-the-art contextual embedding model using CNN for character-level features and two biLM (LSTM) layers for forward and backward context; outputs three embedding sets, typically averaged with learned weights.\",\"ELMoForManyLangs\":\"Pre-trained ELMo models for multiple languages trained on 20M-word datasets (e.g., CoNLL 2017), resulting in low quality due to small training data; outperformed by full-corpus models.\",\"conclusion\":\"Precomputed ELMo embeddings for seven languages (Croatian, Estonian, Finnish, Latvian, Lithuanian, Slovenian, Swedish) trained on larger corpora; results show ELMo significantly outperforms fastText baseline across all languages except Slovenian; embedding quality strongly depends on training corpus size; new ELMo embeddings improve NER and analogy performance; future use in news media; models to be deposited in CLARIN repository.\",\"contextual_embeddings\":\"Word embeddings that vary by context (e.g., sentence level), resolving polysemy by disambiguating word meanings.\",\"corpus_sizes\":{\"Croatian\":\"hrWaC (2011–2014), Riznica, 24sata news articles\",\"Estonian\":\"CoNLL 2017, Ekspress Meedia (2009–2019)\",\"Finnish\":\"STT (1992–2018), CoNLL 2017, Ylilauta (2012–2014)\",\"Latvian\":\"CoNLL 2017 (270M tokens)\",\"Lithuanian\":\"Wikipedia (2018), DGT-UD, LtTenTen (2014)\",\"Slovenian\":\"Gigafida 2.0\",\"Swedish\":\"STT (1992–2017), CoNLL 2017\"},\"evaluation\":\"Two tasks: word analogy and named entity recognition (NER); NER struggles with detecting whether a word is a named entity; ELMo outperforms fastText on all languages except Slovenian; largest gains on Croatian and Lithuanian (smallest datasets); also improves on English and Finnish (larger datasets); ELMo shows significant gains over fastText baseline in both tasks.\",\"funding\":\"Supported by Slovenian Research Agency (ARRS P6-0411) and EU Horizon 2020 EMBEDDIA project (grant 825153)\",\"key_limitations\":\"Word2vec fails with polysemous words due to averaging; ELMoForManyLangs suffers from small training data; English ELMo underperforms in syntactic tasks.\",\"languages\":[\"Slovenian\",\"Croatian\",\"Finnish\",\"Estonian\",\"Latvian\",\"Lithuanian\",\"Swedish\"],\"ner\":\"NER classifies entities into PER, LOC, ORG, or O; evaluated via Macro F1; model uses averaged ELMo layer vectors, LSTM (128 cells), dropout (10%), time-distributed softmax; trained 3 epochs with Adam (lr=0.01, decay=1e-5); fastText (300d) used as baseline (trained 5 epochs); performance differences stem more from dataset properties than embedding quality.\",\"retraining\":\"ELMo and fastText models trained and evaluated five times to minimize random initialization effects.\",\"training_process\":\"Corpora pre-tokenized (CoNLL 2017, DGT-UD, LtTenTen14); others tokenized using NLTK (Slovene tokenizer for Croatian); deduplicated at sentence level using Onion tool (9-gram threshold 0.9); vocabulary: ~1M most frequent tokens (≥15–25 times), including punctuation; trained with default English ELMo settings.\",\"word_analogy\":\"Measures semantic and syntactic relationships (e.g., Finland: Helsinki → Sweden: ? → Stockholm); uses cosine distance and CSLS; accuracy@5: top 5 candidates; Latvian ELMo (270M tokens) outperforms ELMoForManyLangs (20M tokens); first LSTM layer best in semantic tasks; non-contextual CNN layer best in syntactic tasks; second LSTM layer worst in syntactic tasks; English ELMo performs poorly in syntactic categories (e.g., 0.00 in 'opposite adjective').\"}",
+        "state_sha256": "41b6c3369e11a6907692603321a60c80dee3a6b92e3dd206722107d5d2ce271d",
+        "stored_tokens": 945,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "bfc5d4d72997fdcc0107cd5cab9b9718777c43b86be45eb2",
+      "question": "What is the improvement in performance for Estonian in the NER task?",
+      "references": [
+        "5 percent points.",
+        "0.05 F1"
+      ],
+      "native_question": "09a1173e971e0fcdbf2fbecb1b077158ab08f497",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 4: The results of NER evaluation task, averaged over 5 training and evaluation runs. The scores are average F1 score of the three named entity classes. The columns show FastText, ELMo, and the difference between them (∆(E − FT ))."
+            }
+          ],
+          "id": "9b9f69d60dce80720c71b47a59c916c399a0deb9",
+          "kind": "cites_float",
+          "reference": "5 percent points."
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 4: The results of NER evaluation task, averaged over 5 training and evaluation runs. The scores are average F1 score of the three named entity classes. The columns show FastText, ELMo, and the difference between them (∆(E − FT ))."
+            }
+          ],
+          "id": "fe73363409db3dbb5b6af42b1c2b4e7e60cf118c",
+          "kind": "cites_float",
+          "reference": "0.05 F1"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The Estonian ELMo embeddings show improvement over fastText embeddings in the NER task.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The article does not specify the exact improvement in performance for Estonian in the NER task. Therefore, the answer is: unanswerable.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "ELMo outperforms fastText on Estonian in NER, except for Slovenian.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-034-prose",
+          "context_sha256": "0b8e457dc4abda3cb326f3b44c850ecd7420698a9348413f3e86573294fbd67b",
+          "messages_sha256": "a1b32b04c1876d0cdb2ec1f32f8e3630043253640384122fbf5cbd6aaa62dfad",
+          "input_tokens": 854,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-034-json",
+          "context_sha256": "41b6c3369e11a6907692603321a60c80dee3a6b92e3dd206722107d5d2ce271d",
+          "messages_sha256": "46730adb80c6651ac6ee2536e5a4d9c712679eedaf5713deeb0638592e4fcf66",
+          "input_tokens": 1137,
+          "output_tokens": 20
+        },
+        "recent_text": {
+          "unit_id": "r-034-recent_text",
+          "context_sha256": "df56a917f4b4c4b0d45cc7b6f59993b0947d4ea2d9c184fff0996f2926c8ae83",
+          "messages_sha256": "bcbc112e80669dc7e0c0987b42e4961efa3e2b66535f9bd8d487fa70e5823e3b",
+          "input_tokens": 2241,
+          "output_tokens": 30
+        },
+        "full_article": {
+          "unit_id": "r-034-full_article",
+          "context_sha256": "dc8134f13db23dcebed48e4bf814bc190f050a2a2bc2f6ef2c710afb13b077c5",
+          "messages_sha256": "b063dab468189ca6dd433cf4c3c2295d5e76c582af56bd7c5a04d3d56af6da54",
+          "input_tokens": 4782,
+          "output_tokens": 20
+        },
+        "no_context": {
+          "unit_id": "r-034-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "78d341e7193d8d1bd3ab61efbe114ec323dc480a8013e9e65c982bc846ad288a",
+          "input_tokens": 193,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "0012658ce252037bf12bb47de21ea785b1ee2731e5bd809f",
+      "question": "How larger are the training sets of these versions of ELMo compared to the previous ones?",
+      "references": [
+        "By 14 times.",
+        "up to 1.95 times larger"
+      ],
+      "native_question": "603fee7314fa65261812157ddfc2c544277fcf90",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4972,
+                  6177
+                ]
+              ],
+              "text": "Recently, ELMoForManyLangs BIBREF6 project released pre-trained ELMo models for a number of different languages BIBREF7. These models, however, were trained on a significantly smaller datasets. They used 20-million-words data randomly sampled from the raw text released by the CoNLL 2017 Shared Task - Automatically Annotated Raw Texts and Word Embeddings BIBREF8, which is a combination of Wikipedia dump and common crawl. The quality of these models is questionable. For example, we compared the Latvian model by ELMoForManyLangs with a model we trained on a complete (wikidump + common crawl) Latvian corpus, which has about 280 million tokens. The difference of each model on the word analogy task is shown in Figure FIGREF16 in Section SECREF5. As the results of the ELMoForManyLangs embeddings are significantly worse than using the full corpus, we can conclude that these embeddings are not of sufficient quality. For that reason, we computed ELMo embeddings for seven languages on much larger corpora. As this effort requires access to large amount of textual data and considerable computational resources, we made the precomputed models publicly available by depositing them to Clarin repository."
+            }
+          ],
+          "id": "9bed1ca952b0a8085eac6990bb3ec7a1f91ef9aa",
+          "kind": "text",
+          "reference": "By 14 times."
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4469,
+                  4945
+                ]
+              ],
+              "text": "Although ELMo is trained on character level and is able to handle out-of-vocabulary words, a vocabulary file containing most common tokens is used for efficiency during training and embedding generation. The original ELMo model was trained on a one billion word large English corpus, with a given vocabulary file of about 800,000 words. Later, ELMo models for other languages were trained as well, but limited to larger languages with many resources, like German and Japanese."
+            },
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: The training corpora used. We report their size (in billions of tokens), and ELMo vocabulary size (in millions of tokens)."
+            }
+          ],
+          "id": "efa246da0f6b51d1fa8eb546b682782fc1eaf592",
+          "kind": "cites_float",
+          "reference": "up to 1.95 times larger"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The training sets are significantly larger, with sizes ranging from 270 million tokens (Latvian) to full corpora (e.g., 280 million tokens for Latvian), compared to the previous 20-million-token datasets used in ELMoForManyLangs.",
+          "f1": 0.1142857142857143,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The training sets of these ELMo versions are larger, using 270 million tokens compared to the previous 20 million tokens.",
+          "f1": 0.1739130434782609,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "The article does not specify the size comparison between the training sets of these versions and previous ones. Therefore, the question is unanswerable.",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Larger training sets result in significantly better ELMo embeddings.",
+          "f1": 0.14285714285714285,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-191-prose",
+          "context_sha256": "0b8e457dc4abda3cb326f3b44c850ecd7420698a9348413f3e86573294fbd67b",
+          "messages_sha256": "dd06406431b08fa54ae35b6a3f3b3c847a1d20fdf8a9262b993f930df061e079",
+          "input_tokens": 858,
+          "output_tokens": 29
+        },
+        "json": {
+          "unit_id": "r-191-json",
+          "context_sha256": "41b6c3369e11a6907692603321a60c80dee3a6b92e3dd206722107d5d2ce271d",
+          "messages_sha256": "e6d6375bb808b65cc759f69763320b21151db365ed68354df3594a6ff3ef368d",
+          "input_tokens": 1141,
+          "output_tokens": 14
+        },
+        "recent_text": {
+          "unit_id": "r-191-recent_text",
+          "context_sha256": "df56a917f4b4c4b0d45cc7b6f59993b0947d4ea2d9c184fff0996f2926c8ae83",
+          "messages_sha256": "91f3ed50ede07af716273a6b74f21712c95f2147c7dd642da5b8466609c78d97",
+          "input_tokens": 2245,
+          "output_tokens": 30
+        },
+        "full_article": {
+          "unit_id": "r-191-full_article",
+          "context_sha256": "dc8134f13db23dcebed48e4bf814bc190f050a2a2bc2f6ef2c710afb13b077c5",
+          "messages_sha256": "9c3f621f187a3ae3cbb47285a3561d9316c4d1f173b9f005bad1dc19661c5b46",
+          "input_tokens": 4786,
+          "output_tokens": 62
+        },
+        "no_context": {
+          "unit_id": "r-191-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "d8b55e23fc80d67101d5d7534b484cb924c4ade829bbb17bc9cb6333508b8ad7",
+          "input_tokens": 197,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "paper_id": "8b40e7f0ad3ae7a05119ee57439239aec971ce6a1b3d3d90439c2ae20a77b4a6",
+  "native_paper": "1608.01884",
+  "block": "block-05",
+  "full_article": "Winograd Schemas\nA Winograd schema (Levesque, Davis, and Morgenstern 2012) is a pair of sentences, or of short texts, called the elements of the schema, that satisfy the following constraints:\nThe following is an example of a Winograd schema:\nHere, the two sentences differ only in the last word: `large' vs. `small'. The ambiguous pronoun is `it'. The two antecedents are `trophy' and `brown suitcase'. A human reader will naturally interpret `it' as referring to the trophy in the first sentence and to the suitcase in the second sentence, using the world knowledge that a small object can fit in a large container, but a large object cannot fit in a small container (Davis 2013). Condition 4 is satisfied because either a trophy or a suitcase can be either large or small, and there is no reason to suppose that there would be a meaningful correlation of `small' or `large' with `trophy' or `suitcase' in a typical corpus.\nWe will say that an element of a Winograd schema is “solved” if the referent of the pronoun is identified.\nAn example of a pair of sentences satisfying conditions 1-3 but not 4 would be\nSince women cannot be carcinogenic and pills cannot be pregnant, the pronoun `they' in these sentences is easily disambiguated using selectional restrictions. This pair is therefore not a valid Winograd schema.\nThe Winograd Schema Challenge (WSC) is a challenge for AI programs. The program is presented with a collection of sentences, each of which is one element of a Winograd schema, and is required to find the correct referent for the ambiguous pronoun. An AI program passes the challenge if its success rate is comparable to a human reader. The challenge is administered by commonsensereasoning.org and sponsored by Nuance Inc. It was offered for the first time at IJCAI-2016 (Morgenstern, Davis, and Ortiz, in preparation); the organizers plan to continue to offer it roughly once a year.\nWinograd schemas as the basis for challenges for machine translation programs\nIn many cases, the identification of the referent of the prounoun in a Winograd schema is critical for finding the correct translation of that pronoun in a different language. Therefore, Winograd schemas can be used as a very difficult challenge for the depth of understanding achieved by a machine translation program.\nThe third person plural pronoun `they' has no gender in English and most other languages (unlike the third person singular pronouns `he', `she', and `it'). However Romance languages such as French, Italian, and Spanish, and Semitic languages such as Hebrew and Arabic distinguish between the masculine and the feminine third-person plural pronouns, at least in some grammatical cases. For instance in French, the masculine pronoun is `ils'; the feminine pronoun is `elles'. In all of these cases, the masculine pronoun is standardly used for groups of mixed or unknown gender.\nIn order to correctly translate a sentence in English containing the word `they' into one of these languages, it is necessary to determine whether or not the referent is a group of females. If it is, then the translation must be the feminine pronoun; otherwise, it must be the masculine pronoun. Therefore, if one can create a Winograd schema in English where the ambiguous pronoun is `they' and the correct referent for one element is a collection of men and for the other is a collection of women, then to translate both elements correctly requires solving the Winograd schema.\nAs an example, consider the Winograd schema:\nIf these sentences are translated into French, then `they' in the first sentence should be translated `elles', as referring to Jane and Susan, and `they' in the second sentence should be translated `ils', as referring to Fred and George.\nA number of the Winograd schemas already published can be “converted” quite easily to this form. Indeed, the above example was constructed in this way; the original form was “Jane knocked on Susan's door, but she did not [answer/get an answer].” Of the 144 schemas in the collection at http://www.cs.nyu.edu/faculty/davise/papers/WinogradSchemas/WSCollection.html there are 33 that can plausibly be translated this way. (#'s 3, 4, 12, 15, 17, 18, 23, 25, 26, 27, 42, 43, 44, 45, 46, 57, 58, 60, 69, 70, 71, 77, 78, 79, 86, 97, 98, 106, 111, 114, 127, 132, 144) — essentially any schema that involves two people as possible referents where the content of the sentences makes sense as applied to groups of people rather than individuals.\nA similar device, in the opposite direction, relies on the fact that French does not distinguish between the possessive pronouns `his' and `her'. The pronouns `son' and `sa' are gendered, but the gender agrees with the possession, not the possessor. Therefore a Winograd schema that relies on finding a referent for a possessive pronoun can be turned into a hard pair of French-to-English translation problems by making one possible referent male and the other one female. For example, schema #124 in the online collection reads “The man lifted the boy onto his [bunk bed/shoulders].” Changing the boy to a girl and translating into French gives “L'homme leva la fille sur [ses épaules/son lit superposé]”. In the first sentence “ses” is translated “his”, in the second “son” is translated “her”. The eleven Winograd schemas #'s 112, 117, 118, 119, 124, 125, 127, 129, 130, 131, and 143 can be converted this way.\nCare must be taken to avoid relying on, or seeming to rely on, objectionable stereotypes about men and women. One mechanism that can sometimes be used is to include a potentially problematic sentence in both directions. For instance, schema 23 from the WSC collection can be translated into both “The girls were bullying the boys so we [punished/rescued] them” and “The boys were bullying the girls, so we [punished/rescued] them,” thus avoiding any presupposition of whether girls are more likely to bully boys or vice versa.\nA historical note: Winograd schemas were named after Terry Winograd because of a well-known example in his doctoral thesis (Winograd 1970). In his thesis, this example followed the above form, and the importance of the example was justified in terms of machine translation. Winograd's original schema was: “The city councilmen refused to give the women a permit for a demonstration because they [feared/advocated] violence\", and Winograd explained that, in the sentence with `feared', `they' would refer to the councilmen and would be translated as `ils' in French, whereas in the sentence with `advocated', `they' would refer to the women and would be translated as `elles'. In the later versions of the thesis, published as (Winograd 1972), he changed `women' to `demonstrators'; this made the disambiguation clearer, but lost the point about translation.\nCurrent state of the art\nNo one familiar with the state of the art in machine translation technology or the state of the art of artificial intelligence generally will be surprised to learn that currently machine translation program are unable to solve these Winograd schema challenge problems.\nWhat may be more surprising is that currently (July 2016), machine translation programs are unable to choose the feminine plural pronoun even when the only possible antecedent is a group of women. For instance, the sentence “The girls sang a song and they danced” is translated into French as “Les filles ont chanté une chanson et ils ont dansé” by Google Translate (GT), Bing Translate, and Yandex. In fact, I have been unable to construct any sentence in English that is translated into any language using the feminine plural pronun. Note that, since the masculine plural pronoun is used for groups of mixed gender in all these languages, it is almost certainly more common in text than the feminine plural; hence this strategy is reasonable faute de mieux. (It also seems likely that the erroneous use of a feminine plural for a masculine antecedent sounds even more jarring than the reverse.)\nThe same thing sometimes occurs in translating the feminine plural pronoun between languages that have it. GT translates the French word `elles' into Spanish as `ellos' (the masculine form). Curiously, in the opposite direction, it gets the right answer; the Spanish `ellas' (fem.) is translated into French as `elles'.\nLanguage-specific issues\nThe masculine and feminine plural pronouns are distinguished in the Romance languages (French, Spanish, Italian, Portuguese etc.) and in Semitic languages (Arabic, Hebrew, etc.) I have consulted with native speakers and experts in these languages about the degree to which the gender distinction is observed in practice. The experts say that in French, Spanish, Italian, and Portuguese, the distinction is very strictly observed; the use of a masculine pronoun for a feminine antecedent is jarringly wrong to a native or fluent speaker. “Les filles ont chanté une chanson et ils ont dansé” sounds as wrong to a French speaker as “The girl sang a song and he danced” sounds to an English speaker; in both cases, the hearer will interpret the pronoun as referrinig to some other persons or person, who is male. In Hebrew and Arabic, this is much less true; in speech, and even, increasingly, in writing, the masculine pronoun is often used for a feminine antecedent.\nLooking further ahead, it is certainly possible that gender distinctions will be abandoned in the Romance languages, or even that English will have driven all other languages out of existence, sooner than AI systems will be able to do pronoun resolution in Winograd schemas; at that point, this test will no longer be useful.\nIn some cases, a translation program can side-step the issue by omitting the pronoun altogether. For example, GT translates the above sentence “The girls sang a song and they danced” into Spanish as “Las chicas cantaron una canción y bailaban” and into Italian as “Le ragazze hanno cantato una canzone e ballavano.” However, with the more complex sentences of the Winograd Schemas, this strategy will rarely give a plausible translation for both elements of the schema.\nOther languages, other ambiguities\nBroadly speaking, whenever a target language INLINEFORM0 requires some distinction that is optional or non-existent in source language INLINEFORM1 , it is possible to create a sentence INLINEFORM2 in INLINEFORM3 where the missing information is not explicit but can be inferred from background knowledge. Translating INLINEFORM4 from INLINEFORM5 to INLINEFORM6 thus requires using the background knowledge to resolve the ambiguity, and will therefore be challenging for automatic machine translation.\nA couple of examples: The word `sie' in German serves as both the formal second person prounoun (always capitalized), the third person feminine singular, and the third person plural. Therefore, it can be translated into English as either “you”, “she”, “it”, or “they”; and into French as either `vous', `il', `elle', `ils', or `elles'. (The feminine third-person singular German `sie' can be translated as neuter in English and as masculine in French because the three languages do not slice up the worlds into genders in the same way.) Likewise, the possessive pronoun `ihr' in all its declensions can mean either `her' or `their'. In some cases, the disambiguation can be carried out on purely syntactic ground; e.g. if `sie' is the subject of a third-person singular verb, it must mean `she'. However, in many case, the disambiguation requires a deeper level of understanding. Thus, it should be possible to construct German Winograd schemas based on the words `sie' or `ihr' that have to be solved in order to translate them into English. For example,\nMarie fand fünf verlassene Kätzchen im Keller. Ihre Mutter war gestorben.\n(Marie found five abandoned kittens in the cellar. Their mother was dead.)\nvs.\nMarie fand fünf verlassene Kätzchen im Keller. Ihre Mutter war unzufrieden.\n(Marie found five abandoned kittens in the cellar. Her mother was displeased.)\nAnother example: French distinguishes between a male friend `ami' and a female friend `amie'. Therefore, in translating the word “friend” into French, it is necessary, if possible, to determine the sex of the friend; and the clue for that can involve an inference that, as far as AI programs are concerned, is quite remote. Human readers are awfully good at picking up on those, of course. In general, with this kind of thing, if you want to break GT or another translation program, the trick is to place a large separation between the evidence and the word being disambiguated. In this case, at the present time, the separation can be pretty small. GT correctly translates “my friend Pierre” and “my friend Marie” as “mon ami Pierre” and “mon amie Marie” and it translates “She is my friend” as “Elle est mon amie”, but rather surpringly it breaks down at “Marie is my friend,” which it translates “Marie est mon ami.” As for something like “Jacques said to Marie, `You have always been a true friend,' ” that is quite hopeless. GT can surprise one, though, in both directions; sometimes it misses a very close clue, as in “Marie is my friend”, but other times it can carry a clue further than one would have guessed.\nAcknowledgements\nThanks to Arianna Bisazza, Gerhard Brewka, Antoine Cerfon, Joseph Davis, Gigi Dopico-Black, Nizar Habash, Leora Morgenstern, Oded Regev, Francesca Rossi, Vesna Sabljakovic-Fritz, and Manuela Veloso for help with the various languages and discussion of gendered pronouns.\nReferences\nE. Davis, “Qualitative Spatial Reasoning in Interpreting Text and Narrative” Spatial Cognition and Computation, 13:4, 2013, 264-294.\nH. Levesque, E. Davis, and L. Morgenstern, “The Winograd Schema Challenge,” KR 2012.\nL. Morgenstern, E. Davis, and C. Ortiz, “Report on the Winograd Schema Challenge, 2016”, in preparation.\nT. Winograd, “Procedures as a Representation for Data in a Computer Program for Understanding Natural Language,\" Ph.D. thesis, Department of Mathematics, MIT, August 1970. Published as MIT AITR-235, January 1971.\nT. Winograd, Understanding Natural Language, Academic Press, 1972.",
+  "source_tokens": 3317,
+  "recent_text": {
+    "source_start": 5247,
+    "source_end": 14098,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8728,
+        "chunk_sha256": "a1a83588362c924cc3a6a80f6e59ba9a6fbefe2cb0dd0ad06d074bcc9bfff144",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Winograd schema: pair of sentences differing only in a pronoun's referent, requiring commonsense reasoning to disambiguate.  \n- Example: \"The trophy fits in the brown suitcase\" vs. \"The brown suitcase fits in the trophy\" → \"it\" refers to trophy (large) or suitcase (small), based on world knowledge (size compatibility).  \n- Valid schema requires: (1) identical structure, (2) one pronoun, (3) two plausible antecedents, (4) no meaningful correlation between pronoun and antecedent in corpus.  \n- Schema is \"solved\" when pronoun referent is correctly identified.  \n- Invalid if disambiguation relies on selectional restrictions (e.g., \"women cannot be carcinogenic\" → \"they\" clearly refers to pills).  \n- Winograd Schema Challenge (WSC): AI must identify pronoun referents; success rate must match human performance. Administered by commonsense-reasoning.org, sponsored by Nuance. First offered at IJCAI-2016; held annually.  \n- Used to test machine translation depth: correct translation of \"they\" in Romance/Semitic languages depends on gender of group (e.g., French \"elles\" for women, \"ils\" for men).  \n- Example: \"Jane knocked on Susan's door, but she didn’t answer\" → \"they\" refers to Jane/Susan (females) → French \"elles\"; Fred/Greg → \"ils\".  \n- 33 of 144 WSC schemas can be converted to gender-based translation problems (involving two people, group context).  \n- Reverse conversion: French \"son\"/\"sa\" (gendered possessives) → English \"his\"/\"her\" → Winograd schema with male/female referents.  \n- 11 schemas (e.g., #124) can be converted this way.  \n- Avoid stereotypes: use symmetric sentences (e.g., \"girls bullied boys → punished them\" vs. \"boys bullied girls → punished them\") to neutralize bias.  \n- Origin: named after Terry Winograd (1970 thesis), where \"they\" in \"councilmen refused to give women a permit because they feared violence\" → \"ils\" (men) vs. \"elles\" (women). Later changed to \"demonstrators\" to clarify, losing translation focus.  \n- Current state: machine translation systems (as of July 2016) fail to correctly translate feminine plural pronouns even when referent is clearly female.  \n- Example: \"The girls sang and they danced\" → Google/Bing/Yandex translate as \"ils ont dansé\" (masculine).  \n- Masculine plural is default in mixed groups; feminine is rare → systems default to masculine.  \n- In reverse: French \"elles\" → Spanish \"ellos\" (error); Spanish \"ellas\" → French \"elles\" (correct).  \n- Gender distinction observed in practice in Romance and Semitic languages (e.g., French, Spanish, Arabic, Hebrew), though usage varies.",
+        "state_sha256": "0d73afe66d6b0f3e9e07af3381f6d24622543b36716a664ef123d557dad67268",
+        "stored_tokens": 647,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8728,
+        "source_end": 14098,
+        "chunk_sha256": "f93e8d4607706f0998ea9a1aa74b319e1d7d676b55fa55f69c5edbeb14b0d3db",
+        "previous_state_sha256": "0d73afe66d6b0f3e9e07af3381f6d24622543b36716a664ef123d557dad67268",
+        "state": "- Winograd schema: pair of sentences with identical structure, one pronoun, two plausible antecedents, no corpus correlation between pronoun and antecedent; requires commonsense reasoning to resolve.  \n- Solved when pronoun referent is correctly identified; invalid if disambiguation relies on selectional restrictions (e.g., \"women cannot be carcinogenic\").  \n- Winograd Schema Challenge (WSC): AI must match human-level performance in pronoun resolution; administered by commonsense-reasoning.org, sponsored by Nuance; first at IJCAI-2016; held annually.  \n- Used to test machine translation depth: correct translation of \"they\" in Romance/Semitic languages depends on group gender (e.g., French \"elles\" for women, \"ils\" for men).  \n- 33 of 144 WSC schemas convert to gender-based translation problems (two people, group context).  \n- 11 schemas (e.g., #124) reverse to French gendered pronouns (e.g., \"son\"/\"sa\" → \"his\"/\"her\").  \n- Masculine default in mixed groups: systems often translate feminine antecedents as masculine (e.g., \"The girls sang and they danced\" → \"ils ont dansé\").  \n- Native speakers find masculine pronouns for feminine antecedents jarringly wrong (e.g., \"Les filles ont chanté... ils ont dansé\" sounds incorrect).  \n- In Hebrew and Arabic, masculine pronouns for feminine antecedents are common in speech and writing.  \n- Future: gender distinctions may vanish in Romance languages or English may dominate, rendering WSC obsolete before AI achieves full pronoun resolution.  \n- Translation systems sometimes omit pronouns (e.g., GT: \"Las chicas cantaron... bailaban\") but fail in complex WSC sentences.  \n- Cross-language ambiguity: target languages require distinctions absent in source (e.g., German \"sie\" = \"you\", \"she\", \"they\"; \"ihr\" = \"her\", \"their\").  \n- Disambiguation often requires background knowledge; syntactic clues only help in simple cases.  \n- German Winograd schemas possible using \"sie\" or \"ihr\":  \n  - \"Marie found five kittens. Their mother was dead\" → \"they\" refers to kittens  \n  - \"Marie found five kittens. Her mother was displeased\" → \"her\" refers to Marie  \n- French \"ami\"/\"amie\" requires gender inference: GT fails at \"Marie is my friend\" → \"Marie est mon ami\" (translates as \"he\").  \n- GT fails on \"Jacques said to Marie, 'You have always been a true friend'\" — no clear clue.  \n- AI struggles with long separation between evidence and pronoun; humans excel at such inferences.  \n- WSC remains relevant for testing commonsense and background knowledge in translation.",
+        "state_sha256": "932697de935dc58d5d213ba57a5324f565a8d25a9a15c8117d55cad850f7c817",
+        "stored_tokens": 610,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8728,
+        "chunk_sha256": "a1a83588362c924cc3a6a80f6e59ba9a6fbefe2cb0dd0ad06d074bcc9bfff144",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"challenge\":\"The Winograd Schema Challenge (WSC) tests AI's ability to resolve pronoun ambiguity; success is defined by human-level performance; administered by commonsensereasoning.org, sponsored by Nuance.\",\"conditions\":[\"The two sentences differ only in the pronoun's antecedent.\",\"The pronoun is ambiguous between two plausible referents.\",\"World knowledge is required for disambiguation.\",\"No meaningful correlation exists between pronoun size and object type in typical corpora.\"],\"conversion\":\"Schemas involving people can be converted to test gender-specific pronoun translation; 33 out of 144 schemas in the WSC collection are suitable.\",\"current_state\":\"No machine translation or AI system can reliably solve Winograd schemas or select correct gendered plural pronouns in practice.\",\"examples\":[\"Jane knocked on Susan's door, but she did not answer.\",\"The man lifted the boy onto his bunk bed; the man lifted the girl onto his shoulders.\",\"The girls were bullying the boys so we punished them; the boys were bullying the girls so we punished them.\"],\"gender_pronouns\":\"Romance and Semitic languages distinguish masculine/feminine plural pronouns (e.g., French 'ils'/'elles'); masculine is default for mixed/unknown gender.\",\"historical_note\":\"Named after Terry Winograd's 1970 thesis example: 'The city councilmen refused to give the women a permit because they feared violence' — used to illustrate translation challenges.\",\"solved\":\"An element is solved when the pronoun's referent is correctly identified.\",\"stereotypes\":\"Problematic gender assumptions are avoided by using symmetric sentences (e.g., both bullying scenarios).\",\"translation_issue\":\"Current MT systems (e.g., Google, Bing) fail to use feminine plural pronouns even when referent is clearly female; e.g., 'The girls sang and they danced' → 'ils ont dansé'.\",\"translation_use\":\"Winograd schemas test machine translation depth by requiring gender-specific pronoun selection (e.g., French 'elles' vs. 'ils') based on referent gender.\",\"winograd_schema\":\"A pair of sentences with an ambiguous pronoun where human readers can disambiguate using world knowledge, e.g., 'it' refers to a trophy (large) or a suitcase (small) based on container size.\"}",
+        "state_sha256": "5ec5991ab6c44071529851a31ad29c70f33922363e66ac1c04356f593c83c8b9",
+        "stored_tokens": 471,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8728,
+        "source_end": 14098,
+        "chunk_sha256": "f93e8d4607706f0998ea9a1aa74b319e1d7d676b55fa55f69c5edbeb14b0d3db",
+        "previous_state_sha256": "5ec5991ab6c44071529851a31ad29c70f33922363e66ac1c04356f593c83c8b9",
+        "state": "{\"challenge\":\"The Winograd Schema Challenge (WSC) tests AI's ability to resolve pronoun ambiguity using world knowledge; success requires human-level performance; administered by commonsensereasoning.org, sponsored by Nuance.\",\"conditions\":[\"Pronouns are ambiguous between two plausible referents.\",\"Sentences differ only in the pronoun's antecedent.\",\"World knowledge is essential for disambiguation.\",\"No correlation exists between pronoun size and object type in corpora.\"],\"conversion\":\"Schemas with people can be adapted to test gender-specific pronoun translation; 33 out of 144 WSC schemas are suitable.\",\"current_state\":\"No AI or machine translation system reliably resolves Winograd schemas or selects correct gendered plural pronouns in practice.\",\"examples\":[\"Jane knocked on Susan's door, but she did not answer.\",\"The man lifted the boy onto his bunk bed; the man lifted the girl onto his shoulders.\",\"The girls were bullying the boys so we punished them; the boys were bullying the girls so we punished them.\"],\"future_impact\":\"Gender distinctions may vanish in Romance languages or be abandoned globally before AI achieves reliable pronoun resolution; at that point, WSC may lose relevance.\",\"gender_pronouns\":\"Romance and Semitic languages distinguish masculine/feminine plurals (e.g., French 'ils'/'elles'); masculine is default for mixed/unknown gender.\",\"historical_note\":\"Named after Terry Winograd's 1970 thesis: 'The city councilmen refused to give the women a permit because they feared violence' — illustrates translation challenges.\",\"language_bias\":\"In French and English, using masculine pronouns for feminine antecedents is jarringly incorrect; 'Les filles ont chanté et ils ont dansé' sounds unnatural to native speakers. In Hebrew and Arabic, masculine pronouns are often used for females, especially in speech.\",\"other_ambiguities\":\"German 'sie' can mean 'you', 'she', 'it', or 'they'; 'ihr' means 'her' or 'their'. Disambiguation often requires background knowledge. Example: Marie found kittens; their mother was dead vs. her mother was displeased. French 'ami' vs. 'amie' requires gender inference; AI struggles with 'Marie is my friend' → 'Marie est mon ami' (incorrect).\",\"solved\":\"A schema is solved when the pronoun's referent is correctly identified.\",\"translation_issue\":\"MT systems (e.g., Google, Bing) fail to use feminine pronouns when referent is female; e.g., 'The girls sang and they danced' → 'ils ont dansé' sounds jarringly wrong to native speakers.\",\"translation_use\":\"WSC tests MT depth by requiring gender-specific pronoun selection (e.g., French 'elles' vs. 'ils') based on referent gender.\",\"winograd_schema\":\"A pair of sentences with an ambiguous pronoun resolvable via world knowledge, e.g., 'it' refers to a trophy (large) or suitcase (small) based on size.\",\"workarounds\":\"MT systems may omit pronouns (e.g., GT translates 'The girls sang and they danced' to Spanish/Italian without 'they') but this fails in complex WSC sentences.\"}",
+        "state_sha256": "e24026f7c97a8ddacf220b31baced190b928c661162787898887d83c36aede21",
+        "stored_tokens": 664,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "aaaf5a6e22afc0f84ee63ab9e8dfe9484462ef105aa44ec6",
+      "question": "What language do they explore?",
+      "references": [
+        "English, French, German ",
+        "French, English, Spanish, Italian, Portuguese, Hebrew, Arabic"
+      ],
+      "native_question": "662870a90890c620a964720b2ca122a1139410ea",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  2306,
+                  2882
+                ]
+              ],
+              "text": "The third person plural pronoun `they' has no gender in English and most other languages (unlike the third person singular pronouns `he', `she', and `it'). However Romance languages such as French, Italian, and Spanish, and Semitic languages such as Hebrew and Arabic distinguish between the masculine and the feminine third-person plural pronouns, at least in some grammatical cases. For instance in French, the masculine pronoun is `ils'; the feminine pronoun is `elles'. In all of these cases, the masculine pronoun is standardly used for groups of mixed or unknown gender."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3508,
+                  3745
+                ]
+              ],
+              "text": "If these sentences are translated into French, then `they' in the first sentence should be translated `elles', as referring to Jane and Susan, and `they' in the second sentence should be translated `ils', as referring to Fred and George."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10614,
+                  11669
+                ]
+              ],
+              "text": "A couple of examples: The word `sie' in German serves as both the formal second person prounoun (always capitalized), the third person feminine singular, and the third person plural. Therefore, it can be translated into English as either “you”, “she”, “it”, or “they”; and into French as either `vous', `il', `elle', `ils', or `elles'. (The feminine third-person singular German `sie' can be translated as neuter in English and as masculine in French because the three languages do not slice up the worlds into genders in the same way.) Likewise, the possessive pronoun `ihr' in all its declensions can mean either `her' or `their'. In some cases, the disambiguation can be carried out on purely syntactic ground; e.g. if `sie' is the subject of a third-person singular verb, it must mean `she'. However, in many case, the disambiguation requires a deeper level of understanding. Thus, it should be possible to construct German Winograd schemas based on the words `sie' or `ihr' that have to be solved in order to translate them into English. For example,"
+            }
+          ],
+          "id": "6757849d0c232fce0096bae584bdda9aa2cea8c4",
+          "kind": "text",
+          "reference": "English, French, German "
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7075,
+                  7971
+                ]
+              ],
+              "text": "What may be more surprising is that currently (July 2016), machine translation programs are unable to choose the feminine plural pronoun even when the only possible antecedent is a group of women. For instance, the sentence “The girls sang a song and they danced” is translated into French as “Les filles ont chanté une chanson et ils ont dansé” by Google Translate (GT), Bing Translate, and Yandex. In fact, I have been unable to construct any sentence in English that is translated into any language using the feminine plural pronun. Note that, since the masculine plural pronoun is used for groups of mixed gender in all these languages, it is almost certainly more common in text than the feminine plural; hence this strategy is reasonable faute de mieux. (It also seems likely that the erroneous use of a feminine plural for a masculine antecedent sounds even more jarring than the reverse.)"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7972,
+                  8291
+                ]
+              ],
+              "text": "The same thing sometimes occurs in translating the feminine plural pronoun between languages that have it. GT translates the French word `elles' into Spanish as `ellos' (the masculine form). Curiously, in the opposite direction, it gets the right answer; the Spanish `ellas' (fem.) is translated into French as `elles'."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8317,
+                  9281
+                ]
+              ],
+              "text": "The masculine and feminine plural pronouns are distinguished in the Romance languages (French, Spanish, Italian, Portuguese etc.) and in Semitic languages (Arabic, Hebrew, etc.) I have consulted with native speakers and experts in these languages about the degree to which the gender distinction is observed in practice. The experts say that in French, Spanish, Italian, and Portuguese, the distinction is very strictly observed; the use of a masculine pronoun for a feminine antecedent is jarringly wrong to a native or fluent speaker. “Les filles ont chanté une chanson et ils ont dansé” sounds as wrong to a French speaker as “The girl sang a song and he danced” sounds to an English speaker; in both cases, the hearer will interpret the pronoun as referrinig to some other persons or person, who is male. In Hebrew and Arabic, this is much less true; in speech, and even, increasingly, in writing, the masculine pronoun is often used for a feminine antecedent."
+            }
+          ],
+          "id": "928ef26e38fb886e0a3092a74d4c850f1c0b0fd3",
+          "kind": "text",
+          "reference": "French, English, Spanish, Italian, Portuguese, Hebrew, Arabic"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "English, French, Spanish, Italian, Portuguese, Arabic, Hebrew, German.",
+          "f1": 0.9333333333333333,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Romance languages, Semitic languages, German, and French.",
+          "f1": 0.4,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Romance, Semitic, Hebrew, Arabic, and German.",
+          "f1": 0.30769230769230765,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "French, English, Hebrew, Arabic, German",
+          "f1": 0.7499999999999999,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-131-prose",
+          "context_sha256": "932697de935dc58d5d213ba57a5324f565a8d25a9a15c8117d55cad850f7c817",
+          "messages_sha256": "7202b1f640ae03fd04e03939ca23dede87411971470756ea204d34e932f6b8d1",
+          "input_tokens": 793,
+          "output_tokens": 14
+        },
+        "json": {
+          "unit_id": "r-131-json",
+          "context_sha256": "e24026f7c97a8ddacf220b31baced190b928c661162787898887d83c36aede21",
+          "messages_sha256": "33a96db4045a664a3a32e902f9a378c07bdd954e921d8a4a5e24203dcc3592e0",
+          "input_tokens": 847,
+          "output_tokens": 10
+        },
+        "recent_text": {
+          "unit_id": "r-131-recent_text",
+          "context_sha256": "690e9703745c9e593a0ad7f6fd8db577cb35524d5a929fae5cfce52b80236e23",
+          "messages_sha256": "a927149de1c05526698bc4284a26319f24a37e58507c4e21a0795a7fddb8fd34",
+          "input_tokens": 2231,
+          "output_tokens": 14
+        },
+        "full_article": {
+          "unit_id": "r-131-full_article",
+          "context_sha256": "8b40e7f0ad3ae7a05119ee57439239aec971ce6a1b3d3d90439c2ae20a77b4a6",
+          "messages_sha256": "b592c274347b440f5cc638cfe4721612d282948a66aaf7fe6ef14d194847b30f",
+          "input_tokens": 3500,
+          "output_tokens": 17
+        },
+        "no_context": {
+          "unit_id": "r-131-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "f5216b18e70ab1b0f4cdf7fd910ccc4565b639edc3208c3de56cf1b6f85dc23a",
+          "input_tokens": 184,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

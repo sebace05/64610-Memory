@@ -1,0 +1,179 @@
+{
+  "paper_id": "1f01f14721af5adaa49a460559532faa8594a2bc529c145a2617fc19ea6551d8",
+  "native_paper": "2001.07786",
+  "block": "block-07",
+  "full_article": "Introduction\nNatural languages evolve and words have always been subject to semantic change over time BIBREF1. With the rise of large digitized text resources recent NLP technologies have made it possible to capture such change with vector space models BIBREF2, BIBREF3, BIBREF4, BIBREF5, topic models BIBREF6, BIBREF7, BIBREF8, and sense clustering models BIBREF9. However, many approaches for detecting LSC differ profoundly from each other and therefore drawing comparisons between them can be challenging BIBREF10. Not only do architectures for detecting LSC vary, their performance is also often evaluated without access to evaluation data or too sparse data sets. In cases where evaluation data is available, oftentimes LSCD systems are not evaluated on the same data set which hinders the research community to draw comparisons.\nFor this reason we report the results of the first shared task on unsupervised lexical semantic change detection in German that is based on an annotated data set to guarantee objective reasoning throughout different approaches. The task was organized as part of the seminar 'Lexical Semantic Change Detection' at the IMS Stuttgart in the summer term of 2019.\nTask\nThe goal of the shared task was to create an architecture to detect semantic change and to rank words according to their degree of change between two different time periods. Given two corpora Ca and Cb, the target words had to be ranked according to their degree of lexical semantic change between Ca and Cb as annotated by human judges. A competition was set up on Codalab and teams mostly consisting of 2 people were formed to take part in the task. There was one group consisting of 3 team members and two individuals who entered the task on their own. In total there were 12 LSCD systems participating in the shared task.\nThe shared task was divided into three phases, i.e., development, testing and analysis phase. In the development phase each team implemented a first version of their model based on a trial data set and submitted it subsequently. In the testing phase the testing data was made public and participants applied their models to the test data with a restriction of possible result uploads to 30. The leaderboard was public at all times. Eventually, the analysis phase was entered and the models of the testing phase were evaluated in terms of the predictions they made and parameters could be tuned further. The models and results will be discussed in detail in sections 7 and 8.\nCorpora\nThe task, as framed above, requires to detect the semantic change between two corpora. The two corpora used in the shared task correspond to the diachronic corpus pair from BIBREF0: DTA18 and DTA19. They consist of subparts of DTA corpus BIBREF11 which is a freely available lemmatized, POS-tagged and spelling-normalized diachronic corpus of German containing texts from the 16th to the 20th century. DTA18 contains 26 million sentences published between 1750-1799 and DTA19 40 million between 1850-1899. The corpus version used in the task has the following format: \"year [tab] lemma1 lemma2 lemma3 ...\".\nEvaluation\nThe Diachronic Usage Relatedness (DURel) gold standard data set includes 22 target words and their varying degrees of semantic change BIBREF12. For each of these target words a random sample of use pairs from the DTA corpus was retrieved and annotated. The annotators were required to rate the pairs according to their semantic relatedness on a scale from 1 to 4 (unrelated - identical meanings) for two time periods. The average Spearman's $\\rho $ between the five annotators was 0.66 for 1,320 use paris. The resulting word ranking of the DURel data set is determined by the mean usage relatedness across two time periods and is used as the benchmark to compare the models’ performances in the shared task.\nEvaluation ::: Metric\nThe output of a system with the target words in the predicted order is compared to the gold ranking of the DURel data set. As the metric to assess how well the model's output fits the gold ranking Spearman's $\\rho $ was used. The higher Spearman's rank-order correlation the better the system's performance.\nEvaluation ::: Baselines\nModels were compared to two baselines for the shared task:\nlog-transformed normalized frequency difference (FD)\ncount vectors with column intersection and cosine distance (CNT + CI + CD)\nThe window size for CNT + CI + CD was 10. Find more information on these models in BIBREF0.\nParticipating Systems\nParticipants mostly rely on the models compared in BIBREF0 and apply modifications to improve them. In particular, most teams make use of skip-gram with negative sampling (SGNS) based on BIBREF13 to learn the semantic spaces of the two time periods and orthogonal procrustes (OP) to align these vector spaces, similar to the approach by BIBREF14. Different meaning representations such as sense clusters are used as well. As measure to detect the degree of LSC all teams except one choose cosine distance (CD). This team uses Jensen-Shannon distance (JSD) instead, which computes the distance between probability distributions BIBREF15.\nThe models of each team will be briefly introduced in this section.\nParticipating Systems ::: sorensbn\nTeam sorensbn makes use of SGNS + OP + CD to detect LSC. They use similar hyperparameters as in BIBREF0 to tune the SGNS model. They use an open-sourced noise-aware implementation to improve the OP alignment BIBREF16.\nParticipating Systems ::: tidoe\nTeam tidoe builds on SGNS + OP + CD, but they add a transformation step to receive binarized representations of matrices BIBREF17. This step is taken to counter the bias that can occur in vector-space models based on frequencies BIBREF18.\nParticipating Systems ::: in vain\nThe team applies a model based on SGNS with vector initialization alignment and cosine distance (SGNS + VI + CD). Vector initialization is an alignment strategy where the vector space learning model for $t_2$ is initialized with the vectors from $t_1$ BIBREF19. Since SGNS + VI + OP does not perform as well as other models in BIBREF0, they alter the vector initialization process by initializing on the complete model instead of only the word matrix of $t_1$ to receive improved results.\nParticipating Systems ::: Evilly\nIn line with previous approaches, team Evilly builds upon SGNS + OP + CD. They alter the OP step by using only high-frequency words for alignment.\nParticipating Systems ::: DAF\nTeam DAF uses an architecture based on learning vectors with fastText, alignment with unsupervised and supervised variations of OP, and CD, using the MUSE package BIBREF20, BIBREF21. For the supervised alignment stop words are used. The underlying assumption is that stop words serve as functional units of language and their usage should be consistent over time.\nParticipating Systems ::: SnakesOnAPlane\nThe team learns vector spaces with count vectors, positive pointwise mutual information (PPMI), SGNS and uses column intersection (CI) and OP as alignment techniques where applicable. Then they compare two distance measures (CD and JSD) for the different models CNT + CI, PPMI + CI and SGNS + OP to identify which measure performs better for these models. They also experiment with different ways to remove negative values from SGNS vectors, which is needed for JSD.\nParticipating Systems ::: TeamKulkarni15\nTeamKulkarni15 uses SGNS + OP + CD with the modification of local alignment with k nearest neighbors, since other models often use global alignment that can be prone to noise BIBREF22.\nParticipating Systems ::: Bashmaistori\nThey use word injection (WI) alignment on PPMI vectors with CD. This approach avoids the complex alignment procedure for embeddings and is applicable to embeddings and count-based methods. They compare two implementations of word injection BIBREF23, BIBREF0 as these showed different results on different data sets.\nParticipating Systems ::: giki\nTeam giki uses PPMI + CI + CD to detect LSC. They state that a word sense is determined by its context, but relevant context words can also be found outside a predefined window. Therefore, they use tf-idf to select relevant context BIBREF24.\nParticipating Systems ::: Edu-Phil\nSimilar to team DAF they also use fastText + OP + CD. Their hypothesis is that fastText may increase the performance for less frequent words in the corpus since generating word embeddings in fasttext is based on character n-grams.\nParticipating Systems ::: orangefoxes\nThey use the model by BIBREF5 which is based on SGNS, but avoids alignment by treating time as a vector that may be combined with word vectors to get time-specific word vectors.\nParticipating Systems ::: Loud Whisper\nLoud Whisper base their approach on BIBREF9 which is a graph-based sense clustering model. They process the data set to receive bigrams, create a co-occurence graph representation and after clustering assess the type of change per word by comparing the results against an intersection table. Their motivation is not only to use a graph-based approach, but to extend the approach by enabling change detection for all parts of speech as opposed to the original model.\nResults and Discussion\nTable TABREF8 shows the results of the shared task. All teams receive better results than baseline 1 (FD), of which a total of 8 teams outperform baseline 2 (CNT + CI + CD). The 4 top scores with $\\rho $ $>$ 0.7 are either modified versions of SGNS + OP + CD or use SGNS + VI + CD. The following 4 scores in the range of 0.5 $<$ $\\rho $ $<$ 0.6 are generated by the models fastText + OP + CD, SGNS + OP + CD/JSD, and PPMI + WI + CD.\nContrary to the results by BIBREF0 the modified version of vector initialization shows high performance similar to OP alignment, as previously reported by BIBREF14. Some modifications to the SGNS + OP + CD approach are able to yield better results than others, e.g. noise-aware alignment and binarized matrices as compared to frequency-driven OP alignment or local alignment with KNN. Team SnakesOnAPlane compare two distance measures and their results show that JSD ($\\rho $ $=$ .561) performs minimally worse than CD ($\\rho $ $=$ .565) as the semantic change measure for their model.\nThe overall best-performing model is Skip-Gram with orthogonal alignment and cosine distance (SGNS + OP + CD) with similar hyperparameters as in the model architecture described previously BIBREF0. Said architecture was used as the basis for the two best performing models. Team tidoe reports that binarizing matrices leads to a generally worse performance ($\\rho $ $=$ .811) compared to the unmodified version of SGNS + OP + CD ($\\rho $ $=$ 0.9). The noise aware alignment approach applied by team sorensbn obtains a higher score ($\\rho $ $=$ .854) compared to the result reported by tidoe, but is unable to exceed the performance of the unmodified SNGS + OP + CD for the same set of hyperparameters (window size = 10, negative sampling = 1; subsampling = None). Of the 8 scores above the second baseline, 5 use an architecture that builds upon SGNS + OP + CD. Whereas in the lower score segment $\\rho $ $<$ 0.5 none of the models use SGNS + OP + CD. These findings are in line with the results reported by BIBREF0, however the overall best results are lower in this shared task, which is expected from the smaller number of parameter combinations explored. Additionally, in the shared task the objective was to report the best score and not to calculate the mean which makes it more difficult to compare the robustness of the models presented here.",
+  "source_tokens": 2598,
+  "recent_text": {
+    "source_start": 2685,
+    "source_end": 11559,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9300,
+        "chunk_sha256": "ec4bd81ba7a46b30a0192b346d69ee4a33fea30f74b0517a98dcb3b6d5800dde",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Semantic change in natural languages evolves over time; modern NLP enables detection via vector space, topic, and sense clustering models.  \n- First shared task on unsupervised lexical semantic change detection (LSCD) in German (IMS Stuttgart, 2019) used annotated data for objective evaluation.  \n- Task involved ranking words by semantic change between two time periods using corpora DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences).  \n- Evaluation based on Diachronic Usage Relatedness (DURel) gold standard: 22 target words, 1,320 use pairs annotated for semantic relatedness (1–4 scale), average Spearman’s ρ = 0.66.  \n- Performance metric: Spearman’s rank-order correlation between model output and DURel gold ranking.  \n- Baselines:  \n  - FD: log-transformed normalized frequency difference  \n  - CNT + CI + CD: count vectors with column intersection and cosine distance (window size = 10)  \n- 12 systems participated; most use SGNS + OP + CD; one uses JSD (Jensen-Shannon distance) instead.  \n- Key approaches:  \n  - sorensbn: SGNS + OP + CD with noise-aware OP implementation  \n  - tidoe: SGNS + OP + CD + binarized matrix transformation to reduce frequency bias  \n  - in vain: SGNS + VI + CD (vector initialization alignment on full model)  \n  - Evilly: SGNS + OP + CD with high-frequency word alignment  \n  - DAF: fastText + OP + CD; supervised OP with stop words (assumed stable over time)  \n  - SnakesOnAPlane: multiple models (CNT+CI, PPMI+CI, SGNS+OP); compares CD vs JSD; experiments with negative value removal  \n  - TeamKulkarni15: SGNS + OP + CD with local k-NN alignment (vs. global)  \n  - Bashmaistori: word injection (WI) on PPMI vectors; compares two WI implementations  \n  - giki: PPMI + CI + CD with tf-idf to capture out-of-window context  \n  - Edu-Phil: fastText + OP + CD; hypothesizes better performance for rare words via character n-grams  \n  - orangefoxes: SGNS without alignment; time as vector combined with word vectors  \n  - Loud Whisper: graph-based sense clustering (bigrams → co-occurrence graph → clustering → change detection); extends to all parts of speech  \n- All systems outperformed FD baseline; results show effectiveness of alignment and context modeling in detecting semantic change.",
+        "state_sha256": "4ae31454adf094fd3e443811e6b36c17458c2474582de481529c2e1bb8659af6",
+        "stored_tokens": 592,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9300,
+        "source_end": 11559,
+        "chunk_sha256": "9eaf21cc95ed3e14535cda2775afd6040eb913785b366b43c025eb4528a4b3a5",
+        "previous_state_sha256": "4ae31454adf094fd3e443811e6b36c17458c2474582de481529c2e1bb8659af6",
+        "state": "- Semantic change in natural languages detected via vector space, topic, and sense clustering models.  \n- German LSCD shared task (IMS Stuttgart, 2019): used DTA18 (1750–1799, 26M) and DTA19 (1850–1899, 40M) corpora; 22 words, 1,320 use pairs annotated with DURel (1–4 scale); average Spearman’s ρ = 0.66.  \n- Evaluation: Spearman’s rank-order correlation between model output and DURel gold ranking.  \n- Baselines:  \n  - FD: log-frequency difference  \n  - CNT + CI + CD: count vectors with column intersection and cosine distance (window = 10)  \n- 12 systems participated; most use SGNS + OP + CD; one uses JSD.  \n- Key models:  \n  - sorensbn: SGNS + OP + CD with noise-aware OP → ρ = 0.854  \n  - tidoe: SGNS + OP + CD + binarized matrix → ρ = 0.811 (worse than unmodified)  \n  - in vain: SGNS + VI + CD → competitive with OP  \n  - Evilly: SGNS + OP + CD + high-frequency alignment  \n  - DAF: fastText + OP + CD; supervised OP on stop words  \n  - SnakesOnAPlane: compares CD vs JSD → CD (ρ = 0.565), JSD (ρ = 0.561)  \n  - TeamKulkarni15: SGNS + OP + CD with local k-NN alignment  \n  - Bashmaistori: PPMI + WI + CD (two WI variants)  \n  - giki: PPMI + CI + CD + tf-idf  \n  - Edu-Phil: fastText + OP + CD + character n-grams  \n  - orangefoxes: SGNS without alignment; time vector fused  \n  - Loud Whisper: graph-based sense clustering (all POS)  \n- All systems outperform FD baseline.  \n- 8 teams exceed CNT + CI + CD baseline (ρ > 0.5).  \n- Top 4 (ρ > 0.7): modified SGNS + OP + CD or SGNS + VI + CD.  \n- Next 4 (0.5 < ρ < 0.6): fastText + OP + CD, SGNS + OP + CD/JSD, PPMI + WI + CD.  \n- SGNS + VI + CD performs well, comparable to OP alignment (as in BIBREF14).  \n- SGNS + OP + CD (unmodified) is best overall (ρ ≈ 0.9), used as base for top two models.  \n- Noise-aware OP (sorensbn) achieves ρ = 0.854, but not better than unmodified SGNS + OP + CD.  \n- Binarized matrices (tidoe) reduce performance (ρ = 0.811).  \n- Local k-NN alignment and frequency-driven OP less effective than noise-aware or global OP.  \n- No models with ρ < 0.5 use SGNS + OP + CD.  \n- SGNS + OP + CD dominates in high-performance models; 5 of 8 top models build on it.  \n- Task focused on best single score, not mean; limited parameter exploration → lower overall performance vs. prior studies.",
+        "state_sha256": "c40fd02c872421417dec0a2ca7ead08d8475aa266d3127d2ff4030afa2cc30a0",
+        "stored_tokens": 762,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9300,
+        "chunk_sha256": "ec4bd81ba7a46b30a0192b346d69ee4a33fea30f74b0517a98dcb3b6d5800dde",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"architectures\":\"Most systems use SGNS + OP + CD; variants include vector initialization (VI), high-frequency word alignment, word injection (WI), PPMI, fastText, and graph-based sense clustering.\",\"baselines\":\"FD (log-transformed frequency difference) and CNT+CI+CD (count vectors, column intersection, cosine distance) used as reference.\",\"corpora\":\"DTA corpus: lemmatized, POS-tagged, normalized; DTA18 and DTA19 used as time-period corpora.\",\"evaluation\":\"Gold standard: DURel dataset with 22 target words, annotated for semantic relatedness (1–4 scale), average Spearman's ρ = 0.66 across 5 annotators.\",\"key_limitation\":\"Evaluation data not uniformly shared across systems, limiting cross-model comparison.\",\"metric\":\"Spearman's ρ used to compare model rankings against DURel gold standard; higher value = better performance.\",\"notable_approaches\":\"Team sorensbn: SGNS+OP+CD with noise-aware OP; tidoe: binarized matrices to reduce frequency bias; in vain: SGNS+VI+CD with full model initialization; Evilly: OP with high-frequency words; DAF/Edu-Phil: fastText + OP + CD (stop words for stability); giki: PPMI+CI+CD with tf-idf for context selection; SnakesOnAPlane: compares CD and JSD, experiments with negative value removal; TeamKulkarni15: local k-NN alignment; Bashmaistori: word injection on PPMI; orangefoxes: time-as-vector approach; Loud Whisper: graph-based clustering for all parts of speech.\",\"participants\":12,\"semantic_change_detection\":\"Lexical semantic change (LSC) in German detected via unsupervised methods using diachronic corpora DTA18 (1750–1799, 26M sentences) and DTA19 (1850–1899, 40M sentences).\",\"task_structure\":\"Three phases: development (trial data), testing (public test data, 30 uploads max), analysis (model evaluation and tuning).\",\"team_sizes\":[\"2-person teams (11)\",\"3-person team (1)\",\"individuals (2)\"]}",
+        "state_sha256": "55ab49f79bb8ace1bd67f58e8fab70866ebbe213a96b4f2955878c59fac4ef20",
+        "stored_tokens": 486,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9300,
+        "source_end": 11559,
+        "chunk_sha256": "9eaf21cc95ed3e14535cda2775afd6040eb913785b366b43c025eb4528a4b3a5",
+        "previous_state_sha256": "55ab49f79bb8ace1bd67f58e8fab70866ebbe213a96b4f2955878c59fac4ef20",
+        "state": "{\"architectures\":\"SGNS+OP+CD is dominant; top models use modified versions (noise-aware OP, binarized matrices, VI, JSD); fastText+OP+CD and PPMI+WI+CD also perform well.\",\"baselines\":\"CNT+CI+CD (baseline 2) outperformed by 8 teams; ρ > 0.7 in 4 top models; ρ 0.5–0.6 in 4 mid-tier models; no models with ρ < 0.5 use SGNS+OP+CD.\",\"corpora\":\"DTA18 (1750–1799, 26M) and DTA19 (1850–1899, 40M) for LSC detection; lemmatized, POS-tagged, normalized.\",\"evaluation\":\"Gold standard: DURel (22 words, 1–4 scale); Spearman's ρ used; higher ρ = better performance; 8 teams exceed baseline 2; best ρ = 0.9 (SGNS+OP+CD), second best = 0.854 (noise-aware OP).\",\"key_limitation\":\"Limited parameter combinations explored; focus on best score rather than robustness; evaluation data not uniformly shared.\",\"metric\":\"Spearman's ρ; ρ > 0.7 indicates strong performance; JSD vs CD: JSD (ρ=0.561) slightly worse than CD (ρ=0.565).\",\"notable_approaches\":\"Team sorensbn: noise-aware OP (ρ=0.854); tidoe: binarized matrices (ρ=0.811, worse than unmodified SGNS+OP+CD); in vain: SGNS+VI+CD (high performance); DAF/Edu-Phil: fastText+OP+CD; giki: PPMI+WI+CD; SnakesOnAPlane: CD vs JSD (CD slightly better); TeamKulkarni15: local k-NN alignment (less effective); Bashmaistori: word injection on PPMI; orangefoxes: time-as-vector; Loud Whisper: graph-based clustering.\",\"participants\":12,\"semantic_change_detection\":\"LSC in German via DTA18/DTA19; unsupervised methods used.\",\"task_structure\":\"Development, testing (30 uploads max), analysis; focus on best-performing model per team.\",\"team_sizes\":[\"2-person teams (11)\",\"3-person team (1)\",\"individuals (2)\"],\"top_performers\":\"SGNS+OP+CD (ρ=0.9), noise-aware OP (ρ=0.854), SGNS+VI+CD (high performance), fastText+OP+CD, PPMI+WI+CD\"}",
+        "state_sha256": "baf1e6d30e094aeeeee65b5f5207dac166ae82830d645ee1ab29803809b3cff0",
+        "stored_tokens": 604,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "d0c52dceef7d3b347e2f4543e601576d4d68324e7c543a6d",
+      "question": "What is the corpus used for the task?",
+      "references": [
+        "DTA18, DTA19",
+        "Diachronic Usage Relatedness (DURel) gold standard data set"
+      ],
+      "native_question": "1038542243efe5ab3e65c89385e53c4831cd9981",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  2509,
+                  3115
+                ]
+              ],
+              "text": "The task, as framed above, requires to detect the semantic change between two corpora. The two corpora used in the shared task correspond to the diachronic corpus pair from BIBREF0: DTA18 and DTA19. They consist of subparts of DTA corpus BIBREF11 which is a freely available lemmatized, POS-tagged and spelling-normalized diachronic corpus of German containing texts from the 16th to the 20th century. DTA18 contains 26 million sentences published between 1750-1799 and DTA19 40 million between 1850-1899. The corpus version used in the task has the following format: \"year [tab] lemma1 lemma2 lemma3 ...\"."
+            }
+          ],
+          "id": "3f3bc74a348c94b71145e5f2a38dfdeb4430a606",
+          "kind": "text",
+          "reference": "DTA18, DTA19"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3127,
+                  3835
+                ]
+              ],
+              "text": "The Diachronic Usage Relatedness (DURel) gold standard data set includes 22 target words and their varying degrees of semantic change BIBREF12. For each of these target words a random sample of use pairs from the DTA corpus was retrieved and annotated. The annotators were required to rate the pairs according to their semantic relatedness on a scale from 1 to 4 (unrelated - identical meanings) for two time periods. The average Spearman's $\\rho $ between the five annotators was 0.66 for 1,320 use paris. The resulting word ranking of the DURel data set is determined by the mean usage relatedness across two time periods and is used as the benchmark to compare the models’ performances in the shared task."
+            }
+          ],
+          "id": "7ab8cf538103751fe93c4e2683b827285d840ed7",
+          "kind": "text",
+          "reference": "Diachronic Usage Relatedness (DURel) gold standard data set"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "DTA18 and DTA19",
+          "f1": 0.8,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The corpus used for the task is DTA18 and DTA19, subparts of the DTA corpus of German texts from the 16th to the 20th century.",
+          "f1": 0.18181818181818182,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "DTA18 (1750–1799, 26M) and DTA19 (1850–1899, 40M) corpora.",
+          "f1": 0.4,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "DTA18 and DTA19",
+          "f1": 0.8,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-137-prose",
+          "context_sha256": "c40fd02c872421417dec0a2ca7ead08d8475aa266d3127d2ff4030afa2cc30a0",
+          "messages_sha256": "851fa2b21232a056b21d14072c04a358cfaf6f1bf0a30f4a5a5542e6d69f9e1a",
+          "input_tokens": 948,
+          "output_tokens": 45
+        },
+        "json": {
+          "unit_id": "r-137-json",
+          "context_sha256": "baf1e6d30e094aeeeee65b5f5207dac166ae82830d645ee1ab29803809b3cff0",
+          "messages_sha256": "a4aa41e1dc143dafde343be5178956c6346a46e411b7216326ea4205da790872",
+          "input_tokens": 790,
+          "output_tokens": 10
+        },
+        "recent_text": {
+          "unit_id": "r-137-recent_text",
+          "context_sha256": "e9c89c8a9b77300ef9d21e6b27ba9b6c97e83aabf4c29c9b1eb35668ca711414",
+          "messages_sha256": "465df89909c1eebdf3546161dd774ff1e82fa3a5a2cdcb3cc7cc677e6f1fbac2",
+          "input_tokens": 2234,
+          "output_tokens": 42
+        },
+        "full_article": {
+          "unit_id": "r-137-full_article",
+          "context_sha256": "1f01f14721af5adaa49a460559532faa8594a2bc529c145a2617fc19ea6551d8",
+          "messages_sha256": "deb6a0217356255aefc90903380dceee8c45420198b1d76fea3569fe04330639",
+          "input_tokens": 2784,
+          "output_tokens": 10
+        },
+        "no_context": {
+          "unit_id": "r-137-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "0f7d0105cf45af8b760432b2f40b0c5d8e8ecdb0c504531b6cc679b878c3ba74",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

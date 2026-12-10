@@ -1,0 +1,449 @@
+{
+  "paper_id": "8f673b48b0058e265bda13f9c98850a581b541a1e33ab67f6dc42bdddf9c135d",
+  "native_paper": "1909.00105",
+  "block": "block-04",
+  "full_article": "Introduction\nIn the kitchen, we increasingly rely on instructions from cooking websites: recipes. A cook with a predilection for Asian cuisine may wish to prepare chicken curry, but may not know all necessary ingredients apart from a few basics. These users with limited knowledge cannot rely on existing recipe generation approaches that focus on creating coherent recipes given all ingredients and a recipe name BIBREF0. Such models do not address issues of personal preference (e.g. culinary tastes, garnish choices) and incomplete recipe details. We propose to approach both problems via personalized generation of plausible, user-specific recipes using user preferences extracted from previously consumed recipes.\nOur work combines two important tasks from natural language processing and recommender systems: data-to-text generation BIBREF1 and personalized recommendation BIBREF2. Our model takes as user input the name of a specific dish, a few key ingredients, and a calorie level. We pass these loose input specifications to an encoder-decoder framework and attend on user profiles—learned latent representations of recipes previously consumed by a user—to generate a recipe personalized to the user's tastes. We fuse these `user-aware' representations with decoder output in an attention fusion layer to jointly determine text generation. Quantitative (perplexity, user-ranking) and qualitative analysis on user-aware model outputs confirm that personalization indeed assists in generating plausible recipes from incomplete ingredients.\nWhile personalized text generation has seen success in conveying user writing styles in the product review BIBREF3, BIBREF4 and dialogue BIBREF5 spaces, we are the first to consider it for the problem of recipe generation, where output quality is heavily dependent on the content of the instructions—such as ingredients and cooking techniques.\nTo summarize, our main contributions are as follows:\nWe explore a new task of generating plausible and personalized recipes from incomplete input specifications by leveraging historical user preferences;\nWe release a new dataset of 180K+ recipes and 700K+ user reviews for this task;\nWe introduce new evaluation strategies for generation quality in instructional texts, centering on quantitative measures of coherence. We also show qualitatively and quantitatively that personalized models generate high-quality and specific recipes that align with historical user preferences.\nRelated Work\nLarge-scale transformer-based language models have shown surprising expressivity and fluency in creative and conditional long-text generation BIBREF6, BIBREF7. Recent works have proposed hierarchical methods that condition on narrative frameworks to generate internally consistent long texts BIBREF8, BIBREF9, BIBREF10. Here, we generate procedurally structured recipes instead of free-form narratives.\nRecipe generation belongs to the field of data-to-text natural language generation BIBREF1, which sees other applications in automated journalism BIBREF11, question-answering BIBREF12, and abstractive summarization BIBREF13, among others. BIBREF14, BIBREF15 model recipes as a structured collection of ingredient entities acted upon by cooking actions. BIBREF0 imposes a `checklist' attention constraint emphasizing hitherto unused ingredients during generation. BIBREF16 attend over explicit ingredient references in the prior recipe step. Similar hierarchical approaches that infer a full ingredient list to constrain generation will not help personalize recipes, and would be infeasible in our setting due to the potentially unconstrained number of ingredients (from a space of 10K+) in a recipe. We instead learn historical preferences to guide full recipe generation.\nA recent line of work has explored user- and item-dependent aspect-aware review generation BIBREF3, BIBREF4. This work is related to ours in that it combines contextual language generation with personalization. Here, we attend over historical user preferences from previously consumed recipes to generate recipe content, rather than writing styles.\nApproach\nOur model's input specification consists of: the recipe name as a sequence of tokens, a partial list of ingredients, and a caloric level (high, medium, low). It outputs the recipe instructions as a token sequence: $\\mathcal {W}_r=\\lbrace w_{r,0}, \\dots , w_{r,T}\\rbrace $ for a recipe $r$ of length $T$. To personalize output, we use historical recipe interactions of a user $u \\in \\mathcal {U}$.\nEncoder: Our encoder has three embedding layers: vocabulary embedding $\\mathcal {V}$, ingredient embedding $\\mathcal {I}$, and caloric-level embedding $\\mathcal {C}$. Each token in the (length $L_n$) recipe name is embedded via $\\mathcal {V}$; the embedded token sequence is passed to a two-layered bidirectional GRU (BiGRU) BIBREF17, which outputs hidden states for names $\\lbrace \\mathbf {n}_{\\text{enc},j} \\in \\mathbb {R}^{2d_h}\\rbrace $, with hidden size $d_h$. Similarly each of the $L_i$ input ingredients is embedded via $\\mathcal {I}$, and the embedded ingredient sequence is passed to another two-layered BiGRU to output ingredient hidden states as $\\lbrace \\mathbf {i}_{\\text{enc},j} \\in \\mathbb {R}^{2d_h}\\rbrace $. The caloric level is embedded via $\\mathcal {C}$ and passed through a projection layer with weights $W_c$ to generate calorie hidden representation $\\mathbf {c}_{\\text{enc}} \\in \\mathbb {R}^{2d_h}$.\nIngredient Attention: We apply attention BIBREF18 over the encoded ingredients to use encoder outputs at each decoding time step. We define an attention-score function $\\alpha $ with key $K$ and query $Q$:\nwith trainable weights $W_{\\alpha }$, bias $\\mathbf {b}_{\\alpha }$, and normalization term $Z$. At decoding time $t$, we calculate the ingredient context $\\mathbf {a}_{t}^{i} \\in \\mathbb {R}^{d_h}$ as:\nDecoder: The decoder is a two-layer GRU with hidden state $h_t$ conditioned on previous hidden state $h_{t-1}$ and input token $w_{r, t}$ from the original recipe text. We project the concatenated encoder outputs as the initial decoder hidden state:\nTo bias generation toward user preferences, we attend over a user's previously reviewed recipes to jointly determine the final output token distribution. We consider two different schemes to model preferences from user histories: (1) recipe interactions, and (2) techniques seen therein (defined in data). BIBREF19, BIBREF20, BIBREF21 explore similar schemes for personalized recommendation.\nPrior Recipe Attention: We obtain the set of prior recipes for a user $u$: $R^+_u$, where each recipe can be represented by an embedding from a recipe embedding layer $\\mathcal {R}$ or an average of the name tokens embedded by $\\mathcal {V}$. We attend over the $k$-most recent prior recipes, $R^{k+}_u$, to account for temporal drift of user preferences BIBREF22. These embeddings are used in the `Prior Recipe' and `Prior Name' models, respectively.\nGiven a recipe representation $\\mathbf {r} \\in \\mathbb {R}^{d_r}$ (where $d_r$ is recipe- or vocabulary-embedding size depending on the recipe representation) the prior recipe attention context $\\mathbf {a}_{t}^{r_u}$ is calculated as\nPrior Technique Attention: We calculate prior technique preference (used in the `Prior Tech` model) by normalizing co-occurrence between users and techniques seen in $R^+_u$, to obtain a preference vector $\\rho _{u}$. Each technique $x$ is embedded via a technique embedding layer $\\mathcal {X}$ to $\\mathbf {x}\\in \\mathbb {R}^{d_x}$. Prior technique attention is calculated as\nwhere, inspired by copy mechanisms BIBREF23, BIBREF24, we add $\\rho _{u,x}$ for technique $x$ to emphasize the attention by the user's prior technique preference.\nAttention Fusion Layer: We fuse all contexts calculated at time $t$, concatenating them with decoder GRU output and previous token embedding:\nWe then calculate the token probability:\nand maximize the log-likelihood of the generated sequence conditioned on input specifications and user preferences. fig:ex shows a case where the Prior Name model attends strongly on previously consumed savory recipes to suggest the usage of an additional ingredient (`cilantro').\nRecipe Dataset: Food.com\nWe collect a novel dataset of 230K+ recipe texts and 1M+ user interactions (reviews) over 18 years (2000-2018) from Food.com. Here, we restrict to recipes with at least 3 steps, and at least 4 and no more than 20 ingredients. We discard users with fewer than 4 reviews, giving 180K+ recipes and 700K+ reviews, with splits as in tab:recipeixnstats.\nOur model must learn to generate from a diverse recipe space: in our training data, the average recipe length is 117 tokens with a maximum of 256. There are 13K unique ingredients across all recipes. Rare words dominate the vocabulary: 95% of words appear $<$100 times, accounting for only 1.65% of all word usage. As such, we perform Byte-Pair Encoding (BPE) tokenization BIBREF25, BIBREF26, giving a training vocabulary of 15K tokens across 19M total mentions. User profiles are similarly diverse: 50% of users have consumed $\\le $6 recipes, while 10% of users have consumed $>$45 recipes.\nWe order reviews by timestamp, keeping the most recent review for each user as the test set, the second most recent for validation, and the remainder for training (sequential leave-one-out evaluation BIBREF27). We evaluate only on recipes not in the training set.\nWe manually construct a list of 58 cooking techniques from 384 cooking actions collected by BIBREF15; the most common techniques (bake, combine, pour, boil) account for 36.5% of technique mentions. We approximate technique adherence via string match between the recipe text and technique list.\nExperiments and Results\nFor training and evaluation, we provide our model with the first 3-5 ingredients listed in each recipe. We decode recipe text via top-$k$ sampling BIBREF7, finding $k=3$ to produce satisfactory results. We use a hidden size $d_h=256$ for both the encoder and decoder. Embedding dimensions for vocabulary, ingredient, recipe, techniques, and caloric level are 300, 10, 50, 50, and 5 (respectively). For prior recipe attention, we set $k=20$, the 80th %-ile for the number of user interactions. We use the Adam optimizer BIBREF28 with a learning rate of $10^{-3}$, annealed with a decay rate of 0.9 BIBREF29. We also use teacher-forcing BIBREF30 in all training epochs.\nIn this work, we investigate how leveraging historical user preferences can improve generation quality over strong baselines in our setting. We compare our personalized models against two baselines. The first is a name-based Nearest-Neighbor model (NN). We initially adapted the Neural Checklist Model of BIBREF0 as a baseline; however, we ultimately use a simple Encoder-Decoder baseline with ingredient attention (Enc-Dec), which provides comparable performance and lower complexity. All personalized models outperform baseline in BPE perplexity (tab:metricsontest) with Prior Name performing the best. While our models exhibit comparable performance to baseline in BLEU-1/4 and ROUGE-L, we generate more diverse (Distinct-1/2: percentage of distinct unigrams and bigrams) and acceptable recipes. BLEU and ROUGE are not the most appropriate metrics for generation quality. A `correct' recipe can be written in many ways with the same main entities (ingredients). As BLEU-1/4 capture structural information via n-gram matching, they are not correlated with subjective recipe quality. This mirrors observations from BIBREF31, BIBREF8.\nWe observe that personalized models make more diverse recipes than baseline. They thus perform better in BLEU-1 with more key entities (ingredient mentions) present, but worse in BLEU-4, as these recipes are written in a personalized way and deviate from gold on the phrasal level. Similarly, the `Prior Name' model generates more unigram-diverse recipes than other personalized models and obtains a correspondingly lower BLEU-1 score.\nQualitative Analysis: We present sample outputs for a cocktail recipe in tab:samplerecipes, and additional recipes in the appendix. Generation quality progressively improves from generic baseline output to a blended cocktail produced by our best performing model. Models attending over prior recipes explicitly reference ingredients. The Prior Name model further suggests the addition of lemon and mint, which are reasonably associated with previously consumed recipes like coconut mousse and pork skewers.\nPersonalization: To measure personalization, we evaluate how closely the generated text corresponds to a particular user profile. We compute the likelihood of generated recipes using identical input specifications but conditioned on ten different user profiles—one `gold' user who consumed the original recipe, and nine randomly generated user profiles. Following BIBREF8, we expect the highest likelihood for the recipe conditioned on the gold user. We measure user matching accuracy (UMA)—the proportion where the gold user is ranked highest—and Mean Reciprocal Rank (MRR) BIBREF32 of the gold user. All personalized models beat baselines in both metrics, showing our models personalize generated recipes to the given user profiles. The Prior Name model achieves the best UMA and MRR by a large margin, revealing that prior recipe names are strong signals for personalization. Moreover, the addition of attention mechanisms to capture these signals improves language modeling performance over a strong non-personalized baseline.\nRecipe Level Coherence: A plausible recipe should possess a coherent step order, and we evaluate this via a metric for recipe-level coherence. We use the neural scoring model from BIBREF33 to measure recipe-level coherence for each generated recipe. Each recipe step is encoded by BERT BIBREF34. Our scoring model is a GRU network that learns the overall recipe step ordering structure by minimizing the cosine similarity of recipe step hidden representations presented in the correct and reverse orders. Once pretrained, our scorer calculates the similarity of a generated recipe to the forward and backwards ordering of its corresponding gold label, giving a score equal to the difference between the former and latter. A higher score indicates better step ordering (with a maximum score of 2). tab:coherencemetrics shows that our personalized models achieve average recipe-level coherence scores of 1.78-1.82, surpassing the baseline at 1.77.\nRecipe Step Entailment: Local coherence is also crucial to a user following a recipe: it is crucial that subsequent steps are logically consistent with prior ones. We model local coherence as an entailment task: predicting the likelihood that a recipe step follows the preceding. We sample several consecutive (positive) and non-consecutive (negative) pairs of steps from each recipe. We train a BERT BIBREF34 model to predict the entailment score of a pair of steps separated by a [SEP] token, using the final representation of the [CLS] token. The step entailment score is computed as the average of scores for each set of consecutive steps in each recipe, averaged over every generated recipe for a model, as shown in tab:coherencemetrics.\nHuman Evaluation: We presented 310 pairs of recipes for pairwise comparison BIBREF8 (details in appendix) between baseline and each personalized model, with results shown in tab:metricsontest. On average, human evaluators preferred personalized model outputs to baseline 63% of the time, confirming that personalized attention improves the semantic plausibility of generated recipes. We also performed a small-scale human coherence survey over 90 recipes, in which 60% of users found recipes generated by personalized models to be more coherent and preferable to those generated by baseline models.\nConclusion\nIn this paper, we propose a novel task: to generate personalized recipes from incomplete input specifications and user histories. On a large novel dataset of 180K recipes and 700K reviews, we show that our personalized generative models can generate plausible, personalized, and coherent recipes preferred by human evaluators for consumption. We also introduce a set of automatic coherence measures for instructional texts as well as personalization metrics to support our claims. Our future work includes generating structured representations of recipes to handle ingredient properties, as well as accounting for references to collections of ingredients (e.g. “dry mix\").\nAcknowledgements. This work is partly supported by NSF #1750063. We thank all reviewers for their constructive suggestions, as well as Rei M., Sujoy P., Alicia L., Eric H., Tim S., Kathy C., Allen C., and Micah I. for their feedback.\nAppendix ::: Food.com: Dataset Details\nOur raw data consists of 270K recipes and 1.4M user-recipe interactions (reviews) scraped from Food.com, covering a period of 18 years (January 2000 to December 2018). See tab:int-stats for dataset summary statistics, and tab:samplegk for sample information about one user-recipe interaction and the recipe involved.\nAppendix ::: Generated Examples\nSee tab:samplechx for a sample recipe for chicken chili and tab:samplewaffle for a sample recipe for sweet waffles.\nHuman Evaluation\nWe prepared a set of 15 pairwise comparisons per evaluation session, and collected 930 pairwise evaluations (310 per personalized model) over 62 sessions. For each pair, users were given a partial recipe specification (name and 3-5 key ingredients), as well as two generated recipes labeled `A' and `B'. One recipe is generated from our baseline encoder-decoder model and one recipe is generated by one of our three personalized models (Prior Tech, Prior Name, Prior Recipe). The order of recipe presentation (A/B) is randomly selected for each question. A screenshot of the user evaluation interface is given in fig:exeval. We ask the user to indicate which recipe they find more coherent, and which recipe best accomplishes the goal indicated by the recipe name. A screenshot of this survey interface is given in fig:exeval2.",
+  "source_tokens": 3926,
+  "recent_text": {
+    "source_start": 8506,
+    "source_end": 18060,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9123,
+        "chunk_sha256": "4f7fb2364cc6f27a6a949fcadbb75132e14ce240c00c8f66d8b588e40a9c016f",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Proposes personalized recipe generation from incomplete inputs (dish name, partial ingredients, calorie level) using user preferences from past recipes.  \n- Addresses gaps in existing recipe models: lacks personalization, handles incomplete ingredient lists, and ignores user taste preferences.  \n- Combines data-to-text generation and personalized recommendation: uses user history to guide recipe output.  \n- Model input: recipe name, ingredients, calorie level → output: structured recipe instructions.  \n- Encoder: three embeddings (vocabulary, ingredients, calorie) → processed via BiGRU to produce hidden states.  \n- Ingredient attention: dynamic attention over input ingredients during decoding to guide ingredient selection.  \n- User preference modeling: two schemes:  \n  - Prior Recipe Attention: attends over user’s k most recent recipes (temporal drift handled).  \n  - Prior Technique Attention: learns technique preferences via co-occurrence, enhances attention on preferred cooking methods.  \n- Attention fusion layer: combines decoder output, ingredient context, and prior recipe/technique contexts to compute token probabilities.  \n- Trained on Food.com dataset: 180K+ recipes, 700K+ user reviews (2000–2018), filtered for ≥3 steps, 4–20 ingredients.  \n- Dataset stats: avg recipe length 117 tokens, max 256; 13K unique ingredients; 95% of words appear <100 times.  \n- Tokenization: BPE used (15K vocab, 19M total mentions) to handle rare words.  \n- User diversity: 50% of users consumed ≤6 recipes; 10% consumed many.  \n- Evaluation: uses perplexity and user-ranking metrics; qualitative analysis shows generated recipes align with user preferences.  \n- First work to apply personalized generation to recipe creation, where content accuracy (ingredients, techniques) is critical.  \n- Personalization improves coherence and specificity of generated recipes compared to baseline models.",
+        "state_sha256": "766966659ff3065dcf90de8c07a3fe29b06e397a5bd8d5a6992e20b13cd3c761",
+        "stored_tokens": 408,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9123,
+        "source_end": 18060,
+        "chunk_sha256": "a5658de1754858ceec5491e5f1a1b49c0e203733bf9e57befb71a8d16010375e",
+        "previous_state_sha256": "766966659ff3065dcf90de8c07a3fe29b06e397a5bd8d5a6992e20b13cd3c761",
+        "state": "- Proposes personalized recipe generation from incomplete inputs (dish name, partial ingredients, calorie level) using user history and preferences.  \n- Addresses gaps: lacks personalization, handles incomplete ingredient lists, ignores user taste preferences.  \n- Model input: recipe name, first 3–5 ingredients, calorie level → output: structured recipe instructions.  \n- Encoder/decoder with hidden size 256; embeddings: vocab (300), ingredients (10), recipe (50), techniques (50), caloric (5).  \n- Ingredient attention: dynamic selection during decoding.  \n- User preference modeling:  \n  - Prior Recipe Attention: attends over user’s k=20 most recent recipes (k = 80th percentile of interactions).  \n  - Prior Technique Attention: uses 58 techniques (bake, combine, pour, boil = 36.5% of mentions) via string match.  \n  - Prior Name: strongest signal for personalization; adds lemon/mint to cocktails based on past recipes (e.g., coconut mousse, pork skewers).  \n- Attention fusion: combines decoder output, ingredient context, and prior recipe/technique contexts.  \n- Training: sequential leave-one-out (most recent review = test, second = validation, rest = training); teacher-forcing used.  \n- Optimizer: Adam (lr=1e-3, decay=0.9); top-k=3 sampling during decoding.  \n- Dataset: 180K+ recipes, 700K+ reviews (2000–2018), filtered for ≥3 steps, 4–20 ingredients; 13K unique ingredients; 95% words appear <100 times.  \n- Tokenization: BPE (15K vocab, 19M mentions).  \n- User diversity: 50% consumed ≤6 recipes; 10% consumed >45 recipes.  \n- Evaluation:  \n  - Perplexity: personalized models outperform baseline (Prior Name best).  \n  - BLEU/ROUGE: comparable to baseline; not suitable for recipe quality due to structural flexibility.  \n  - Distinct-1/2: personalized models generate more diverse unigrams/bigrams.  \n  - BLEU-1: better due to key ingredient presence; BLEU-4 worse due to personalized phrasing.  \n  - Recipe-level coherence: personalized models achieve 1.78–1.82 (vs. baseline 1.77) via BERT-encoded step ordering (GRU scorer).  \n  - Step entailment: BERT-based model predicts logical consistency between consecutive steps.  \n  - Personalization metrics:  \n    - UMA (user matching accuracy): proportion where gold user ranks highest.  \n    - MRR: mean reciprocal rank of gold user.  \n    All personalized models beat baseline; Prior Name achieves best UMA/MRR.  \n- Human evaluation: 310 pairwise comparisons; 63% of users preferred personalized over baseline in coherence and goal achievement. 60% found personalized recipes more coherent and preferable.  \n- First work to apply personalization to recipe generation with content accuracy critical.  \n- Personalization improves coherence, specificity, and user preference alignment.  \n- Future work: structured recipe representations (ingredient properties), handling ingredient collections (e.g., “dry mix”).",
+        "state_sha256": "b246e229e4029a02dbf915e3b1252df978e0a290fcbef814c22fcd78ac394b46",
+        "stored_tokens": 700,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9123,
+        "chunk_sha256": "4f7fb2364cc6f27a6a949fcadbb75132e14ce240c00c8f66d8b588e40a9c016f",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"attention_fusion\":\"concatenates decoder output with all contextual embeddings to compute token probabilities\",\"dataset\":{\"filters\":\"≥3 steps, 4–20 ingredients, ≥4 reviews per user\",\"size\":\"180K+ recipes, 700K+ user reviews\",\"source\":\"Food.com\",\"stats\":\"avg recipe length 117 tokens, 13K unique ingredients, 95% rare words (≤100 mentions)\"},\"evaluation\":[\"perplexity\",\"user-ranking\",\"coherence\"],\"inputs\":[\"recipe name\",\"partial ingredients\",\"calorie level\"],\"key_features\":[\"uses user's historical recipe preferences\",\"attends to prior recipes and techniques\",\"fuses user-aware contexts with decoder output\"],\"model_components\":{\"attention\":[\"ingredient attention\",\"prior recipe attention\",\"prior technique attention\"],\"decoder\":\"two-layer GRU\",\"encoder\":{\"calorie_embedding\":\"projection layer\",\"ingredient_embedding\":\"BiGRU\",\"name_embedding\":\"BiGRU\"}},\"novelty\":\"first to apply personalized generation to recipe creation; combines data-to-text and recommendation systems\",\"outputs\":\"plausible, user-specific recipe instructions\",\"personalization_methods\":[\"prior recipe attention (k-most recent)\",\"prior technique attention (co-occurrence-based)\"],\"task\":\"personalized recipe generation from incomplete inputs\",\"tokenization\":\"Byte-Pair Encoding (BPE) with 15K-token vocabulary\",\"user_profile_diversity\":\"50% of users consumed ≤6 recipes, 10% consumed many\"}",
+        "state_sha256": "b07e232f83c1ff7745002803f69064ccdf041ff3bc0c623b9b39edee78fbca1d",
+        "stored_tokens": 299,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9123,
+        "source_end": 18060,
+        "chunk_sha256": "a5658de1754858ceec5491e5f1a1b49c0e203733bf9e57befb71a8d16010375e",
+        "previous_state_sha256": "b07e232f83c1ff7745002803f69064ccdf041ff3bc0c623b9b39edee78fbca1d",
+        "state": "{\"attention_fusion\":\"concatenates decoder output with all contextual embeddings to compute token probabilities\",\"coherence_analysis\":{\"recipe_order\":\"measured via GRU-based scoring of step ordering (max score 2)\",\"step_logic\":\"entailment task using BERT to predict if a step follows the prior one\"},\"dataset\":{\"filters\":\"≥3 steps, 4–20 ingredients, ≥4 reviews per user\",\"interactions\":\"270K recipes, 1.4M user-recipe interactions (2000–2018)\",\"size\":\"180K+ recipes, 700K+ user reviews\",\"source\":\"Food.com\",\"split\":\"sequential leave-one-out: most recent review = test, second = validation, rest = training\",\"stats\":\"avg recipe length 117 tokens, 13K unique ingredients, 95% rare words (≤100 mentions)\",\"user_consumption\":\"50% consumed ≤6 recipes, 10% consumed >45 recipes\"},\"evaluation\":[\"perplexity\",\"user-ranking\",\"coherence\",\"diversity\",\"human preference\"],\"inputs\":[\"recipe name\",\"first 3–5 ingredients\"],\"key_features\":[\"uses user's historical recipe preferences\",\"attends to prior recipes and techniques\",\"fuses user-aware contexts with decoder output\"],\"metrics\":{\"BLEU/ROUGE\":\"not strong indicators; baseline comparable, personalized more diverse\",\"coherence\":\"avg 1.78–1.82 (personalized) vs 1.77 (baseline)\",\"distinct_ngrams\":\"higher in personalized models\",\"human_coherence\":\"60% found personalized recipes more coherent\",\"human_preference\":\"63% of pairs preferred personalized over baseline\",\"perplexity\":\"personalized models outperform baseline\",\"step_entailment\":\"trained via BERT entailment on consecutive step pairs\",\"user_matching_accuracy\":\"UMA and MRR show personalized models beat baselines; Prior Name best\"},\"model_components\":{\"attention\":[\"ingredient attention\",\"prior recipe attention (k=20)\",\"prior technique attention (co-occurrence-based)\",\"prior name attention\"],\"decoder\":\"two-layer GRU\",\"embedding_dims\":{\"caloric\":\"5\",\"ingredient\":\"10\",\"recipe\":\"50\",\"technique\":\"50\",\"vocabulary\":\"300\"},\"encoder\":{\"calorie_embedding\":\"projection layer\",\"ingredient_embedding\":\"BiGRU\",\"name_embedding\":\"BiGRU\"},\"hidden_size\":\"256\",\"optimizer\":\"Adam (lr=1e-3, decay=0.9)\",\"training\":\"top-k sampling (k=3), teacher-forcing\"},\"novelty\":\"first to apply personalized generation to recipe creation; combines data-to-text and recommendation systems\",\"outputs\":\"plausible, user-specific recipe instructions\",\"personalization_methods\":[\"prior recipe attention (k=20)\",\"prior technique attention (co-occurrence-based)\",\"prior name attention\"],\"string_match\":\"approximate technique adherence via recipe text matching\",\"task\":\"personalized recipe generation from incomplete inputs\",\"techniques\":\"58 cooking techniques manually constructed from 384 actions; common: bake, combine, pour, boil (36.5% of mentions)\",\"tokenization\":\"Byte-Pair Encoding (BPE) with 15K-token vocabulary\",\"user_profile_diversity\":\"50% consumed ≤6 recipes, 10% consumed >45 recipes\"}",
+        "state_sha256": "ad26a15eb5a258fab3de04765f07a1d8f490bf75e20849958676961eb69cc420",
+        "stored_tokens": 682,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "86c75d2a9157cb601a49f8424fa1e6e90fcd724132490bbd",
+      "question": "What metrics are used for evaluation?",
+      "references": [
+        "Byte-Pair Encoding perplexity  (BPE PPL),\nBLEU-1,\nBLEU-4,\nROUGE-L,\npercentage of distinct unigram (D-1),\npercentage of distinct bigrams(D-2),\nuser matching accuracy(UMA),\nMean Reciprocal Rank(MRR)\nPairwise preference over baseline(PP)",
+        "BLEU-1/4 and ROUGE-L, likelihood of generated recipes using identical input specifications but conditioned on ten different user profiles, user matching accuracy (UMA), Mean Reciprocal Rank (MRR), neural scoring model from BIBREF33 to measure recipe-level coherence",
+        " Distinct-1/2, UMA = User Matching Accuracy, MRR\n= Mean Reciprocal Rank, PP = Pairwise preference over baseline (evaluated for 310 recipe pairs per model)"
+      ],
+      "native_question": "5b551ba47d582f2e6467b1b91a8d4d6a30c343ec",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 2: Metrics on generated recipes from test set. D-1/2 = Distinct-1/2, UMA = User Matching Accuracy, MRR = Mean Reciprocal Rank, PP = Pairwise preference over baseline (evaluated for 310 recipe pairs per model)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10397,
+                  11531
+                ]
+              ],
+              "text": "In this work, we investigate how leveraging historical user preferences can improve generation quality over strong baselines in our setting. We compare our personalized models against two baselines. The first is a name-based Nearest-Neighbor model (NN). We initially adapted the Neural Checklist Model of BIBREF0 as a baseline; however, we ultimately use a simple Encoder-Decoder baseline with ingredient attention (Enc-Dec), which provides comparable performance and lower complexity. All personalized models outperform baseline in BPE perplexity (tab:metricsontest) with Prior Name performing the best. While our models exhibit comparable performance to baseline in BLEU-1/4 and ROUGE-L, we generate more diverse (Distinct-1/2: percentage of distinct unigrams and bigrams) and acceptable recipes. BLEU and ROUGE are not the most appropriate metrics for generation quality. A `correct' recipe can be written in many ways with the same main entities (ingredients). As BLEU-1/4 capture structural information via n-gram matching, they are not correlated with subjective recipe quality. This mirrors observations from BIBREF31, BIBREF8."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11532,
+                  11967
+                ]
+              ],
+              "text": "We observe that personalized models make more diverse recipes than baseline. They thus perform better in BLEU-1 with more key entities (ingredient mentions) present, but worse in BLEU-4, as these recipes are written in a personalized way and deviate from gold on the phrasal level. Similarly, the `Prior Name' model generates more unigram-diverse recipes than other personalized models and obtains a correspondingly lower BLEU-1 score."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8555,
+                  9146
+                ]
+              ],
+              "text": "Our model must learn to generate from a diverse recipe space: in our training data, the average recipe length is 117 tokens with a maximum of 256. There are 13K unique ingredients across all recipes. Rare words dominate the vocabulary: 95% of words appear $<$100 times, accounting for only 1.65% of all word usage. As such, we perform Byte-Pair Encoding (BPE) tokenization BIBREF25, BIBREF26, giving a training vocabulary of 15K tokens across 19M total mentions. User profiles are similarly diverse: 50% of users have consumed $\\le $6 recipes, while 10% of users have consumed $>$45 recipes."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12475,
+                  13505
+                ]
+              ],
+              "text": "Personalization: To measure personalization, we evaluate how closely the generated text corresponds to a particular user profile. We compute the likelihood of generated recipes using identical input specifications but conditioned on ten different user profiles—one `gold' user who consumed the original recipe, and nine randomly generated user profiles. Following BIBREF8, we expect the highest likelihood for the recipe conditioned on the gold user. We measure user matching accuracy (UMA)—the proportion where the gold user is ranked highest—and Mean Reciprocal Rank (MRR) BIBREF32 of the gold user. All personalized models beat baselines in both metrics, showing our models personalize generated recipes to the given user profiles. The Prior Name model achieves the best UMA and MRR by a large margin, revealing that prior recipe names are strong signals for personalization. Moreover, the addition of attention mechanisms to capture these signals improves language modeling performance over a strong non-personalized baseline."
+            }
+          ],
+          "id": "37357a176531d9d68ea91109ce51b9e248e8c4e6",
+          "kind": "cites_float",
+          "reference": "Byte-Pair Encoding perplexity  (BPE PPL),\nBLEU-1,\nBLEU-4,\nROUGE-L,\npercentage of distinct unigram (D-1),\npercentage of distinct bigrams(D-2),\nuser matching accuracy(UMA),\nMean Reciprocal Rank(MRR)\nPairwise preference over baseline(PP)"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10397,
+                  11531
+                ]
+              ],
+              "text": "In this work, we investigate how leveraging historical user preferences can improve generation quality over strong baselines in our setting. We compare our personalized models against two baselines. The first is a name-based Nearest-Neighbor model (NN). We initially adapted the Neural Checklist Model of BIBREF0 as a baseline; however, we ultimately use a simple Encoder-Decoder baseline with ingredient attention (Enc-Dec), which provides comparable performance and lower complexity. All personalized models outperform baseline in BPE perplexity (tab:metricsontest) with Prior Name performing the best. While our models exhibit comparable performance to baseline in BLEU-1/4 and ROUGE-L, we generate more diverse (Distinct-1/2: percentage of distinct unigrams and bigrams) and acceptable recipes. BLEU and ROUGE are not the most appropriate metrics for generation quality. A `correct' recipe can be written in many ways with the same main entities (ingredients). As BLEU-1/4 capture structural information via n-gram matching, they are not correlated with subjective recipe quality. This mirrors observations from BIBREF31, BIBREF8."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12475,
+                  13505
+                ]
+              ],
+              "text": "Personalization: To measure personalization, we evaluate how closely the generated text corresponds to a particular user profile. We compute the likelihood of generated recipes using identical input specifications but conditioned on ten different user profiles—one `gold' user who consumed the original recipe, and nine randomly generated user profiles. Following BIBREF8, we expect the highest likelihood for the recipe conditioned on the gold user. We measure user matching accuracy (UMA)—the proportion where the gold user is ranked highest—and Mean Reciprocal Rank (MRR) BIBREF32 of the gold user. All personalized models beat baselines in both metrics, showing our models personalize generated recipes to the given user profiles. The Prior Name model achieves the best UMA and MRR by a large margin, revealing that prior recipe names are strong signals for personalization. Moreover, the addition of attention mechanisms to capture these signals improves language modeling performance over a strong non-personalized baseline."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13506,
+                  14451
+                ]
+              ],
+              "text": "Recipe Level Coherence: A plausible recipe should possess a coherent step order, and we evaluate this via a metric for recipe-level coherence. We use the neural scoring model from BIBREF33 to measure recipe-level coherence for each generated recipe. Each recipe step is encoded by BERT BIBREF34. Our scoring model is a GRU network that learns the overall recipe step ordering structure by minimizing the cosine similarity of recipe step hidden representations presented in the correct and reverse orders. Once pretrained, our scorer calculates the similarity of a generated recipe to the forward and backwards ordering of its corresponding gold label, giving a score equal to the difference between the former and latter. A higher score indicates better step ordering (with a maximum score of 2). tab:coherencemetrics shows that our personalized models achieve average recipe-level coherence scores of 1.78-1.82, surpassing the baseline at 1.77."
+            }
+          ],
+          "id": "810f720f4678662a8ab6ceb6846249f0b5c73dad",
+          "kind": "text",
+          "reference": "BLEU-1/4 and ROUGE-L, likelihood of generated recipes using identical input specifications but conditioned on ten different user profiles, user matching accuracy (UMA), Mean Reciprocal Rank (MRR), neural scoring model from BIBREF33 to measure recipe-level coherence"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 2: Metrics on generated recipes from test set. D-1/2 = Distinct-1/2, UMA = User Matching Accuracy, MRR = Mean Reciprocal Rank, PP = Pairwise preference over baseline (evaluated for 310 recipe pairs per model)."
+            }
+          ],
+          "id": "b2da2703b50acf5aeca96fb1bac17e4224ba6605",
+          "kind": "cites_float",
+          "reference": " Distinct-1/2, UMA = User Matching Accuracy, MRR\n= Mean Reciprocal Rank, PP = Pairwise preference over baseline (evaluated for 310 recipe pairs per model)"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "BPE perplexity, BLEU-1/4, ROUGE-L, distinct unigrams/bigrams, recipe-level coherence, step entailment, user matching accuracy (UMA), mean reciprocal rank (MRR).",
+          "f1": 0.4528301886792453,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "BPE perplexity, BLEU-1/4, ROUGE-L, distinct unigrams and bigrams, recipe-level coherence, step entailment, user matching accuracy (UMA), Mean Reciprocal Rank (MRR).",
+          "f1": 0.4727272727272728,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Perplexity, BLEU/ROUGE, Distinct-1/2, BLEU-1, recipe-level coherence, step entailment, UMA, MRR.",
+          "f1": 0.19354838709677416,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Perplexity, user-ranking, coherence, diversity, and human preference.",
+          "f1": 0.11764705882352941,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-030-prose",
+          "context_sha256": "b246e229e4029a02dbf915e3b1252df978e0a290fcbef814c22fcd78ac394b46",
+          "messages_sha256": "f69cfef4f5845418c6e46a7701e9e02d0ee882fca56e920254f125e5cc1733f9",
+          "input_tokens": 885,
+          "output_tokens": 37
+        },
+        "json": {
+          "unit_id": "r-030-json",
+          "context_sha256": "ad26a15eb5a258fab3de04765f07a1d8f490bf75e20849958676961eb69cc420",
+          "messages_sha256": "f84fb8ec1727cdea109a746735fd3f164dcc7dc298e10ae71fe6fc6d45ea7856",
+          "input_tokens": 866,
+          "output_tokens": 16
+        },
+        "recent_text": {
+          "unit_id": "r-030-recent_text",
+          "context_sha256": "7b0a9d6cdb34a5fde467bf6647a54d32bcd06e1dc750bd78e7d62d9709f12395",
+          "messages_sha256": "f240da6efd7a936bc17bc48b0eb2d94eae4d45bf8c63f16ef84336b5e63489ac",
+          "input_tokens": 2232,
+          "output_tokens": 48
+        },
+        "full_article": {
+          "unit_id": "r-030-full_article",
+          "context_sha256": "8f673b48b0058e265bda13f9c98850a581b541a1e33ab67f6dc42bdddf9c135d",
+          "messages_sha256": "0d7f43ca62e72f1f7733300ac2ceb0e99cd90390c5bce9158bfe6815387860bb",
+          "input_tokens": 4110,
+          "output_tokens": 45
+        },
+        "no_context": {
+          "unit_id": "r-030-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "2b3c384e7c54ea9bb2cefbf7aa8f36554239b36be64d5a4642a70299d19e3b6e",
+          "input_tokens": 185,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "d3dac3676da5685f20bae39814f760368752f5bd8db93500",
+      "question": "What were their results on the new dataset?",
+      "references": [
+        "average recipe-level coherence scores of 1.78-1.82, human evaluators preferred personalized model outputs to baseline 63% of the time"
+      ],
+      "native_question": "9bfebf8e5bc0bacf0af96a9a951eb7b96b359faa",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13506,
+                  14451
+                ]
+              ],
+              "text": "Recipe Level Coherence: A plausible recipe should possess a coherent step order, and we evaluate this via a metric for recipe-level coherence. We use the neural scoring model from BIBREF33 to measure recipe-level coherence for each generated recipe. Each recipe step is encoded by BERT BIBREF34. Our scoring model is a GRU network that learns the overall recipe step ordering structure by minimizing the cosine similarity of recipe step hidden representations presented in the correct and reverse orders. Once pretrained, our scorer calculates the similarity of a generated recipe to the forward and backwards ordering of its corresponding gold label, giving a score equal to the difference between the former and latter. A higher score indicates better step ordering (with a maximum score of 2). tab:coherencemetrics shows that our personalized models achieve average recipe-level coherence scores of 1.78-1.82, surpassing the baseline at 1.77."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  15195,
+                  15793
+                ]
+              ],
+              "text": "Human Evaluation: We presented 310 pairs of recipes for pairwise comparison BIBREF8 (details in appendix) between baseline and each personalized model, with results shown in tab:metricsontest. On average, human evaluators preferred personalized model outputs to baseline 63% of the time, confirming that personalized attention improves the semantic plausibility of generated recipes. We also performed a small-scale human coherence survey over 90 recipes, in which 60% of users found recipes generated by personalized models to be more coherent and preferable to those generated by baseline models."
+            }
+          ],
+          "id": "4958d5fd1ee864034d5daf13c2d6fc07055693f1",
+          "kind": "text",
+          "reference": "average recipe-level coherence scores of 1.78-1.82, human evaluators preferred personalized model outputs to baseline 63% of the time"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Their results showed that personalized models generated more diverse, coherent, and preferred recipes compared to baselines on the new dataset.",
+          "f1": 0.16666666666666669,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Their results showed that personalized models generated plausible, personalized, and coherent recipes preferred by human evaluators.",
+          "f1": 0.24242424242424243,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-105-prose",
+          "context_sha256": "b246e229e4029a02dbf915e3b1252df978e0a290fcbef814c22fcd78ac394b46",
+          "messages_sha256": "3bc38db8bae95bcd1f8189dc9254d4034e7264b481c4842b317cabf31436bea6",
+          "input_tokens": 887,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-105-json",
+          "context_sha256": "ad26a15eb5a258fab3de04765f07a1d8f490bf75e20849958676961eb69cc420",
+          "messages_sha256": "815675997ce672826c5be2903a15c4fcf33d84db345b2012108813e4b1f07ac7",
+          "input_tokens": 868,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-105-recent_text",
+          "context_sha256": "7b0a9d6cdb34a5fde467bf6647a54d32bcd06e1dc750bd78e7d62d9709f12395",
+          "messages_sha256": "9d1baea5850e6e46cacf36c156f352efe8a1412acd367937c4c2e2389ba1c7ef",
+          "input_tokens": 2234,
+          "output_tokens": 21
+        },
+        "full_article": {
+          "unit_id": "r-105-full_article",
+          "context_sha256": "8f673b48b0058e265bda13f9c98850a581b541a1e33ab67f6dc42bdddf9c135d",
+          "messages_sha256": "ee798f6045a67f6135f546e6e8cc58e6002f18af77e93564cc58e6fbdbd688c7",
+          "input_tokens": 4112,
+          "output_tokens": 25
+        },
+        "no_context": {
+          "unit_id": "r-105-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "252c11b26d4983fd255015f587c328bc1b07a6f9cf62c6a54a415173644bce93",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "78ec3790de7582388e6f9f2e428ddd2f6cccef851a8fcd57",
+      "question": "What are the baseline models?",
+      "references": [
+        "name-based Nearest-Neighbor model (NN), Encoder-Decoder baseline with ingredient attention (Enc-Dec)"
+      ],
+      "native_question": "34dc0838632d643f33c8dbfe7bd4b656586582a2",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10397,
+                  11531
+                ]
+              ],
+              "text": "In this work, we investigate how leveraging historical user preferences can improve generation quality over strong baselines in our setting. We compare our personalized models against two baselines. The first is a name-based Nearest-Neighbor model (NN). We initially adapted the Neural Checklist Model of BIBREF0 as a baseline; however, we ultimately use a simple Encoder-Decoder baseline with ingredient attention (Enc-Dec), which provides comparable performance and lower complexity. All personalized models outperform baseline in BPE perplexity (tab:metricsontest) with Prior Name performing the best. While our models exhibit comparable performance to baseline in BLEU-1/4 and ROUGE-L, we generate more diverse (Distinct-1/2: percentage of distinct unigrams and bigrams) and acceptable recipes. BLEU and ROUGE are not the most appropriate metrics for generation quality. A `correct' recipe can be written in many ways with the same main entities (ingredients). As BLEU-1/4 capture structural information via n-gram matching, they are not correlated with subjective recipe quality. This mirrors observations from BIBREF31, BIBREF8."
+            }
+          ],
+          "id": "b0270fa939e31d315bc96caa7ce8cb1e08feae7f",
+          "kind": "text",
+          "reference": "name-based Nearest-Neighbor model (NN), Encoder-Decoder baseline with ingredient attention (Enc-Dec)"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The baseline models are a name-based Nearest-Neighbor model (NN) and a simple Encoder-Decoder baseline with ingredient attention (Enc-Dec).",
+          "f1": 0.8,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "A simple Encoder-Decoder baseline with ingredient attention.",
+          "f1": 0.625,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-129-prose",
+          "context_sha256": "b246e229e4029a02dbf915e3b1252df978e0a290fcbef814c22fcd78ac394b46",
+          "messages_sha256": "52b12f5e238ef27445de0874276cd8dc37d1288c857da6be368aad6521b77b3b",
+          "input_tokens": 884,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-129-json",
+          "context_sha256": "ad26a15eb5a258fab3de04765f07a1d8f490bf75e20849958676961eb69cc420",
+          "messages_sha256": "d060df1f0274524dbad129619d51f49f1f38266bc3b454c49d182227b1ab5cbc",
+          "input_tokens": 865,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-129-recent_text",
+          "context_sha256": "7b0a9d6cdb34a5fde467bf6647a54d32bcd06e1dc750bd78e7d62d9709f12395",
+          "messages_sha256": "bed411b93c32404e504db7ed093835d66eb72f41da41d676f68b4601f71046d2",
+          "input_tokens": 2231,
+          "output_tokens": 11
+        },
+        "full_article": {
+          "unit_id": "r-129-full_article",
+          "context_sha256": "8f673b48b0058e265bda13f9c98850a581b541a1e33ab67f6dc42bdddf9c135d",
+          "messages_sha256": "a5a56b781e5231673729607e5c1b63f7b2b844ca8fd0037d451c83826cfc598d",
+          "input_tokens": 4109,
+          "output_tokens": 30
+        },
+        "no_context": {
+          "unit_id": "r-129-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "99eab3503b1cb1b384ba325891ccf3735a38b54b6e5e80265573b2333f7808a7",
+          "input_tokens": 184,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

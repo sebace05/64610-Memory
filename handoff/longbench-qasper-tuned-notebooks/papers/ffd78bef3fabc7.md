@@ -1,6 +1,6 @@
 # QASPER paper 1804.07789
 
-Public block 7 · 3 source chunks · [Exact data and annotations](ffd78bef3fabc7.json) · [All questions](../README.md)
+Public block 7 · 3 source chunks · [Exact data and annotations](ffd78bef3fabc7.json) · [All questions](../README.md) · [Stock results for this paper](../../longbench-qasper-stock-notebooks/papers/ffd78bef3fabc7.md)
 
 ## Questions
 

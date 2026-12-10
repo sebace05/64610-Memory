@@ -1,0 +1,201 @@
+{
+  "paper_id": "c51c7ae22cf7ea67f1fcdc7a0c5a41299702b7a000150fb1f2cae04a6a8ab860",
+  "native_paper": "1906.08593",
+  "block": "block-05",
+  "full_article": "Introduction\nModelling the relationship between sequences is extremely significant in most retrieval or classification problems involving two sequences. Traditionally, in Siamese networks, Hadamard product or concatenation have been used to fuse two vector representations of two input sequences to form a final representation for tasks like semantic similarity, passage retrieval. This representation, subsequently, has been used to compute similarity scores which has been used in a variety of training objectives like margin loss for ranking or cross-entropy error in classification.\nWe have also witnessed word or phrase level similarity to create alignment matrices between two sequences BIBREF0 , BIBREF1 . These alignment matrices has proved to be very useful to model the relationship between two word representations as well fuse the relevant information of one sequence into another. Empirical evidences have shown this alignment procedures have significantly performed better then simple concatenation or element-wise multiplication, especially for long sentences or paragraphs.\nAttention works on creating neural alignment matrix using learnt weights without pre-computing alignment matrix and using them as features. The main objective of any attentive or alignment process is to look for matching words or phrases between two sequences and assign a high weight to the most similar pairs and vice-versa. The notion of matching or similarity maybe not semantic similarity but based on whatever task we have at hand. For example, for a task that requires capturing semantic similarity between two sequences like \"how rich is tom cruise\" and \"how much wealth does tom cruise have\", an attentive model shall discover the high similarity between \"rich\" and \"wealthy\" and assign a high weight value to the pair. Likewise, for a different task like question answering, a word \"long\" in a question like \"how long does it take to recover from a mild fever\" might be aligned with the phrase \"a week\" from the candidate answer \"it takes almost a week to recover fully from a fever\". Thus, attention significantly aids in better understanding the relevance of a similar user query in a similar measurement task or a candidate answer in a question answering task. The final prediction score is dependent on how well the relationship between two sequences are modeled and established.\nThe general process of matching one sequence with another through attention includes computing the alignment matrix containing weight value between every pair of word representations belonging to both of the sequences. Subsequently, softmax function is applied on all the elements of one of the two dimensions of the matrix to represent the matching probabilities of all the word of a sequence with respect to one particular word in the other sequence.\nSince attention always looks for matching word representations, it operates under the assumption that there is always a match to be found inside the sequences. We provide a theoretical limitation to it and propose another technique called conflict that looks for contrasting relationship between words in two sequences. We empirically verify that our proposed conflict mechanism combined with attention can outperform the performance of attention working solely.\nRelated Work\nBahdanau et al. BIBREF2 introduced attention first in neural machine translation. It used a feed-forward network over addition of encoder and decoder states to compute alignment score. Our work is very similar to this except we use element wise difference instead of addition to build our conflict function. BIBREF3 came up with a scaled dot-product attention in their Transformer model which is fast and memory-efficient. Due to the scaling factor, it didn't have the issue of gradients zeroing out. On the other hand, BIBREF4 has experimented with global and local attention based on the how many hidden states the attention function takes into account. Their experiments have revolved around three attention functions - dot, concat and general. Their findings include that dot product works best for global attention. Our work also belongs to the global attention family as we consider all the hidden states of the sequence.\nAttention has been widely used in pair-classification problems like natural language inference. Wang et al. BIBREF5 introduced BIMPM which matched one sequence with another in four different fashion but one single matching function which they used as cosine. Liu et al. BIBREF6 proposed SAN for language inference which also used dot-product attention between the sequences.\nSummarizing, attention has helped in achieving state-of-the-art results in NLI and QA. Prior work in attention has been mostly in similarity based approaches while our work focuses on non-matching sequences.\nHow attention works\nLet us consider that we have two sequences INLINEFORM0 and INLINEFORM1 each with M and N words respectively. The objective of attention is two-fold: compute alignment scores (or weight) between every word representation pairs from INLINEFORM2 and INLINEFORM3 and fuse the matching information of INLINEFORM4 with INLINEFORM5 thus computing a new representation of INLINEFORM6 conditioned on INLINEFORM7 .\nThe word representations that attention operates on can be either embeddings like GloVe or hidden states from any recurrent neural network. We denote these representations as u = INLINEFORM0 and v = INLINEFORM1 . We provide a mathematical working of how a general attention mechanism works between two sequences, followed by a explanation in words: DISPLAYFORM0\nExplanation: Both are sequences are non-linearly projected into two different spaces (eqn.1) and each word representation in INLINEFORM0 is matched with that in INLINEFORM1 by computing a dot-product (eqn.2). INLINEFORM2 is a M X N matrix that stores the alignment scores between word INLINEFORM3 and INLINEFORM4 (eqn.2). Since, the scores are not normalized, a softmax function is applied on each row to convert them to probabilities (eqn. 3). Thus, each row contains relative importance of words in INLINEFORM5 to a particular word INLINEFORM6 . Weighted sum of INLINEFORM7 is taken (eqn. 4) and fused with the word representation INLINEFORM8 using concatenation (eqn.5).\nLimits of using only Attention\nAttention operates by using dot product or sometimes addition followed by linear projection to a scalar which models the similarity between two vectors. Subsequently, softmax is applied which gives high probabilities to most matching word representations. This assumes that there is some highly matched word pairs already existing and high scores will be assigned to them. Given a vector INLINEFORM0 =( INLINEFORM1 ,..., INLINEFORM2 ) on which softmax function is applied, each INLINEFORM3 INLINEFORM4 (0, 1). It is observable that the average value of INLINEFORM5 is always INLINEFORM6 . In other words, it is impossible to produce a vector having all INLINEFORM7 < INLINEFORM8 when two sequences have no matching at all.\nIn cases, where one or more word pairs from two different sequences are highly dissimilar, it is impossible to assign a very low probability to it without increasing the probability of some other pair somewhere else since INLINEFORM0 = 1.\nFor example, when we consider two sequences \"height of tom cruise\" and \"age of sun\", while computing the attention weights between the word \"height\" and all the words in the second sequence it can be observed that their no matching word in the latter. In this case, a standard dot-product based attention with softmax won't be able to produce weights which is below 0.33 (=1/3) for all the words in the second sequence with respect to the word \"height\" in the first sequence.\nConflict model\nWe propose a different mechanism that does the opposite of what attention does that is computing how much two sequences repel each other. This works very similar to how attention works but inversely.\nWe demonstrate a general model but we also realize that there can be other variants of it which may be worked out to perform better. Our approach consists of using element wise difference between two vectors followed by a linear transformation to produce a scalar weight. The remaining of the process acts similar to how attention works. Mathematically, we can express it as: DISPLAYFORM0\nwhere INLINEFORM0 INLINEFORM1 INLINEFORM2 is a parameter that we introduce to provide a weight for the pair. The two word representations INLINEFORM3 and INLINEFORM4 are projected to a space where their element wise difference can be used to model their dissimilarity and softmax applied on them can produce high probability to more dissimilar word pairs.\nIt is good to note that conflict suffers from the same limitation that attention suffers from. This is when a pair of sentences are highly matching especially with multiple associations. But when the two methods work together, each compensates for the other's shortcomings.\nCombination of attention and conflict\nWe used two weighted representations of INLINEFORM0 using weights of attention and conflict as computed in Eqn. (4) and (8) respectively. Our final representation of a word representation INLINEFORM1 conditioned on INLINEFORM2 can be expressed as: DISPLAYFORM0\nwhere A and C denote that they are from attention and conflict models respectively.\nRelation to Multi-Head attention\nMulti-head attention, as introduced in BIBREF3 , computes multiple identical attention mechanism parallelly on multiple linear projections of same inputs. The parameters of each attention and projections are different in each head. Finally, they concatenate all the attentions which is similar to how we concatenate conflict and attention. However, they use dot-product to compute each of the attention.\nOur combined model that contains both attention and conflict can be thought of as a 2-head attention model but both heads are different. Our conflict head explicitly captures difference between the inputs.\nVisualizing attention and conflict\nWe observe how our conflict model learns the dissimilarities between word representations. We achieve that by visualizing the heatmap of the weight matrix INLINEFORM0 for both attention and conflict from eqns. (3) and (8). While attention successfully learns the alignments, conflict matrix also shows that our approach models the contradicting associations like \"animal\" and \"lake\" or \"australia\" and \"world\". These two associations are the unique pairs which are instrumental in determining that the two queries are not similar.\nThe model\nWe create two models both of which constitutes of three main parts: encoder, interaction and classifier and take two sequences as input. Except interaction, all the other parts are exactly identical between the two models. The encoder is shared among the sequences simply uses two stacked GRU layers. The interaction part consists of only attention for one model while for the another one it consists of attention and conflict combined as shown in (eqn.11) . The classifier part is simply stacked fully-connected layers. Figure 3 shows a block diagram of how our model looks like.\nTask 1: Quora Duplicate Question Pair Detection\nThe dataset includes pairs of questions labelled as 1 or 0 depending on whether a pair is duplicate or not respectively. This is a popular pair-level classification task on which extensive work has already been done before like BIBREF7 , BIBREF8 . For this task, we make the output layer of our model to predict two probabilities for non-duplicate and duplicate. We sample the data from the original dataset so that it contains equal positive and negative classes. Original dataset has some class imbalance but for sake simplicity we don't consider it. The final data that we use has roughly 400,000 question pairs and we split this data into train and test using 8:2 ratio.\nWe train all our models for roughly 2 epochs with a batch size of 64. We use a hidden dimension of 150 throughout the model. The embedding layer uses ELMO BIBREF9 which has proven to be very useful in various downstream language understanding tasks. Our FC layers consists of four dense layers with INLINEFORM0 activation after each layer. The dropout rate is kept as 0.2 for every recurrent and FC linear layers. We use Adam optimizer in our experiment with epsilon=1e-8, beta=0.9 and learning rate=1e-3.\nTask 2: Ranking questions in Bing's People Also Ask\nPeople Also Ask is a feature in Bing search result page where related questions are recommended to the user. User may click on a question to view the answer. Clicking is a positive feedback that shows user's interest in the question. We use this click logs to build a question classifier using the same model in Figure 3. The problem statement is very similar to BIBREF10 where they use logistic regression to predict whether an user would click on ad. Our goal is to classify if a question is potential high-click question or not for a given query. For this, we first create a labelled data set using the click logs where any question having CTR lower than 0.3 is labelled as 0 and a question having CTR more than 0.7 as 1.\nOur final data resembles that of a pair-level classifier, as in Task 1, where user query and candidate questions are input. With these data set, we train a binary classifier to detect high-click and low-click questions.\nQuantitative Analysis\nFor both tasks, we compute classification accuracy using three model variants and report the results in Table 1 and Table 2. We observe that model with both attention and conflict combined gives the best results.\nWe also show the training loss curve for both the models having attention and attention combined with conflict respectively. Figure 4 and 5 shows these curves for Task 1 and Task 2 respectively. The curves are smoothed using moving average having an window size of 8. We notice that the conflict model has much steeper slope and converges to a much better minima in both the tasks. It can also be noticed that in the training procedure for the model which has both attention and conflict, the updates are much smoother.\nQualitative Comparison\nWe also show qualitative results where we can observe that our model with attention and conflict combined does better on cases where pairs are non-duplicate and has very small difference. We have observed that the conflict model is very sensitive to even minor differences and compensates in such cases where attention poses high bias towards similarities already there in the sequences.\nSequence 1: What are the best ways to learn French ?\nSequence 2: How do I learn french genders ?\nAttention only: 1\nAttention+Conflict: 0\nGround Truth: 0\nSequence 1: How do I prevent breast cancer ?\nSequence 2: Is breast cancer preventable ?\nAttention only: 1\nAttention+Conflict: 0\nGround Truth: 0\nWe provide two examples with predictions from the models with only attention and combination of attention and conflict. Each example is accompanied by the ground truth in our data.\nAnalyzing the gains\nWe analyzed the gains in Task 1 which we get from the attention-conflict model in order to ensure that they are not due to randomness in weight initialization or simply additional parameters. We particularly focused on the examples which were incorrectly marked in attention model but correctly in attention-conflict model. We saw that 70% of those cases are the ones where the pair was incorrectly marked as duplicate in the previous model but our combined model correctly marked them as non-duplicate.\nConclusion\nIn this work, we highlighted the limits of attention especially in cases where two sequences have a contradicting relationship based on the task it performs. To alleviate this problem and further improve the performance, we propose a conflict mechanism that tries to capture how two sequences repel each other. This acts like the inverse of attention and, empirically, we show that how conflict and attention together can improve the performance.\nFuture research work should be based on alternative design of conflict mechanism using other difference operators other than element wise difference which we use.",
+  "source_tokens": 3156,
+  "recent_text": {
+    "source_start": 6008,
+    "source_end": 16185,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10779,
+        "chunk_sha256": "6de2a281032e6ab1bb36767aa2395104b0d33741b3d7296a2834bcbe67e9ea4c",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Attention models align two sequences by computing pairwise weights (e.g., dot-product) between word representations, then applying softmax to normalize into probabilities.  \n- Softmax enforces that average weight per row is 1/3; thus, no sequence pair can have all weights < 1/3 if no matches exist (e.g., \"height of tom cruise\" vs. \"age of sun\").  \n- This limits attention when sequences have no semantic overlap—standard attention cannot assign low weights to all dissimilar pairs.  \n- Conflict model inverts attention: computes element-wise difference between word representations, projects to scalar, and applies softmax to highlight dissimilarities.  \n- Conflict also suffers from softmax constraints: cannot assign all weights < 1/3 if sequences are highly similar.  \n- Combined model fuses attention and conflict outputs via weighted sum: final representation = α·attention + (1−α)·conflict.  \n- Attention captures matches (e.g., \"rich\" ↔ \"wealthy\"); conflict captures mismatches (e.g., \"animal\" ↔ \"lake\", \"australia\" ↔ \"world\").  \n- Visualizations show conflict heatmaps highlight contradictory pairs, crucial for rejecting false similarity.  \n- Unlike standard multi-head attention (uses dot-product across heads), our model uses one attention and one conflict head—both distinct and complementary.  \n- Conflict head explicitly models repulsion, enabling better detection of non-similarity in tasks like NLI or QA.  \n- Both attention and conflict operate on global sequences (all hidden states), making them global attention variants.  \n- Empirical results show combined model outperforms attention alone in tasks requiring detection of both similarity and dissimilarity.  \n- Conflict does not replace attention—it complements it, especially when sequences lack matches or contain strong contradictions.  \n- Model structure: encoder (shared), interaction (attention + conflict), classifier (final decision).  \n- Input: two sequences; output: similarity or classification score based on joint alignment and conflict.",
+        "state_sha256": "6024282f7d5de9d1cd1b2dd29a16d13201c63de8f54f6de3a3184e4383ca5b78",
+        "stored_tokens": 409,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10779,
+        "source_end": 16185,
+        "chunk_sha256": "7515f7ae85348cea4415b593d4735c9a8c1b7a15e78c4bb35f04865967ef65ae",
+        "previous_state_sha256": "6024282f7d5de9d1cd1b2dd29a16d13201c63de8f54f6de3a3184e4383ca5b78",
+        "state": "- Attention models align sequences via dot-product weights, normalized by softmax; enforces average per-row weight = 1/3, preventing all weights < 1/3 when no semantic match exists.  \n- Conflict model inverts attention: computes element-wise difference between word reps, projects to scalar, applies softmax to highlight dissimilarities.  \n- Both attention and conflict suffer softmax constraint: cannot assign all weights < 1/3 if sequences are highly similar.  \n- Combined model: final representation = α·attention + (1−α)·conflict; fuses match (attention) and mismatch (conflict) signals.  \n- Attention captures similarity (e.g., \"rich\" ↔ \"wealthy\"); conflict captures contradiction (e.g., \"animal\" ↔ \"lake\").  \n- Conflict heatmaps highlight contradictory pairs, critical for rejecting false similarity in NLI/QA.  \n- Model uses one shared encoder (two stacked GRUs), one attention head, one conflict head—distinct and complementary.  \n- Both heads operate on global sequences; global attention variants.  \n- Conflict explicitly models repulsion, improving detection of non-similarity in classification tasks.  \n- Input: two sequences; output: similarity or binary classification score (duplicate/non-duplicate, high-click/low-click).  \n- Task 1: Quora Duplicate Detection — pairs labeled 1 (duplicate), 0 (non-duplicate); 400k samples, 8:2 train:test; balanced classes.  \n- Task 2: Bing People Also Ask — classify questions by CTR: <0.3 → 0, >0.7 → 1; uses query + candidate pair input.  \n- Embedding: ELMO; hidden dim: 150; FC layers: 4 with ReLU; dropout: 0.2; optimizer: Adam (lr=1e-3, ε=1e-8, β=0.9).  \n- Training: 2 epochs, batch size 64.  \n- Quantitative results: combined model (attention+conflict) outperforms attention-only in both tasks.  \n- Training curves (Fig 4–5): conflict model converges faster and to better minima; combined model has smoother updates.  \n- Qualitative results: attention-only misclassifies pairs with minor differences as duplicates; conflict model correctly marks them as non-duplicate.  \n- Example 1: \"best ways to learn French\" vs. \"how to learn french genders\" → attention: 1, conflict: 0, GT: 0.  \n- Example 2: \"prevent breast cancer\" vs. \"is breast cancer preventable\" → attention: 1, conflict: 0, GT: 0.  \n- 70% of misclassifications in attention-only corrected by combined model due to false duplicates.  \n- Gains not due to initialization or parameters—driven by conflict’s sensitivity to minor differences.  \n- Conflict acts as inverse of attention, improving performance in contradictory cases.  \n- Future work: explore alternative difference operators for conflict mechanism.",
+        "state_sha256": "efcea2ed06fbd9ee1feee1c66c7419e2436834d888faf853ae6e1bf465545f5c",
+        "stored_tokens": 638,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 10779,
+        "chunk_sha256": "6de2a281032e6ab1bb36767aa2395104b0d33741b3d7296a2834bcbe67e9ea4c",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"attention\":\"computes alignment weights between word pairs via dot-product, applies softmax to normalize scores, and fuses matched information to form a context-aware representation; assumes matching exists and assigns high weights to similar word pairs.\",\"combined_model\":\"fuses attention and conflict outputs using weighted sums; improves performance by capturing both matching and contrasting relationships between sequences; outperforms attention alone, especially in cases with no semantic overlap.\",\"conflict\":\"models dissimilarity between word pairs using element-wise difference, followed by linear transformation and softmax; assigns high weights to mismatched or contrasting word pairs; suffers same limitation as attention when sequences are highly similar.\",\"fusion_process\":\"each word's representation is updated via weighted sum of attention and conflict scores, then concatenated with original representation to form final output.\",\"input_format\":\"two sequences of words, each with M and N words; word representations are embeddings or hidden states from RNNs.\",\"limitations\":\"attention cannot assign low weights to all pairs when no matches exist (due to softmax constraint: average score is always 1/3); conflict shares this limitation when sequences are highly similar.\",\"relation_to_multi_head_attention\":\"similar to 2-head attention: two distinct heads (attention and conflict) process inputs in parallel, then outputs are concatenated; conflict head explicitly captures dissimilarity unlike standard dot-product heads.\",\"use_cases\":\"semantic similarity (e.g., 'rich' ↔ 'wealthy'), question answering (e.g., 'how long' ↔ 'a week'), and retrieval tasks where both alignment and contradiction matter.\",\"visualizations\":\"heatmaps show attention highlighting matches and conflict highlighting contradictions (e.g., 'animal' vs 'lake', 'australia' vs 'world')\"}",
+        "state_sha256": "0f4ab8feb1845473fa8c2d1a2d2c48e42e8eed4d0e4bbdd05264a2e4351aaa6e",
+        "stored_tokens": 341,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 10779,
+        "source_end": 16185,
+        "chunk_sha256": "7515f7ae85348cea4415b593d4735c9a8c1b7a15e78c4bb35f04865967ef65ae",
+        "previous_state_sha256": "0f4ab8feb1845473fa8c2d1a2d2c48e42e8eed4d0e4bbdd05264a2e4351aaa6e",
+        "state": "{\"attention\":\"computes alignment weights via dot-product, applies softmax, and highlights similar word pairs; biased toward similarities, fails in contradictory cases.\",\"conclusion\":\"attention alone is insufficient for detecting semantic contradiction; combining attention and conflict improves performance by modeling both alignment and repulsion; conflict acts as inverse to attention, enabling better detection of subtle differences.\",\"conflict\":\"models dissimilarity using element-wise difference and linear transformation; assigns high weights to mismatched pairs; sensitive to minor differences, compensates for attention's bias in non-matching cases.\",\"fusion\":\"combines attention and conflict outputs via weighted sum; improves accuracy by capturing both alignment and contradiction; outperforms attention alone, especially in non-duplicate or contradictory pairs.\",\"limitations\":\"attention fails when sequences are contradictory; conflict mechanism is sensitive to small differences; future work explores alternative difference operators.\",\"model_architecture\":\"shared encoder with two stacked GRUs; interaction layer includes attention only or attention+conflict; classifier uses stacked FC layers with ReLU and 0.2 dropout; uses ELMO embeddings; trained for 2 epochs, batch size 64, hidden dim 150.\",\"performance\":\"combined model achieves best accuracy; outperforms attention-only in non-duplicate cases; 70% of misclassifications by attention model are corrected by combined model; training loss converges faster and more stably.\",\"qualitative_examples\":\"'learn French' vs 'learn French genders' → attention: 1 (wrong), conflict: 0 (correct); 'prevent breast cancer' vs 'is breast cancer preventable' → attention: 1 (wrong), conflict: 0 (correct); both cases ground truth is 0.\",\"training\":\"Adam optimizer (lr=1e-3, eps=1e-8, beta=0.9); data balanced to 50% positive/negative; 8:2 train-test split; loss curves show smoother convergence and lower final loss with combined model.\",\"use_cases\":\"Quora duplicate detection (predicts duplicate/non-duplicate), Bing People Also Ask (predicts high-click/low-click questions); excels in detecting subtle contradictions where sequences are similar but semantically divergent.\"}",
+        "state_sha256": "855c18b3fbd0bc13f1ff2a4293b8a35b4623e9b8379ca29acb990f0e6f852572",
+        "stored_tokens": 444,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "e57ea6390f796b88ab34da666c6576609db900eb9d0d9b24",
+      "question": "On which tasks do they test their conflict method?",
+      "references": [
+        "Task 1: Quora Duplicate Question Pair Detection, Task 2: Ranking questions",
+        "Quora Duplicate Question Pair Detection, Ranking questions in Bing's People Also Ask"
+      ],
+      "native_question": "b14217978ad9c3c9b6b1ce393b1b5c6e7f49ecab",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11171,
+                  11218
+                ]
+              ],
+              "text": "Task 1: Quora Duplicate Question Pair Detection"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12400,
+                  12451
+                ]
+              ],
+              "text": "Task 2: Ranking questions in Bing's People Also Ask"
+            }
+          ],
+          "id": "3589917ad5ba9005fdec4ded444b74b36fec97d8",
+          "kind": "text",
+          "reference": "Task 1: Quora Duplicate Question Pair Detection, Task 2: Ranking questions"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11171,
+                  11218
+                ]
+              ],
+              "text": "Task 1: Quora Duplicate Question Pair Detection"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12400,
+                  12451
+                ]
+              ],
+              "text": "Task 2: Ranking questions in Bing's People Also Ask"
+            }
+          ],
+          "id": "8437cd69a41ac651373861bd2acf40a77abe745e",
+          "kind": "text",
+          "reference": "Quora Duplicate Question Pair Detection, Ranking questions in Bing's People Also Ask"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Quora Duplicate Question Pair Detection and Ranking questions in Bing's People Also Ask.",
+          "f1": 0.9600000000000001,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Quora Duplicate Question Pair Detection and Ranking questions in Bing's People Also Ask.",
+          "f1": 0.9600000000000001,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Quora Duplicate Detection and Bing People Also Ask.",
+          "f1": 0.6,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Quora duplicate detection and Bing People Also Ask.",
+          "f1": 0.6,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-126-prose",
+          "context_sha256": "efcea2ed06fbd9ee1feee1c66c7419e2436834d888faf853ae6e1bf465545f5c",
+          "messages_sha256": "8ffc80a47d24210cc665f2193a59dc4b530585bdb25f7f7596fd444333d07844",
+          "input_tokens": 825,
+          "output_tokens": 11
+        },
+        "json": {
+          "unit_id": "r-126-json",
+          "context_sha256": "855c18b3fbd0bc13f1ff2a4293b8a35b4623e9b8379ca29acb990f0e6f852572",
+          "messages_sha256": "027e09a3391dafdbd623d110a8427861e29c9b7421a9b1acc9089f6a7d98d8c3",
+          "input_tokens": 631,
+          "output_tokens": 11
+        },
+        "recent_text": {
+          "unit_id": "r-126-recent_text",
+          "context_sha256": "22db9effc5827b2493e1ae4e868c4b35565b29ebac943cf58543e5239bab5e91",
+          "messages_sha256": "93d35f7cbbf08d9980019a1828250bfa572494a7ea500f7180a0294b87f9dc10",
+          "input_tokens": 2236,
+          "output_tokens": 17
+        },
+        "full_article": {
+          "unit_id": "r-126-full_article",
+          "context_sha256": "c51c7ae22cf7ea67f1fcdc7a0c5a41299702b7a000150fb1f2cae04a6a8ab860",
+          "messages_sha256": "f7de0c948b2762c32d7beb2de154c06df7c802780f8f588b9894e4ebf5400388",
+          "input_tokens": 3343,
+          "output_tokens": 17
+        },
+        "no_context": {
+          "unit_id": "r-126-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "0890e10995a97d6bb6629851d6798f9c9c701136763024157d9b1cc3ee5d5f4c",
+          "input_tokens": 188,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

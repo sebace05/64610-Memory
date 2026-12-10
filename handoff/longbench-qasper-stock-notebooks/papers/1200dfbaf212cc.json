@@ -1,0 +1,179 @@
+{
+  "paper_id": "1200dfbaf212cc5b9f2feabc2e0f4d857b6cca56cbc761e5f0d2467fa3c67e5f",
+  "native_paper": "1911.07555",
+  "block": "block-00",
+  "full_article": "Introduction\nAccurate language identification (LID) is the first step in many natural language processing and machine comprehension pipelines. If the language of a piece of text is known then the appropriate downstream models like parts of speech taggers and language models can be applied as required.\nLID is further also an important step in harvesting scarce language resources. Harvested data can be used to bootstrap more accurate LID models and in doing so continually improve the quality of the harvested data. Availability of data is still one of the big roadblocks for applying data driven approaches like supervised machine learning in developing countries.\nHaving 11 official languages of South Africa has lead to initiatives (discussed in the next section) that have had positive effect on the availability of language resources for research. However, many of the South African languages are still under resourced from the point of view of building data driven models for machine comprehension and process automation.\nTable TABREF2 shows the percentages of first language speakers for each of the official languages of South Africa. These are four conjunctively written Nguni languages (zul, xho, nbl, ssw), Afrikaans (afr) and English (eng), three disjunctively written Sotho languages (nso, sot, tsn), as well as tshiVenda (ven) and Xitsonga (tso). The Nguni languages are similar to each other and harder to distinguish. The same is true of the Sotho languages.\nThis paper presents a hierarchical naive Bayesian and lexicon based classifier for LID of short pieces of text of 15-20 characters long. The algorithm is evaluated against recent approaches using existing test sets from previous works on South African languages as well as the Discriminating between Similar Languages (DSL) 2015 and 2017 shared tasks.\nSection SECREF2 reviews existing works on the topic and summarises the remaining research problems. Section SECREF3 of the paper discusses the proposed algorithm and Section SECREF4 presents comparative results.\nRelated Works\nThe focus of this section is on recently published datasets and LID research applicable to the South African context. An in depth survey of algorithms, features, datasets, shared tasks and evaluation methods may be found in BIBREF0.\nThe datasets for the DSL 2015 & DSL 2017 shared tasks BIBREF1 are often used in LID benchmarks and also available on Kaggle . The DSL datasets, like other LID datasets, consists of text sentences labelled by language. The 2017 dataset, for example, contains 14 languages over 6 language groups with 18000 training samples and 1000 testing samples per language.\nThe recently published JW300 parallel corpus BIBREF2 covers over 300 languages with around 100 thousand parallel sentences per language pair on average. In South Africa, a multilingual corpus of academic texts produced by university students with different mother tongues is being developed BIBREF3. The WiLI-2018 benchmark dataset BIBREF4 for monolingual written natural language identification includes around 1000 paragraphs of 235 languages. A possibly useful link can also be made BIBREF5 between Native Language Identification (NLI) (determining the native language of the author of a text) and Language Variety Identification (LVI) (classification of different varieties of a single language) which opens up more datasets. The Leipzig Corpora Collection BIBREF6, the Universal Declaration of Human Rights and Tatoeba are also often used sources of data.\nThe NCHLT text corpora BIBREF7 is likely a good starting point for a shared LID task dataset for the South African languages BIBREF8. The NCHLT text corpora contains enough data to have 3500 training samples and 600 testing samples of 300+ character sentences per language. Researchers have recently started applying existing algorithms for tasks like neural machine translation in earnest to such South African language datasets BIBREF9.\nExisting NLP datasets, models and services BIBREF10 are available for South African languages. These include an LID algorithm BIBREF11 that uses a character level n-gram language model. Multiple papers have shown that 'shallow' naive Bayes classifiers BIBREF12, BIBREF8, BIBREF13, BIBREF14, SVMs BIBREF15 and similar models work very well for doing LID. The DSL 2017 paper BIBREF1, for example, gives an overview of the solutions of all of the teams that competed on the shared task and the winning approach BIBREF16 used an SVM with character n-gram, parts of speech tag features and some other engineered features. The winning approach for DSL 2015 used an ensemble naive Bayes classifier. The fasttext classifier BIBREF17 is perhaps one of the best known efficient 'shallow' text classifiers that have been used for LID .\nMultiple papers have proposed hierarchical stacked classifiers (including lexicons) that would for example first classify a piece of text by language group and then by exact language BIBREF18, BIBREF19, BIBREF8, BIBREF0. Some work has also been done on classifying surnames between Tshivenda, Xitsonga and Sepedi BIBREF20. Additionally, data augmentation BIBREF21 and adversarial training BIBREF22 approaches are potentially very useful to reduce the requirement for data.\nResearchers have investigated deeper LID models like bidirectional recurrent neural networks BIBREF23 or ensembles of recurrent neural networks BIBREF24. The latter is reported to achieve 95.12% in the DSL 2015 shared task. In these models text features can include character and word n-grams as well as informative character and word-level features learnt BIBREF25 from the training data. The neural methods seem to work well in tasks where more training data is available.\nIn summary, LID of short texts, informal styles and similar languages remains a difficult problem which is actively being researched. Increased confusion can in general be expected between shorter pieces of text and languages that are more closely related. Shallow methods still seem to work well compared to deeper models for LID. Other remaining research opportunities seem to be data harvesting, building standardised datasets and creating shared tasks for South Africa and Africa. Support for language codes that include more languages seems to be growing and discoverability of research is improving with more survey papers coming out. Paywalls also seem to no longer be a problem; the references used in this paper was either openly published or available as preprint papers.\nMethodology\nThe proposed LID algorithm builds on the work in BIBREF8 and BIBREF26. We apply a naive Bayesian classifier with character (2, 4 & 6)-grams, word unigram and word bigram features with a hierarchical lexicon based classifier.\nThe naive Bayesian classifier is trained to predict the specific language label of a piece of text, but used to first classify text as belonging to either the Nguni family, the Sotho family, English, Afrikaans, Xitsonga or Tshivenda. The scikit-learn multinomial naive Bayes classifier is used for the implementation with an alpha smoothing value of 0.01 and hashed text features.\nThe lexicon based classifier is then used to predict the specific language within a language group. For the South African languages this is done for the Nguni and Sotho groups. If the lexicon prediction of the specific language has high confidence then its result is used as the final label else the naive Bayesian classifier's specific language prediction is used as the final result. The lexicon is built over all the data and therefore includes the vocabulary from both the training and testing sets.\nThe lexicon based classifier is designed to trade higher precision for lower recall. The proposed implementation is considered confident if the number of words from the winning language is at least one more than the number of words considered to be from the language scored in second place.\nThe stacked classifier is tested against three public LID implementations BIBREF17, BIBREF23, BIBREF8. The LID implementation described in BIBREF17 is available on GitHub and is trained and tested according to a post on the fasttext blog. Character (5-6)-gram features with 16 dimensional vectors worked the best. The implementation discussed in BIBREF23 is available from https://github.com/tomkocmi/LanideNN. Following the instructions for an OSX pip install of an old r0.8 release of TensorFlow, the LanideNN code could be executed in Python 3.7.4. Settings were left at their defaults and a learning rate of 0.001 was used followed by a refinement with learning rate of 0.0001. Only one code modification was applied to return the results from a method that previously just printed to screen. The LID algorithm described in BIBREF8 is also available on GitHub.\nThe stacked classifier is also tested against the results reported for four other algorithms BIBREF16, BIBREF26, BIBREF24, BIBREF15. All the comparisons are done using the NCHLT BIBREF7, DSL 2015 BIBREF19 and DSL 2017 BIBREF1 datasets discussed in Section SECREF2.\nResults and Analysis\nThe average classification accuracy results are summarised in Table TABREF9. The accuracies reported are for classifying a piece of text by its specific language label. Classifying text only by language group or family is a much easier task as reported in BIBREF8.\nDifferent variations of the proposed classifier were evaluated. A single NB classifier (NB), a stack of two NB classifiers (NB+NB), a stack of a NB classifier and lexicon (NB+Lex) and a lexicon (Lex) by itself. A lexicon with a 50% training token dropout is also listed to show the impact of the lexicon support on the accuracy.\nFrom the results it seems that the DSL 2017 task might be harder than the DSL 2015 and NCHLT tasks. Also, the results for the implementation discussed in BIBREF23 might seem low, but the results reported in that paper is generated on longer pieces of text so lower scores on the shorter pieces of text derived from the NCHLT corpora is expected.\nThe accuracy of the proposed algorithm seems to be dependent on the support of the lexicon. Without a good lexicon a non-stacked naive Bayesian classifier might even perform better.\nThe execution performance of some of the LID implementations are shown in Table TABREF10. Results were generated on an early 2015 13-inch Retina MacBook Pro with a 2.9 GHz CPU (Turbo Boosted to 3.4 GHz) and 8GB RAM. The C++ implementation in BIBREF17 is the fastest. The implementation in BIBREF8 makes use of un-hashed feature representations which causes it to be slower than the proposed sklearn implementation. The execution performance of BIBREF23 might improve by a factor of five to ten when executed on a GPU.\nConclusion\nLID of short texts, informal styles and similar languages remains a difficult problem which is actively being researched. The proposed algorithm was evaluated on three existing datasets and compared to the implementations of three public LID implementations as well as to reported results of four other algorithms. It performed well relative to the other methods beating their results. However, the performance is dependent on the support of the lexicon.\nWe would like to investigate the value of a lexicon in a production system and how to possibly maintain it using self-supervised learning. We are investigating the application of deeper language models some of which have been used in more recent DSL shared tasks. We would also like to investigate data augmentation strategies to reduce the amount of training data that is required.\nFurther research opportunities include data harvesting, building standardised datasets and shared tasks for South Africa as well as the rest of Africa. In general, the support for language codes that include more languages seems to be growing, discoverability of research is improving and paywalls seem to no longer be a big problem in getting access to published research.",
+  "source_tokens": 2586,
+  "recent_text": {
+    "source_start": 2564,
+    "source_end": 11930,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9354,
+        "chunk_sha256": "d00535a65af460c0e75ff9a2af3a8fe77b83c17cc788a6791c736a38c86d2593",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Language identification (LID) is critical for NLP pipelines and harvesting scarce language resources, especially in multilingual contexts like South Africa.  \n- South Africa has 11 official languages: 4 Nguni (zul, xho, nbl, ssw), Afrikaans (afr), English (eng), 3 Sotho (nso, sot, tsn), Tshivenda (ven), and Xitsonga (tso). Nguni and Sotho languages are similar and hard to distinguish.  \n- This paper proposes a hierarchical naive Bayesian + lexicon-based classifier for short texts (15–20 characters).  \n- Method: First classify text into language groups (Nguni, Sotho, English, Afrikaans, Xitsonga, Tshivenda) using multinomial Naive Bayes with character (2,4,6)-grams, word unigrams, and bigrams (alpha=0.01, hashed features).  \n- Then use a lexicon-based classifier to identify specific language within groups. Lexicon is built on training + test data; confidence threshold: winning language has at least one more word than second-place language.  \n- If lexicon is confident, use its result; otherwise, fall back to Naive Bayes prediction.  \n- Compared against: fasttext (character 5–6-grams), LanideNN (RNN, learning rate 0.001 → 0.0001), and baseline Naive Bayes (BIBREF8).  \n- Evaluated on: NCHLT (300+ char sentences, 3500 train, 600 test per language), DSL 2015, DSL 2017 (14 languages, 18k train, 1k test per language).  \n- Shallow models (Naive Bayes, SVM, fasttext) outperform deep models (RNNs) on short, similar-language texts due to data scarcity.  \n- Deep models (e.g., ensemble RNNs) achieve 95.12% on DSL 2015 but require large data.  \n- Data scarcity remains a key barrier for LID in developing countries.  \n- Existing datasets: DSL 2015/17, JW300 (300+ languages, ~100k sentences), WiLI-2018 (235 languages, 1k paragraphs), NCHLT (good for SA languages).  \n- Opportunities: data harvesting, standardized datasets, shared tasks, and NLI/LVI links.  \n- Open access to research and datasets is improving; paywalls are rare.  \n- Lexicon-based approach improves precision at cost of recall; effective for similar languages.  \n- Hierarchical classification reduces ambiguity in closely related languages.",
+        "state_sha256": "61305036585c69bc59d132e24878b841b0ef1e9c76be733554163a7afbedecbd",
+        "stored_tokens": 596,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9354,
+        "source_end": 11930,
+        "chunk_sha256": "3f83f2d0486c452ad54d0b7b473ec7424caa6e5ab7ed1a75d3edd6fdd2b13d2f",
+        "previous_state_sha256": "61305036585c69bc59d132e24878b841b0ef1e9c76be733554163a7afbedecbd",
+        "state": "- Language identification (LID) critical for NLP in multilingual settings like South Africa.  \n- South Africa has 11 official languages: 4 Nguni (zul, xho, nbl, ssw), Afrikaans (afr), English (eng), 3 Sotho (nso, sot, tsn), Tshivenda (ven), Xitsonga (tso); Nguni and Sotho are similar and hard to distinguish.  \n- Proposed method: hierarchical Naive Bayes + lexicon-based classifier for short texts (15–20 chars).  \n- First level: classify into language groups (Nguni, Sotho, English, Afrikaans, Xitsonga, Tshivenda) using multinomial NB with character (2,4,6)-grams, word unigrams/bigrams (alpha=0.01, hashed features).  \n- Second level: lexicon-based identification within groups; lexicon built from training/test data; confidence threshold: winning language has at least one more word than second.  \n- If lexicon confident, use its result; else fall back to NB.  \n- Compared to: fasttext (5–6-grams), LanideNN (RNN, lr 0.001→0.0001), baseline NB (BIBREF8).  \n- Evaluated on: NCHLT (3500 train, 600 test per lang), DSL 2015, DSL 2017 (14 langs, 18k train, 1k test).  \n- Shallow models (NB, SVM, fasttext) outperform deep models (RNNs) on short, similar-language texts due to data scarcity.  \n- Deep models (e.g., ensemble RNNs) achieve 95.12% on DSL 2015 but require large data.  \n- DSL 2017 appears harder than DSL 2015 or NCHLT.  \n- Proposed algorithm performs well relative to others, especially with strong lexicon support.  \n- Performance depends heavily on lexicon quality; without good lexicon, single NB may outperform NB+Lex.  \n- 50% training token dropout in lexicon reduces accuracy, showing lexicon support is crucial.  \n- Execution performance: C++ (BIBREF17) fastest; un-hashed features (BIBREF8) slower than sklearn; BIBREF23 could be 5–10x faster on GPU.  \n- Lexicon improves precision at cost of recall; effective for similar languages.  \n- Hierarchical classification reduces ambiguity in closely related languages.  \n- Open access to research and datasets improving; paywalls rare.  \n- Future work: evaluate lexicon in production systems, maintain via self-supervised learning, apply deeper models (e.g., in recent DSL tasks), use data augmentation to reduce training data needs.  \n- Opportunities: data harvesting, standardized datasets, shared tasks for South Africa and Africa, NLI/LVI links.  \n- Support for more languages and research discoverability growing.",
+        "state_sha256": "eb43ccf21052fbdb3993d03615df4ba660fc3462b9cf5e2ee0860741777445c2",
+        "stored_tokens": 654,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9354,
+        "chunk_sha256": "d00535a65af460c0e75ff9a2af3a8fe77b83c17cc788a6791c736a38c86d2593",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"data_challenges\":\"Scarce resources in developing countries; limits supervised ML.\",\"evaluation\":[\"NCHLT\",\"DSL 2015\",\"DSL 2017\"],\"findings\":\"Shallow models work well on short texts; deeper models need more data; hierarchical approach improves accuracy for similar languages.\",\"key_datasets\":{\"DSL_2015_2017\":\"14 languages, 18k train, 1k test per language\",\"NCHLT\":\"3500 train, 600 test per language\",\"WiLI-2018\":\"1000 paragraphs, 235 languages\"},\"language_groups\":[\"Nguni\",\"Sotho\",\"English\",\"Afrikaans\"],\"language_id_importance\":\"First step in NLP pipelines; enables language-specific models.\",\"lexicon_rule\":\"Confident if winning language has at least one more word than second; else fallback to Naive Bayes.\",\"methods\":[\"Naive Bayes\",\"SVM\",\"fasttext\",\"RNN ensembles\"],\"nguni_sotho_note\":\"Similar and hard to distinguish.\",\"opportunities\":[\"data harvesting\",\"standardized datasets\",\"shared tasks\",\"NLI-LVI link\",\"adversarial training\"],\"proposed_method\":\"Hierarchical: first group (Nguni/Sotho/English/Afrikaans), then specific language using lexicon.\",\"south_africa_languages\":[\"zul\",\"xho\",\"nbl\",\"ssw\",\"afr\",\"eng\",\"nso\",\"sot\",\"tsn\",\"ven\",\"tso\"],\"winning_approaches\":{\"DSL_2015\":\"ensemble Naive Bayes\",\"DSL_2017\":\"SVM with n-grams and POS features\"}}",
+        "state_sha256": "282a31cd0c2406e81630970a6f0652c3c8b1e63c3197be866281bbc20c5536cc",
+        "stored_tokens": 349,
+        "repair_calls": 1,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9354,
+        "source_end": 11930,
+        "chunk_sha256": "3f83f2d0486c452ad54d0b7b473ec7424caa6e5ab7ed1a75d3edd6fdd2b13d2f",
+        "previous_state_sha256": "282a31cd0c2406e81630970a6f0652c3c8b1e63c3197be866281bbc20c5536cc",
+        "state": "{\"data_challenges\":\"Scarce resources in developing countries; limits supervised ML.\",\"evaluation\":[\"NCHLT\",\"DSL 2015\",\"DSL 2017\"],\"findings\":\"Shallow models work well on short texts; deeper models need more data; hierarchical approach improves accuracy for similar languages; lexicon support critical for performance; DSL 2017 harder than DSL 2015 or NCHLT.\",\"key_datasets\":{\"DSL_2015_2017\":\"14 languages, 18k train, 1k test per language\",\"NCHLT\":\"3500 train, 600 test per language\",\"WiLI-2018\":\"1000 paragraphs, 235 languages\"},\"language_groups\":[\"Nguni\",\"Sotho\",\"English\",\"Afrikaans\"],\"language_id_importance\":\"First step in NLP pipelines; enables language-specific models.\",\"lexicon_rule\":\"Confident if winning language has at least one more word than second; else fallback to Naive Bayes.\",\"methods\":[\"Naive Bayes\",\"SVM\",\"fasttext\",\"RNN ensembles\",\"stacked NB\",\"NB+Lex\",\"Lex\"],\"opportunities\":[\"data harvesting\",\"standardized datasets\",\"shared tasks\",\"NLI-LVI link\",\"adversarial training\",\"self-supervised lexicon maintenance\",\"deeper language models\",\"data augmentation\",\"GPU acceleration\"],\"performance_notes\":\"Lexicon essential; NB+NB and NB+Lex outperform single NB; 50% token dropout in lexicon reduces accuracy; C++ (BIBREF17) fastest; sklearn implementation faster than un-hashed methods; GPU could improve BIBREF23 by 5–10x.\",\"proposed_method\":\"Hierarchical: first group (Nguni/Sotho/English/Afrikaans), then specific language using lexicon\",\"research_directions\":\"Investigate lexicon in production systems; explore deeper models in recent DSL tasks; apply data augmentation to reduce training data needs; expand datasets and shared tasks across Africa; improve research discoverability and access.\",\"south_africa_languages\":[\"zul\",\"xho\",\"nbl\",\"ssw\",\"afr\",\"eng\",\"nso\",\"sot\",\"tsn\",\"ven\",\"tso\"],\"winning_approaches\":{\"DSL_2015\":\"ensemble Naive Bayes\",\"DSL_2017\":\"SVM with n-grams and POS features\"}}",
+        "state_sha256": "4ed8c000e993bfd5b5bb739dc8394472f2f96a349ae37968080212eaee7cf72c",
+        "stored_tokens": 501,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "93004cdb0e6d24f5de0568ed952fd50655e42900dc9dbfdb",
+      "question": "Which languages are similar to each other?",
+      "references": [
+        "Nguni languages (zul, xho, nbl, ssw), Sotho languages (nso, sot, tsn)",
+        "The Nguni languages are similar to each other, The same is true of the Sotho languages"
+      ],
+      "native_question": "92dfacbbfa732ecea006e251be415a6f89fb4ec6",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  1030,
+                  1476
+                ]
+              ],
+              "text": "Table TABREF2 shows the percentages of first language speakers for each of the official languages of South Africa. These are four conjunctively written Nguni languages (zul, xho, nbl, ssw), Afrikaans (afr) and English (eng), three disjunctively written Sotho languages (nso, sot, tsn), as well as tshiVenda (ven) and Xitsonga (tso). The Nguni languages are similar to each other and harder to distinguish. The same is true of the Sotho languages."
+            }
+          ],
+          "id": "30a61eebde7880653ff47562301753b54a375d75",
+          "kind": "text",
+          "reference": "Nguni languages (zul, xho, nbl, ssw), Sotho languages (nso, sot, tsn)"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  1030,
+                  1476
+                ]
+              ],
+              "text": "Table TABREF2 shows the percentages of first language speakers for each of the official languages of South Africa. These are four conjunctively written Nguni languages (zul, xho, nbl, ssw), Afrikaans (afr) and English (eng), three disjunctively written Sotho languages (nso, sot, tsn), as well as tshiVenda (ven) and Xitsonga (tso). The Nguni languages are similar to each other and harder to distinguish. The same is true of the Sotho languages."
+            }
+          ],
+          "id": "36c33be6b782b952685459b871759039ec86e5c1",
+          "kind": "text",
+          "reference": "The Nguni languages are similar to each other, The same is true of the Sotho languages"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The Nguni languages and the Sotho languages are similar to each other.",
+          "f1": 0.7826086956521738,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Nguni, Sotho, Xitsonga, and Tshivenda are similar to each other.",
+          "f1": 0.608695652173913,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Nguni and Sotho languages are similar to each other.",
+          "f1": 0.7272727272727274,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Nguni, Sotho, English, and Afrikaans are similar to each other.",
+          "f1": 0.608695652173913,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-037-prose",
+          "context_sha256": "eb43ccf21052fbdb3993d03615df4ba660fc3462b9cf5e2ee0860741777445c2",
+          "messages_sha256": "4be625f7e386fc5021e2c243077b02a23c1a913b4badf6b7ace047ade0e5490c",
+          "input_tokens": 839,
+          "output_tokens": 15
+        },
+        "json": {
+          "unit_id": "r-037-json",
+          "context_sha256": "4ed8c000e993bfd5b5bb739dc8394472f2f96a349ae37968080212eaee7cf72c",
+          "messages_sha256": "fdeef936272777485c7c1c3b3803622881abe7ed0683befa0dd4b1da1f2a5fb4",
+          "input_tokens": 687,
+          "output_tokens": 21
+        },
+        "recent_text": {
+          "unit_id": "r-037-recent_text",
+          "context_sha256": "8141e89b003e67e4ca96b814077cd9221e46ba8ddcfe981086b56907b8db5c2b",
+          "messages_sha256": "9d35af353daa47cebafaefd2031cd2476719921627360079ff52c4c128050b43",
+          "input_tokens": 2234,
+          "output_tokens": 23
+        },
+        "full_article": {
+          "unit_id": "r-037-full_article",
+          "context_sha256": "1200dfbaf212cc5b9f2feabc2e0f4d857b6cca56cbc761e5f0d2467fa3c67e5f",
+          "messages_sha256": "7b439c3655e4e854548a2fe0de1e7260b4534eeb9d35c884f6e64055a57b4251",
+          "input_tokens": 2771,
+          "output_tokens": 18
+        },
+        "no_context": {
+          "unit_id": "r-037-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "9be817fbf89899bc02a25aa504abaffb2e9273f32c2f4317e704104277ff4222",
+          "input_tokens": 186,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

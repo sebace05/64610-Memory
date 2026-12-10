@@ -1,0 +1,201 @@
+{
+  "paper_id": "490449da0cf082eb96b1fb530a40ad73843fe7fe5e66c3dce158b076ce48f849",
+  "native_paper": "1605.06083",
+  "block": "block-00",
+  "full_article": "Introduction\nThe Flickr30K dataset BIBREF0 is a collection of over 30,000 images with 5 crowdsourced descriptions each. It is commonly used to train and evaluate neural network models that generate image descriptions (e.g. BIBREF2 ). An untested assumption behind the dataset is that the descriptions are based on the images, and nothing else. Here are the authors (about the Flickr8K dataset, a subset of Flickr30K):\n“By asking people to describe the people, objects, scenes and activities that are shown in a picture without giving them any further information about the context in which the picture was taken, we were able to obtain conceptual descriptions that focus only on the information that can be obtained from the image alone.” BIBREF1\nWhat this assumption overlooks is the amount of interpretation or recontextualization carried out by the annotators. Let us take a concrete example. Figure FIGREF1 shows an image from the Flickr30K dataset.\nThis image comes with the five descriptions below. All but the first one contain information that cannot come from the image alone. Relevant parts are highlighted in bold:\nWe need to understand that the descriptions in the Flickr30K dataset are subjective descriptions of events. This can be a good thing: the descriptions tell us what are the salient parts of each image to the average human annotator. So the two humans in Figure FIGREF1 are relevant, but the two soap dispensers are not. But subjectivity can also result in stereotypical descriptions, in this case suggesting that the male is more likely to be the manager, and the female is more likely to be the subordinate. rashtchian2010collecting do note that some descriptions are speculative in nature, which they say hurts the accuracy and the consistency of the descriptions. But the problem is not with the lack of consistency here. Quite the contrary: the problem is that stereotypes may be pervasive enough for the data to be consistently biased. And so language models trained on this data may propagate harmful stereotypes, such as the idea that women are less suited for leadership positions.\nThis paper aims to give an overview of linguistic bias and unwarranted inferences resulting from stereotypes and prejudices. I will build on earlier work on linguistic bias in general BIBREF3 , providing examples from the Flickr30K data, and present a taxonomy of unwarranted inferences. Finally, I will discuss several methods to analyze the data in order to detect biases.\nStereotype-driven descriptions\nStereotypes are ideas about how other (groups of) people commonly behave and what they are likely to do. These ideas guide the way we talk about the world. I distinguish two kinds of verbal behavior that result from stereotypes: (i) linguistic bias, and (ii) unwarranted inferences. The former is discussed in more detail by beukeboom2014mechanisms, who defines linguistic bias as “a systematic asymmetry in word choice as a function of the social category to which the target belongs.” So this bias becomes visible through the distribution of terms used to describe entities in a particular category. Unwarranted inferences are the result of speculation about the image; here, the annotator goes beyond what can be glanced from the image and makes use of their knowledge and expectations about the world to provide an overly specific description. Such descriptions are directly identifiable as such, and in fact we have already seen four of them (descriptions 2–5) discussed earlier.\nLinguistic bias\nGenerally speaking, people tend to use more concrete or specific language when they have to describe a person that does not meet their expectations. beukeboom2014mechanisms lists several linguistic `tools' that people use to mark individuals who deviate from the norm. I will mention two of them.\n[leftmargin=0cm]\nOne well-studied example BIBREF4 , BIBREF5 is sexist language, where the sex of a person tends to be mentioned more frequently if their role or occupation is inconsistent with `traditional' gender roles (e.g. female surgeon, male nurse). Beukeboom also notes that adjectives are used to create “more narrow labels [or subtypes] for individuals who do not fit with general social category expectations” (p. 3). E.g. tough woman makes an exception to the `rule' that women aren't considered to be tough.\ncan be used when prior beliefs about a particular social category are violated, e.g. The garbage man was not stupid. See also BIBREF6 .\nThese examples are similar in that the speaker has to put in additional effort to mark the subject for being unusual. But they differ in what we can conclude about the speaker, especially in the context of the Flickr30K data. Negations are much more overtly displaying the annotator's prior beliefs. When one annotator writes that A little boy is eating pie without utensils (image 2659046789), this immediately reveals the annotator's normative beliefs about the world: pie should be eaten with utensils. But when another annotator talks about a girls basketball game (image 8245366095), this cannot be taken as an indication that the annotator is biased about the gender of basketball players; they might just be helpful by providing a detailed description. In section 3 I will discuss how to establish whether or not there is any bias in the data regarding the use of adjectives.\nUnwarranted inferences\nUnwarranted inferences are statements about the subject(s) of an image that go beyond what the visual data alone can tell us. They are based on additional assumptions about the world. After inspecting a subset of the Flickr30K data, I have grouped these inferences into six categories (image examples between parentheses):\n[leftmargin=0cm]\nWe've seen an example of this in the introduction, where the `manager' was said to be talking about job performance and scolding [a worker] in a stern lecture (8063007).\nMany dark-skinned individuals are called African-American regardless of whether the picture has been taken in the USA or not (4280272). And people who look Asian are called Chinese (1434151732) or Japanese (4834664666).\nIn image 4183120 (Figure FIGREF16 ), people sitting at a gym are said to be watching a game, even though there could be any sort of event going on. But since the location is so strongly associated with sports, crowdworkers readily make the assumption.\nQuite a few annotations focus on explaining the why of the situation. For example, in image 3963038375 a man is fastening his climbing harness in order to have some fun. And in an extreme case, one annotator writes about a picture of a dancing woman that the school is having a special event in order to show the american culture on how other cultures are dealt with in parties (3636329461). This is reminiscent of the Stereotypic Explanatory Bias BIBREF7 , which refers to “the tendency to provide relatively more explanations in descriptions of stereotype inconsistent, compared to consistent behavior” BIBREF6 . So in theory, odd or surprising situations should receive more explanations, since a description alone may not make enough sense in those cases, but it is beyond the scope of this paper to test whether or not the Flickr30K data suffers from the SEB.\nOlder people with children around them are commonly seen as parents (5287405), small children as siblings (205842), men and women as lovers (4429660), groups of young people as friends (36979).\nAnnotators will often guess the status or occupation of people in an image. Sometimes these guesses are relatively general (e.g. college-aged people being called students in image 36979), but other times these are very specific (e.g. a man in a workshop being called a graphics designer, 5867606).\nDetecting stereotype-driven descriptions\nIn order to get an idea of the kinds of stereotype-driven descriptions that are in the Flickr30K dataset, I made a browser-based annotation tool that shows both the images and their associated descriptions. You can simply leaf through the images by clicking `Next' or `Random' until you find an interesting pattern.\nEthnicity/race\nOne interesting pattern is that the ethnicity/race of babies doesn't seem to be mentioned unless the baby is black or asian. In other words: white seems to be the default, and others seem to be marked. How can we tell whether or not the data is actually biased?\nWe don't know whether or not an entity belongs to a particular social class (in this case: ethnic group) until it is marked as such. But we can approximate the proportion by looking at all the images where the annotators have used a marker (in this case: adjectives like black, white, asian), and for those images count how many descriptions (out of five) contain a marker. This gives us an upper bound that tells us how often ethnicity is indicated by the annotators. Note that this upper bound lies somewhere between 20% (one description) and 100% (5 descriptions). Figure TABREF22 presents count data for the ethnic marking of babies. It includes two false positives (talking about a white baby stroller rather than a white baby). In the Asian group there is an additional complication: sometimes the mother gets marked rather than the baby. E.g. An Asian woman holds a baby girl. I have counted these occurrences as well.\nThe numbers in Table TABREF22 are striking: there seems to be a real, systematic difference in ethnicity marking between the groups. We can take one step further and look at all the 697 pictures with the word `baby' in it. If there turn out to be disproportionately many white babies, this strengthens the conclusion that the dataset is biased.\nI have manually categorized each of the baby images. There are 504 white, 66 asian, and 36 black babies. 73 images do not contain a baby, and 18 images do not fall into any of the other categories. While this does bring down the average number of times each category was marked, it also increases the contrast between white babies (who get marked in less than 1% of the images) and asian/black babies (who get marked much more often). A next step would be to see whether these observations also hold for other age groups, i.e. children and adults. INLINEFORM0\nOther methods\nIt may be difficult to spot patterns by just looking at a collection of images. Another method is to tag all descriptions with part-of-speech information, so that it becomes possible to see e.g. which adjectives are most commonly used for particular nouns. One method readers may find particularly useful is to leverage the structure of Flickr30K Entities BIBREF8 . This dataset enriches Flickr30K by adding coreference annotations, i.e. which phrase in each description refers to the same entity in the corresponding image. I have used this data to create a coreference graph by linking all phrases that refer to the same entity. Following this, I applied Louvain clustering BIBREF9 to the coreference graph, resulting in clusters of expressions that refer to similar entities. Looking at those clusters helps to get a sense of the enormous variation in referring expressions. To get an idea of the richness of this data, here is a small sample of the phrases used to describe beards (cluster 268): a scruffy beard; a thick beard; large white beard; a bubble beard; red facial hair; a braided beard; a flaming red beard. In this case, `red facial hair' really stands out as a description; why not choose the simpler `beard' instead?\nDiscussion\nIn the previous section, I have outlined several methods to manually detect stereotypes, biases, and odd phrases. Because there are many ways in which a phrase can be biased, it is difficult to automatically detect bias from the data. So how should we deal with stereotype-driven descriptions?\nConclusion\nThis paper provided a taxonomy of stereotype-driven descriptions in the Flickr30K dataset. I have divided these descriptions into two classes: linguistic bias and unwarranted inferences. The former corresponds to the annotators' choice of words when confronted with an image that may or may not match their stereotypical expectancies. The latter corresponds to the tendency of annotators to go beyond what the physical data can tell us, and expand their descriptions based on their past experiences and knowledge of the world. Acknowledging these phenomena is important, because on the one hand it helps us think about what is learnable from the data, and on the other hand it serves as a warning: if we train and evaluate language models on this data, we are effectively teaching them to be biased.\nI have also looked at methods to detect stereotype-driven descriptions, but due to the richness of language it is difficult to find an automated measure. Depending on whether your goal is production or interpretation, it may either be useful to suppress or to emphasize biases in human language. Finally, I have discussed stereotyping behavior as the addition of a contextual layer on top of a more basic description. This raises the question what kind of descriptions we would like our models to produce.\nAcknowledgments\nThanks to Piek Vossen and Antske Fokkens for discussion, and to Desmond Elliott and an anonymous reviewer for comments on an earlier version of this paper. This research was supported by the Netherlands Organization for Scientific Research (NWO) via the Spinoza-prize awarded to Piek Vossen (SPI 30-673, 2014-2019).",
+  "source_tokens": 2903,
+  "recent_text": {
+    "source_start": 4126,
+    "source_end": 13385,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9323,
+        "chunk_sha256": "3901379aaf6a00a0d1a564646e65d039248d01435f7820cdab9767519bb1a1c3",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Flickr30K dataset: 30K images, 5 crowdsourced descriptions each; used to train image description models.  \n- Assumption: descriptions are based solely on visual content. **Incorrect** — annotators add interpretation, context, and stereotypes.  \n- Descriptions are subjective: highlight salient elements (e.g., two humans in image), but may reflect biases.  \n- Stereotypes lead to two issues:  \n  - **Linguistic bias**: systematic word choice based on social categories (e.g., \"tough woman\", \"female surgeon\", \"male nurse\").  \n  - **Unwarranted inferences**: speculations beyond visual content (e.g., \"manager scolding worker\", \"African-American\", \"Chinese person\").  \n- Examples of unwarranted inferences:  \n  - Gender roles: \"manager\" vs. \"subordinate\" (implies gendered leadership).  \n  - Race/ethnicity: dark-skinned people labeled \"African-American\" globally; Asian-looking people labeled \"Chinese\" or \"Japanese\" regardless of location.  \n  - Activity assumptions: gym-goers assumed to be watching a game; children assumed to be siblings; young people assumed to be friends.  \n  - Status/occupation: \"graphics designer\" instead of \"man in workshop\"; \"college-aged\" → \"student\".  \n- Bias detection:  \n  - Ethnicity/race: white is default; black/Asian marked.  \n  - Data shows: ~20–100% of descriptions include race markers (upper bound).  \n  - False positives: white baby stroller mislabeled as white baby.  \n  - Asian cases: mother marked instead of baby.  \n- Bias risk: language models trained on Flickr30K may propagate harmful stereotypes (e.g., women less suited for leadership).  \n- Key insight: descriptions reflect annotators’ worldviews, not just visual content — leading to consistent, systemic bias.",
+        "state_sha256": "7c2ba2fe3ef584ee594b4c02237f5aaff5e2b84e728fe7ef194918c4f793a094",
+        "stored_tokens": 405,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9323,
+        "source_end": 13385,
+        "chunk_sha256": "79f02204f34987fef27334f12e881d5e5465f4115768f55031e75464dae5e3f5",
+        "previous_state_sha256": "7c2ba2fe3ef584ee594b4c02237f5aaff5e2b84e728fe7ef194918c4f793a094",
+        "state": "- Flickr30K: 30K images, 5 descriptions each; used to train image description models.  \n- Descriptions are not purely visual: reflect annotators’ biases, stereotypes, and worldviews.  \n- Two types of bias:  \n  - **Linguistic bias**: stereotypical word choices (e.g., \"tough woman\", \"female surgeon\", \"male nurse\").  \n  - **Unwarranted inferences**: assumptions beyond visual content (e.g., \"manager scolding worker\", \"African-American\", \"Chinese person\").  \n- Bias manifests in:  \n  - Gender roles: \"manager\" implies gendered leadership.  \n  - Race/ethnicity:  \n    - White is default; black/Asian marked.  \n    - In baby images: 504 white, 66 Asian, 36 Black babies → white babies marked in <1% of cases.  \n    - Asian/black babies marked more frequently → stark contrast in marking rates.  \n  - Activity assumptions: gym-goers → watching game; children → siblings; young people → friends.  \n  - Status/occupation: \"graphics designer\" instead of \"man in workshop\"; \"college-aged\" → \"student\".  \n- Coreference analysis reveals rich variation in descriptions:  \n  - Flickr30K Entities adds coreference annotations.  \n  - Louvain clustering groups phrases referring to same entity.  \n  - Example: beard descriptions include \"scruffy\", \"thick\", \"large white\", \"bubble\", \"red facial hair\", \"flaming red\" → \"red facial hair\" stands out as odd or excessive.  \n- Bias detection challenges:  \n  - Manual review needed due to linguistic complexity.  \n  - No reliable automated method exists to detect all bias types.  \n- Key insight: descriptions add a contextual layer beyond visual content — this layer carries systemic bias.  \n- Risk: language models trained on Flickr30K learn and propagate stereotypes (e.g., women less suited for leadership).  \n- Conclusion: bias is structural and learned; models trained on this data inherit stereotypical worldviews.  \n- Open question: what kind of descriptions should models produce — suppress bias or preserve cultural context?",
+        "state_sha256": "5bcf2dc24c74a762bc99d683ca71066187e47881f1c2d9c30613060412dc61e2",
+        "stored_tokens": 456,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9323,
+        "chunk_sha256": "3901379aaf6a00a0d1a564646e65d039248d01435f7820cdab9767519bb1a1c3",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"bias_impact\":\"language models trained on Flickr30K may propagate harmful stereotypes (e.g., women less suited for leadership)\",\"description_assumption\":\"descriptions are based solely on visual content, but in reality they include subjective, stereotyped, and speculative inferences\",\"detection_method\":\"browser-based tool to review images and descriptions for patterns; count markers in descriptions to estimate bias prevalence\",\"ethnicity_bias\":\"white is default; black/Asian marked explicitly; mother sometimes marked instead of baby; 20%–100% of descriptions include ethnicity markers; false positives in white baby stroller cases\",\"examples_of_bias\":[\"man described as 'manager' scolding worker (stereotypical leadership role)\",\"Asian-looking people labeled as Chinese or Japanese\",\"children labeled as siblings, older people as parents, young groups as friends\",\"men/women labeled as lovers\",\"specific occupations guessed (e.g., graphics designer)\"],\"flickr30k\":\"30K images with 5 crowdsourced descriptions each; used to train image description models\",\"stereotype_effects\":[\"linguistic bias: systematic word choice based on social categories (e.g., sexist terms like 'tough woman', 'female surgeon')\",\"unwarranted inferences: assumptions beyond visual data (e.g., calling dark-skinned people 'African-American' regardless of location, assuming gym-goers are watching a game)\"]}",
+        "state_sha256": "dd0f1be2a16d982f935f2607a6250f7658eb9234ec60801394c34850607b7b09",
+        "stored_tokens": 284,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9323,
+        "source_end": 13385,
+        "chunk_sha256": "79f02204f34987fef27334f12e881d5e5465f4115768f55031e75464dae5e3f5",
+        "previous_state_sha256": "dd0f1be2a16d982f935f2607a6250f7658eb9234ec60801394c34850607b7b09",
+        "state": "{\"bias_impact\":\"Flickr30K shows systematic ethnicity bias: white babies marked rarely (<1% of baby images), Asian/Black babies marked more frequently (66/36 cases); this reinforces dataset bias\",\"conclusion\":\"bias stems from two sources: linguistic choices reflecting stereotypes and unwarranted inferences beyond visual data; training models on this data teaches them to reproduce bias; descriptions are layered: basic visual + contextual stereotypes; question remains: what kind of descriptions should models produce?\",\"coreference_analysis\":\"Flickr30K Entities adds coreference annotations; clustering reveals diverse expressions (e.g., 'scruffy beard', 'flaming red beard'); 'red facial hair' stands out as unusual and potentially biased\",\"detection_method\":\"manual categorization of baby images; part-of-speech tagging to identify biased adjectives; coreference graph with Louvain clustering to group phrases referring to same entity; reveals rich variation (e.g., 'red facial hair' vs. 'beard')\",\"ethnicity_bias\":\"white is default; black/Asian explicitly marked; 20%–100% of descriptions include ethnicity markers; false positives in white baby stroller cases; baby images show 504 white, 66 Asian, 36 Black; 73 images lack baby, 18 unclassified\",\"examples_of_bias\":[\"man as 'manager' scolding worker (leadership stereotype)\",\"Asian-looking people labeled as Chinese/Japanese\",\"children labeled as siblings, older people as parents, young groups as friends\",\"men/women labeled as lovers\",\"specific occupations guessed (e.g., graphics designer)\"],\"flickr30k\":\"30K images with 5 crowdsourced descriptions each; used to train image description models\",\"stereotype_effects\":[\"linguistic bias: stereotypical word choices (e.g., 'tough woman', 'female surgeon')\",\"unwarranted inferences: assumptions beyond visuals (e.g., calling dark-skinned people 'African-American' regardless of location, assuming gym-goers watch a game)\"]}",
+        "state_sha256": "82b8bdcf2bd62c6ea75f0ff8fcd7abc622d2af03ebe0358596e404423b7b6287",
+        "stored_tokens": 424,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "c6464e3b2dbf1c8412496fdef56cafcccd0ccb9dd1937886",
+      "question": "Which methods are considered to find examples of biases and unwarranted inferences??",
+      "references": [
+        "spot patterns by just looking at a collection of images, tag all descriptions with part-of-speech information, I applied Louvain clustering",
+        "Looking for adjectives marking the noun \"baby\" and also looking for most-common adjectives related to certain nouns using POS-tagging"
+      ],
+      "native_question": "6d4400f45bd97b812e946b8a682b018826e841f1",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10198,
+                  11431
+                ]
+              ],
+              "text": "It may be difficult to spot patterns by just looking at a collection of images. Another method is to tag all descriptions with part-of-speech information, so that it becomes possible to see e.g. which adjectives are most commonly used for particular nouns. One method readers may find particularly useful is to leverage the structure of Flickr30K Entities BIBREF8 . This dataset enriches Flickr30K by adding coreference annotations, i.e. which phrase in each description refers to the same entity in the corresponding image. I have used this data to create a coreference graph by linking all phrases that refer to the same entity. Following this, I applied Louvain clustering BIBREF9 to the coreference graph, resulting in clusters of expressions that refer to similar entities. Looking at those clusters helps to get a sense of the enormous variation in referring expressions. To get an idea of the richness of this data, here is a small sample of the phrases used to describe beards (cluster 268): a scruffy beard; a thick beard; large white beard; a bubble beard; red facial hair; a braided beard; a flaming red beard. In this case, `red facial hair' really stands out as a description; why not choose the simpler `beard' instead?"
+            }
+          ],
+          "id": "d0545866b03f2634ae1f6362241178bb21375f96",
+          "kind": "text",
+          "reference": "spot patterns by just looking at a collection of images, tag all descriptions with part-of-speech information, I applied Louvain clustering"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8353,
+                  9278
+                ]
+              ],
+              "text": "We don't know whether or not an entity belongs to a particular social class (in this case: ethnic group) until it is marked as such. But we can approximate the proportion by looking at all the images where the annotators have used a marker (in this case: adjectives like black, white, asian), and for those images count how many descriptions (out of five) contain a marker. This gives us an upper bound that tells us how often ethnicity is indicated by the annotators. Note that this upper bound lies somewhere between 20% (one description) and 100% (5 descriptions). Figure TABREF22 presents count data for the ethnic marking of babies. It includes two false positives (talking about a white baby stroller rather than a white baby). In the Asian group there is an additional complication: sometimes the mother gets marked rather than the baby. E.g. An Asian woman holds a baby girl. I have counted these occurrences as well."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8091,
+                  8352
+                ]
+              ],
+              "text": "One interesting pattern is that the ethnicity/race of babies doesn't seem to be mentioned unless the baby is black or asian. In other words: white seems to be the default, and others seem to be marked. How can we tell whether or not the data is actually biased?"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10198,
+                  11431
+                ]
+              ],
+              "text": "It may be difficult to spot patterns by just looking at a collection of images. Another method is to tag all descriptions with part-of-speech information, so that it becomes possible to see e.g. which adjectives are most commonly used for particular nouns. One method readers may find particularly useful is to leverage the structure of Flickr30K Entities BIBREF8 . This dataset enriches Flickr30K by adding coreference annotations, i.e. which phrase in each description refers to the same entity in the corresponding image. I have used this data to create a coreference graph by linking all phrases that refer to the same entity. Following this, I applied Louvain clustering BIBREF9 to the coreference graph, resulting in clusters of expressions that refer to similar entities. Looking at those clusters helps to get a sense of the enormous variation in referring expressions. To get an idea of the richness of this data, here is a small sample of the phrases used to describe beards (cluster 268): a scruffy beard; a thick beard; large white beard; a bubble beard; red facial hair; a braided beard; a flaming red beard. In this case, `red facial hair' really stands out as a description; why not choose the simpler `beard' instead?"
+            }
+          ],
+          "id": "edf7c7d7f774c87bf1fa33088ad560eb88322ce8",
+          "kind": "text",
+          "reference": "Looking for adjectives marking the noun \"baby\" and also looking for most-common adjectives related to certain nouns using POS-tagging"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Browser-based annotation, part-of-speech tagging, and coreference graph clustering with Louvain clustering.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Manual categorization, part-of-speech tagging, and coreference graph clustering.",
+          "f1": 0.14814814814814814,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Manual review is required to detect biases and unwarranted inferences.",
+          "f1": 0.14285714285714285,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "Manual categorization, part-of-speech tagging, and coreference graph clustering with Louvain clustering.",
+          "f1": 0.26666666666666666,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-130-prose",
+          "context_sha256": "5bcf2dc24c74a762bc99d683ca71066187e47881f1c2d9c30613060412dc61e2",
+          "messages_sha256": "e7a25536c3c431c42922829610c0b08bbfd296cb5b73093d5920147981b2eef5",
+          "input_tokens": 649,
+          "output_tokens": 15
+        },
+        "json": {
+          "unit_id": "r-130-json",
+          "context_sha256": "82b8bdcf2bd62c6ea75f0ff8fcd7abc622d2af03ebe0358596e404423b7b6287",
+          "messages_sha256": "61027e1dacddb5b79b019ccaac28e9c819be2e0e19c83012ff3392e55aeee87a",
+          "input_tokens": 618,
+          "output_tokens": 22
+        },
+        "recent_text": {
+          "unit_id": "r-130-recent_text",
+          "context_sha256": "095a386abbeeac5bb46b9a241ab662d13243dcd17545f5eba2157c2dfd1eb220",
+          "messages_sha256": "4ef8371fc413b9edce88785d50822b743df3381e5ac7ae03089c4c58d57ef6d5",
+          "input_tokens": 2241,
+          "output_tokens": 17
+        },
+        "full_article": {
+          "unit_id": "r-130-full_article",
+          "context_sha256": "490449da0cf082eb96b1fb530a40ad73843fe7fe5e66c3dce158b076ce48f849",
+          "messages_sha256": "f7471c770c1ca43c72a7a1a873aaa6bfdb85913f1fa4377ae0cd9a6af609a439",
+          "input_tokens": 3096,
+          "output_tokens": 22
+        },
+        "no_context": {
+          "unit_id": "r-130-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "bfb812ba281b8935cf7d4d7bfcbe47f322c10a3bf6c25c84c85e8b5a6758a0ab",
+          "input_tokens": 194,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

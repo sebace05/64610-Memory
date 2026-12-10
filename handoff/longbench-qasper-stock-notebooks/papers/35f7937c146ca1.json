@@ -1,0 +1,377 @@
+{
+  "paper_id": "35f7937c146ca1b5467451ee49743d7dbb8b851ad152272fb4dce300c808c68e",
+  "native_paper": "1904.09535",
+  "block": "block-07",
+  "full_article": "Introduction\nDeep Neural Networks (DNN) have been widely employed in industry for solving various Natural Language Processing (NLP) tasks, such as text classification, sequence labeling, question answering, etc. However, when engineers apply DNN models to address specific NLP tasks, they often face the following challenges.\nThe above challenges often hinder the productivity of engineers, and result in less optimal solutions to their given tasks. This motivates us to develop an NLP toolkit for DNN models, which facilitates engineers to develop DNN approaches. Before designing this NLP toolkit, we conducted a survey among engineers and identified a spectrum of three typical personas.\nTo satisfy the requirements of all the above three personas, the NLP toolkit has to be generic enough to cover as many tasks as possible. At the same time, it also needs to be flexible enough to allow alternative network architectures as well as customized modules. Therefore, we analyzed the NLP jobs submitted to a commercial centralized GPU cluster. Table TABREF11 showed that about 87.5% NLP related jobs belong to a few common tasks, including sentence classification, text matching, sequence labeling, MRC, etc. It further suggested that more than 90% of the networks were composed of several common components, such as embedding, CNN/RNN, Transformer and so on.\nBased on the above observations, we developed NeuronBlocks, a DNN toolkit for NLP tasks. The basic idea is to provide two layers of support to the engineers. The upper layer targets common NLP tasks. For each task, the toolkit contains several end-to-end network templates, which can be immediately instantiated with simple configuration. The bottom layer consists of a suite of reusable and standard components, which can be adopted as building blocks to construct networks with complex architecture. By following the interface guidelines, users can also contribute to this gallery of components with their own modules.\nThe technical contributions of NeuronBlocks are summarized into the following three aspects.\nRelated Work\nThere are several general-purpose deep learning frameworks, such as TensorFlow, PyTorch and Keras, which have gained popularity in NLP community. These frameworks offer huge flexibility in DNN model design and support various NLP tasks. However, building models under these frameworks requires a large overhead of mastering these framework details. Therefore, higher level abstraction to hide the framework details is favored by many engineers.\nThere are also several popular deep learning toolkits in NLP, including OpenNMT BIBREF0 , AllenNLP BIBREF1 etc. OpenNMT is an open-source toolkit mainly targeting neural machine translation or other natural language generation tasks. AllenNLP provides several pre-built models for NLP tasks, such as semantic role labeling, machine comprehension, textual entailment, etc. Although these toolkits reduce the development cost, they are limited to certain tasks, and thus not flexible enough to support new network architectures or new components.\nDesign\nThe Neuronblocks is built on PyTorch. The overall framework is illustrated in Figure FIGREF16 . It consists of two layers: the Block Zoo and the Model Zoo. In Block Zoo, the most commonly used components of deep neural networks are categorized into several groups according to their functions. Within each category, several alternative components are encapsulated into standard and reusable blocks with a consistent interface. These blocks serve as basic and exchangeable units to construct complex network architectures for different NLP tasks. In Model Zoo, the most popular NLP tasks are identified. For each task, several end-to-end network templates are provided in the form of JSON configuration files. Users can simply browse these configurations and choose one or more to instantiate. The whole task can be completed without any coding efforts.\nBlock Zoo\nWe recognize the following major functional categories of neural network components. Each category covers as many commonly used modules as possible. The Block Zoo is an open framework, and more modules can be added in the future.\n[itemsep= -0.4em,topsep = 0.3em, align=left, labelsep=-0.6em, leftmargin=1.2em]\nEmbedding Layer: Word/character embedding and extra handcrafted feature embedding such as pos-tagging are supported.\nNeural Network Layers: Block zoo provides common layers like RNN, CNN, QRNN BIBREF2 , Transformer BIBREF3 , Highway network, Encoder Decoder architecture, etc. Furthermore, attention mechanisms are widely used in neural networks. Thus we also support multiple attention layers, such as Linear/Bi-linear Attention, Full Attention BIBREF4 , Bidirectional attention flow BIBREF5 , etc. Meanwhile, regularization layers such as Dropout, Layer Norm, Batch Norm, etc are also supported for improving generalization ability.\nLoss Function: Besides of the loss functions built in PyTorch, we offer more options such as Focal Loss BIBREF6 .\nMetrics: For classification task, AUC, Accuracy, Precision/Recall, F1 metrics are supported. For sequence labeling task, F1/Accuracy are supported. For knowledge distillation task, MSE/RMSE are supported. For MRC task, ExactMatch/F1 are supported.\nModel Zoo\nIn NeuronBlocks, we identify four types of most popular NLP tasks. For each task, we provide various end-to-end network templates.\n[itemsep= -0.4em,topsep = 0.3em, align=left, labelsep=-0.6em, leftmargin=1.2em]\nText Classification and Matching. Tasks such as domain/intent classification, question answer matching are supported.\nSequence Labeling. Predict each token in a sequence into predefined types. Common tasks include NER, POS tagging, Slot tagging, etc.\nKnowledge Distillation BIBREF7 . Teacher-Student based knowledge distillation is one common approach for model compression. NeuronBlocks provides knowledge distillation template to improve the inference speed of heavy DNN models like BERT/GPT.\nExtractive Machine Reading Comprehension. Given a pair of question and passage, predict the start and end positions of the answer spans in the passage.\nUser Interface\nNeuronBlocks provides convenient user interface for users to build, train, and test DNN models. The details are described in the following.\n[itemsep= -0.4em,topsep = 0.3em, align=left, labelsep=-0.6em, leftmargin=1.2em]\nI/O interface. This part defines model input/output, such as training data, pre-trained models/embeddings, model saving path, etc.\nModel Architecture interface. This is the key part of the configuration file, which defines the whole model architecture. Figure FIGREF19 shows an example of how to specify a model architecture using the blocks in NeuronBlocks. To be more specific, it consists of a list of layers/blocks to construct the architecture, where the blocks are supplied in the gallery of Block Zoo.\nTraining Parameters interface. In this part, the model optimizer as well as all other training hyper parameters are indicated.\nWorkflow\nFigure FIGREF34 shows the workflow of building DNN models in NeuronBlocks. Users only need to write a JSON configuration file. They can either instantiate an existing template from Model Zoo, or construct a new architecture based on the blocks from Block Zoo. This configuration file is shared across training, test, and prediction. For model hyper-parameter tuning or architecture modification, users just need to change the JSON configuration file. Advanced users can also contribute novel customized blocks into Block Zoo, as long as they follow the same interface guidelines with the existing blocks. These new blocks can be further shared across all users for model architecture design. Moreover, NeuronBlocks has flexible platform support, such as GPU/CPU, GPU management platforms like PAI.\nExperiments\nTo verify the performance of NeuronBlocks, we conducted extensive experiments for common NLP tasks on public data sets including CoNLL-2003 BIBREF14 , GLUE benchmark BIBREF13 , and WikiQA corpus BIBREF15 . The experimental results showed that the models built with NeuronBlocks can achieve reliable and competitive results on various tasks, with productivity greatly improved.\nSequence Labeling\nFor sequence labeling task, we evaluated NeuronBlocks on CoNLL-2003 BIBREF14 English NER dataset, following most works on the same task. This dataset includes four types of named entities, namely, PERSON, LOCATION, ORGANIZATION, and MISC. We adopted the BIOES tagging scheme instead of IOB, as many previous works indicated meaningful improvement with BIOES scheme BIBREF16 , BIBREF17 . Table TABREF28 shows the results on CoNLL-2003 Englist testb dataset, with 12 different combinations of network layers/blocks, such as word/character embedding, CNN/LSTM and CRF. The results suggest that the flexible combination of layers/blocks in NeuronBlocks can easily reproduce the performance of original models, with comparative or slightly better performance.\nGLUE Benchmark\nThe General Language Understanding Evaluation (GLUE) benchmark BIBREF13 is a collection of natural language understanding tasks. We experimented on the GLUE benchmark tasks using BiLSTM and Attention based models. As shown in Table TABREF29 , the models built by NeuronBlocks can achieve competitive or even better results on GLUE tasks with minimal coding efforts.\nKnowledge Distillation\nWe evaluated Knowledge Distillation task in NeuronBlocks on a dataset collected from one commercial search engine. We refer to this dataset as Domain Classification Dataset. Each sample in this dataset consists of two parts, i.e., a question and a binary label indicating whether the question belongs to a specific domain. Table TABREF36 shows the results, where Area Under Curve (AUC) metric is used as the performance evaluation criteria and Queries per Second (QPS) is used to measure inference speed. By knowledge distillation training approach, the student model by NeuronBlocks managed to get 23-27 times inference speedup with only small performance regression compared with BERTbase fine-tuned classifier.\nWikiQA\nThe WikiQA corpus BIBREF15 is a publicly available dataset for open-domain question answering. This dataset contains 3,047 questions from Bing query logs, each associated with some candidate answer sentences from Wikipedia. We conducted experiments on WikiQA dataset using CNN, BiLSTM, and Attention based models. The results are shown in Table TABREF41 . The models built in NeuronBlocks achieved competitive or even better results with simple model configurations.\nConclusion and Future Work\nIn this paper, we introduce NeuronBlocks, a DNN toolkit for NLP tasks built on PyTorch. NeuronBlocks targets three types of engineers, and provides a two-layer solution to satisfy the requirements from all three types of users. To be more specific, the Model Zoo consists of various templates for the most common NLP tasks, while the Block Zoo supplies a gallery of alternative layers/modules for the networks. Such design achieves a balance between generality and flexibility. Extensive experiments have verified the effectiveness of this approach. NeuronBlocks has been widely used in a product team of a commercial search engine, and significantly improved the productivity for developing NLP DNN approaches.\nAs an open-source toolkit, we will further extend it in various directions. The following names a few examples.",
+  "source_tokens": 2330,
+  "recent_text": {
+    "source_start": 1421,
+    "source_end": 11404,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9965,
+        "chunk_sha256": "3a7bd962e0285fe62315c7fae3eec7bb614d4bcecb06abc0287be1c07b68d0ab",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Deep Neural Networks (DNNs) widely used in NLP tasks (text classification, sequence labeling, question answering) but face engineering challenges.  \n- Engineers encounter productivity issues due to complex model design and lack of flexibility.  \n- NeuronBlocks is a DNN toolkit for NLP that provides two layers: **Block Zoo** (reusable components) and **Model Zoo** (end-to-end templates).  \n- Built on PyTorch; abstracts framework details to reduce coding overhead.  \n- **Block Zoo** includes:  \n  - Embedding layers (word, character, POS)  \n  - Neural layers (RNN, CNN, Transformer, Highway, Encoder-Decoder)  \n  - Attention mechanisms (Linear/Bi-linear, Full, Bidirectional)  \n  - Regularization (Dropout, Batch Norm, Layer Norm)  \n  - Loss functions (Focal Loss)  \n  - Metrics (AUC, Accuracy, F1, Precision/Recall, ExactMatch, MSE/RMSE)  \n- **Model Zoo** covers four key NLP tasks:  \n  - Text classification & matching (intent, QA)  \n  - Sequence labeling (NER, POS, Slot tagging)  \n  - Knowledge distillation (teacher-student model compression)  \n  - Extractive MRC (answer span prediction)  \n- Users configure models via JSON files; no coding needed for instantiation.  \n- Workflow: Write JSON → train/test/predict → modify hyperparameters or architecture → share custom blocks.  \n- Supports GPU/CPU and integrates with platforms like PAI.  \n- Experiments on CoNLL-2003 (NER), GLUE (NLU), and Domain Classification Dataset (knowledge distillation):  \n  - CoNLL-2003: Achieves competitive or better F1 scores with diverse layer combinations (e.g., CNN/LSTM + CRF).  \n  - GLUE: Matches or exceeds baseline models with minimal coding.  \n  - Knowledge distillation: Improves inference speed (QPS) while maintaining high AUC.  \n- 87.5% of NLP jobs involve common tasks; >90% use standard components (embedding, CNN/RNN, Transformer).  \n- NeuronBlocks enables rapid prototyping, flexibility in architecture, and community-driven module contributions.",
+        "state_sha256": "a0da9876e1138d0340d29f14d3c02d98d24091b2807b3d6bbeee2e6ffbbe9094",
+        "stored_tokens": 476,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9965,
+        "source_end": 11404,
+        "chunk_sha256": "ca984785b0aea69b06f934939aaa6844344e46866b66d6c591db73929fcfd483",
+        "previous_state_sha256": "a0da9876e1138d0340d29f14d3c02d98d24091b2807b3d6bbeee2e6ffbbe9094",
+        "state": "- Deep Neural Networks (DNNs) widely used in NLP; face engineering challenges due to complex design and lack of flexibility.  \n- NeuronBlocks: DNN toolkit for NLP built on PyTorch; abstracts framework details to reduce coding overhead.  \n- Two-layer architecture:  \n  - **Block Zoo**: Reusable components including embedding (word, character, POS), neural layers (RNN, CNN, Transformer, Highway, Encoder-Decoder), attention (Linear/Bi-linear, Full, Bidirectional), regularization (Dropout, Batch Norm, Layer Norm), loss (Focal Loss), metrics (AUC, Accuracy, F1, Precision/Recall, ExactMatch, MSE/RMSE).  \n  - **Model Zoo**: End-to-end templates for key NLP tasks: text classification/matching, sequence labeling (NER, POS, Slot tagging), knowledge distillation, extractive MRC.  \n- Users configure models via JSON; no coding needed for instantiation.  \n- Workflow: Write JSON → train/test/predict → tune hyperparameters/architecture → share custom blocks.  \n- Supports GPU/CPU; integrates with PAI.  \n- Experiments show:  \n  - CoNLL-2003 (NER): Competitive or better F1 with diverse layer combos (e.g., CNN/LSTM + CRF).  \n  - GLUE (NLU): Matches or exceeds baselines with minimal coding.  \n  - Knowledge distillation: Maintains high AUC while improving inference speed (QPS).  \n  - WikiQA (open-domain QA): CNN, BiLSTM, and Attention models achieve competitive or better results with simple configurations; 23–27× inference speedup vs. BERTbase fine-tuned classifier with minor performance regression.  \n- 87.5% of NLP jobs involve common tasks; >90% use standard components (embedding, CNN/RNN, Transformer).  \n- NeuronBlocks enables rapid prototyping, architectural flexibility, and community contributions.  \n- Used in commercial search engine product team; significantly improves NLP DNN development productivity.  \n- Future extensions: Open-source roadmap includes new modules and task support.",
+        "state_sha256": "498f2328dc8844de4365cbc1ace56a6400919727fd4f922a09e7a5c381bc61b1",
+        "stored_tokens": 449,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 9965,
+        "chunk_sha256": "3a7bd962e0285fe62315c7fae3eec7bb614d4bcecb06abc0287be1c07b68d0ab",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"common_components\":[\"embedding\",\"CNN\",\"RNN\",\"Transformer\",\"attention mechanisms\",\"Dropout\",\"Layer Norm\",\"Batch Norm\"],\"common_tasks_percentage\":\"87.5%\",\"design_basis\":\"built on PyTorch; abstracts framework details; avoids task or architecture limitations of existing toolkits\",\"experiments\":{\"coNLL2003\":\"NER task with BIOES scheme; 12 layer combinations; competitive or better performance\",\"glue_benchmark\":\"BiLSTM and attention models; competitive or better results\",\"knowledge_distillation\":\"domain classification dataset; improved inference speed (QPS) with AUC as metric\"},\"flexibility\":\"supports custom blocks via interface guidelines; compatible with GPU/CPU and platforms like PAI\",\"neuronblocks\":\"DNN toolkit for NLP tasks\",\"supported_losses\":[\"Focal Loss\"],\"supported_metrics\":[\"AUC\",\"Accuracy\",\"Precision\",\"Recall\",\"F1\",\"ExactMatch\",\"MSE\",\"RMSE\"],\"target_tasks\":[\"text classification\",\"text matching\",\"sequence labeling\",\"MRC\",\"knowledge distillation\"],\"two_layer_structure\":{\"block_zoo\":\"reusable components by function: embedding, neural layers, loss, metrics\",\"model_zoo\":\"end-to-end templates for NLP tasks via JSON config\"},\"user_personas\":\"three typical engineer personas covered\",\"workflow\":\"users write JSON config to define input/output, architecture, and training params; config shared across train/test/predict; easy hyperparameter tuning\"}",
+        "state_sha256": "a7cbfd9089d1bdd90a278156700f1b1dc9d55a4a3d33ce28dbb0dbf1a94718fa",
+        "stored_tokens": 289,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 9965,
+        "source_end": 11404,
+        "chunk_sha256": "ca984785b0aea69b06f934939aaa6844344e46866b66d6c591db73929fcfd483",
+        "previous_state_sha256": "a7cbfd9089d1bdd90a278156700f1b1dc9d55a4a3d33ce28dbb0dbf1a94718fa",
+        "state": "{\"common_components\":[\"embedding\",\"CNN\",\"RNN\",\"Transformer\",\"attention mechanisms\",\"Dropout\",\"Layer Norm\",\"Batch Norm\"],\"common_tasks_percentage\":\"87.5%\",\"conclusion\":\"NeuronBlocks provides balanced generality and flexibility through two-layer design; widely used in commercial search engine product team; open-source with future extensions\",\"design_basis\":\"built on PyTorch; abstracts framework details; avoids task or architecture limitations of existing toolkits\",\"experiments\":{\"coNLL2003\":\"NER task with BIOES scheme; 12 layer combinations; competitive or better performance\",\"glue_benchmark\":\"BiLSTM and attention models; competitive or better results\",\"knowledge_distillation\":\"domain classification dataset; improved inference speed (QPS) with AUC as metric\",\"wikiqa\":\"CNN, BiLSTM, and Attention models on WikiQA dataset; competitive or better results with simple configurations; 23-27x inference speedup vs BERTbase fine-tuned classifier with minor performance regression\"},\"flexibility\":\"supports custom blocks via interface guidelines; compatible with GPU/CPU and platforms like PAI\",\"neuronblocks\":\"DNN toolkit for NLP tasks\",\"performance_advantage\":\"23-27x faster inference than BERTbase fine-tuned classifier with small performance regression\",\"supported_losses\":[\"Focal Loss\"],\"supported_metrics\":[\"AUC\",\"Accuracy\",\"Precision\",\"Recall\",\"F1\",\"ExactMatch\",\"MSE\",\"RMSE\"],\"target_dataset\":\"WikiQA (3,047 questions from Bing logs; answer sentences from Wikipedia)\",\"target_tasks\":[\"text classification\",\"text matching\",\"sequence labeling\",\"MRC\",\"knowledge distillation\"],\"two_layer_structure\":{\"block_zoo\":\"reusable components by function: embedding, neural layers, loss, metrics\",\"model_zoo\":\"end-to-end templates for NLP tasks via JSON config\"},\"user_personas\":\"three typical engineer personas covered\",\"workflow\":\"users write JSON config to define input/output, architecture, and training params; config shared across train/test/predict; easy hyperparameter tuning\"}",
+        "state_sha256": "21fd144b0dd6a2b0660724ba6577982eeed1dca36fb20a37bd315dcdb252a579",
+        "stored_tokens": 415,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "d5280384a4496ef3358dc45dc0199b9198bd0d927be302ef",
+      "question": "What neural network modules are included in NeuronBlocks?",
+      "references": [
+        "Embedding Layer, Neural Network Layers, Loss Function, Metrics",
+        "Embedding Layer, Neural Network Layers, Loss Function, Metrics"
+      ],
+      "native_question": "2ea4347f1992b0b3958c4844681ff0fe4d0dd1dd",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3947,
+                  4176
+                ]
+              ],
+              "text": "We recognize the following major functional categories of neural network components. Each category covers as many commonly used modules as possible. The Block Zoo is an open framework, and more modules can be added in the future."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4257,
+                  4373
+                ]
+              ],
+              "text": "Embedding Layer: Word/character embedding and extra handcrafted feature embedding such as pos-tagging are supported."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4374,
+                  4891
+                ]
+              ],
+              "text": "Neural Network Layers: Block zoo provides common layers like RNN, CNN, QRNN BIBREF2 , Transformer BIBREF3 , Highway network, Encoder Decoder architecture, etc. Furthermore, attention mechanisms are widely used in neural networks. Thus we also support multiple attention layers, such as Linear/Bi-linear Attention, Full Attention BIBREF4 , Bidirectional attention flow BIBREF5 , etc. Meanwhile, regularization layers such as Dropout, Layer Norm, Batch Norm, etc are also supported for improving generalization ability."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4892,
+                  5005
+                ]
+              ],
+              "text": "Loss Function: Besides of the loss functions built in PyTorch, we offer more options such as Focal Loss BIBREF6 ."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5006,
+                  5253
+                ]
+              ],
+              "text": "Metrics: For classification task, AUC, Accuracy, Precision/Recall, F1 metrics are supported. For sequence labeling task, F1/Accuracy are supported. For knowledge distillation task, MSE/RMSE are supported. For MRC task, ExactMatch/F1 are supported."
+            }
+          ],
+          "id": "a3d0389bdb63041a918533135b587de2407b7b25",
+          "kind": "text",
+          "reference": "Embedding Layer, Neural Network Layers, Loss Function, Metrics"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3084,
+                  3936
+                ]
+              ],
+              "text": "The Neuronblocks is built on PyTorch. The overall framework is illustrated in Figure FIGREF16 . It consists of two layers: the Block Zoo and the Model Zoo. In Block Zoo, the most commonly used components of deep neural networks are categorized into several groups according to their functions. Within each category, several alternative components are encapsulated into standard and reusable blocks with a consistent interface. These blocks serve as basic and exchangeable units to construct complex network architectures for different NLP tasks. In Model Zoo, the most popular NLP tasks are identified. For each task, several end-to-end network templates are provided in the form of JSON configuration files. Users can simply browse these configurations and choose one or more to instantiate. The whole task can be completed without any coding efforts."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3947,
+                  4176
+                ]
+              ],
+              "text": "We recognize the following major functional categories of neural network components. Each category covers as many commonly used modules as possible. The Block Zoo is an open framework, and more modules can be added in the future."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4257,
+                  4373
+                ]
+              ],
+              "text": "Embedding Layer: Word/character embedding and extra handcrafted feature embedding such as pos-tagging are supported."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4374,
+                  4891
+                ]
+              ],
+              "text": "Neural Network Layers: Block zoo provides common layers like RNN, CNN, QRNN BIBREF2 , Transformer BIBREF3 , Highway network, Encoder Decoder architecture, etc. Furthermore, attention mechanisms are widely used in neural networks. Thus we also support multiple attention layers, such as Linear/Bi-linear Attention, Full Attention BIBREF4 , Bidirectional attention flow BIBREF5 , etc. Meanwhile, regularization layers such as Dropout, Layer Norm, Batch Norm, etc are also supported for improving generalization ability."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4892,
+                  5005
+                ]
+              ],
+              "text": "Loss Function: Besides of the loss functions built in PyTorch, we offer more options such as Focal Loss BIBREF6 ."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5006,
+                  5253
+                ]
+              ],
+              "text": "Metrics: For classification task, AUC, Accuracy, Precision/Recall, F1 metrics are supported. For sequence labeling task, F1/Accuracy are supported. For knowledge distillation task, MSE/RMSE are supported. For MRC task, ExactMatch/F1 are supported."
+            }
+          ],
+          "id": "adeeadf2cc9a557030f60c70e09e278d676640fe",
+          "kind": "text",
+          "reference": "Embedding Layer, Neural Network Layers, Loss Function, Metrics"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Embedding, RNN, CNN, Transformer, attention mechanisms, Dropout, Layer Norm, Batch Norm, Focal Loss, AUC, Accuracy, Precision/Recall, F1, ExactMatch, F1.",
+          "f1": 0.22222222222222218,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Embedding layers, neural network layers (e.g., RNN, CNN, Transformer, Highway, Encoder-Decoder), attention mechanisms (e.g., Linear/Bi-linear, Full, Bidirectional), and regularization layers (e.g., Dropout, Layer Norm, Batch Norm).",
+          "f1": 0.29411764705882354,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Embedding, neural layers (RNN, CNN, Transformer, Highway, Encoder-Decoder), attention (Linear/Bi-linear, Full, Bidirectional), regularization (Dropout, Batch Norm, Layer Norm), loss (Focal Loss), and metrics (AUC, Accuracy, F1, Precision/Recall, ExactMatch, MSE/RMSE).",
+          "f1": 0.32432432432432434,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "embedding, CNN, RNN, Transformer, attention mechanisms, Dropout, Layer Norm, Batch Norm",
+          "f1": 0.2105263157894737,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-046-prose",
+          "context_sha256": "498f2328dc8844de4365cbc1ace56a6400919727fd4f922a09e7a5c381bc61b1",
+          "messages_sha256": "f878ffe4878ef4d18e9740cadee45c6bbee3f1b15c736b1b3eaf9a3c983c7da2",
+          "input_tokens": 637,
+          "output_tokens": 73
+        },
+        "json": {
+          "unit_id": "r-046-json",
+          "context_sha256": "21fd144b0dd6a2b0660724ba6577982eeed1dca36fb20a37bd315dcdb252a579",
+          "messages_sha256": "2869fd10eaff838ba1c009495e2426e71c37616ba8df3d484c87ed841343137e",
+          "input_tokens": 603,
+          "output_tokens": 20
+        },
+        "recent_text": {
+          "unit_id": "r-046-recent_text",
+          "context_sha256": "37961291d20bbc995b4fc8e4f851b8cc0ef7dc629d20665f08bb62dea5076f26",
+          "messages_sha256": "a1cd1aa226ad1bfeb3f2e5dc7c9c522766e5e5e088117e3f1d93a6f869963581",
+          "input_tokens": 2237,
+          "output_tokens": 56
+        },
+        "full_article": {
+          "unit_id": "r-046-full_article",
+          "context_sha256": "35f7937c146ca1b5467451ee49743d7dbb8b851ad152272fb4dce300c808c68e",
+          "messages_sha256": "ecabad6860f5ac7168108f4a34b55bd680b3762a825f0b323aa875c36062465e",
+          "input_tokens": 2518,
+          "output_tokens": 45
+        },
+        "no_context": {
+          "unit_id": "r-046-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "f5aeb9d88c8bce50e7a7eb7bda03aa191c5be4ef8084a89e0f53d5b7a846485d",
+          "input_tokens": 189,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "f0f715a6867aa0e4b6ef1eab6827162fba00296faa55114e",
+      "question": "How do the authors evidence the claim that many engineers find it a big overhead to choose from multiple frameworks, models and optimization techniques?",
+      "references": [
+        "By conducting a survey among engineers",
+        "Unanswerable"
+      ],
+      "native_question": "4f253dfced6a749bf57a1b4984dc962ce9550184",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  326,
+                  690
+                ]
+              ],
+              "text": "The above challenges often hinder the productivity of engineers, and result in less optimal solutions to their given tasks. This motivates us to develop an NLP toolkit for DNN models, which facilitates engineers to develop DNN approaches. Before designing this NLP toolkit, we conducted a survey among engineers and identified a spectrum of three typical personas."
+            }
+          ],
+          "id": "75e6e2be3c26ad250c2ec5ed0abe3c8f09b75627",
+          "kind": "text",
+          "reference": "By conducting a survey among engineers"
+        },
+        {
+          "citations": [],
+          "id": "edc27ef58f3f5b4f67f542813bfad6122f00eb21",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "The authors evidence this by stating that building models under general-purpose frameworks like TensorFlow, PyTorch, and Keras requires a large overhead of mastering framework details, which motivates the need for higher-level abstractions.",
+          "f1": 0.0588235294117647,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "The authors evidence this by stating that building models under general-purpose frameworks like TensorFlow, PyTorch, and Keras requires a large overhead of mastering framework details, and that popular toolkits are limited to certain tasks, lacking flexibility for new architectures or components.",
+          "f1": 0.045454545454545456,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 1.0,
+          "exact_match": true
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-198-prose",
+          "context_sha256": "498f2328dc8844de4365cbc1ace56a6400919727fd4f922a09e7a5c381bc61b1",
+          "messages_sha256": "df1f4073ab54624d03a193f03240637faa8058b4a870bc36eb02986b0e825e99",
+          "input_tokens": 652,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-198-json",
+          "context_sha256": "21fd144b0dd6a2b0660724ba6577982eeed1dca36fb20a37bd315dcdb252a579",
+          "messages_sha256": "d68a438938e01d4a5eecb35f952a4ff91edc0871ead2b9e7d1e2ce5f77084e48",
+          "input_tokens": 618,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-198-recent_text",
+          "context_sha256": "37961291d20bbc995b4fc8e4f851b8cc0ef7dc629d20665f08bb62dea5076f26",
+          "messages_sha256": "d94a4b50a35fdb78ad9bfb34cde04704515547f95e124df2d79335cd63a51f88",
+          "input_tokens": 2252,
+          "output_tokens": 52
+        },
+        "full_article": {
+          "unit_id": "r-198-full_article",
+          "context_sha256": "35f7937c146ca1b5467451ee49743d7dbb8b851ad152272fb4dce300c808c68e",
+          "messages_sha256": "b13741a12ebd93a8c587c41c7cfb0349c990ced663e03d006b25c4660d951296",
+          "input_tokens": 2533,
+          "output_tokens": 44
+        },
+        "no_context": {
+          "unit_id": "r-198-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "1ffd6cc7ca71498b8514a16c155fceb4e41feb72d312b494a186c5478a821642",
+          "input_tokens": 204,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}

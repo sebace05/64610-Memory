@@ -1,0 +1,242 @@
+{
+  "paper_id": "484d15c0b885089b898a174afd7f45bb76b54ea5b003d671d35e0f762875e0e4",
+  "native_paper": "1909.06162",
+  "block": "block-03",
+  "full_article": "Introduction\nIn the age of information dissemination without quality control, it has enabled malicious users to spread misinformation via social media and aim individual users with propaganda campaigns to achieve political and financial gains as well as advance a specific agenda. Often disinformation is complied in the two major forms: fake news and propaganda, where they differ in the sense that the propaganda is possibly built upon true information (e.g., biased, loaded language, repetition, etc.).\nPrior works BIBREF0, BIBREF1, BIBREF2 in detecting propaganda have focused primarily at document level, typically labeling all articles from a propagandistic news outlet as propaganda and thus, often non-propagandistic articles from the outlet are mislabeled. To this end, EMNLP19DaSanMartino focuses on analyzing the use of propaganda and detecting specific propagandistic techniques in news articles at sentence and fragment level, respectively and thus, promotes explainable AI. For instance, the following text is a propaganda of type `slogan'.\nTrump tweeted: $\\underbrace{\\text{`}`{\\texttt {BUILD THE WALL!}\"}}_{\\text{slogan}}$\nShared Task: This work addresses the two tasks in propaganda detection BIBREF3 of different granularities: (1) Sentence-level Classification (SLC), a binary classification that predicts whether a sentence contains at least one propaganda technique, and (2) Fragment-level Classification (FLC), a token-level (multi-label) classification that identifies both the spans and the type of propaganda technique(s).\nContributions: (1) To address SLC, we design an ensemble of different classifiers based on Logistic Regression, CNN and BERT, and leverage transfer learning benefits using the pre-trained embeddings/models from FastText and BERT. We also employed different features such as linguistic (sentiment, readability, emotion, part-of-speech and named entity tags, etc.), layout, topics, etc. (2) To address FLC, we design a multi-task neural sequence tagger based on LSTM-CRF and linguistic features to jointly detect propagandistic fragments and its type. Moreover, we investigate performing FLC and SLC jointly in a multi-granularity network based on LSTM-CRF and BERT. (3) Our system (MIC-CIS) is ranked 3rd (out of 12 participants) and 4th (out of 25 participants) in FLC and SLC tasks, respectively.\nSystem Description ::: Linguistic, Layout and Topical Features\nSome of the propaganda techniques BIBREF3 involve word and phrases that express strong emotional implications, exaggeration, minimization, doubt, national feeling, labeling , stereotyping, etc. This inspires us in extracting different features (Table TABREF1) including the complexity of text, sentiment, emotion, lexical (POS, NER, etc.), layout, etc. To further investigate, we use topical features (e.g., document-topic proportion) BIBREF4, BIBREF5, BIBREF6 at sentence and document levels in order to determine irrelevant themes, if introduced to the issue being discussed (e.g., Red Herring).\nFor word and sentence representations, we use pre-trained vectors from FastText BIBREF7 and BERT BIBREF8.\nSystem Description ::: Sentence-level Propaganda Detection\nFigure FIGREF2 (left) describes the three components of our system for SLC task: features, classifiers and ensemble. The arrows from features-to-classifier indicate that we investigate linguistic, layout and topical features in the two binary classifiers: LogisticRegression and CNN. For CNN, we follow the architecture of DBLP:conf/emnlp/Kim14 for sentence-level classification, initializing the word vectors by FastText or BERT. We concatenate features in the last hidden layer before classification.\nOne of our strong classifiers includes BERT that has achieved state-of-the-art performance on multiple NLP benchmarks. Following DBLP:conf/naacl/DevlinCLT19, we fine-tune BERT for binary classification, initializing with a pre-trained model (i.e., BERT-base, Cased). Additionally, we apply a decision function such that a sentence is tagged as propaganda if prediction probability of the classifier is greater than a threshold ($\\tau $). We relax the binary decision boundary to boost recall, similar to pankajgupta:CrossRE2019.\nEnsemble of Logistic Regression, CNN and BERT: In the final component, we collect predictions (i.e., propaganda label) for each sentence from the three ($\\mathcal {M}=3$) classifiers and thus, obtain $\\mathcal {M}$ number of predictions for each sentence. We explore two ensemble strategies (Table TABREF1): majority-voting and relax-voting to boost precision and recall, respectively.\nSystem Description ::: Fragment-level Propaganda Detection\nFigure FIGREF2 (right) describes our system for FLC task, where we design sequence taggers BIBREF9, BIBREF10 in three modes: (1) LSTM-CRF BIBREF11 with word embeddings ($w\\_e$) and character embeddings $c\\_e$, token-level features ($t\\_f$) such as polarity, POS, NER, etc. (2) LSTM-CRF+Multi-grain that jointly performs FLC and SLC with FastTextWordEmb and BERTSentEmb, respectively. Here, we add binary sentence classification loss to sequence tagging weighted by a factor of $\\alpha $. (3) LSTM-CRF+Multi-task that performs propagandistic span/fragment detection (PFD) and FLC (fragment detection + 19-way classification).\nEnsemble of Multi-grain, Multi-task LSTM-CRF with BERT: Here, we build an ensemble by considering propagandistic fragments (and its type) from each of the sequence taggers. In doing so, we first perform majority voting at the fragment level for the fragment where their spans exactly overlap. In case of non-overlapping fragments, we consider all. However, when the spans overlap (though with the same label), we consider the fragment with the largest span.\nExperiments and Evaluation\nData: While the SLC task is binary, the FLC consists of 18 propaganda techniques BIBREF3. We split (80-20%) the annotated corpus into 5-folds and 3-folds for SLC and FLC tasks, respectively. The development set of each the folds is represented by dev (internal); however, the un-annotated corpus used in leaderboard comparisons by dev (external). We remove empty and single token sentences after tokenization. Experimental Setup: We use PyTorch framework for the pre-trained BERT model (Bert-base-cased), fine-tuned for SLC task. In the multi-granularity loss, we set $\\alpha = 0.1$ for sentence classification based on dev (internal, fold1) scores. We use BIO tagging scheme of NER in FLC task. For CNN, we follow DBLP:conf/emnlp/Kim14 with filter-sizes of [2, 3, 4, 5, 6], 128 filters and 16 batch-size. We compute binary-F1and macro-F1 BIBREF12 in SLC and FLC, respectively on dev (internal).\nExperiments and Evaluation ::: Results: Sentence-Level Propaganda\nTable TABREF10 shows the scores on dev (internal and external) for SLC task. Observe that the pre-trained embeddings (FastText or BERT) outperform TF-IDF vector representation. In row r2, we apply logistic regression classifier with BERTSentEmb that leads to improved scores over FastTextSentEmb. Subsequently, we augment the sentence vector with additional features that improves F1 on dev (external), however not dev (internal). Next, we initialize CNN by FastTextWordEmb or BERTWordEmb and augment the last hidden layer (before classification) with BERTSentEmb and feature vectors, leading to gains in F1 for both the dev sets. Further, we fine-tune BERT and apply different thresholds in relaxing the decision boundary, where $\\tau \\ge 0.35$ is found optimal.\nWe choose the three different models in the ensemble: Logistic Regression, CNN and BERT on fold1 and subsequently an ensemble+ of r3, r6 and r12 from each fold1-5 (i.e., 15 models) to obtain predictions for dev (external). We investigate different ensemble schemes (r17-r19), where we observe that the relax-voting improves recall and therefore, the higher F1 (i.e., 0.673). In postprocess step, we check for repetition propaganda technique by computing cosine similarity between the current sentence and its preceding $w=10$ sentence vectors (i.e., BERTSentEmb) in the document. If the cosine-similarity is greater than $\\lambda \\in \\lbrace .99, .95\\rbrace $, then the current sentence is labeled as propaganda due to repetition. Comparing r19 and r21, we observe a gain in recall, however an overall decrease in F1 applying postprocess.\nFinally, we use the configuration of r19 on the test set. The ensemble+ of (r4, r7 r12) was analyzed after test submission. Table TABREF9 (SLC) shows that our submission is ranked at 4th position.\nExperiments and Evaluation ::: Results: Fragment-Level Propaganda\nTable TABREF11 shows the scores on dev (internal and external) for FLC task. Observe that the features (i.e., polarity, POS and NER in row II) when introduced in LSTM-CRF improves F1. We run multi-grained LSTM-CRF without BERTSentEmb (i.e., row III) and with it (i.e., row IV), where the latter improves scores on dev (internal), however not on dev (external). Finally, we perform multi-tasking with another auxiliary task of PFD. Given the scores on dev (internal and external) using different configurations (rows I-V), it is difficult to infer the optimal configuration. Thus, we choose the two best configurations (II and IV) on dev (internal) set and build an ensemble+ of predictions (discussed in section SECREF6), leading to a boost in recall and thus an improved F1 on dev (external).\nFinally, we use the ensemble+ of (II and IV) from each of the folds 1-3, i.e., $|{\\mathcal {M}}|=6$ models to obtain predictions on test. Table TABREF9 (FLC) shows that our submission is ranked at 3rd position.\nConclusion and Future Work\nOur system (Team: MIC-CIS) explores different neural architectures (CNN, BERT and LSTM-CRF) with linguistic, layout and topical features to address the tasks of fine-grained propaganda detection. We have demonstrated gains in performance due to the features, ensemble schemes, multi-tasking and multi-granularity architectures. Compared to the other participating systems, our submissions are ranked 3rd and 4th in FLC and SLC tasks, respectively.\nIn future, we would like to enrich BERT models with linguistic, layout and topical features during their fine-tuning. Further, we would also be interested in understanding and analyzing the neural network learning, i.e., extracting salient fragments (or key-phrases) in the sentence that generate propaganda, similar to pankajgupta:2018LISA in order to promote explainable AI.",
+  "source_tokens": 2412,
+  "recent_text": {
+    "source_start": 1813,
+    "source_end": 10443,
+    "tokens": 2048
+  },
+  "notebooks": {
+    "prose": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8841,
+        "chunk_sha256": "eb88a567c14d8e74d4299e6e960a1ae1fc151651c155b8914936a2080a845c8b",
+        "previous_state_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "- Disinformation spreads via social media through fake news and propaganda; propaganda may use true information with biased language, repetition, or loaded claims.  \n- Prior work focuses on document-level labeling, mislabeling non-propagandistic content. EMNLP19DaSanMartino advances to sentence/fragment-level analysis with explainable AI.  \n- Proposed system (MIC-CIS) detects propaganda at two granularities:  \n  - **Sentence-Level Classification (SLC)**: binary classification (propaganda present/absent).  \n  - **Fragment-Level Classification (FLC)**: token-level multi-label detection of propagandistic spans and types (18 techniques).  \n- SLC system uses ensemble of:  \n  - Logistic Regression, CNN, BERT (with FastText/BERT embeddings).  \n  - Features: sentiment, emotion, POS, NER, readability, layout, topic.  \n  - BERT fine-tuned with threshold τ ≥ 0.35 for optimal recall.  \n  - Ensemble strategies: majority-voting (precision), relax-voting (recall).  \n- FLC system uses:  \n  - LSTM-CRF with word/character embeddings + token features (polarity, POS, NER).  \n  - Multi-grain: joint SLC+FLC with FastText/BERT embeddings + sentence-level loss (α = 0.1).  \n  - Multi-task: joint PFD (propagandistic span detection) and FLC.  \n  - Ensemble: majority voting on overlapping spans; largest span if same label.  \n- Topical features detect red herrings (irrelevant themes).  \n- Data: 80-20% split (5-folds SLC, 3-folds FLC); dev (internal) for training, dev (external) for leaderboard.  \n- Evaluation: binary-F1 (SLC), macro-F1 (FLC) on internal dev.  \n- SLC results:  \n  - Pre-trained embeddings (FastText/BERT) outperform TF-IDF.  \n  - BERT + features improve F1 on external dev.  \n  - CNN with BERT initialization + feature augmentation gains F1 on both dev sets.  \n  - Relax-voting improves recall (F1 = 0.673).  \n  - Postprocessing: repetition detection via cosine similarity (λ = 0.95/0.99) between current and prior 10 sentences; improves recall but reduces F1.  \n  - Final SLC model: r19 ensemble (logistic, CNN, BERT) → ranked 4th (out of 25).  \n- FLC results:  \n  - Features (polarity, POS, NER) improve F1 in LSTM-CRF.  \n  - Multi-grained model without BERTSentEmb (row III) shows baseline performance.  \n- MIC-CIS ranked 3rd (FLC, out of 12) and 4th (SLC, out of 25).  \n- Propaganda types include: slogans (e.g., \"BUILD THE WALL!\"), exaggeration, minimization, doubt, national feeling, labeling, stereotyping.",
+        "state_sha256": "4a60ad68a1c1c229c08d1e9d5ebca35ab5c501ee62d91281d9f9c970756ad40c",
+        "stored_tokens": 664,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8841,
+        "source_end": 10443,
+        "chunk_sha256": "08f930b05af248873b66bb4f9a833c34e6aadc3bea762bd4cc45d053b1408b32",
+        "previous_state_sha256": "4a60ad68a1c1c229c08d1e9d5ebca35ab5c501ee62d91281d9f9c970756ad40c",
+        "state": "- Disinformation spreads via social media through fake news and propaganda; propaganda uses true info with biased language, repetition, loaded claims, or red herrings.  \n- MIC-CIS detects propaganda at sentence and fragment levels:  \n  - **SLC**: binary classification (propaganda present/absent).  \n  - **FLC**: token-level multi-label detection of 18 propagandistic techniques (e.g., slogans, exaggeration, stereotyping).  \n- SLC system:  \n  - Ensemble of Logistic Regression, CNN, BERT (with FastText/BERT embeddings).  \n  - Features: sentiment, emotion, POS, NER, readability, layout, topic.  \n  - BERT fine-tuned with τ ≥ 0.35; relax-voting boosts recall (F1 = 0.673).  \n  - Postprocessing: repetition detection (cosine similarity λ = 0.95/0.99) improves recall but reduces F1.  \n  - Final model: r19 ensemble → ranked 4th (out of 25).  \n- FLC system:  \n  - LSTM-CRF with word/character embeddings + token features (polarity, POS, NER).  \n  - Multi-grained: joint SLC+FLC with α = 0.1.  \n  - Multi-task: PFD (propagandistic span detection) + FLC.  \n  - Ensemble: majority voting on overlapping spans; largest span if same label.  \n- Best FLC configurations: II and IV (on internal dev) → ensemble+ of 6 models (folds 1–3) → improved recall and F1 on external dev.  \n- Final FLC submission: ranked 3rd (out of 12).  \n- Overall: MIC-CIS ranked 3rd (FLC), 4th (SLC).  \n- Key gains: features, ensemble schemes, multi-tasking, multi-granularity.  \n- Future work: enrich BERT with linguistic/layout/topical features during fine-tuning; extract salient fragments (key-phrases) to enable explainable AI (e.g., like pankajgupta:2018LISA).",
+        "state_sha256": "3ec3ac21e313755b54cb5173c459fb438d18f90c95a38be8db42f7c7cadf3a0e",
+        "stored_tokens": 465,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ],
+    "json": [
+      {
+        "chunk_index": 0,
+        "source_start": 0,
+        "source_end": 8841,
+        "chunk_sha256": "eb88a567c14d8e74d4299e6e960a1ae1fc151651c155b8914936a2080a845c8b",
+        "previous_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "state": "{\"FLC_method\":\"LSTM-CRF with word/character embeddings and token features (polarity, POS, NER); multi-grain and multi-task variants; BIO tagging scheme; joint SLC-FLC loss with α=0.1\",\"SLC_method\":\"ensemble of Logistic Regression, CNN, and BERT with pre-trained embeddings (FastText, BERT); uses linguistic, layout, topical features; decision threshold τ ≥ 0.35; relax-voting boosts recall\",\"architecture_details\":{\"CNN\":\"filter sizes [2,3,4,5,6], 128 filters, 16 batch size\",\"LSTM-CRF\":\"with word/character embeddings and token features\",\"multi-granularity\":\"joint SLC and FLC with sentence-level loss weighted by α=0.1\"},\"data_setup\":\"80-20% split; 5-folds for SLC, 3-folds for FLC; dev (internal) and dev (external) sets used; empty/single-token sentences removed\",\"detection_granularities\":[\"sentence-level classification (SLC)\",\"fragment-level classification (FLC)\"],\"ensemble_strategies\":[\"majority-voting\",\"relax-voting (improves recall)\"],\"evaluation_metrics\":[\"binary-F1\",\"macro-F1\"],\"feature_types\":[\"linguistic (sentiment, emotion, POS, NER)\",\"layout\",\"topical (document-topic proportion)\",\"sentence complexity\"],\"key_techniques\":[\"slogan\",\"exaggeration\",\"minimization\",\"doubt\",\"national feeling\",\"stereotyping\",\"red herring\"],\"model_performance\":{\"FLC\":\"ranked 3rd (out of 12) on external leaderboard\",\"SLC\":\"ranked 4th (out of 25) on external leaderboard\"},\"postprocessing\":\"detects repetition via cosine similarity (>0.95 or >0.99) between current and prior 10 sentences (BERT embeddings); improves recall but reduces F1\",\"pretrained_models\":[\"FastText\",\"BERT-base-cased\"],\"propaganda_types\":\"fake news, propaganda (uses true info with biased language, repetition, loaded terms)\"}",
+        "state_sha256": "1a2d6558eb594e37d4b5a7e6c16ce04c890bd48445fe8f9ff0c0e754412d25f6",
+        "stored_tokens": 441,
+        "repair_calls": 0,
+        "fallback": false
+      },
+      {
+        "chunk_index": 1,
+        "source_start": 8841,
+        "source_end": 10443,
+        "chunk_sha256": "08f930b05af248873b66bb4f9a833c34e6aadc3bea762bd4cc45d053b1408b32",
+        "previous_state_sha256": "1a2d6558eb594e37d4b5a7e6c16ce04c890bd48445fe8f9ff0c0e754412d25f6",
+        "state": "{\"FLC_method\":\"LSTM-CRF with word/character embeddings and token features (polarity, POS, NER); multi-grain and multi-task variants; BIO tagging scheme; joint SLC-FLC loss with α=0.1\",\"SLC_method\":\"ensemble of Logistic Regression, CNN, and BERT with pre-trained embeddings (FastText, BERT); uses linguistic, layout, topical features; decision threshold τ ≥ 0.35; relax-voting boosts recall\",\"architecture_details\":{\"CNN\":\"filter sizes [2,3,4,5,6], 128 filters, 16 batch size\",\"LSTM-CRF\":\"with word/character embeddings and token features\",\"ensemble_plus\":\"combines top two internal-dev configurations (II and IV) from folds 1–3, |M|=6 models\",\"multi-granularity\":\"joint SLC and FLC with sentence-level loss weighted by α=0.1\",\"multi-task\":\"includes auxiliary PFD task\"},\"data_setup\":\"80-20% split; 5-folds for SLC, 3-folds for FLC; dev (internal) and dev (external) sets used; empty/single-token sentences removed\",\"detection_granularities\":[\"sentence-level classification (SLC)\",\"fragment-level classification (FLC)\"],\"ensemble_strategies\":[\"majority-voting\",\"relax-voting (improves recall)\",\"ensemble_plus (boosts recall and F1 on external)\"],\"evaluation_metrics\":[\"binary-F1\",\"macro-F1\"],\"feature_types\":[\"linguistic (sentiment, emotion, POS, NER)\",\"layout\",\"topical (document-topic proportion)\",\"sentence complexity\"],\"future_work\":[\"enrich BERT with linguistic, layout, topical features during fine-tuning\",\"extract salient fragments/key-phrases to enable explainable AI\"],\"key_techniques\":[\"slogan\",\"exaggeration\",\"minimization\",\"doubt\",\"national feeling\",\"stereotyping\",\"red herring\"],\"model_performance\":{\"FLC\":\"ranked 3rd (out of 12) on external leaderboard\",\"SLC\":\"ranked 4th (out of 25) on external leaderboard\",\"external_F1\":\"improved via ensemble_plus\"},\"postprocessing\":\"detects repetition via cosine similarity (>0.95 or >0.99) between current and prior 10 sentences (BERT embeddings); improves recall but reduces F1\",\"pretrained_models\":[\"FastText\",\"BERT-base-cased\"],\"propaganda_types\":\"fake news, propaganda (uses true info with biased language, repetition, loaded terms)\"}",
+        "state_sha256": "50393898fbb71dbebebb41f389c009fba8f1815cf659b0007c72005c8726be49",
+        "stored_tokens": 532,
+        "repair_calls": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "3dd2d62c046f3b559c34003f570ed35211000500b8f0145f",
+      "question": "Which basic neural architecture perform best by itself?",
+      "references": [
+        "BERT"
+      ],
+      "native_question": "6b7354d7d715bad83183296ce2f3ddf2357cb449",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 3: SLC: Scores on Dev (internal) of Fold1 and Dev (external) using different classifiers and features."
+            }
+          ],
+          "id": "164ad7041ea4682f9a65393079db6343b9fd3761",
+          "kind": "cites_float",
+          "reference": "BERT"
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-065-prose",
+          "context_sha256": "3ec3ac21e313755b54cb5173c459fb438d18f90c95a38be8db42f7c7cadf3a0e",
+          "messages_sha256": "2c054630f5c4a3bb688a414a865ed5ed2fa7f9a12fdde3cfa1978ffc704a1b81",
+          "input_tokens": 651,
+          "output_tokens": 4
+        },
+        "json": {
+          "unit_id": "r-065-json",
+          "context_sha256": "50393898fbb71dbebebb41f389c009fba8f1815cf659b0007c72005c8726be49",
+          "messages_sha256": "928be2ece6fbc071cb4ead271a2203e6cfd9dbbf7e9391e4ede1dc7c1c0ac8b0",
+          "input_tokens": 718,
+          "output_tokens": 4
+        },
+        "recent_text": {
+          "unit_id": "r-065-recent_text",
+          "context_sha256": "43270654be630c0cc706f54630945f188a21c25b8be4f97692bf4df47e93ed2b",
+          "messages_sha256": "c9da23605adc2d1229262e7eccf040eb762e7a3b02f3015a6467c483d75c8127",
+          "input_tokens": 2235,
+          "output_tokens": 4
+        },
+        "full_article": {
+          "unit_id": "r-065-full_article",
+          "context_sha256": "484d15c0b885089b898a174afd7f45bb76b54ea5b003d671d35e0f762875e0e4",
+          "messages_sha256": "9a3e43acb0dc31883f06cf18044097928769080100f94133ce75ec46faf4b599",
+          "input_tokens": 2598,
+          "output_tokens": 4
+        },
+        "no_context": {
+          "unit_id": "r-065-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "83c13ddd0068158e063257465157294ccd0f1209ad1f0e4d4aaaaf10a42ba9ec",
+          "input_tokens": 187,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "d25cf05e9fda9bdadb01c26a57122079766a565269fac749",
+      "question": "What is best performing model among author's submissions, what performance it had?",
+      "references": [
+        "For SLC task, the \"ltuorp\" team  has the best performing  model (0.6323/0.6028/0.6649 for F1/P/R  respectively) and for FLC task the \"newspeak\" team  has the best performing  model (0.2488/0.2863/0.2201 for F1/P/R respectively)."
+      ],
+      "native_question": "c9305e5794b65b33399c22ac8e4e024f6b757a30",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 2: Comparison of our system (MIC-CIS) with top-5 participants: Scores on Test set for SLC and FLC"
+            }
+          ],
+          "id": "502aa7bfda8225dda26eefab72dabea07bb074b9",
+          "kind": "cites_float",
+          "reference": "For SLC task, the \"ltuorp\" team  has the best performing  model (0.6323/0.6028/0.6649 for F1/P/R  respectively) and for FLC task the \"newspeak\" team  has the best performing  model (0.2488/0.2863/0.2201 for F1/P/R respectively)."
+        }
+      ],
+      "answers": {
+        "full_article": {
+          "prediction": "Best performing model: ensemble+ of (II and IV) in FLC, achieving 3rd place; ensemble of (r4, r7, r12) in SLC, achieving 4th place.",
+          "f1": 0.24,
+          "exact_match": false
+        },
+        "recent_text": {
+          "prediction": "Best performing model: Ensemble+ of LSTM-CRF with linguistic features and BERT; achieved 3rd place in FLC with improved F1 on dev (external).",
+          "f1": 0.20408163265306123,
+          "exact_match": false
+        },
+        "prose": {
+          "prediction": "Best performing model is FLC, ranked 3rd with improved recall and F1 on external dev.",
+          "f1": 0.23809523809523808,
+          "exact_match": false
+        },
+        "json": {
+          "prediction": "The best-performing model was the ensemble_plus variant, which achieved 3rd rank on the external leaderboard in FLC and 4th rank in SLC.",
+          "f1": 0.17391304347826086,
+          "exact_match": false
+        },
+        "no_context": {
+          "prediction": "unanswerable",
+          "f1": 0,
+          "exact_match": false
+        }
+      },
+      "reader_traces": {
+        "prose": {
+          "unit_id": "r-071-prose",
+          "context_sha256": "3ec3ac21e313755b54cb5173c459fb438d18f90c95a38be8db42f7c7cadf3a0e",
+          "messages_sha256": "079493eaf8e699c63fda95d64a35bb541aebb0207c1614cb782ba3e0ae9afe1f",
+          "input_tokens": 657,
+          "output_tokens": 22
+        },
+        "json": {
+          "unit_id": "r-071-json",
+          "context_sha256": "50393898fbb71dbebebb41f389c009fba8f1815cf659b0007c72005c8726be49",
+          "messages_sha256": "16eb6b00d40527acd8e0b93f4b078c10ee8f551f2239895c389e337c33da6b9c",
+          "input_tokens": 724,
+          "output_tokens": 34
+        },
+        "recent_text": {
+          "unit_id": "r-071-recent_text",
+          "context_sha256": "43270654be630c0cc706f54630945f188a21c25b8be4f97692bf4df47e93ed2b",
+          "messages_sha256": "23fe4a8d9638ae5e48a7e06dad4c42bbc897239810b0d98ac84be29be860d811",
+          "input_tokens": 2241,
+          "output_tokens": 35
+        },
+        "full_article": {
+          "unit_id": "r-071-full_article",
+          "context_sha256": "484d15c0b885089b898a174afd7f45bb76b54ea5b003d671d35e0f762875e0e4",
+          "messages_sha256": "8021e647fb0a501fac010eae8449b404a87419507ea3a015e773b43d981107c4",
+          "input_tokens": 2604,
+          "output_tokens": 46
+        },
+        "no_context": {
+          "unit_id": "r-071-no_context",
+          "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "messages_sha256": "d0e668ec31595cb4d696a44eed4de26c95cc9e73a64f11dedd287aa596ea987d",
+          "input_tokens": 193,
+          "output_tokens": 4
+        }
+      }
+    }
+  ]
+}
