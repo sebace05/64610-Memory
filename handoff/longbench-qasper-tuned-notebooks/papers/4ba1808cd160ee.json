@@ -1,0 +1,602 @@
+{
+  "paper_id": "4ba1808cd160ee0d9def7a11cf1cb6199e40f64d53e815309d6651fd952beb94",
+  "block": 2,
+  "source_chunks": [
+    "10pt\n1.10pt\n[ Characterizing Political Fake News in Twitter by its Meta-DataJulio Amador Díaz LópezAxel Oehmichen Miguel Molina-Solana( j.amador, axelfrancois.oehmichen11, mmolinas@imperial.ac.uk ) Imperial College London This article presents a preliminary approach towards characterizing political fake news on Twitter through the analysis of their meta-data. In particular, we focus on more than 1.5M tweets collected on the day of the election of Donald Trump as 45th president of the United States of America. We use the meta-data embedded within those tweets in order to look for differences between tweets containing fake news and tweets not containing them. Specifically, we perform our analysis only on tweets that went viral, by studying proxies for users' exposure to the tweets, by characterizing accounts spreading fake news, and by looking at their polarization. We found significant differences on the distribution of followers, the number of URLs on tweets, and the verification of the users.\n]\nIntroduction\nWhile fake news, understood as deliberately misleading pieces of information, have existed since long ago (e.g. it is not unusual to receive news falsely claiming the death of a celebrity), the term reached the mainstream, particularly so in politics, during the 2016 presidential election in the United States BIBREF0 . Since then, governments and corporations alike (e.g. Google BIBREF1 and Facebook BIBREF2 ) have begun efforts to tackle fake news as they can affect political decisions BIBREF3 . Yet, the ability to define, identify and stop fake news from spreading is limited.\nSince the Obama campaign in 2008, social media has been pervasive in the political arena in the United States. Studies report that up to 62% of American adults receive their news from social media BIBREF4 . The wide use of platforms such as Twitter and Facebook has facilitated the diffusion of fake news by simplifying the process of receiving content with no significant third party filtering, fact-checking or editorial judgement. Such characteristics make these platforms suitable means for sharing news that, disguised as legit ones, try to confuse readers.\nSuch use and their prominent rise has been confirmed by Craig Silverman, a Canadian journalist who is a prominent figure on fake news BIBREF5 : “In the final three months of the US presidential campaign, the top-performing fake election news stories on Facebook generated more engagement than the top stories from major news outlet”.\nOur current research hence departs from the assumption that social media is a conduit for fake news and asks the question of whether fake news (as spam was some years ago) can be identified, modelled and eventually blocked. In order to do so, we use a sample of more that 1.5M tweets collected on November 8th 2016 —election day in the United States— with the goal of identifying features that tweets containing fake news are likely to have. As such, our paper aims to provide a preliminary characterization of fake news in Twitter by looking into meta-data embedded in tweets. Considering meta-data as a relevant factor of analysis is in line with findings reported by Morris et al. BIBREF6 . We argue that understanding differences between tweets containing fake news and regular tweets will allow researchers to design mechanisms to block fake news in Twitter.\nSpecifically, our goals are: 1) compare the characteristics of tweets labelled as containing fake news to tweets labelled as not containing them, 2) characterize, through their meta-data, viral tweets containing fake news and the accounts from which they originated, and 3) determine the extent to which tweets containing fake news expressed polarized political views.\nFor our study, we used the number of retweets to single-out those that went viral within our sample. Tweets within that subset (viral tweets hereafter) are varied and relate to different topics. We consider that a tweet contains fake news if its text falls within any of the following categories described by Rubin et al. BIBREF7 (see next section for the details of such categories): serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting of real facts and stories where the truth is contentious. The dataset BIBREF8 , manually labelled by an expert, has been publicly released and is available to researchers and interested parties.\nFrom our results, the following main observations can be made:\nOur findings resonate with similar work done on fake news such as the one from Allcot and Gentzkow BIBREF9 . Therefore, even if our study is a preliminary attempt at characterizing fake news on Twitter using only their meta-data, our results provide external validity to previous research. Moreover, our work not only stresses the importance of using meta-data, but also underscores which parameters may be useful to identify fake news on Twitter.\nThe rest of the paper is organized as follows. The next section briefly discusses where this work is located within the literature on fake news and contextualizes the type of fake news we are studying. Then, we present our hypotheses, the data, and the methodology we follow. Finally, we present our findings, conclusions of this study, and future lines of work.\nDefining Fake news\nOur research is connected to different strands of academic knowledge related to the phenomenon of fake news. In relation to Computer Science, a recent survey by Conroy and colleagues BIBREF10 identifies two popular approaches to single-out fake news. On the one hand, the authors pointed to linguistic approaches consisting in using text, its linguistic characteristics and machine learning techniques to automatically flag fake news. On the other, these researchers underscored the use of network approaches, which make use of network characteristics and meta-data, to identify fake news.\nWith respect to social sciences, efforts from psychology, political science and sociology, have been dedicated to understand why people consume and/or believe misinformation BIBREF11 , BIBREF12 , BIBREF13 , BIBREF14 . Most of these studies consistently reported that psychological biases such as priming effects and confirmation bias play an important role in people ability to discern misinformation.\nIn relation to the production and distribution of fake news, a recent paper in the field of Economics BIBREF9 found that most fake news sites use names that resemble those of legitimate organizations, and that sites supplying fake news tend to be short-lived. These authors also noticed that fake news items are more likely shared than legitimate articles coming from trusted sources, and they tend to exhibit a larger level of polarization.\nThe conceptual issue of how to define fake news is a serious and unresolved issue. As the focus of our work is not attempting to offer light on this, we will rely on work by other authors to describe what we consider as fake news. In particular, we use the categorization provided by Rubin et al. BIBREF7 . The five categories they described, together with illustrative examples from our dataset, are as follows:\nResearch Hypotheses\nPrevious works on the area (presented in the section above) suggest that there may be important determinants for the adoption and diffusion of fake news. Our hypotheses builds on them and identifies three important dimensions that may help distinguishing fake news from legit information:\nTaking those three dimensions into account, we propose the following hypotheses about the features that we believe can help to identify tweets containing fake news from those not containing them. They will be later tested over our collected dataset.\nExposure.\nCharacterization.\nPolarization.\nData and Methodology\nFor this study, we collected publicly available tweets using Twitter's public API. Given the nature of the data, it is important to emphasize that such tweets are subject to Twitter's terms and conditions which indicate that users consent to the collection, transfer, manipulation, storage, and disclosure of data. Therefore, we do not expect ethical, legal, or social implications from the usage of the tweets. Our data was collected using search terms related to the presidential election held in the United States on November 8th 2016. Particularly, we queried Twitter's streaming API, more precisely the filter endpoint of the streaming API, using the following hashtags and user handles: #MyVote2016, #ElectionDay, #electionnight, @realDonaldTrump and @HillaryClinton. The data collection ran for just one day (Nov 8th 2016).\nOne straightforward way of sharing information on Twitter is by using the retweet functionality, which enables a user to share a exact copy of a tweet with his followers. Among the reasons for retweeting, Body et al. BIBREF15 reported the will to: 1) spread tweets to a new audience, 2) to show one’s role as a listener, and 3) to agree with someone or validate the thoughts of others. As indicated, our initial interest is to characterize tweets containing fake news that went viral (as they are the most harmful ones, as they reach a wider audience), and understand how it differs from other viral tweets (that do not contain fake news). For our study, we consider that a tweet went viral if it was retweeted more than 1000 times.\nOnce we have the dataset of viral tweets, we eliminated duplicates (some of the tweets were collected several times because they had several handles) and an expert manually inspected the text field within the tweets to label them as containing fake news, or not containing them (according to the characterization presented before). This annotated dataset BIBREF8 is publicly available and can be freely reused.\nFinally, we use the following fields within tweets (from the ones returned by Twitter's API) to compare their distributions and look for differences between viral tweets containing fake news and viral tweets not containing fake news:\nIn the following section, we provide graphical descriptions of the distribution of each of the identified attributes for the two sets of tweets (those labelled as containing fake news and those labelled as not containing them). Where appropriate, we normalized and/or took logarithms of the data for better ",
+    "representation. To gain a better understanding of the significance of those differences, we use the Kolmogorov-Smirnov test with the null hypothesis that both distributions are equal.\nResults\nThe sample collected consisted on 1 785 855 tweets published by 848 196 different users. Within our sample, we identified 1327 tweets that went viral (retweeted more than 1000 times by the 8th of November 2016) produced by 643 users. Such small subset of viral tweets were retweeted on 290 841 occasions in the observed time-window.\nThe 1327 `viral' tweets were manually annotated as containing fake news or not. The annotation was carried out by a single person in order to obtain a consistent annotation throughout the dataset. Out of those 1327 tweets, we identified 136 as potentially containing fake news (according to the categories previously described), and the rest were classified as `non containing fake news'. Note that the categorization is far from being perfect given the ambiguity of fake news themselves and human judgement involved in the process of categorization. Because of this, we do not claim that this dataset can be considered a ground truth.\nThe following results detail characteristics of these tweets along the previously mentioned dimensions. Table TABREF23 reports the actual differences (together with their associated p-values) of the distributions of viral tweets containing fake news and viral tweets not containing them for every variable considered.\nExposure\nFigure FIGREF24 shows that, in contrast to other kinds of viral tweets, those containing fake news were created more recently. As such, Twitter users were exposed to fake news related to the election for a shorter period of time.\nHowever, in terms of retweets, Figure FIGREF25 shows no apparent difference between containing fake news or not containing them. That is confirmed by the Kolmogorov-Smirnoff test, which does not discard the hypothesis that the associated distributions are equal.\nIn relation to the number of favourites, users that generated at least a viral tweet containing fake news appear to have, on average, less favourites than users that do not generate them. Figure FIGREF26 shows the distribution of favourites. Despite the apparent visual differences, the difference are not statistically significant.\nFinally, the number of hashtags used in viral fake news appears to be larger than those in other viral tweets. Figure FIGREF27 shows the density distribution of the number of hashtags used. However, once again, we were not able to find any statistical difference between the average number of hashtags in a viral tweet and the average number of hashtags in viral fake news.\nCharacterization\nWe found that 82 users within our sample were spreading fake news (i.e. they produced at least one tweet which was labelled as fake news). Out of those, 34 had verified accounts, and the rest were unverified. From the 48 unverified accounts, 6 have been suspended by Twitter at the date of writing, 3 tried to imitate legitimate accounts of others, and 4 accounts have been already deleted. Figure FIGREF28 shows the proportion of verified accounts to unverified accounts for viral tweets (containing fake news vs. not containing fake news). From the chart, it is clear that there is a higher chance of fake news coming from unverified accounts.\nTurning to friends, accounts distributing fake news appear to have, on average, the same number of friends than those distributing tweets with no fake news. However, the density distribution of friends from the accounts (Figure FIGREF29 ) shows that there is indeed a statistically significant difference in their distributions.\nIf we take into consideration the number of followers, accounts generating viral tweets with fake news do have a very different distribution on this dimension, compared to those accounts generating viral tweets with no fake news (see Figure FIGREF30 ). In fact, such differences are statistically significant.\nA useful representation for friends and followers is the ratio between friends/followers. Figures FIGREF31 and FIGREF32 show this representation. Notice that accounts spreading viral tweets with fake news have, on average, a larger ratio of friends/followers. The distribution of those accounts not generating fake news is more evenly distributed.\nWith respect to the number of mentions, Figure FIGREF33 shows that viral tweets labelled as containing fake news appear to use mentions to other users less frequently than viral tweets not containing fake news. In other words, tweets containing fake news mostly contain 1 mention, whereas other tweets tend to have two). Such differences are statistically significant.\nThe analysis (Figure FIGREF34 ) of the presence of media in the tweets in our dataset shows that tweets labelled as not containing fake news appear to present more media elements than those labelled as fake news. However, the difference is not statistically significant.\nOn the other hand, Figure FIGREF35 shows that viral tweets containing fake news appear to include more URLs to other sites than viral tweets that do not contain fake news. In fact, the difference between the two distributions is statistically significant (assuming INLINEFORM0 ).\nPolarization\nFinally, manual inspection of the text field of those viral tweets labelled as containing fake news shows that 117 of such tweets expressed support for Donald Trump, while only 8 supported Hillary Clinton. The remaining tweets contained fake news related to other topics, not expressing support for any of the candidates.\nDiscussion\nAs a summary, and constrained by our existing dataset, we made the following observations regarding differences between viral tweets labelled as containing fake news and viral tweets labelled as not containing them:\nThese findings (related to our initial hypothesis in Table TABREF44 ) clearly suggest that there are specific pieces of meta-data about tweets that may allow the identification of fake news. One such parameter is the time of exposure. Viral tweets containing fake news are shorter-lived than those containing other type of content. This notion seems to resonate with our findings showing that a number of accounts spreading fake news have already been deleted or suspended by Twitter by the time of writing. If one considers that researchers using different data have found similar results BIBREF9 , it appears that the lifetime of accounts, together with the age of the questioned viral content could be useful to identify fake news. In the light of this finding, accounts newly created should probably put under higher scrutiny than older ones. This in fact, would be a nice a-priori bias for a Bayesian classifier.\nAccounts spreading fake news appear to have a larger proportion of friends/followers (i.e. they have, on average, the same number of friends but a smaller number of followers) than those spreading viral content only. Together with the fact that, on average, tweets containing fake news have more URLs than those spreading viral content, it is possible to hypothesize that, both, the ratio of friends/followers of the account producing a viral tweet and number of URLs contained in such a tweet could be useful to single-out fake news in Twitter. Not only that, but our finding related to the number of URLs is in line with intuitions behind the incentives to create fake news commonly found in the literature BIBREF9 (in particular that of obtaining revenue through click-through advertising).\nFinally, it is interesting to notice that the content of viral fake news was highly polarized. This finding is also in line with those of Alcott et al. BIBREF9 . This feature suggests that textual sentiment analysis of the content of tweets (as most researchers do), together with the above mentioned parameters from meta-data, may prove useful for identifying fake news.\nConclusions\nWith the election of Donald Trump as President of the United States, the concept of fake news has become a broadly-known phenomenon that is getting tremendous attention from governments and media companies. We have presented a preliminary study on the meta-data of a publicly available dataset of tweets that became viral during the day of the 2016 US presidential election. Our aim is to advance the understanding of which features might be characteristic of viral tweets containing fake news in comparison with viral tweets without fake news.\nWe believe that the only way to automatically identify those deceitful tweets (i.e. containing fake news) is by actually understanding and modelling them. Only then, the automation of the processes of tagging and blocking these tweets can be successfully performed. In the same way that spam was fought, we anticipate fake news will suffer a similar evolution, with social platforms implementing tools to deal with them. With most works so far focusing on the actual content of the tweets, ours is a novel attempt from a different, but also complementary, angle.\nWithin the used dataset, we found there are differences around exposure, characteristics of accounts spreading fake news and the tone of the content. Those findings suggest that it is indeed possible to model and automatically detect fake news. We plan to replicate and validate our experiments in an extended sample of tweets (until 4 months after the US election), and tests the predictive power of the features we found relevant within our sample.\nAuthor Disclosure Statement\nNo competing financial interest exist."
+  ],
+  "questions": [
+    {
+      "id": "3ac3eef636db11635a21a61804cb28e92c546a5686dd1e12",
+      "question": "How is the ground truth for fake news established?",
+      "references": [
+        "Ground truth is not established in the paper"
+      ],
+      "native_question": "dca86fbe1d57b44986055b282a03c15ef7882e51",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10806,
+                  11441
+                ]
+              ],
+              "text": "The 1327 `viral' tweets were manually annotated as containing fake news or not. The annotation was carried out by a single person in order to obtain a consistent annotation throughout the dataset. Out of those 1327 tweets, we identified 136 as potentially containing fake news (according to the categories previously described), and the rest were classified as `non containing fake news'. Note that the categorization is far from being perfect given the ambiguity of fake news themselves and human judgement involved in the process of categorization. Because of this, we do not claim that this dataset can be considered a ground truth."
+            }
+          ],
+          "id": "b976fbfd6cab88371d119a0fc158155a72cb74fd",
+          "kind": "text",
+          "reference": "Ground truth is not established in the paper"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "manually labeled",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "manually labeled by single annotator",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "Rubin et al.’s five-category framework",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "expert annotations",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "manual annotation"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "expert annotations"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "manually inspected the text field within the tweets"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.08333333333333333,
+          "prediction": "manually inspected the text field within the tweets to label them as containing fake news, or not containing them"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.15384615384615383,
+          "prediction": "The dataset is manually labelled by an expert."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.08333333333333333,
+          "prediction": "manually inspected the text field within the tweets to label them as containing fake news, or not containing them"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "The ground truth for fake news is established through manual inspection by an expert annotator."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "The ground truth for fake news is established through manual inspection by an expert annotator."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Manually labeled by experts."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4545454545454545,
+          "prediction": "The ground truth for fake news is not established; it is manually annotated and considered ambiguous."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "The ground truth for fake news is established through manual annotation by a single expert based on predefined categories."
+        }
+      }
+    },
+    {
+      "id": "51cd01004f7bc29798a9671b991c5223ada1d40ccb8141e0",
+      "question": "What is their definition of tweets going viral?",
+      "references": [
+        "Viral tweets are the ones that are retweeted more than 1000 times",
+        "those that contain a high number of retweets"
+      ],
+      "native_question": "968b7c3553a668ba88da105eff067d57f393c63f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8596,
+                  9328
+                ]
+              ],
+              "text": "One straightforward way of sharing information on Twitter is by using the retweet functionality, which enables a user to share a exact copy of a tweet with his followers. Among the reasons for retweeting, Body et al. BIBREF15 reported the will to: 1) spread tweets to a new audience, 2) to show one’s role as a listener, and 3) to agree with someone or validate the thoughts of others. As indicated, our initial interest is to characterize tweets containing fake news that went viral (as they are the most harmful ones, as they reach a wider audience), and understand how it differs from other viral tweets (that do not contain fake news). For our study, we consider that a tweet went viral if it was retweeted more than 1000 times."
+            }
+          ],
+          "id": "b8b51c6ffa7c8ea645e38262d0977381a5a934d7",
+          "kind": "text",
+          "reference": "Viral tweets are the ones that are retweeted more than 1000 times"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3737,
+                  4402
+                ]
+              ],
+              "text": "For our study, we used the number of retweets to single-out those that went viral within our sample. Tweets within that subset (viral tweets hereafter) are varied and relate to different topics. We consider that a tweet contains fake news if its text falls within any of the following categories described by Rubin et al. BIBREF7 (see next section for the details of such categories): serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting of real facts and stories where the truth is contentious. The dataset BIBREF8 , manually labelled by an expert, has been publicly released and is available to researchers and interested parties."
+            }
+          ],
+          "id": "b8d168bd380cf62721b6093c7b62f207e363c04c",
+          "kind": "text",
+          "reference": "those that contain a high number of retweets"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "retweeted over 1,000 times",
+            "f1": 0.39999999999999997,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "retweeted >1000 times",
+            "f1": 0.42857142857142855,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "retweeted over 1,000 times",
+            "f1": 0.39999999999999997,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "retweeted >1000 times",
+            "f1": 0.42857142857142855,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "retweeted over 1,000 times",
+            "f1": 0.39999999999999997,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "retweeted >1000 times",
+            "f1": 0.42857142857142855,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.39999999999999997,
+            "prediction": "retweeted over 1,000 times"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.42857142857142855,
+            "prediction": "retweeted >1000 times"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.5217391304347826,
+          "prediction": "A tweet is considered viral if it is retweeted more than 1000 times"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.5217391304347826,
+          "prediction": "A tweet is considered viral if it is retweeted more than 1000 times"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.5217391304347826,
+          "prediction": "A tweet is considered viral if it is retweeted more than 1000 times."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.625,
+          "prediction": "retweeted more than 1000 times"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5454545454545454,
+          "prediction": "A tweet goes viral if it is retweeted more than 1000 times."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5454545454545454,
+          "prediction": "A tweet goes viral if it is retweeted more than 1000 times."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.761904761904762,
+          "prediction": "Tweets going viral are those retweeted more than 1000 times."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.761904761904762,
+          "prediction": "Tweets going viral are those retweeted more than 1,000 times."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.5454545454545454,
+          "prediction": "A tweet went viral if it was retweeted more than 1000 times."
+        }
+      }
+    },
+    {
+      "id": "5663b4bd81cbb6b052e49e8df64f91f4fa3146f4067b2f94",
+      "question": "What were their distribution results?",
+      "references": [
+        "Distributions of Followers, Friends and URLs are significantly different between the set of tweets containing fake news and those non containing them, but for Favourites, Mentions, Media, Retweets and Hashtags they are not significantly different"
+      ],
+      "native_question": "907b3af3cfaf68fe188de9467ed1260e52ec6cf1",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 1: For each one of the selected features, the table shows the difference between the set of tweets containing fake news and those non containing them, and the associated p-value (applying a KolmogorovSmirnov test). The null hypothesis is that both distributions are equal (two sided). Results are ordered by decreasing p-value."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11442,
+                  11759
+                ]
+              ],
+              "text": "The following results detail characteristics of these tweets along the previously mentioned dimensions. Table TABREF23 reports the actual differences (together with their associated p-values) of the distributions of viral tweets containing fake news and viral tweets not containing them for every variable considered."
+            }
+          ],
+          "id": "362470973c9da357961960c77061cb50435d135f",
+          "kind": "cites_float",
+          "reference": "Distributions of Followers, Friends and URLs are significantly different between the set of tweets containing fake news and those non containing them, but for Favourites, Mentions, Media, Retweets and Hashtags they are not significantly different"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "significant differences in followers, friends/followers ratio, URLs, mentions, and polarization",
+            "f1": 0.1818181818181818,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.12765957446808512,
+            "prediction": "117 fake news tweets supported Donald Trump, while only eight supported Hillary Clinton"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.1818181818181818,
+            "prediction": "significant differences in followers, friends/followers ratio, URLs, mentions, and polarization"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.2448979591836735,
+          "prediction": "significant differences on the distribution of followers, the number of URLs on tweets, and the verification of the users"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.2448979591836735,
+          "prediction": "significant differences on the distribution of followers, the number of URLs on tweets, and the verification of the users"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.2448979591836735,
+          "prediction": "significant differences on the distribution of followers, the number of URLs on tweets, and the verification of the users."
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.14634146341463417,
+          "prediction": "Differences in followers, URLs, and verification status."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.14634146341463417,
+          "prediction": "Differences in followers, URLs, and verification status."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.14814814814814817,
+          "prediction": "Fake news tweets show significant differences in follower count, URL count, and user verification status compared to non-fake news tweets."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.1724137931034483,
+          "prediction": "Their distribution results showed statistically significant differences in exposure time, friends/followers ratio, and number of URLs, with no significant difference in retweets or hashtags."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This study examines political fake news on Twitter by analyzing meta-data from over 1.5 million tweets collected on November 8, 2016, election day in the U.S. It focuses on viral tweets—those retweeted more than 1,000 times—to identify distinguishing features between those containing fake news and those that do not. Fake news is defined using Rubin et al.’s five categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, and contentious truths. The research tests three hypotheses: differences in exposure (retweet volume and follower count), account characteristics (verification status, URL presence), and polarization. Results show significant disparities in follower distribution, number of URLs, and user verification between fake and non-fake viral tweets. Viral fake news tweets are more likely to come from accounts with fewer followers and less verified status, and they contain more URLs. The content also tends to be more polarized, aligning with prior findings that misinformation spreads faster and more intensely in politically charged environments. These meta-data patterns suggest that fake news can be identified through structural and behavioral indicators, offering a pathway for automated detection and filtering on social media platforms. The dataset, manually labeled by experts, is publicly available for further research.",
+          "stored_tokens": 258,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e97f1ed4a5ca905bb2b3f692e3b6f9b6d889e4850c85de3506b452e5582b3953",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 254, \"rendered_sha256\": \"e97f1ed4a5ca905bb2b3f692e3b6f9b6d889e4850c85de3506b452e5582b3953\", \"stored_tokens\": 258, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study analyzes viral tweets from the 2016 U.S. election, focusing on 1,785,855 tweets from 848,196 users, identifying 1,327 viral tweets (retweeted over 1,000 times) by 643 users. Of these, 136 were manually labeled as containing fake news—defined as serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, or contentious truths—while the rest were classified as non-fake. The annotation, done by one expert, is not considered a perfect ground truth due to inherent ambiguity and human judgment.  \n\nViral fake news tweets were created more recently, indicating shorter exposure times, though retweet counts and favorites show no significant differences. Fake news tweets have more URLs, a statistically significant difference, aligning with theories that such content is designed to drive clicks and ad revenue. Accounts spreading fake news are more likely to be unverified, with 34 of 82 such accounts verified—many of which were suspended or deleted by Twitter. These accounts also show a higher friends/followers ratio, suggesting a more loosely connected network, and use fewer mentions (mostly one mention vs. two in non-fake tweets), a statistically significant difference.  \n\nThe content of fake news is highly polarized: 117 tweets supported Donald Trump, only 8 supported Hillary Clinton, with the rest covering unrelated topics. This polarization mirrors prior findings that misinformation spreads more intensely in politically charged environments. While media elements are more common in non-fake tweets, the difference is not statistically significant.  \n\nThese meta-data patterns—shorter exposure, higher URL counts, unverified accounts, elevated friends/followers ratios, and low mention usage—suggest that fake news can be detected through structural indicators. These features, combined with textual sentiment analysis, offer a pathway for automated detection. The findings support the use of a priori biases, such as prioritizing newly created accounts, in Bayesian models to flag suspicious content. The study highlights the importance of moving beyond content alone to examine account behavior and metadata for effective, scalable detection.",
+          "stored_tokens": 444,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2e7f36d5a888129de61ef164a0ba7ce083bbcff0b1bc591f70be9bae0d6e1d09",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 68, \"rendered_sha256\": \"2e7f36d5a888129de61ef164a0ba7ce083bbcff0b1bc591f70be9bae0d6e1d09\", \"stored_tokens\": 444, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"fake_news_definition\":\"based on Rubin et al.: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths\",\"focus\":\"viral tweets (retweeted >1000 times) labeled as fake news or not\",\"hypotheses\":[\"exposure differences\",\"account characterization differences\",\"polarization differences\"],\"implications\":\"meta-data can identify fake news; supports use of network and exposure features for detection; provides external validity to prior research\",\"key_findings\":[\"significant differences in follower counts\",\"higher number of URLs in fake news tweets\",\"lower user verification rates in fake news accounts\",\"greater political polarization in fake news content\"],\"methodology\":\"collected via Twitter API using hashtags and handles; manually labeled by experts; analyzed meta-data including retweets, URLs, followers, verification, and polarization\",\"study\":\"Characterizes political fake news on Twitter using meta-data from over 1.5M tweets collected on November 8, 2016, election day in the U.S.\"}",
+          "stored_tokens": 207,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c9fa840d12888b97d7f523b3d1dd695cdebf5f2f3e7cbd28029feffad138a634",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 305, \"rendered_sha256\": \"c9fa840d12888b97d7f523b3d1dd695cdebf5f2f3e7cbd28029feffad138a634\", \"stored_tokens\": 207, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"account_characteristics\":\"82 users spread fake news; 34 with verified accounts, 48 unverified (6 suspended, 3 imitated, 4 deleted); unverified accounts more likely to spread fake news\",\"content_polarization\":\"highly polarized; 117 tweets support Trump, 8 support Clinton; rest on non-candidate topics\",\"fake_news_definition\":\"based on Rubin et al.: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths\",\"focus\":\"viral tweets (retweeted >1000 times) labeled as fake news or not\",\"hypotheses\":[\"exposure differences\",\"account characterization differences\",\"polarization differences\"],\"implications\":\"meta-data can identify fake news; supports use of network and exposure features for detection; provides external validity to prior research\",\"key_findings\":[\"viral fake news tweets created more recently (shorter exposure)\",\"higher number of URLs in fake news tweets\",\"lower user verification rates in fake news accounts\",\"greater political polarization (117 support Trump, 8 support Clinton)\",\"higher friends/followers ratio in fake news accounts\",\"fewer mentions in fake news tweets\",\"more media elements in non-fake news tweets\",\"statistically significant differences in followers, URLs, and friends/followers ratio\"],\"methodology\":\"collected via Twitter API using hashtags and handles; manually labeled by single annotator; analyzed meta-data including retweets, URLs, followers, verification, mentions, hashtags, and polarization\",\"statistical_validation\":\"Kolmogorov-Smirnov test applied to compare distributions; significant differences found in followers, URLs, and friends/followers ratio; no significant difference in retweets, hashtags, or favourites\",\"study\":\"Characterizes political fake news on Twitter using meta-data from 1.78M tweets collected on November 8, 2016, election day in the U.S.; 1327 viral tweets, 136 labeled as fake news; Kolmogorov-Smirnov test used for statistical validation\"}",
+          "stored_tokens": 424,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8902c2a3d3ed9b06e80e90497e23460b5a5ae2a58fbab3eb638dfa44742d4289",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 88, \"rendered_sha256\": \"8902c2a3d3ed9b06e80e90497e23460b5a5ae2a58fbab3eb638dfa44742d4289\", \"stored_tokens\": 424, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This study explores how political fake news on Twitter can be characterized through its meta-data, using a dataset of over 1.5 million tweets collected on November 8, 2016—the day of the U.S. presidential election. The research focuses exclusively on viral tweets—those retweeted more than 1,000 times—because they reach the broadest audiences and pose the greatest risk. Fake news in this study is defined using Rubin et al.’s five-category framework: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting of real facts, and stories where the truth is contentious. These labels were applied manually by experts to ensure accuracy.\n\nThe analysis compares viral tweets containing fake news to those that do not, focusing on three key dimensions: exposure (measured by retweet counts and follower counts), characterization (such as the number of URLs and user verification), and polarization (the political stance expressed in the content). Key findings show significant differences in follower distribution, the number of URLs, and user verification status between fake and non-fake news tweets. Accounts spreading fake news tend to have fewer followers and are less likely to be verified, suggesting a pattern of lower credibility and broader reach through virality rather than authority.\n\nThe study aligns with prior research showing that fake news spreads more widely and is more polarizing than legitimate content. It also supports the idea that meta-data—such as retweet volume and account attributes—can serve as reliable proxies for identifying fake news, even without analyzing the text itself. These findings suggest that platforms like Twitter could use such meta-data features to detect and mitigate the spread of misinformation. The dataset and methodology are publicly available, enabling further research into the detection and blocking of fake news in social media environments.",
+          "stored_tokens": 359,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f706e57790aa84b000e4af0c72d4610e0a655c094bfdefa8a320cc11ce2b74e9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 665, \"rendered_sha256\": \"f706e57790aa84b000e4af0c72d4610e0a655c094bfdefa8a320cc11ce2b74e9\", \"stored_tokens\": 359, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study analyzes viral tweets from the 2016 U.S. presidential election—specifically those retweeted over 1,000 times—using a dataset of 1.78 million tweets from 848,196 users. Of these, 1,327 viral tweets were manually annotated as containing fake news, based on Rubin et al.’s five-category framework: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, and contentious truths. The annotation was performed by a single expert, acknowledging inherent subjectivity and the lack of a definitive \"ground truth.\" Out of the 1,327 tweets, 136 were labeled as containing fake news, while the rest were classified as non-fake. The analysis compares these to non-fake viral tweets across three dimensions: exposure, characterization, and polarization.\n\nExposure metrics show that fake news tweets were created more recently, indicating a shorter exposure window. Retweet counts, however, show no significant difference between fake and non-fake viral tweets, as confirmed by the Kolmogorov-Smirnov test. Favourites are slightly lower among users spreading fake news, though this difference is not statistically significant. The number of hashtags is higher in fake news tweets, but no statistical difference exists in average usage. In contrast, the number of URLs is significantly higher in fake news tweets, suggesting a potential link to click-driven content and advertising revenue.\n\nCharacterization reveals that 82 users spread fake news, with 34 having verified accounts and the rest unverified. Of the 48 unverified accounts, six have been suspended, three attempted to mimic legitimate accounts, and four have been deleted—highlighting the instability of fake news actors. Accounts spreading fake news have a higher average friends/followers ratio, indicating a more loosely connected network. This ratio shows a statistically significant difference, with fake news accounts appearing more decentralized. Followers are also distributed differently: fake news accounts have significantly fewer followers than those spreading non-fake content. Mentions are used less frequently in fake news tweets, with most containing only one mention, a difference that is statistically significant. Media elements are more common in non-fake tweets, though the difference is not significant.\n\nPolarization is highly skewed: 117 fake news tweets supported Donald Trump, while only eight supported Hillary Clinton. The remaining fake news topics were unrelated to the candidates. This strong partisan bias aligns with prior research and suggests that textual sentiment analysis, combined with meta-data features, can enhance fake news detection. The findings indicate that specific meta-data—such as the age of content, friends/followers ratio, URL count, and mention frequency—can serve as reliable proxies for identifying fake news. These features may be integrated into automated detection systems, especially with a priori bias toward newly created accounts. While content analysis remains essential, this study demonstrates that meta-data alone can offer actionable insights for platforms aiming to combat misinformation. Future work will expand the dataset and validate predictive models over a longer time window.",
+          "stored_tokens": 625,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "de70b6e0d3875b14928788012f837c0aced06b81bf67f00bb1ee712c7e6117c3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 399, \"rendered_sha256\": \"de70b6e0d3875b14928788012f837c0aced06b81bf67f00bb1ee712c7e6117c3\", \"stored_tokens\": 625, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"context\":\"fake news surged during 2016 U.S. election; social media enables rapid spread without editorial filtering; viral content reaches wider audiences, increasing harm\",\"data_source\":\"publicly available dataset (BIBREF8) with expert annotations\",\"fake_news_definition\":\"based on Rubin et al. categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths\",\"focus\":\"viral tweets (retweeted >1000 times) labeled as containing fake news vs. non-fake news\",\"hypotheses\":[\"exposure differences\",\"account characterization differences\",\"polarization differences\"],\"implications\":\"meta-data can identify fake news patterns; supports use of network and exposure features for detection; provides external validity to prior research\",\"key_findings\":[\"significant differences in follower counts\",\"higher number of URLs in fake news tweets\",\"lower user verification rates in fake news accounts\",\"greater political polarization in fake news content\"],\"methodology\":\"collected via Twitter API using hashtags and handles; manually labeled by experts; analyzed meta-data including retweets, URLs, followers, and user verification\",\"study\":\"Characterizes political fake news on Twitter using meta-data from over 1.5M tweets collected on November 8, 2016, election day in the U.S.\"}",
+          "stored_tokens": 265,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6e0ea93c2400d0016b1b412c78fbe2613cf87e5e6c3511900756bbe9e4e855ab",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 759, \"rendered_sha256\": \"6e0ea93c2400d0016b1b412c78fbe2613cf87e5e6c3511900756bbe9e4e855ab\", \"stored_tokens\": 265, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"meta-data features (exposure timing, account ratios, URLs, mentions, polarization) can help identify fake news; findings support automated detection models; future work includes replication in extended dataset\",\"context\":\"fake news surged during 2016 U.S. election; social media enables rapid spread without editorial filtering; viral content reaches wider audiences, increasing harm\",\"data_source\":\"publicly available dataset (BIBREF8) with expert annotations\",\"fake_news_definition\":\"based on Rubin et al. categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths\",\"focus\":\"viral tweets (retweeted >1000 times) labeled as containing fake news vs. non-fake news\",\"hypotheses\":[\"exposure differences\",\"account characterization differences\",\"polarization differences\"],\"implications\":\"meta-data can identify fake news patterns; supports use of network and exposure features for detection; provides external validity to prior research\",\"key_findings\":[\"significant differences in follower counts\",\"higher number of URLs in fake news tweets\",\"lower user verification rates in fake news accounts\",\"greater political polarization in fake news content\",\"viral fake news tweets are shorter-lived (more recent creation)\",\"fake news accounts have higher friends/followers ratio\",\"fake news tweets use fewer mentions (mostly 1 vs. 2)\",\"fake news tweets contain more URLs\",\"fake news content is highly polarized (117 support Trump, 8 support Clinton)\",\"accounts spreading fake news: 82 users, 34 verified, 48 unverified (6 suspended, 3 imitated, 4 deleted)\"],\"methodology\":\"collected via Twitter API using hashtags and handles; manually labeled by single annotator; analyzed meta-data including retweets, URLs, followers, user verification, mentions, hashtags, friends, and time of creation; Kolmogorov-Smirnov test used for statistical validation\",\"sample_size\":\"1,785,855 tweets from 848,196 users; 1,327 viral tweets (retweeted >1000 times); 136 labeled as fake news\",\"statistical_analysis\":\"Kolmogorov-Smirnov test applied to compare distributions; significant differences found in followers, friends/followers ratio, URLs, mentions, and polarization; no significant difference in retweets or hashtags\",\"study\":\"Characterizes political fake news on Twitter using meta-data from over 1.5M tweets collected on November 8, 2016, election day in the U.S.\"}",
+          "stored_tokens": 527,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "368e61a646ec736add7b8e11f77c5bf9258c3504189f3813970aae1dabfb89eb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 497, \"rendered_sha256\": \"368e61a646ec736add7b8e11f77c5bf9258c3504189f3813970aae1dabfb89eb\", \"stored_tokens\": 527, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "This study explores how political fake news on Twitter can be characterized through its meta-data, using a dataset of over 1.5 million tweets collected on November 8, 2016—the day of the U.S. presidential election. The research focuses specifically on viral tweets—those retweeted more than 1,000 times—because they reach broad audiences and pose the greatest risk. Fake news in this study is defined using five categories from Rubin et al.: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting of real facts, and stories where the truth is contentious. These labels were applied manually by experts to ensure accuracy.\n\nThe analysis compares viral tweets containing fake news to those that do not, focusing on three key dimensions: exposure (how widely a tweet spreads), characterization (features of the account sharing it), and polarization (the political stance expressed). Key findings show significant differences in follower counts, the number of URLs included, and user verification status between fake news and legitimate viral tweets. Accounts spreading fake news tend to have fewer followers, include fewer links, and are less likely to be verified. These patterns suggest that fake news often originates from less credible or less established sources.\n\nThe study aligns with prior research showing that fake news spreads more widely than factual content and tends to be more polarizing. It also supports the idea that meta-data—such as retweet counts, user profiles, and content structure—can serve as reliable indicators for identifying fake news, even without analyzing the text itself. This approach complements linguistic and network-based methods, offering a practical, scalable way to detect misinformation. The dataset and methodology are publicly available, enabling further research into how social media platforms can use such signals to detect and mitigate the spread of false information.",
+          "stored_tokens": 360,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2762f8b72cf8d982fd6dec41529c8a836e211abd018e82898e95b7f5e3f0c27a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1688, \"rendered_sha256\": \"2762f8b72cf8d982fd6dec41529c8a836e211abd018e82898e95b7f5e3f0c27a\", \"stored_tokens\": 360, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "This study analyzes viral tweets from the 2016 U.S. presidential election—specifically those retweeted over 1,000 times—to identify patterns in metadata that distinguish fake news from factual content. A dataset of 1.78 million tweets from 848,196 users was examined, focusing on 1,327 viral tweets produced by 643 users. Of these, 136 were manually annotated as containing fake news, based on five categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, and contentious truths. The annotation, done by one expert, is not considered definitive due to inherent ambiguity and human judgment bias, so the dataset is not treated as a ground truth.\n\nKey differences between viral tweets with and without fake news were assessed across three dimensions: exposure, characterization, and polarization. Viral fake news tweets were created more recently, suggesting a shorter exposure window, though retweet counts showed no statistical difference. Favourites were slightly lower for fake news accounts, but this difference was not significant. Hashtag usage was higher in fake news tweets, yet no statistical difference was found. Notably, fake news tweets included more URLs, a statistically significant finding that aligns with the incentive structure of click-driven advertising.\n\nIn terms of account characteristics, 82 users spread fake news, with 34 having verified accounts—most of the rest unverified. Among the unverified accounts, six were suspended, three attempted to mimic legitimate accounts, and four were deleted. Fake news accounts had a significantly higher friends/followers ratio, indicating a more loosely connected network. They also had fewer followers overall, with a statistically significant difference in follower distribution. Mentions were used less frequently in fake news tweets—most had only one mention—compared to other viral tweets, which had two on average. Media elements were more common in non-fake news tweets, though this difference was not statistically significant.\n\nContent analysis revealed strong political polarization: 117 fake news tweets supported Donald Trump, while only eight supported Hillary Clinton. This aligns with prior research showing that fake news is often highly partisan. The findings suggest that metadata—such as creation time, URL count, friends/followers ratio, and mention frequency—can serve as reliable indicators for detecting fake news, even without analyzing text. These features may be used in automated systems, such as Bayesian classifiers, to prioritize scrutiny of newly created accounts. The study supports the idea that fake news spreads more widely and is more polarizing than factual content, and that combining metadata with textual sentiment analysis offers a robust approach to identifying misinformation. Future work will expand the dataset and validate these findings over a longer time period.",
+          "stored_tokens": 557,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b2ca717c485fa20715c6bbf4232689a4c83e7ba4fc612f3e62f2e00d99fd36fd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1491, \"rendered_sha256\": \"b2ca717c485fa20715c6bbf4232689a4c83e7ba4fc612f3e62f2e00d99fd36fd\", \"stored_tokens\": 557, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"data_source\":\"publicly available dataset (BIBREF8) with expert annotations\",\"external_validity\":\"aligns with prior research (Allcot & Gentzkow, economics of fake news) and supports use of meta-data for detection\",\"fake_news_definition\":\"based on Rubin et al. categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths\",\"focus\":\"viral tweets (retweeted >1000 times) labeled as containing fake news vs. non-fake news\",\"hypotheses\":[\"exposure differences\",\"account characteristics\",\"polarization levels\"],\"key_findings\":[\"significant differences in follower counts\",\"higher number of URLs in fake news tweets\",\"lower user verification rates in fake news accounts\",\"greater political polarization in fake news content\"],\"methodology\":\"collected via Twitter API using hashtags and handles; manually labeled by experts; analyzed meta-data including retweets, URLs, followers, and user verification\",\"platform_context\":\"social media enables rapid spread of misinformation due to lack of editorial filtering; fake news outperformed major outlets in engagement during 2016 election\",\"study\":\"Characterizes political fake news on Twitter using meta-data from over 1.5M tweets collected on November 8, 2016, election day in the U.S.\"}",
+          "stored_tokens": 267,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cabf587e7c7f4b02ccfa6e2828fb9c2d3fa71bdfd984184a7539c52445b55b16",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1781, \"rendered_sha256\": \"cabf587e7c7f4b02ccfa6e2828fb9c2d3fa71bdfd984184a7539c52445b55b16\", \"stored_tokens\": 267, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"meta-data features (time of creation, URL count, friends/followers ratio, account verification) can help identify fake news; content polarization is high and consistent with prior research; future work includes replication in extended dataset\",\"data_source\":\"publicly available dataset (BIBREF8) with expert annotations and manual annotation by single annotator; sample of 1,785,855 tweets from 848,196 users; 1,327 viral tweets (retweeted >1000 times) from 643 users\",\"external_validity\":\"aligns with prior research (Allcot & Gentzkow, economics of fake news); findings on account characteristics and polarization support use of meta-data for detection; similar results found in other studies (BIBREF9)\",\"fake_news_definition\":\"based on Rubin et al. categories: serious fabrication, large-scale hoaxes, jokes taken at face value, slanted reporting, contentious truths; 136 out of 1327 viral tweets labeled as containing fake news; not considered ground truth due to human judgment ambiguity\",\"focus\":\"viral tweets (retweeted >1000 times) on election day, November 8, 2016, labeled as fake or non-fake news\",\"hypotheses\":[\"exposure differences\",\"account characteristics\",\"polarization levels\"],\"key_findings\":[\"fake news tweets created more recently (shorter exposure)\",\"no significant difference in retweets or favourites\",\"higher number of URLs in fake news tweets (statistically significant)\",\"greater number of hashtags in fake news (not significant)\",\"higher proportion of unverified accounts producing fake news (34 verified, 48 unverified; 6 suspended, 3 imitated, 4 deleted)\",\"accounts with fake news have higher friends/followers ratio (statistically significant)\",\"accounts with fake news have fewer followers (statistically significant)\",\"fewer mentions in fake news tweets (statistically significant)\",\"more media elements in non-fake news tweets (not significant)\",\"content highly polarized: 117 support Trump, 8 support Clinton\"],\"methodology\":\"collected via Twitter API; manually annotated by single expert; analyzed meta-data including retweets, URLs, hashtags, mentions, followers, friends, verification status; Kolmogorov-Smirnov test used to assess statistical significance of differences\",\"platform_context\":\"social media enables rapid spread of misinformation due to lack of editorial filtering; fake news outperformed major outlets in engagement during 2016 election\",\"statistical_analysis\":\"Kolmogorov-Smirnov test applied to compare distributions; significant differences found in follower count, friends/followers ratio, and number of URLs; no significant differences in retweets, favourites, hashtags, or mentions\",\"study\":\"Characterizes political fake news on Twitter using meta-data from over 1.5M tweets collected on November 8, 2016, election day in the U.S.; identifies meta-data features (exposure, account traits, content tone) predictive of fake news\"}",
+          "stored_tokens": 629,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fa5fe6959348b236aaa78afacd0405eb9303058fd10d39f984d6666496431c93",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1419, \"rendered_sha256\": \"fa5fe6959348b236aaa78afacd0405eb9303058fd10d39f984d6666496431c93\", \"stored_tokens\": 629, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1712.05999"
+}

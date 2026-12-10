@@ -1,0 +1,332 @@
+{
+  "paper_id": "9d5b2acc8346d6e1f64cc3c76c1c46b2edad499c17909fa18f8c1a4c20b844d7",
+  "block": 2,
+  "source_chunks": [
+    "Introduction\nSuppose a user wants to write a sentence “I will be 10 minutes late.” Ideally, she would type just a few keywords such as “10 minutes late” and an autocomplete system would be able to infer the intended sentence (Figure FIGREF1). Existing left-to-right autocomplete systems BIBREF0, BIBREF1 can often be inefficient, as the prefix of a sentence (e.g. “I will be”) fails to capture the core meaning of the sentence. Besides the practical goal of building a better autocomplete system, we are interested in exploring the tradeoffs inherent to such communication schemes between the efficiency of typing keywords, accuracy of reconstruction, and interpretability of keywords.\nOne approach to learn such schemes is to collect a supervised dataset of keywords-sentence pairs as a training set, but (i) it would be expensive to collect such data from users, and (ii) a static dataset would not capture a real user's natural predilection to adapt to the system BIBREF2. Another approach is to avoid supervision and jointly learn a user-system communication scheme to directly optimize the combination of efficiency and accuracy. However, learning in this way can lead to communication schemes that are uninterpretable to humans BIBREF3, BIBREF4 (see Appendix for additional related work).\nIn this work, we propose a simple, unsupervised approach to an autocomplete system that is efficient, accurate, and interpretable. For interpretability, we restrict keywords to be subsequences of their source sentences based on the intuition that humans can infer most of the original meaning from a few keywords. We then apply multi-objective optimization approaches to directly control and achieve desirable tradeoffs between efficiency and accuracy.\nWe observe that naively optimizing a linear combination of efficiency and accuracy terms is unstable and leads to suboptimal schemes. Thus, we propose a new objective which optimizes for communication efficiency under an accuracy constraint. We show this new objective is more stable and efficient than the linear objective at all accuracy levels.\nAs a proof-of-concept, we build an autocomplete system within this framework which allows a user to write sentences by specifying keywords. We empirically show that our framework produces communication schemes that are 52.16% more accurate than rule-based baselines when specifying 77.37% of sentences, and 11.73% more accurate than a naive, weighted optimization approach when specifying 53.38% of sentences. Finally, we demonstrate that humans can easily adapt to the keyword-based autocomplete system and save nearly 50% of time compared to typing a full sentence in our user study.\nApproach\nConsider a communication game in which the goal is for a user to communicate a target sequence $x= (x_1, ..., x_m)$ to a system by passing a sequence of keywords $z= (z_1, ..., z_n)$. The user generates keywords $z$ using an encoding strategy $q_{\\alpha }(z\\mid x)$, and the system attempts to guess the target sequence $x$ via a decoding strategy $p_{\\beta }(x\\mid z)$.\nA good communication scheme $(q_{\\alpha }, p_{\\beta })$ should be both efficient and accurate. Specifically, we prefer schemes that use fewer keywords (cost), and the target sentence $x$ to be reconstructed with high probability (loss) where\nBased on our assumption that humans have an intuitive sense of retaining important keywords, we restrict the set of schemes to be a (potentially noncontiguous) subsequence of the target sentence. Our hypothesis is that such subsequence schemes naturally ensure interpretability, as efficient human and machine communication schemes are both likely to involve keeping important content words.\nApproach ::: Modeling with autoencoders.\nTo learn communication schemes without supervision, we model the cooperative communication between a user and system through an encoder-decoder framework. Concretely, we model the user's encoding strategy $q_{\\alpha }(z\\mid x)$ with an encoder which encodes the target sentence $x$ into the keywords $z$ by keeping a subset of the tokens. This stochastic encoder $q_{\\alpha }(z\\mid x)$ is defined by a model which returns the probability of each token retained in the final subsequence $z$. Then, we sample from Bernoulli distributions according to these probabilities to either keep or drop the tokens independently (see Appendix for an example).\nWe model the autocomplete system's decoding strategy $p_{\\beta }(x\\mid z)$ as a probabilistic model which conditions on the keywords $z$ and returns a distribution over predictions $x$. We use a standard sequence-to-sequence model with attention and copying for the decoder, but any model architecture can be used (see Appendix for details).\nApproach ::: Multi-objective optimization.\nOur goal now is to learn encoder-decoder pairs which optimally balance the communication cost and reconstruction loss. The simplest approach to balancing efficiency and accuracy is to weight $\\mathrm {cost}(x, \\alpha )$ and $\\mathrm {loss}(x, \\alpha , \\beta )$ linearly using a weight $\\lambda $ as follows,\nwhere the expectation is taken over the population distribution of source sentences $x$, which is omitted to simplify notation. However, we observe that naively weighting and searching over $\\lambda $ is suboptimal and highly unstable—even slight changes to the weighting results in degenerate schemes which keep all or none of its tokens. This instability motivates us to develop a new stable objective.\nOur main technical contribution is to draw inspiration from the multi-objective optimization literature and view the tradeoff as a sequence of constrained optimization problems, where we minimize the expected cost subject to varying expected reconstruction error constraints $\\epsilon $,\nThis greatly improves the stability of the training procedure. We empirically observe that the model initially keeps most of the tokens to meet the constraints, and slowly learns to drop uninformative words from the keywords to minimize the cost. Furthermore, $\\epsilon $ in Eq (DISPLAY_FORM6) allows us to directly control the maximum reconstruction error of resulting schemes, whereas $\\lambda $ in Eq (DISPLAY_FORM5) is not directly related to any of our desiderata.\nTo optimize the constrained objective, we consider the Lagrangian of Eq (DISPLAY_FORM6),\nMuch like the objective in Eq (DISPLAY_FORM5) we can compute unbiased gradients by replacing the expectations with their averages over random minibatches. Although gradient descent guarantees convergence on Eq (DISPLAY_FORM7) only when the objective is convex, we find that not only is the optimization stable, the resulting solution achieves better performance than the weighting approach in Eq (DISPLAY_FORM5).\nApproach ::: Optimization.\nOptimization with respect to $q_{\\alpha }(z\\mid x)$ is challenging as $z$ is discrete, and thus, we cannot differentiate $\\alpha $ through $z$ via the chain rule. Because of this, we use the stochastic REINFORCE estimate BIBREF5 as follows:\nWe perform joint updates on $(\\alpha , \\beta , \\lambda )$, where $\\beta $ and $\\lambda $ are updated via standard gradient computations, while $\\alpha $ uses an unbiased, stochastic gradient estimate where we approximate the expectation in Eq (DISPLAY_FORM9). We use a single sample from $q_{\\alpha }(z\\mid x)$ and moving-average of rewards as a baseline to reduce variance.\nExperiments\nWe evaluate our approach by training an autocomplete system on 500K randomly sampled sentences from Yelp reviews BIBREF6 (see Appendix for details). We quantify the efficiency of a communication scheme $(q_{\\alpha },p_{\\beta })$ by the retention rate of tokens, which is measured as the fraction of tokens that are kept in the keywords. The accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence.\nExperiments ::: Effectiveness of constrained objective.\nWe first show that the linear objective in Eq (DISPLAY_FORM5) is suboptimal compared to the constrained objective in Eq (DISPLAY_FORM6). Figure FIGREF10 compares the achievable accuracy and efficiency tradeoffs for the two objectives, which shows that the constrained objective results in more efficient schemes than the linear objective at every accuracy level (e.g. 11.73% more accurate at a 53.38% retention rate).\nWe also observe that the linear objective is highly unstable as a function of the tradeoff parameter $\\lambda $ and requires careful tuning. Even slight changes to $\\lambda $ results in degenerate schemes that keep all or none of the tokens (e.g. $\\lambda \\le 4.2$ and $\\lambda \\ge 4.4$). On the other hand, the constrained objective is substantially more stable as a function of $\\epsilon $ (e.g. points for $\\epsilon $ are more evenly spaced than $\\lambda $).\nExperiments ::: Efficiency-accuracy tradeoff.\nWe quantify the efficiency-accuracy tradeoff compared to two rule-based baselines: Unif and Stopword. The Unif encoder randomly keeps tokens to generate keywords with the probability $\\delta $. The Stopword encoder keeps all tokens but drops stop words (e.g. `the', `a', `or') all the time ($\\delta =0$) or half of the time ($\\delta =0.5$). The corresponding decoders for these encoders are optimized using gradient descent to minimize the reconstruction error (i.e. $\\mathrm {loss}(x, \\alpha , \\beta )$).\nFigure FIGREF10 shows that two baselines achieve similar tradeoff curves, while the constrained model achieves a substantial 52.16% improvement in accuracy at a 77.37% retention rate compared to Unif, thereby showing the benefits of jointly training the encoder and decoder.\nExperiments ::: Robustness and analysis.\nWe provide additional experimental results on the robustness of learned communication schemes as well as in-depth analysis on the correlation between the retention ",
+    "rates of tokens and their properties, which we defer to Appendix and for space.\nExperiments ::: User study.\nWe recruited 100 crowdworkers on Amazon Mechanical Turk (AMT) and measured completion times and accuracies for typing randomly sampled sentences from the Yelp corpus. Each user was shown alternating autocomplete and writing tasks across 50 sentences (see Appendix for user interface). For the autocomplete task, we gave users a target sentence and asked them to type a set of keywords into the system. The users were shown the top three suggestions from the autocomplete system, and were asked to mark whether each of these three suggestions was semantically equivalent to the target sentence. For the writing task, we gave users a target sentence and asked them to either type the sentence verbatim or a sentence that preserves the meaning of the target sentence.\nTable TABREF13 shows two examples of the autocomplete task and actual user-provided keywords. Each column contains a set of keywords and its corresponding top three suggestions generated by the autocomplete system with beam search. We observe that the system is likely to propose generic sentences for under-specified keywords (left column) and almost the same sentences for over-specified keywords (right column). For properly specified keywords (middle column), the system completes sentences accordingly by adding a verb, adverb, adjective, preposition, capitalization, and punctuation.\nOverall, the autocomplete system achieved high accuracy in reconstructing the keywords. Users marked the top suggestion from the autocomplete system to be semantically equivalent to the target $80.6$% of the time, and one of the top 3 was semantically equivalent $90.11$% of the time. The model also achieved a high exact match accuracy of 18.39%. Furthermore, the system was efficient, as users spent $3.86$ seconds typing keywords compared to $5.76$ seconds for full sentences on average. The variance of the typing time was $0.08$ second for keywords and $0.12$ second for full sentences, indicating that choosing and typing keywords for the system did not incur much overhead.\nExperiments ::: Acknowledgments\nWe thank the reviewers and Yunseok Jang for their insightful comments. This work was supported by NSF CAREER Award IIS-1552635 and an Intuit Research Award.\nExperiments ::: Reproducibility\nAll code, data and experiments are available on CodaLab at https://bit.ly/353fbyn."
+  ],
+  "questions": [
+    {
+      "id": "92da01e7242f30f5266e431b4269fee1b0ca5fcc23aee095",
+      "question": "How are models evaluated in this human-machine communication game?",
+      "references": [
+        "by training an autocomplete system on 500K randomly sampled sentences from Yelp reviews",
+        "efficiency of a communication scheme $(q_{\\alpha },p_{\\beta })$ by the retention rate of tokens, which is measured as the fraction of tokens that are kept in the keywords, accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence"
+      ],
+      "native_question": "1ff0fccf0dca95a6630380c84b0422bed854269a",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7398,
+                  7883
+                ]
+              ],
+              "text": "We evaluate our approach by training an autocomplete system on 500K randomly sampled sentences from Yelp reviews BIBREF6 (see Appendix for details). We quantify the efficiency of a communication scheme $(q_{\\alpha },p_{\\beta })$ by the retention rate of tokens, which is measured as the fraction of tokens that are kept in the keywords. The accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+            }
+          ],
+          "id": "325ead0eb1b1cdb89cea8fc198b59d14ae6761b5",
+          "kind": "text",
+          "reference": "by training an autocomplete system on 500K randomly sampled sentences from Yelp reviews"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  7398,
+                  7883
+                ]
+              ],
+              "text": "We evaluate our approach by training an autocomplete system on 500K randomly sampled sentences from Yelp reviews BIBREF6 (see Appendix for details). We quantify the efficiency of a communication scheme $(q_{\\alpha },p_{\\beta })$ by the retention rate of tokens, which is measured as the fraction of tokens that are kept in the keywords. The accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+            }
+          ],
+          "id": "8fab5b6defafe42822cf81db3a4d8543cfdac69f",
+          "kind": "text",
+          "reference": "efficiency of a communication scheme $(q_{\\alpha },p_{\\beta })$ by the retention rate of tokens, which is measured as the fraction of tokens that are kept in the keywords, accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Fraction of sentences reconstructed exactly via greedy decoding.",
+            "f1": 0.19999999999999998,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "users evaluate whether the top three suggestions are semantically equivalent to the target sentence",
+            "f1": 0.11111111111111112,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "accuracy_metric",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "The system's performance is evaluated by measuring the accuracy of matching the top suggestion to the target sentence and the accuracy when one of the top three suggestions is semantically equivalent.",
+            "f1": 0.2388059701492537,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.07407407407407407,
+            "prediction": "users evaluated whether the top three suggestions were semantically equivalent to the target sentence"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "user study"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.8831168831168832,
+          "prediction": "The efficiency of a communication scheme is measured as the fraction of tokens that are kept in the keywords, and the accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.8947368421052632,
+          "prediction": "The efficiency of a communication scheme is measured as the fraction of tokens that are kept in the keywords. The accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.8831168831168832,
+          "prediction": "The efficiency of a communication scheme is measured as the fraction of tokens that are kept in the keywords, and the accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.8831168831168832,
+          "prediction": "The efficiency of a communication scheme is measured as the fraction of tokens that are kept in the keywords, and the accuracy of a scheme is measured as the fraction of sentences generated by greedily decoding the model that exactly matches the target sentence."
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.18867924528301885,
+          "prediction": "Models are evaluated by measuring keyword retention rate and reconstruction accuracy."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.18867924528301885,
+          "prediction": "Models are evaluated by measuring keyword retention rate and reconstruction accuracy."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.20512820512820512,
+          "prediction": "Models are evaluated on typing efficiency, accuracy of top suggestions, and semantic match rates using a dataset of 500K Yelp review sentences and user studies with AMT workers."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.1509433962264151,
+          "prediction": "Models are evaluated via token retention (efficiency) and exact match accuracy."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.1923076923076923,
+          "prediction": "Models are evaluated by measuring retention rate and reconstruction accuracy."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We propose an unsupervised autocomplete system that balances efficiency, accuracy, and interpretability by learning communication schemes where keywords are subsequences of the original sentence. This design leverages human intuition that important content words are naturally retained, ensuring that the resulting keywords are easy for both users and systems to interpret. The system uses an encoder-decoder framework: the encoder selects a subsequence of tokens from the target sentence, while the decoder reconstructs the original sentence from the keywords using a sequence-to-sequence model with attention and copying.  \n\nTo optimize the tradeoff between communication cost (fewer keywords) and reconstruction accuracy, we avoid a simple weighted combination of the two objectives. Instead, we introduce a constrained optimization approach that minimizes expected cost under a fixed accuracy constraint. This method is more stable and effective than linear weighting, as it avoids degenerate solutions where all or no tokens are retained. The accuracy constraint directly controls the maximum reconstruction error, allowing precise tuning of the tradeoff.  \n\nWe train the model on 500K Yelp review sentences and evaluate its performance against rule-based baselines: Unif (random token retention) and Stopword (drops common stop words). Our method achieves 52.16% higher accuracy than Unif at a 77.37% token retention rate, and 11.73% higher accuracy than a naive weighted approach at 53.38% retention. Human studies show users adapt quickly and save nearly 50% of typing time compared to full sentence input. The learned schemes are robust and consistently outperform baselines across efficiency-accuracy tradeoffs, demonstrating superior performance and stability.",
+          "stored_tokens": 335,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9c4b032e47d8092d41c925aca717c9624c1c888df118051f555e38eda02ba36f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 177, \"rendered_sha256\": \"9c4b032e47d8092d41c925aca717c9624c1c888df118051f555e38eda02ba36f\", \"stored_tokens\": 335, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We propose an unsupervised autocomplete system that learns communication schemes by selecting subsequences of tokens from original sentences, preserving key content words that align with human intuition. The model uses an encoder-decoder framework: the encoder extracts a subsequence of tokens, and the decoder reconstructs the original sentence using attention and copying mechanisms. To balance communication efficiency and reconstruction accuracy, we employ a constrained optimization approach that minimizes expected cost under a fixed accuracy constraint, avoiding degenerate solutions seen in simple weighted combinations. This method enables precise control over the tradeoff between token retention and reconstruction fidelity.\n\nTrained on 500K Yelp review sentences, the system outperforms rule-based baselines: it achieves 52.16% higher accuracy than Unif (random token retention) at a 77.37% token retention rate, and 11.73% higher accuracy than a naive weighted approach at 53.38% retention. Human studies with 100 Amazon Mechanical Turk participants show strong user adaptation: users marked the top autocomplete suggestion as semantically equivalent 80.6% of the time, and one of the top three suggestions as equivalent 90.11% of the time. Exact match accuracy reaches 18.39%. Typing time is significantly reduced—users spend an average of 3.86 seconds typing keywords versus 5.76 seconds for full sentences, with low variance (0.08 vs. 0.12 seconds), indicating minimal overhead. The system generates contextually appropriate completions, especially for properly specified keywords, adding verbs, adjectives, prepositions, and punctuation as needed. It performs robustly across efficiency-accuracy tradeoffs, demonstrating superior stability and usability. All code, data, and experiments are available on CodaLab at https://bit.ly/353fbyn.",
+          "stored_tokens": 384,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f5e8b0fda4c2c642e2e479d20221488029651662949b729867a33dff4fbfe4b2",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 128, \"rendered_sha256\": \"f5e8b0fda4c2c642e2e479d20221488029651662949b729867a33dff4fbfe4b2\", \"stored_tokens\": 384, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly via greedy decoding.\",\"approach\":\"Use encoder-decoder framework: encoder selects tokens via stochastic subsequence (stochastic REINFORCE), decoder uses sequence-to-sequence with attention and copying.\",\"core_idea\":\"Keywords are subsequences of source sentences to ensure human interpretability.\",\"data\":\"500K Yelp review sentences used for training.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords).\",\"goal\":\"Build an interpretable, efficient, and accurate autocomplete system by learning keyword-based communication schemes.\",\"human_adaptation\":\"Users save nearly 50% time compared to typing full sentences.\",\"interpretability\":\"Subsequence keywords allow humans to easily infer original meaning.\",\"key_advantage\":\"Constrained objective is more stable and achieves better accuracy and efficiency than linear methods.\",\"objective\":\"Optimize communication efficiency under an accuracy constraint (constrained optimization) instead of linear weighting.\",\"performance\":\"52.16% more accurate than rule-based baselines at 77.37% retention; 11.73% more accurate than naive weighted method at 53.38% retention.\",\"stability\":\"Constrained objective is stable across epsilon values; linear objective is unstable and degenerates at extreme lambda values.\"}",
+          "stored_tokens": 260,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a88a80922686e54532e041f6821ba7182733828466fffa657f8b0ea9cfbfdc67",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 252, \"rendered_sha256\": \"a88a80922686e54532e041f6821ba7182733828466fffa657f8b0ea9cfbfdc67\", \"stored_tokens\": 260, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly via greedy decoding.\",\"approach\":\"Encoder-decoder with stochastic subsequence selection (stochastic REINFORCE) and attention-based decoding with copying.\",\"core_idea\":\"Keywords are subsequences of source sentences for human interpretability.\",\"data\":\"500K Yelp review sentences used for training.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords); user typing time reduced from 5.76s to 3.86s for full sentences vs keywords.\",\"goal\":\"Build interpretable, efficient, and accurate autocomplete via keyword-based communication.\",\"human_adaptation\":\"Users save 3.86s per task on average; 50% time saved compared to typing full sentences.\",\"interpretability\":\"Subsequence keywords allow humans to easily infer original meaning.\",\"key_advantage\":\"Constrained optimization leads to better accuracy and stability than linear methods.\",\"objective\":\"Optimize communication efficiency under accuracy constraint (constrained optimization).\",\"performance\":\"80.6% accuracy in top suggestion semantic match; 90.11% with one of top three; 18.39% exact match; 11.73% more accurate than naive weighted method at 53.38% retention; 52.16% more accurate than rule-based baselines at 77.37% retention.\",\"reproducibility\":\"Code, data, and experiments available on CodaLab at https://bit.ly/353fbyn.\",\"stability\":\"Constrained objective stable across epsilon values; linear objective degrades at extreme lambda values.\",\"user_study\":\"100 AMT workers tested on 50 Yelp sentences; users marked top suggestion as semantically equivalent 80.6% of the time; one of top three 90.11% of the time; typing time 3.86s vs 5.76s for full sentences; low variance (0.08s vs 0.12s) indicating minimal overhead.\"}",
+          "stored_tokens": 420,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "438656a2278f34d22291c4efd469c2b64db57d5e633a57eafcc90e9e58faa7b8",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 92, \"rendered_sha256\": \"438656a2278f34d22291c4efd469c2b64db57d5e633a57eafcc90e9e58faa7b8\", \"stored_tokens\": 420, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We propose an unsupervised autocomplete system that balances efficiency, accuracy, and interpretability by learning communication schemes where keywords are subsequences of the original sentence. This design leverages the human intuition that important content words can be retained to convey meaning, ensuring that the resulting keywords are easy for both users and systems to interpret. Unlike traditional left-to-right autocompleters, which rely on prefixes and often fail to capture core meaning, our approach uses a user-system communication game where a user encodes a sentence into keywords via an encoder, and the system decodes those keywords back into the original sentence using a decoder.\n\nThe framework is built on an encoder-decoder architecture. The encoder, modeled as a stochastic process, selects a subsequence of tokens from the input sentence by assigning each token a probability of retention. The decoder, based on a sequence-to-sequence model with attention and copying, generates the full sentence from the keywords. To jointly optimize efficiency and accuracy, we avoid a simple linear combination of cost and loss, which is unstable and leads to degenerate solutions. Instead, we introduce a constrained optimization objective that minimizes expected keyword count under a fixed reconstruction error threshold. This approach allows direct control over accuracy and produces more stable, efficient, and interpretable schemes.\n\nEmpirical results show that our method outperforms rule-based baselines—Unif (random token retention) and Stopword (removes common stop words)—by 52.16% in accuracy at a 77.37% token retention rate. At a lower retention rate of 53.38%, it achieves 11.73% higher accuracy than a naive weighted optimization approach. The constrained objective is also significantly more stable across different accuracy levels, with performance remaining consistent as the error constraint varies, unlike the linear method, which produces erratic or degenerate results with small changes in the tradeoff parameter.\n\nIn user studies, participants adapted quickly to the keyword-based system, saving nearly 50% of typing time compared to full sentence entry. The learned schemes retain meaningful content words while dropping uninformative ones, demonstrating both high accuracy and human-friendly interpretability. This framework enables a practical, scalable path toward smarter, more efficient autocomplete systems that respect both user intent and communication clarity.",
+          "stored_tokens": 460,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3a4f2d4d2bf2a9dfae49019bf72eedaea3f373be97ecb4d50af6020f60e3a1bc",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 564, \"rendered_sha256\": \"3a4f2d4d2bf2a9dfae49019bf72eedaea3f373be97ecb4d50af6020f60e3a1bc\", \"stored_tokens\": 460, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We propose an unsupervised autocomplete system that improves efficiency, accuracy, and interpretability by learning communication schemes where keywords are subsequences of the original sentence. Unlike traditional prefix-based autocompleters, which often lose core meaning, our method uses a user-system communication game: users encode sentences into meaningful keywords via an encoder, and the system decodes those keywords back into full sentences using a decoder. The encoder operates as a stochastic process, assigning each token a probability of retention, while the decoder employs a sequence-to-sequence model with attention and copying to reconstruct the original sentence.\n\nTo balance accuracy and efficiency, we avoid unstable linear combinations of cost and loss. Instead, we use a constrained optimization objective that minimizes expected keyword count under a fixed reconstruction error threshold. This ensures stable performance across different accuracy levels and allows direct control over both efficiency and fidelity. Empirical results show our method outperforms rule-based baselines—Unif and Stopword—by 52.16% at a 77.37% token retention rate. At 53.38% retention, it achieves 11.73% higher accuracy than a naive weighted approach. The constrained objective remains consistent under varying error constraints, unlike linear methods that produce erratic or degenerate results.\n\nIn a user study with 100 Amazon Mechanical Turk participants, users typed randomly sampled Yelp sentences and were asked to generate keywords or type full sentences. For the autocomplete task, users evaluated whether the top three suggestions were semantically equivalent to the target sentence. The system achieved 80.6% accuracy in matching the top suggestion and 90.11% accuracy when considering any of the top three. Exact match accuracy reached 18.39%. Users spent an average of 3.86 seconds typing keywords—nearly 50% less than the 5.76 seconds required for full sentences—showing significant time savings. Typing times had low variance (0.08 seconds vs. 0.12 seconds), indicating minimal overhead and consistent usability.\n\nThe system performs best with properly specified keywords, generating contextually appropriate completions by adding verbs, adverbs, adjectives, prepositions, capitalization, and punctuation. For under-specified keywords, it tends to generate generic suggestions, while over-specified ones yield nearly identical outputs. These patterns reflect the system’s ability to preserve meaning while being sensitive to input specificity. The framework enables practical, scalable autocomplete systems that respect user intent and maintain clear, interpretable communication. All code, data, and experiments are available on CodaLab at https://bit.ly/353fbyn.",
+          "stored_tokens": 542,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "28c14c1be809d8754ef8aee3e8a0e8840337ab1afda3ccda3017ffd4bc80b43b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 482, \"rendered_sha256\": \"28c14c1be809d8754ef8aee3e8a0e8840337ab1afda3ccda3017ffd4bc80b43b\", \"stored_tokens\": 542, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly via greedy decoding.\",\"approach\":\"Use an encoder-decoder framework: encoder selects tokens via stochastic subsequence sampling; decoder reconstructs sentences using sequence-to-sequence with attention and copying.\",\"dataset\":\"500K randomly sampled sentences from Yelp reviews.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords).\",\"goal\":\"Enable users to type keywords (subsequences of sentences) to reconstruct full sentences with high accuracy and low typing cost.\",\"insight\":\"Subsequence keywords ensure interpretability; constrained optimization enables stable, high-performance tradeoffs between efficiency and accuracy.\",\"key_constraint\":\"Keywords must be subsequences of the original sentence to ensure human interpretability.\",\"objective\":\"Minimize expected cost subject to a maximum reconstruction error ε, leading to stable and interpretable schemes.\",\"optimization\":\"Instead of linearly weighting efficiency and accuracy, use a constrained optimization objective that minimizes cost under a fixed accuracy (reconstruction error) constraint.\",\"performance\":\"52.16% more accurate than rule-based baselines (Unif, Stopword) at 77.37% token retention; 11.73% more accurate than naive weighted approach at 53.38% retention.\",\"problem\":\"Build an efficient, accurate, and interpretable autocomplete system by learning user-system communication schemes from keywords.\",\"stability\":\"Constrained objective is stable across ε values; linear objective is unstable and sensitive to λ, leading to degenerate (all/none) token retention.\",\"training\":\"Jointly optimize encoder (α) and decoder (β) parameters using stochastic REINFORCE for discrete token selection; use gradient descent for β and λ; use moving-average reward baseline to reduce variance.\",\"user_study\":\"Humans easily adapt to the system and save nearly 50% of time compared to typing full sentences.\"}",
+          "stored_tokens": 374,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1cce84545ef00bcfc1cd235de9d320094c862c2dc9525768e27722469e127081",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 650, \"rendered_sha256\": \"1cce84545ef00bcfc1cd235de9d320094c862c2dc9525768e27722469e127081\", \"stored_tokens\": 374, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly via greedy decoding.\",\"acknowledgments\":\"Thank reviewers and Yunseok Jang; supported by NSF CAREER Award IIS-1552635 and Intuit Research Award.\",\"approach\":\"Encoder-decoder framework: encoder selects tokens via stochastic subsequence sampling; decoder reconstructs sentences with attention and copying.\",\"dataset\":\"500K randomly sampled sentences from Yelp reviews.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords); user typing time reduced by 34% (3.86s vs 5.76s).\",\"goal\":\"Enable users to type keywords (subsequences of sentences) to reconstruct full sentences with high accuracy and low typing cost.\",\"insight\":\"Subsequence keywords ensure interpretability; constrained optimization enables stable, high-performance tradeoffs between efficiency and accuracy.\",\"key_constraint\":\"Keywords must be subsequences of the original sentence to ensure human interpretability.\",\"objective\":\"Minimize expected cost subject to a maximum reconstruction error ε, leading to stable and interpretable schemes.\",\"optimization\":\"Use constrained optimization to minimize cost under fixed accuracy (reconstruction error) constraint, avoiding instability from linear weighting.\",\"performance\":\"52.16% more accurate than rule-based baselines (Unif, Stopword) at 77.37% token retention; 11.73% more accurate than naive weighted approach at 53.38% retention; 80.6% semantic match for top suggestion; 90.11% for one of top three; 18.39% exact match.\",\"problem\":\"Build an efficient, accurate, and interpretable autocomplete system by learning user-system communication schemes from keywords.\",\"reproducibility\":\"All code, data, and experiments available on CodaLab at https://bit.ly/353fbyn.\",\"stability\":\"Constrained objective is stable across ε values; linear objective is unstable and sensitive to λ, leading to degenerate (all/none) token retention.\",\"training\":\"Jointly optimize encoder (α) and decoder (β) parameters using stochastic REINFORCE for discrete token selection; use gradient descent for β and λ; use moving-average reward baseline to reduce variance.\",\"user_interface\":\"Alternating autocomplete and writing tasks across 50 sentences; users marked semantic equivalence of top three suggestions to target sentence.\",\"user_study\":\"100 crowdworkers on AMT; users typed keywords for 50 sentences; 80.6% of time top suggestion matched target semantically; 90.11% of time one of top three matched; typing time: 3.86s (keywords) vs 5.76s (full sentences); low variance (0.08s vs 0.12s), indicating minimal overhead; users saved nearly 50% time compared to typing full sentences.\"}",
+          "stored_tokens": 593,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "96cc12349b1a8b4bcd45393f6fc56e10431bcbddf3c46e6376691e741d860da0",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 431, \"rendered_sha256\": \"96cc12349b1a8b4bcd45393f6fc56e10431bcbddf3c46e6376691e741d860da0\", \"stored_tokens\": 593, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We propose an unsupervised autocomplete system that balances efficiency, accuracy, and interpretability by learning communication schemes where keywords are subsequences of the original sentence. This design leverages human intuition that important content words are naturally retained, ensuring that the resulting keywords are easy for both users and systems to understand. Unlike supervised methods that require costly keyword-sentence pair collections, our approach avoids manual labeling and instead learns directly from sentence data through a user-system communication game.\n\nThe system models the user’s encoding strategy using an encoder that selects a subset of tokens from a target sentence, with each token retained independently via a stochastic process. The decoder, modeled as a sequence-to-sequence model with attention and copying, reconstructs the original sentence from the keywords. To jointly optimize efficiency—measured by token retention rate—and accuracy—measured by reconstruction success—we introduce a constrained optimization objective that minimizes expected cost under a fixed reconstruction error threshold. This approach is more stable than a simple linear combination of cost and loss, which suffers from instability and degeneracy under small changes in the tradeoff parameter.\n\nOur method outperforms rule-based baselines: it achieves 52.16% higher accuracy than the Unif baseline at a 77.37% retention rate and 11.73% higher accuracy than a naive weighted approach at 53.38% retention. The constrained objective allows direct control over reconstruction error through the error threshold ε, enabling consistent and interpretable performance across different accuracy levels. In contrast, the linear objective is highly sensitive to parameter tuning and often leads to extreme schemes that retain all or no tokens.\n\nUser studies show that people can easily adapt to the system, saving nearly 50% of time compared to typing full sentences. The learned schemes are not only accurate but also intuitive, as they preserve meaningful content words while dropping uninformative ones. This balance between human interpretability and machine performance makes the approach practical and scalable for real-world use.",
+          "stored_tokens": 400,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "578bd7a7ad995470170bac36dd6e78b1b1f1ff6f21986d98cd3bfce432c2c2bf",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1648, \"rendered_sha256\": \"578bd7a7ad995470170bac36dd6e78b1b1f1ff6f21986d98cd3bfce432c2c2bf\", \"stored_tokens\": 400, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We propose an unsupervised autocomplete system that learns communication schemes by selecting subsequences of original sentences as keywords, preserving meaningful content words while dropping uninformative ones. This design aligns with human intuition about important content, making the resulting keywords easy for both users and systems to understand. Unlike supervised methods requiring labeled keyword-sentence pairs, our approach learns directly from sentence data through a user-system communication game, avoiding costly manual labeling.\n\nThe system uses an encoder to independently select tokens from a target sentence via a stochastic process, and a decoder—modeled as a sequence-to-sequence model with attention and copying—to reconstruct the original sentence from the keywords. To balance efficiency and accuracy, we introduce a constrained optimization objective that minimizes expected cost under a fixed reconstruction error threshold. This ensures stable, interpretable performance, unlike a simple linear combination of cost and loss, which is sensitive to parameter changes and often leads to extreme token retention schemes.\n\nOur method outperforms rule-based baselines: it achieves 52.16% higher accuracy than the Unif baseline at a 77.37% token retention rate and 11.73% higher accuracy than a naive weighted approach at 53.38% retention. The constrained objective allows direct control over reconstruction error through a threshold ε, enabling consistent performance across different accuracy levels. In user studies with 100 crowdworkers on Amazon Mechanical Turk, the system achieved 80.6% accuracy in matching the top suggestion to the target sentence and 90.11% accuracy when one of the top three suggestions was semantically equivalent. Exact match accuracy reached 18.39%.\n\nUsers spent an average of 3.86 seconds typing keywords—nearly 50% less than the 5.76 seconds required for full sentences—showing significant time savings. The typing time variance was low (0.08 seconds for keywords vs. 0.12 seconds for full sentences), indicating minimal overhead and consistent usability. For properly specified keywords, the system generated contextually appropriate completions by adding verbs, adverbs, adjectives, prepositions, capitalization, and punctuation. It tended to suggest generic sentences for under-specified inputs and nearly identical sentences for over-specified ones, demonstrating adaptive behavior based on input clarity.\n\nThe learned schemes are intuitive and practical, preserving meaningful content while efficiently reducing input length. The system’s balance of accuracy, efficiency, and interpretability makes it scalable and suitable for real-world applications. All code, data, and experiments are available on CodaLab at https://bit.ly/353fbyn.",
+          "stored_tokens": 536,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c0d47356584b3b6afa834b574967dfbc60333c56585c4bd40488d451bd8b5e00",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1512, \"rendered_sha256\": \"c0d47356584b3b6afa834b574967dfbc60333c56585c4bd40488d451bd8b5e00\", \"stored_tokens\": 536, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly by greedy decoding.\",\"approach\":\"Use an encoder-decoder framework where the encoder selects a subsequence of tokens as keywords, and the decoder reconstructs the original sentence from those keywords.\",\"baselines\":[\"Unif (random token retention)\",\"Stopword (drops stop words only)\"],\"dataset\":\"500K randomly sampled sentences from Yelp reviews.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords).\",\"key_constraint\":\"Keywords must be subsequences of the original sentence to ensure human interpretability.\",\"key_insight\":\"Subsequence keywords ensure interpretability; constrained optimization leads to stable, high-performance, and human-adaptable communication schemes.\",\"objective\":\"Optimize communication efficiency under an accuracy constraint, rather than a linear combination of efficiency and accuracy.\",\"performance\":\"52.16% more accurate than rule-based baselines at 77.37% retention rate; 11.73% more accurate than naive weighted approach at 53.38% retention rate.\",\"problem\":\"Build an interpretable, efficient, and accurate autocomplete system by learning keyword-based communication schemes from user sentences.\",\"training_method\":\"Joint optimization of encoder (α) and decoder (β) parameters using stochastic REINFORCE for discrete token selection and standard gradient descent for continuous parameters.\",\"user_study\":\"Humans easily adapt to the system and save nearly 50% of typing time compared to full sentence input.\",\"why_constrained_objective\":\"More stable and effective than linear weighting; allows direct control over maximum reconstruction error and avoids degenerate schemes.\"}",
+          "stored_tokens": 320,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5ba5cc8bdf0e58d4e17e907035f01259b62dc2b8adcbeeca7c631cd3254ad9bd",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1728, \"rendered_sha256\": \"5ba5cc8bdf0e58d4e17e907035f01259b62dc2b8adcbeeca7c631cd3254ad9bd\", \"stored_tokens\": 320, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy_metric\":\"Fraction of sentences reconstructed exactly by greedy decoding.\",\"approach\":\"Encoder-decoder framework where encoder selects subsequence keywords, decoder reconstructs original sentence from keywords.\",\"baselines\":[\"Unif (random token retention)\",\"Stopword (drops stop words only)\"],\"dataset\":\"500K randomly sampled Yelp review sentences.\",\"efficiency_metric\":\"Token retention rate (fraction of tokens kept in keywords).\",\"key_constraint\":\"Keywords must be subsequences of original sentence for human interpretability.\",\"key_insight\":\"Subsequence keywords ensure interpretability; constrained optimization leads to stable, high-performance, human-adaptable communication.\",\"objective\":\"Optimize communication efficiency under accuracy constraint, not linear combination of both.\",\"performance\":\"52.16% more accurate than rule-based baselines at 77.37% retention; 11.73% more accurate than naive weighted approach at 53.38% retention.\",\"problem\":\"Build interpretable, efficient, accurate autocomplete system via keyword-based communication from user sentences.\",\"system_behavior\":\"Generates generic sentences for under-specified keywords; near-identical outputs for over-specified keywords; accurate completion for properly specified keywords with added grammar elements (verb, adverb, adjective, preposition, capitalization, punctuation).\",\"training_method\":\"Joint optimization of encoder (α) and decoder (β) using stochastic REINFORCE for discrete token selection and gradient descent for continuous parameters.\",\"user_study\":\"100 AMT workers tested on 50 sentences each; autocomplete task: users typed keywords, rated top 3 suggestions for semantic equivalence; writing task: type full sentence or equivalent. Top suggestion semantically equivalent 80.6% of time; one of top 3 equivalent 90.11% of time; exact match accuracy 18.39%. Users typed keywords in 3.86 seconds (variance 0.08) vs 5.76 seconds (variance 0.12) for full sentences — 38% faster with low overhead.\",\"why_constrained_objective\":\"More stable and effective than linear weighting; enables direct control over reconstruction error and avoids degenerate schemes.\"}",
+          "stored_tokens": 446,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "93eb85b30a83abd0d5a524b6ee4765a849b2c1961f63624fb56d751b0acb43ed",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1602, \"rendered_sha256\": \"93eb85b30a83abd0d5a524b6ee4765a849b2c1961f63624fb56d751b0acb43ed\", \"stored_tokens\": 446, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1911.06964"
+}

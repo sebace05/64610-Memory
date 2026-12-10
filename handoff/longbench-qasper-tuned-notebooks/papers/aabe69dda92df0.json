@@ -1,0 +1,470 @@
+{
+  "paper_id": "aabe69dda92df079be41d104d814b4427ef788f48dcf402769aa051a3734af25",
+  "block": 4,
+  "source_chunks": [
+    "Introduction\nAs social media, specially Twitter, takes on an influential role in presidential elections in the U.S., natural language processing of political tweets BIBREF0 has the potential to help with nowcasting and forecasting of election results as well as identifying the main issues with a candidate – tasks of much interest to journalists, political scientists, and campaign organizers BIBREF1. As a methodology to obtain training data for a machine learning system that analyzes political tweets, BIBREF2 devised a crowdsourcing scheme with variable crowdworker numbers based on the difficulty of the annotation task. They provided a dataset of tweets where the sentiments towards political candidates were labeled both by experts in political communication and by crowdworkers who were likely not domain experts. BIBREF2 revealed that crowdworkers can match expert performance relatively accurately and in a budget-efficient manner. Given this result, the authors envisioned future work in which groundtruth labels would be crowdsourced for a large number of tweets and then used to design an automated NLP tool for political tweet analysis.\nThe question we address here is: How accurate are existing NLP tools for political tweet analysis? These tools would provide a baseline performance that any new machine learning system for political tweet analysis would compete against. We here explore whether existing NLP systems can answer the questions \"What sentiment?\" and \"Towards whom?\" accurately for the dataset of political tweets provided by BIBREF2. In our analysis, we include NLP tools with publicly-available APIs, even if the tools were not specifically designed for short texts like tweets, and, in particular, political tweets.\nOur experiments reveal that the task of entity-level sentiment analysis is difficult for existing tools to answer accurately while the recognition of the entity, here, which politician, was easier.\nNLP Toolkits\nNLP toolkits typically have the following capabilities: tokenization, part-of-speech (PoS) tagging, chunking, named entity recognition and sentiment analysis. In a study by BIBREF3, it is shown that the well-known NLP toolkits NLTK BIBREF4, Stanford CoreNLP BIBREF5, and TwitterNLP BIBREF6 have tokenization, PoS tagging and NER modules in their pipelines. There are two main approaches for NER: (1) rule-based and (2) statistical or machine learning based. The most ubiquitous algorithms for sequence tagging use Hidden Markov Models BIBREF7, Maximum Entropy Markov Models BIBREF7, BIBREF8, or Conditional Random Fields BIBREF9. Recent works BIBREF10, BIBREF11 have used recurrent neural networks with attention modules for NER.\nSentiment detection tools like SentiStrength BIBREF12 and TensiStrength BIBREF13 are rule-based tools, relying on various dictionaries of emoticons, slangs, idioms, and ironic phrases, and set of rules that can detect the sentiment of a sentence overall or a targeted sentiment. Given a list of keywords, TensiStrength (similar to SentiStrength) reports the sentiment towards selected entities in a sentence, based on five levels of relaxation and five levels of stress.\nAmong commercial NLP toolkits (e.g., BIBREF14, BIBREF15, BIBREF16), we selected BIBREF17 and BIBREF18 for our experiments, which, to the best of our knowledge, are the only publicly accessible commercial APIs for the task of entity-level sentiment analysis that is agnostic to the text domain. We also report results of TensiStrength BIBREF13, TwitterNLP BIBREF6, BIBREF19, CogComp-NLP BIBREF20, and Stanford NLP NER BIBREF21.\nDataset and Analysis Methodology\nWe used the 1,000-tweet dataset by BIBREF2 that contains the named-entities labels and entity-level sentiments for each of the four 2016 presidential primary candidates Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz, provided by crowdworkers, and by experts in political communication, whose labels are considered groundtruth. The crowdworkers were located in the US and hired on the BIBREF22 platform. For the task of entity-level sentiment analysis, a 3-scale rating of \"negative,\" \"neutral,\" and \"positive\" was used by the annotators.\nBIBREF2 proposed a decision tree approach for computing the number of crowdworkers who should analyze a tweet based on the difficulty of the task. Tweets are labeled by 2, 3, 5, or 7 workers based on the difficulty of the task and the level of disagreement between the crowdworkers. The model computes the number of workers based on how long a tweet is, the presence of a link in a tweet, and the number of present sarcasm signals. Sarcasm is often used in political tweets and causes disagreement between the crowdworkers. The tweets that are deemed to be sarcastic by the decision tree model, are expected to be more difficult to annotate, and hence are allocated more crowdworkers to work on.\nWe conducted two sets of experiments. In the first set, we used BIBREF23, BIBREF17, and BIBREF18, for entity-level sentiment analysis; in the second set, BIBREF17, BIBREF19, BIBREF24, BIBREF25, and BIBREF26, BIBREF18 for named-entity recognition.\nIn the experiments that we conducted with TwitterNLP for named-entity recognition, we worked with the default values of the model. Furthermore, we selected the 3-class Stanford NER model, which uses the classes “person,” “organization,” and “location” because it resulted in higher accuracy compared to the 7-class model. For CogComp-NLP NER we used Ontonotes 5.0 NER model BIBREF27. For spaCy NER we used the `en_core_web_lg' model.\nWe report the experimental results for our two tasks in terms of the correct classification rate (CCR). For sentiment analysis, we have a three-class problem (positive, negative, and neutral), where the classes are mutually exclusive. The CCR, averaged for a set of tweets, is defined to be the number of correctly-predicted sentiments over the number of groundtruth sentiments in these tweets. For NER, we consider that each tweet may reference up to four candidates, i.e., targeted entities. The CCR, averaged for a set of tweets, is the number of correctly predicted entities (candidates) over the number of groundtruth entities (candidates) in this set.\nResults and Discussion\nThe dataset of 1,000 randomly selected tweets contains more than twice as many tweets about Trump than about the other candidates. In the named-entity recognition experiment, the average CCR of crowdworkers was 98.6%, while the CCR of the automated systems ranged from 77.2% to 96.7%. For four of the automated systems, detecting the entity Trump was more difficult than the other entities (e.g., spaCy 72.7% for the entity Trump vs. above 91% for the other entities). An example of incorrect NER is shown in Figure FIGREF1 top. The difficulties the automated tools had in NER may be explained by the fact that the tools were not trained on tweets, except for TwitterNLP, which was not in active development when the data was created BIBREF1.\nIn the sentiment analysis experiments, we found that a tweet may contain multiple sentiments. The groundtruth labels contain 210 positive sentiments, 521 neutral sentiments, and 305 negative sentiments to the candidates. We measured the CCR, across all tweets, to be 31.7% for Rosette Text Analytics, 43.2% for Google Cloud, 44.2% for TensiStrength, and 74.7% for the crowdworkers. This means the difference between the performance of the tools and the crowdworkers is significant – more than 30 percent points.\nCrowdworkers correctly identified 62% of the neutral, 85% of the positive, and 92% of the negative sentiments. Google Cloud correctly identified 88% of the neutral sentiments, but only 3% of the positive, and 19% of the negative sentiments. TensiStrength correctly identified 87.2% of the neutral sentiments, but 10.5% of the positive, and 8.1% of the negative sentiments. Rosette Text Analytics correctly identified 22.7% of neutral sentiments, 38.1% of negative sentiments and 40.9% of positive sentiments. The lowest and highest CCR pertains to tweets about Trump and Sanders for both Google Cloud and TensiStrength, Trump and Clinton for Rosette Text Analytics, and Clinton and Cruz for crowdworkers. An example of incorrect ELS analysis is shown in Figure FIGREF1 bottom.\nConclusions and Future Work\nOur results show that existing NLP systems cannot accurately perform sentiment analysis of political tweets in the dataset we experimented with. Labeling by humans, even non-expert crowdworkers, yields accuracy results that are well above the results of existing automated NLP systems. In future work we will therefore use a crowdworker-labeled dataset to train a new machine-learning based NLP system for tweet analysis. We will ensure that the training data is balanced among classes. Our plan is to use state-of-the-art deep neural networks and compare their performance for entity-level sentiment analysis of political tweets.\nAcknowledgments\nPartial support of this work by the Hariri Institute for Computing and Computational Science & Engineering at Boston University (to L.G.) and a Google Faculty Research Award (to M.B. and L.G.) is gratefully acknowledged. ",
+    "Additionally, we would like to thank Daniel Khashabi for his help in running the CogComp-NLP Python API and Mike Thelwal for his help with TensiStrength. We are also grateful to the Stanford NLP group for clarifying some of the questions we had with regards to the Stanford NER tool."
+  ],
+  "questions": [
+    {
+      "id": "4f1d5a7b6c42269c845959f8a8d7ef95cb7e0c122c9a721c",
+      "question": "Which toolkits do they use?",
+      "references": [
+        "BIBREF17, BIBREF18, TensiStrength BIBREF13, TwitterNLP BIBREF6, BIBREF19, CogComp-NLP BIBREF20, Stanford NLP NER BIBREF21",
+        "BIBREF23, BIBREF17, BIBREF18, BIBREF19, BIBREF24, BIBREF25, BIBREF26"
+      ],
+      "native_question": "9b7655d39c7a19a23eb8944568eb5618042b9026",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3161,
+                  3587
+                ]
+              ],
+              "text": "Among commercial NLP toolkits (e.g., BIBREF14, BIBREF15, BIBREF16), we selected BIBREF17 and BIBREF18 for our experiments, which, to the best of our knowledge, are the only publicly accessible commercial APIs for the task of entity-level sentiment analysis that is agnostic to the text domain. We also report results of TensiStrength BIBREF13, TwitterNLP BIBREF6, BIBREF19, CogComp-NLP BIBREF20, and Stanford NLP NER BIBREF21."
+            }
+          ],
+          "id": "3203d87962e25c51b41bd0ac9eb8fada861c06b4",
+          "kind": "text",
+          "reference": "BIBREF17, BIBREF18, TensiStrength BIBREF13, TwitterNLP BIBREF6, BIBREF19, CogComp-NLP BIBREF20, Stanford NLP NER BIBREF21"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4868,
+                  5114
+                ]
+              ],
+              "text": "We conducted two sets of experiments. In the first set, we used BIBREF23, BIBREF17, and BIBREF18, for entity-level sentiment analysis; in the second set, BIBREF17, BIBREF19, BIBREF24, BIBREF25, and BIBREF26, BIBREF18 for named-entity recognition."
+            }
+          ],
+          "id": "ebb99811bea1f434cd87a11b6ec1ad9d6b0cb67c",
+          "kind": "text",
+          "reference": "BIBREF23, BIBREF17, BIBREF18, BIBREF19, BIBREF24, BIBREF25, BIBREF26"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Google Cloud, TensiStrength, and Rosette Text Analytics",
+            "f1": 0.1,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "TensiStrength, Google Cloud, Rosette, TwitterNLP, Stanford NLP, CogComp-NLP",
+            "f1": 0.4761904761904762,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "Google Cloud, Rosette Text Analytics, TensiStrength, spaCy, TwitterNLP, CogComp-NLP",
+            "f1": 0.27272727272727276,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Stanford NER tool",
+            "f1": 0.25,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Google Cloud, Rosette Text Analytics, TensiStrength, spaCy, Stanford NLP, CogComp-NLP, and TwitterNLP",
+            "f1": 0.4,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.27272727272727276,
+            "prediction": "Google Cloud, Rosette Text Analytics, TensiStrength, spaCy, TwitterNLP, CogComp-NLP"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.25,
+            "prediction": "Stanford NER tool"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.48000000000000004,
+          "prediction": "Rosette Text Analytics, Google Cloud, TensiStrength, TwitterNLP, CogComp-NLP, Stanford NLP NER, spaCy"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.48000000000000004,
+          "prediction": "Rosette Text Analytics, Google Cloud, TensiStrength, TwitterNLP, CogComp-NLP, Stanford NLP NER, spaCy"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.41666666666666663,
+          "prediction": "Rosette Text Analytics, Google Cloud, TensiStrength, TwitterNLP, CogComp-NLP, Stanford NLP, spaCy"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.41666666666666663,
+          "prediction": "Rosette Text Analytics, Google Cloud, TensiStrength, TwitterNLP, CogComp-NLP, Stanford NLP, spaCy"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.4999999999999999,
+          "prediction": "NLTK, Stanford CoreNLP, TwitterNLP, SentiStrength, TensiStrength, CogComp-NLP, Stanford NLP NER, spaCy."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.4999999999999999,
+          "prediction": "NLTK, Stanford CoreNLP, TwitterNLP, SentiStrength, TensiStrength, CogComp-NLP, Stanford NLP NER, spaCy."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.3636363636363637,
+          "prediction": "NLTK, Stanford CoreNLP, TwitterNLP, CogComp-NLP, Rosette, Google Cloud, TensiStrength."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4545454545454546,
+          "prediction": "Rosette, Google Cloud, TensiStrength, TwitterNLP, Stanford NER, CogComp-NLP, spaCy."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.4999999999999999,
+          "prediction": "NLTK, Stanford CoreNLP, TwitterNLP, SentiStrength, TensiStrength, CogComp-NLP, Stanford NLP NER, spaCy."
+        }
+      }
+    },
+    {
+      "id": "188fe9331293312465b4564e11ab36dfbcb37191e62a969c",
+      "question": "Is datasets for sentiment analysis balanced?",
+      "references": [
+        "No"
+      ],
+      "native_question": "1329280df5ee9e902b2742bde4a97bc3e6573ff3",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6973,
+                  7484
+                ]
+              ],
+              "text": "In the sentiment analysis experiments, we found that a tweet may contain multiple sentiments. The groundtruth labels contain 210 positive sentiments, 521 neutral sentiments, and 305 negative sentiments to the candidates. We measured the CCR, across all tweets, to be 31.7% for Rosette Text Analytics, 43.2% for Google Cloud, 44.2% for TensiStrength, and 74.7% for the crowdworkers. This means the difference between the performance of the tools and the crowdworkers is significant – more than 30 percent points."
+            }
+          ],
+          "id": "d857039ba5e8a1d6d962bda50f9bdfd969b85fe2",
+          "kind": "text",
+          "reference": "No"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "no"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "no"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "No"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "No"
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "No"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Political tweet sentiment analysis remains challenging for existing NLP tools. A study of 1,000 tweets from the 2016 U.S. presidential primary candidates—Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz—reveals that automated systems significantly underperform compared to human annotators. The dataset includes groundtruth labels from both political communication experts and U.S.-based crowdworkers, with sentiment rated as positive, negative, or neutral. Crowdworkers achieved a 31.7% correct classification rate (CCR) for sentiment analysis, while automated tools ranged from 31.7% to 74.7%, with Google Cloud and TensiStrength performing best at 44.2% and 43.2% respectively. Rosette Text Analytics scored only 31.7%, correctly identifying just 38.1% of negative sentiments and 40.9% of positive ones. Google Cloud misclassified nearly all positive and negative sentiments, identifying only 3% of positive and 19% of negative sentiments. TensiStrength, a rule-based tool, correctly identified 87.2% of neutral sentiments but only 10.5% of positive and 8.1% of negative ones. Crowdworkers outperformed all tools, correctly identifying 85% of positive and 92% of negative sentiments. Entity-level sentiment analysis is particularly difficult, with performance dropping sharply for tweets about Trump and Sanders. Named entity recognition (NER) showed more consistent results, with automated systems achieving CCRs from 77.2% to 96.7%, though spaCy struggled with Trump at 72.7% compared to over 91% for other candidates. The tools were not trained on political tweets, except TwitterNLP, which was not actively developed at the time. The study concludes that current NLP systems lack the accuracy needed for reliable political sentiment analysis and recommends training a new machine learning model using crowdworker-labeled data, with a focus on balanced class representation and deep neural networks.",
+          "stored_tokens": 426,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b047c639930952974f373a16590ed8f0b9b6a6e8f8a9912473c6bc072b3c637a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 86, \"rendered_sha256\": \"b047c639930952974f373a16590ed8f0b9b6a6e8f8a9912473c6bc072b3c637a\", \"stored_tokens\": 426, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Political tweet sentiment analysis remains difficult for current NLP tools, as shown by a study of 1,000 tweets from 2016 U.S. presidential candidates—Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz. Groundtruth labels were provided by political communication experts and U.S. crowdworkers, with sentiment classified as positive, negative, or neutral. Crowdworkers achieved a 31.7% correct classification rate (CCR), outperforming all automated tools, which ranged from 31.7% to 74.7%. Google Cloud and TensiStrength scored 44.2% and 43.2% respectively, while Rosette Text Analytics only reached 31.7%, correctly identifying 38.1% of negative and 40.9% of positive sentiments. Google Cloud misclassified nearly all positive and negative tweets, identifying only 3% of positive and 19% of negative ones. TensiStrength, a rule-based system, correctly identified 87.2% of neutral sentiments but only 10.5% of positive and 8.1% of negative ones. Crowdworkers correctly identified 85% of positive and 92% of negative sentiments, demonstrating superior accuracy. Entity-level sentiment analysis is especially challenging, particularly for tweets about Trump and Sanders. Named entity recognition (NER) performed better, with automated systems achieving CCRs from 77.2% to 96.7%, though spaCy struggled with Trump at 72.7% compared to over 91% for others. No tools were trained specifically on political tweets, except TwitterNLP, which was not actively developed at the time. The study concludes that current NLP systems lack the necessary accuracy for reliable political sentiment analysis and recommends training a new machine learning model using crowdworker-labeled data, emphasizing balanced class representation and deep neural networks. Technical support for the study included assistance from Daniel Khashabi with the CogComp-NLP Python API, Mike Thelwal with TensiStrength, and the Stanford NLP group for clarifying questions about the Stanford NER tool.",
+          "stored_tokens": 444,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3597a1455c40ef2396aecc3f257f189c68c6ebfb5a9a9263535f033829c7b5fe",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 68, \"rendered_sha256\": \"3597a1455c40ef2396aecc3f257f189c68c6ebfb5a9a9263535f033829c7b5fe\", \"stored_tokens\": 444, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"conclusion\":\"human-labeled data superior; future work: train deep learning models on balanced crowdworker data\",\"dataset\":\"1,000 tweets on 2016 U.S. presidential candidates\",\"groundtruth\":\"labeled by experts and crowdworkers; 3 sentiment classes\",\"key_findings\":\"tools fail to match human accuracy; Trump tweets hardest to analyze\",\"performance\":{\"NER\":\"avg CCR 77.2%–96.7%; spaCy: 72.7% for Trump\",\"sentiment\":\"avg CCR 31.7% (tools) vs. 92% (crowdworkers); Google Cloud: 88% neutral, 3% positive, 19% negative; TensiStrength: 87.2% neutral, 10.5% positive, 8.1% negative; Rosette: 22.7% neutral, 38.1% negative, 40.9% positive\"},\"task_difficulty\":\"sentiment analysis harder than entity recognition\",\"tools\":[\"TensiStrength\",\"Google Cloud\",\"Rosette\",\"TwitterNLP\",\"Stanford NLP\",\"CogComp-NLP\"],\"topic\":\"NLP for political tweet analysis\"}",
+          "stored_tokens": 254,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "78363fbbb650e72c9c2c22fc63307f5fc85e20b6a11ba73dccf750aceca00432",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 258, \"rendered_sha256\": \"78363fbbb650e72c9c2c22fc63307f5fc85e20b6a11ba73dccf750aceca00432\", \"stored_tokens\": 254, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"acknowledgments\":\"Daniel Khashabi assisted with CogComp-NLP API; Mike Thelwal with TensiStrength; Stanford NLP group clarified NER tool questions\",\"conclusion\":\"human-labeled data superior; future work: train deep learning models on balanced crowdworker data\",\"dataset\":\"1,000 tweets on 2016 U.S. presidential candidates\",\"groundtruth\":\"labeled by experts and crowdworkers; 3 sentiment classes\",\"key_findings\":\"tools fail to match human accuracy; Trump tweets hardest to analyze; sentiment analysis harder than entity recognition\",\"performance\":{\"NER\":\"avg CCR 77.2%–96.7%; spaCy: 72.7% for Trump\",\"sentiment\":\"avg CCR 31.7% (tools) vs. 92% (crowdworkers); Google Cloud: 88% neutral, 3% positive, 19% negative; TensiStrength: 87.2% neutral, 10.5% positive, 8.1% negative; Rosette: 22.7% neutral, 38.1% negative, 40.9% positive\"},\"task_difficulty\":\"sentiment analysis harder than entity recognition\",\"tools\":[\"TensiStrength\",\"Google Cloud\",\"Rosette\",\"TwitterNLP\",\"Stanford NLP\",\"CogComp-NLP\"],\"topic\":\"NLP for political tweet analysis\"}",
+          "stored_tokens": 297,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b9969c37293218913c0e7f7875fcad6a0d29da982787fe728e1ce8f6d55816d9",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 215, \"rendered_sha256\": \"b9969c37293218913c0e7f7875fcad6a0d29da982787fe728e1ce8f6d55816d9\", \"stored_tokens\": 297, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Political tweet analysis using existing NLP tools is significantly less accurate than human performance, especially for sentiment detection. A study of 1,000 tweets from the 2016 U.S. presidential primary candidates—Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz—reveals that automated systems struggle with entity-level sentiment analysis, while named entity recognition (NER) performs better. The dataset includes groundtruth labels from both expert political communicators and crowdworkers, with the latter showing high accuracy: 62% for neutral, 85% for positive, and 92% for negative sentiments. In contrast, automated tools fall far short. Google Cloud correctly identified only 3% of positive and 19% of negative sentiments, while Rosette Text Analytics achieved just 22.7% for neutral and 38.1% for negative. TensiStrength improved slightly, with 87.2% accuracy on neutral sentiments, but still only 10.5% on positive and 8.1% on negative. Overall, the average correct classification rate (CCR) for sentiment analysis across tools was just 31.7%, compared to 74.7% for crowdworkers—over 30 percentage points lower.\n\nFor named entity recognition, automated systems achieved a range of 77.2% to 96.7% CCR, with crowdworkers reaching 98.6%. However, detection of Trump-related mentions was consistently harder, with spaCy scoring only 72.7% versus over 91% for other candidates. This difficulty likely stems from the fact that most tools were not trained on political or short-form social media text, with TwitterNLP being an exception—though it was not actively developed when the data was collected. The tools tested include rule-based systems like TensiStrength and SentiStrength, as well as commercial APIs such as Google Cloud and Rosette Text Analytics, and open-source toolkits like NLTK, Stanford CoreNLP, and spaCy. Among these, only TwitterNLP and CogComp-NLP were specifically designed for social media, but even they underperform.\n\nThe dataset is heavily skewed, with more than twice as many tweets about Trump as about other candidates, which may bias results. Sentiment in political tweets is often complex and multi-layered, with a single tweet containing multiple sentiments. Groundtruth labels show 210 positive, 521 neutral, and 305 negative sentiments, indicating that neutrality is common. Despite this, automated tools fail to capture nuanced sentiment, especially toward Trump and Sanders. The performance gap suggests that current NLP systems lack the contextual understanding needed for political discourse. Future work will focus on training a new machine learning model using crowdworker-labeled data, with a balanced dataset and state-of-the-art deep neural networks to improve accuracy in both entity detection and sentiment analysis.",
+          "stored_tokens": 599,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8cd55f21005aa571d27e35e54cd112c4498da3a992faed51d04cf6cc7318a701",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 425, \"rendered_sha256\": \"8cd55f21005aa571d27e35e54cd112c4498da3a992faed51d04cf6cc7318a701\", \"stored_tokens\": 599, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Political tweet analysis reveals a significant gap between human and automated performance, particularly in sentiment detection. A study of 1,000 tweets from 2016 U.S. presidential candidates—Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz—shows that while human crowdworkers achieve 74.7% average accuracy in sentiment classification (62% neutral, 85% positive, 92% negative), automated tools fall far short. Google Cloud correctly identifies only 3% of positive and 19% of negative sentiments, Rosette Text Analytics scores 22.7% for neutral and 38.1% for negative, and TensiStrength reaches 87.2% on neutral but only 10.5% on positive and 8.1% on negative. The overall average correct classification rate for automated tools is just 31.7%, more than 30 percentage points below human performance.\n\nNamed entity recognition performs better, with automated systems achieving 77.2% to 96.7% accuracy, compared to 98.6% for crowdworkers. However, detection of Trump-related mentions remains challenging—spaCy scores only 72.7% versus over 91% for other candidates. This difficulty likely stems from the lack of training on political or short-form social media content, despite the existence of tools like TwitterNLP and CogComp-NLP, which were designed for such contexts. Still, even these specialized tools underperform in real-world political discourse.\n\nThe dataset is skewed, with more than twice as many tweets about Trump as about other candidates, potentially biasing results. Sentiment in political tweets is often layered and complex, with a single tweet containing multiple emotional tones. Groundtruth data shows 210 positive, 521 neutral, and 305 negative sentiments, highlighting the prevalence of neutrality. Automated systems fail to capture this nuance, especially in sentiment toward Trump and Sanders, indicating a lack of contextual understanding in current NLP models.\n\nFuture work will involve training a new machine learning model using crowdworker-labeled data, with a balanced dataset and state-of-the-art deep neural networks to improve both entity detection and sentiment analysis. Technical support for the study included assistance from Daniel Khashabi in running the CogComp-NLP Python API, Mike Thelwal with TensiStrength, and the Stanford NLP group, which helped clarify questions about the Stanford CoreNLP NER tool.",
+          "stored_tokens": 514,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1989a0cb8df212579e48f8fd98c409f84e2888ea133746987795b18d6cc439de",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 510, \"rendered_sha256\": \"1989a0cb8df212579e48f8fd98c409f84e2888ea133746987795b18d6cc439de\", \"stored_tokens\": 514, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{}",
+          "stored_tokens": 1,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":{\"Daniel Khashabi\":\"helped run CogComp-NLP Python API\",\"Mike Thelwal\":\"helped with TensiStrength\",\"Stanford NLP group\":\"clarified questions about Stanford NER tool\"},\"grateful_to\":[\"Daniel Khashabi\",\"Mike Thelwal\",\"Stanford NLP group\"]}",
+          "stored_tokens": 67,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9e329c87b3bebba0a607d2634fe29f6a6f29b523a70dcf7fb087d770d5a9d2d3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 957, \"rendered_sha256\": \"9e329c87b3bebba0a607d2634fe29f6a6f29b523a70dcf7fb087d770d5a9d2d3\", \"stored_tokens\": 67, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Political tweet analysis using existing NLP tools is significantly less accurate than human performance, especially for sentiment detection. A study of 1,000 tweets from the 2016 U.S. presidential primary candidates—Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz—reveals that automated systems struggle with entity-level sentiment analysis, while named entity recognition (NER) performs better. The dataset includes groundtruth labels from both expert political communicators and crowdworkers, with the latter showing high accuracy: 62% for neutral, 85% for positive, and 92% for negative sentiments. In contrast, automated tools fall far short. Google Cloud correctly identified only 3% of positive and 19% of negative sentiments, while Rosette Text Analytics achieved just 22.7% for neutral and 38.1% for negative. TensiStrength improved slightly, with 87.2% accuracy on neutral sentiments, but still only 10.5% on positive and 8.1% on negative. Overall, the average correct classification rate (CCR) for sentiment analysis across tools was just 31.7%, compared to 74.7% for crowdworkers—over 30 percentage points lower.\n\nFor named entity recognition, automated systems achieved a range of 77.2% to 96.7% CCR, with crowdworkers reaching 98.6%. However, performance varied significantly by candidate, with tools like spaCy scoring only 72.7% for Trump, compared to over 91% for other candidates. This suggests that political discourse, particularly around Trump, introduces unique challenges such as sarcasm, ambiguity, and stylistic variation that current tools are not equipped to handle. The difficulty is further amplified by the fact that most tools were not trained on political or short-form social media content—only TwitterNLP was designed for tweets, though it was not actively developed when the dataset was created. Tools like Stanford NLP and CogComp-NLP used standard NER models, which lack domain-specific tuning for political language.\n\nThe study highlights a critical gap: existing NLP systems cannot reliably determine sentiment toward specific candidates in political tweets. While they can identify who is mentioned, they fail to capture nuanced emotional tones. This undermines their utility for journalists, political scientists, and campaign strategists who rely on accurate sentiment analysis. The authors conclude that future work should focus on training machine learning models using crowdworker-labeled data, with a balanced distribution of sentiment classes and candidate mentions. By leveraging state-of-the-art deep neural networks, such a system could achieve performance closer to human accuracy, especially in handling sarcasm, irony, and context-dependent sentiment.",
+          "stored_tokens": 560,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "146b0362c1ef70af9308d124746a33df5b210b85abc83223dbf3e739a0bbc28b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1488, \"rendered_sha256\": \"146b0362c1ef70af9308d124746a33df5b210b85abc83223dbf3e739a0bbc28b\", \"stored_tokens\": 560, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Political tweet analysis remains significantly less accurate than human performance, especially in detecting sentiment toward specific candidates. A study of 1,000 tweets from the 2016 U.S. presidential primary—featuring Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz—reveals that automated systems struggle with nuanced sentiment, particularly in identifying positive, negative, or neutral tones at the entity level. Crowdworkers achieved high accuracy: 62% for neutral, 85% for positive, and 92% for negative sentiments, while automated tools performed poorly. Google Cloud correctly identified only 3% of positive and 19% of negative sentiments, Rosette Text Analytics reached 22.7% for neutral and 38.1% for negative, and TensiStrength scored 87.2% on neutral but just 10.5% on positive and 8.1% on negative. The average correct classification rate across tools was 31.7%, nearly 30 percentage points below crowdworker performance of 74.7%.\n\nNamed entity recognition, while more reliable, still shows variability. Automated tools achieved between 77.2% and 96.7% accuracy, with crowdworkers reaching 98.6%. However, performance dropped sharply for Trump-related content—spaCy scored only 72.7% for Trump tweets, compared to over 91% for other candidates. This suggests that political discourse, especially around Trump, introduces challenges like sarcasm, ambiguity, and stylistic variation that current tools are not designed to handle. Most NLP tools were not trained on political or short-form social media content; only TwitterNLP was specifically developed for tweets, though it was not actively maintained during the study. Tools like Stanford NLP and CogComp-NLP used general-purpose NER models lacking domain-specific adaptation to political language.\n\nThe study underscores a critical limitation: existing systems can identify who is mentioned in a tweet but fail to capture emotional context or sentiment toward specific individuals. This undermines their value for journalists, political scientists, and campaign teams who depend on accurate sentiment insights. The authors recommend future work that trains machine learning models on crowdworker-labeled data, ensuring balanced representation across sentiment classes and candidate mentions. By incorporating deep neural networks and addressing domain-specific language patterns—including sarcasm and irony—such systems could approach human-level accuracy in political sentiment analysis. Technical support from Daniel Khashabi, Mike Thelwal, and the Stanford NLP group helped validate the performance of CogComp-NLP and TensiStrength, and clarified key issues with the Stanford NER tool.",
+          "stored_tokens": 540,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c505f7223726dfaef1f6bb31b682901dbfffa9a994bc8ae95a8af8732d95b215",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1508, \"rendered_sha256\": \"c505f7223726dfaef1f6bb31b682901dbfffa9a994bc8ae95a8af8732d95b215\", \"stored_tokens\": 540, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"key_facts\":{\"accuracy_comparison\":\"Automated tools average 31.7% CCR in sentiment analysis vs. 74.7% for crowdworkers; gap exceeds 30 percentage points.\",\"dataset\":\"1,000-tweet dataset from BIBREF2 includes expert and crowdworker labels for sentiment and named entities toward Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz.\",\"future_work\":\"Train a new ML-based NLP system using crowdworker-labeled data, with balanced classes and state-of-the-art deep neural networks.\",\"named_entity_recognition_task\":\"Recognizing which politician is mentioned is easier than sentiment analysis.\",\"sentiment_analysis_task\":\"Entity-level sentiment analysis (positive, negative, neutral) is difficult for existing NLP tools.\",\"social_media_role\":\"Twitter plays a key role in U.S. presidential elections, enabling NLP to nowcast and forecast results and identify candidate issues.\",\"tool_limitations\":\"Most tools not trained on political tweets; TwitterNLP not actively developed when data was created; rule-based tools like TensiStrength rely on dictionaries and rules.\",\"tool_performance\":{\"crowdworkers\":\"92% accuracy on negative, 85% on positive, 62% on neutral sentiments\",\"google_cloud\":\"88% neutral, 3% positive, 19% negative\",\"rosette_text_analytics\":\"22.7% neutral, 38.1% negative, 40.9% positive\",\"spacy\":\"used en_core_web_lg model for NER\",\"stanford_nlp\":\"used for NER, 3-class model (person, org, location)\",\"tensistrength\":\"87.2% neutral, 10.5% positive, 8.1% negative\",\"twitternlp\":\"not specified in results\"},\"trump_difficulty\":\"Trump-related tweets are harder to analyze for both NER and sentiment; e.g., spaCy NER at 72.7% for Trump vs. >91% for others.\"}}",
+          "stored_tokens": 415,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2a5608522cf2075d6d8e2a7b1e3021b7c8ab72b2b5cce3773f5eb27635ea642a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1633, \"rendered_sha256\": \"2a5608522cf2075d6d8e2a7b1e3021b7c8ab72b2b5cce3773f5eb27635ea642a\", \"stored_tokens\": 415, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"key_facts\":{\"accuracy_comparison\":\"Automated tools average 31.7% CCR in sentiment analysis vs. 74.7% for crowdworkers; gap exceeds 30 percentage points.\",\"acknowledgments\":\"Daniel Khashabi assisted with CogComp-NLP Python API; Mike Thelwal helped with TensiStrength; Stanford NLP group clarified questions about Stanford NER tool\",\"dataset\":\"1,000-tweet dataset from BIBREF2 includes expert and crowdworker labels for sentiment and named entities toward Bernie Sanders, Donald Trump, Hillary Clinton, and Ted Cruz.\",\"future_work\":\"Train a new ML-based NLP system using crowdworker-labeled data, with balanced classes and state-of-the-art deep neural networks.\",\"named_entity_recognition_task\":\"Recognizing which politician is mentioned is easier than sentiment analysis.\",\"sentiment_analysis_task\":\"Entity-level sentiment analysis (positive, negative, neutral) is difficult for existing NLP tools.\",\"social_media_role\":\"Twitter plays a key role in U.S. presidential elections, enabling NLP to nowcast and forecast results and identify candidate issues.\",\"tool_limitations\":\"Most tools not trained on political tweets; TwitterNLP not actively developed when data was created; rule-based tools like TensiStrength rely on dictionaries and rules.\",\"tool_performance\":{\"crowdworkers\":\"92% accuracy on negative, 85% on positive, 62% on neutral sentiments\",\"google_cloud\":\"88% neutral, 3% positive, 19% negative\",\"rosette_text_analytics\":\"22.7% neutral, 38.1% negative, 40.9% positive\",\"spacy\":\"used en_core_web_lg model for NER\",\"stanford_nlp\":\"used for NER, 3-class model (person, org, location)\",\"tensistrength\":\"87.2% neutral, 10.5% positive, 8.1% negative\",\"twitternlp\":\"not specified in results\"},\"trump_difficulty\":\"Trump-related tweets are harder to analyze for both NER and sentiment; e.g., spaCy NER at 72.7% for Trump vs. >91% for others.\"}}",
+          "stored_tokens": 455,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7c9ff588a28f5e8de59eb1d4432229a13a5ee8163d6373ff316096f01e739994",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1593, \"rendered_sha256\": \"7c9ff588a28f5e8de59eb1d4432229a13a5ee8163d6373ff316096f01e739994\", \"stored_tokens\": 455, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "2002.04181"
+}

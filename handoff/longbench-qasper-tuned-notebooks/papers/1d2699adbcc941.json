@@ -1,0 +1,516 @@
+{
+  "paper_id": "1d2699adbcc941fc6fd3d27246e6c2818d60ec53c12224ac2427fb15fee44682",
+  "block": 1,
+  "source_chunks": [
+    "Introduction\nMicroblogging such as Twitter and Weibo is a popular social networking service, which allows users to post messages up to 140 characters. There are millions of active users on the platform who stay connected with friends. Unfortunately, spammers also use it as a tool to post malicious links, send unsolicited messages to legitimate users, etc. A certain amount of spammers could sway the public opinion and cause distrust of the social platform. Despite the use of rigid anti-spam rules, human-like spammers whose homepages having photos, detailed profiles etc. have emerged. Unlike previous \"simple\" spammers, whose tweets contain only malicious links, those \"smart\" spammers are more difficult to distinguish from legitimate users via content-based features alone BIBREF0 .\nThere is a considerable amount of previous work on spammer detection on social platforms. Researcher from Twitter Inc. BIBREF1 collect bot accounts and perform analysis on the user behavior and user profile features. Lee et al. lee2011seven use the so-called social honeypot by alluring social spammers' retweet to build a benchmark dataset, which has been extensively explored in our paper. Some researchers focus on the clustering of urls in tweets and network graph of social spammers BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 , showing the power of social relationship features.As for content information modeling, BIBREF6 apply improved sparse learning methods. However, few studies have adopted topic-based features. Some researchers BIBREF7 discuss topic characteristics of spamming posts, indicating that spammers are highly likely to dwell on some certain topics such as promotion. But this may not be applicable to the current scenario of smart spammers.\nIn this paper, we propose an efficient feature extraction method. In this method, two new topic-based features are extracted and used to discriminate human-like spammers from legitimate users. We consider the historical tweets of each user as a document and use the Latent Dirichlet Allocation (LDA) model to compute the topic distribution for each user. Based on the calculated topic probability, two topic-based features, the Local Outlier Standard Score (LOSS) which captures the user's interests on different topics and the Global Outlier Standard Score (GOSS) which reveals the user's interests on specific topic in comparison with other users', are extracted. The two features contain both local and global information, and the combination of them can distinguish human-like spammers effectively.\nTo the best of our knowledge, it is the first time that features based on topic distributions are used in spammer classification. Experimental results on one public dataset and one self-collected dataset further validate that the two sets of extracted topic-based features get excellent performance on human-like spammer classification problem compared with other state-of-the-art methods. In addition, we build a Weibo dataset, which contains both legitimate users and spammers.\nTo summarize, our major contributions are two-fold:\nIn the following sections, we first propose the topic-based features extraction method in Section 2, and then introduce the two datasets in Section 3. Experimental results are discussed in Section 4, and we conclude the paper in Section 5. Future work is presented in Section 6.\nMethodology\nIn this section, we first provide some observations we obtained after carefully exploring the social network, then the LDA model is introduced. Based on the LDA model, the ways to obtain the topic probability vector for each user and the two topic-based features are provided.\nObservation\nAfter exploring the homepages of a substantial number of spammers, we have two observations. 1) social spammers can be divided into two categories. One is content polluters, and their tweets are all about certain kinds of advertisement and campaign. The other is fake accounts, and their tweets resemble legitimate users' but it seems they are simply random copies of others to avoid being detected by anti-spam rules. 2) For legitimate users, content polluters and fake accounts, they show different patterns on topics which interest them.\nLegitimate users mainly focus on limited topics which interest him. They seldom post contents unrelated to their concern.\nContent polluters concentrate on certain topics.\nFake accounts focus on a wide range of topics due to random copying and retweeting of other users' tweets.\nSpammers and legitimate users show different interests on some topics e.g. commercial, weather, etc.\nTo better illustrate our observation, Figure. 1 shows the topic distribution of spammers and legitimate users in two employed datasets(the Honeypot dataset and Weibo dataset). We can see that on both topics (topic-3 and topic-11) there exists obvious difference between the red bars and green bars, representing spammers and legitimate users. On the Honeypot dataset, spammers have a narrower shape of distribution (the outliers on the red bar tail are not counted) than that of legitimate users. This is because there are more content polluters than fake accounts. In other word, spammers in this dataset tend to concentrate on limited topics. While on the Weibo dataset, fake accounts who are interested in different topics take large proportion of spammers. Their distribution is more flat (i.e. red bars) than that of the legitimate users. Therefore we can detect spammers by means of the difference of their topic distribution patterns.\nLDA model\nBlei et al.blei2003latent first presented Latent Dirichlet Allocation(LDA) as an example of topic model.\nEach document $i$ is deemed as a bag of words $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $ and $M$ is the number of words. Each word is attributable to one of the document's topics $Z=\\left\\lbrace  z_{i1},z_{i2},...,z_{iK}\\right\\rbrace $ and $K$ is the number of topics. $\\psi _{k}$ is a multinomial distribution over words for topic $k$ . $\\theta _i$ is another multinomial distribution over topics for document $i$ . The smoothed generative model is illustrated in Figure. 2 . $\\alpha $ and $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $0 are hyper parameter that affect scarcity of the document-topic and topic-word distributions. In this paper, $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $1 , $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $2 and $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $3 are empirically set to 0.3, 0.01 and 15. The entire content of each Twitter user is regarded as one document. We adopt Gibbs Sampling BIBREF8 to speed up the inference of LDA. Based on LDA, we can get the topic probabilities for all users in the employed dataset as: $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $4 , where $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $5 is the number of users. Each element $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $6 is a topic probability vector for the $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $7 document. $W=\\left\\lbrace  w_{i1},w_{i2},...,w_{iM}\\right\\rbrace $8 is the raw topic probability vector and our features are developed on top of it.\nTopic-based Features\nUsing the LDA model, each person in the dataset is with a topic probability vector $X_i$ . Assume $x_{ik}\\in X_{i}$ denotes the likelihood that the $\\emph {i}^{th}$ tweet account favors $\\emph {k}^{th}$ topic in the dataset. Our topic based features can be calculated as below.\nGlobal Outlier Standard Score measures the degree that a user's tweet content is related to a certain topic compared to the other users. Specifically, the \"GOSS\" score of user $i$ on topic $k$ can be calculated as Eq.( 12 ):\n$$\\centering \\begin{array}{ll} \\mu \\left(x_{k}\\right)=\\frac{\\sum _{i=1}^{n} x_{ik}}{n},\\\\ GOSS\\left(x_{ik}\\right)=\\frac{x_{ik}-\\mu \\left(x_k\\right)}{\\sqrt{\\underset{i}{\\sum }\\left(x_{ik}-\\mu \\left(x_{k}\\right)\\right)^{2}}}. \\end{array}$$   (Eq. 12)\nThe value of $GOSS\\left(x_{ik}\\right)$ indicates the interesting degree of this person to the $\\emph {k}^{th}$ topic. Specifically, if $GOSS\\left(x_{ik}\\right)$ > $GOSS\\left(x_{jk}\\right)$ , it means that the $\\emph {i}^{th}$ person has more interest in topic $k$ than the $\\emph {j}^{th}$ person. If the value $GOSS\\left(x_{ik}\\right)$ is extremely high or low, the $\\emph {i}^{th}$ person showing extreme interest or no interest on topic $k$ which will probably be a distinctive pattern in the ",
+    "fowllowing classfication. Therefore, the topics interested or disliked by the $\\emph {k}^{th}$0 person can be manifested by $\\emph {k}^{th}$1 , from which the pattern of the interested topics with regarding to this person is found. Denote $\\emph {k}^{th}$2 our first topic-based feature, and it hopefully can get good performance on spammer detection.\nLocal Outlier Standard Score measures the degree of interest someone shows to a certain topic by considering his own homepage content only. For instance, the \"LOSS\" score of account $i$ on topic $k$ can be calculated as Eq.( 13 ):\n$$\\centering \\begin{array}{ll} \\mu \\left(x_{i}\\right)=\\frac{\\sum _{k=1}^{K} x_{ik}}{K},\\\\ LOSS\\left(x_{ik}\\right)=\\frac{x_{ik}-\\mu \\left(x_i\\right)}{\\sqrt{\\underset{k}{\\sum }\\left(x_{ik}-\\mu \\left(x_{i}\\right)\\right)^{2}}}. \\end{array}$$   (Eq. 13)\n$\\mu (x_i)$ represents the averaged interesting degree for all topics with regarding to $\\emph {i}^{th}$ user and his tweet content. Similarly to $GOSS$ , the topics interested or disliked by the $\\emph {i}^{th}$ person via considering his single post information can be manifested by $f_{LOSS}^{i}=[LOSS(x_{i1})\\cdots LOSS(x_{iK})]$ , and $LOSS$ becomes our second topic-based features for the $\\emph {i}^{th}$ person.\nDataset\nWe use one public dataset Social Honeypot dataset and one self-collected dataset Weibo dataset to validate the effectiveness of our proposed features.\nSocial Honeypot Dataset: Lee et al. lee2010devils created and deployed 60 seed social accounts on Twitter to attract spammers by reporting back what accounts interact with them. They collected 19,276 legitimate users and 22,223 spammers in their datasets along with their tweet content in 7 months. This is our first test dataset.\nOur Weibo Dataset: Sina Weibo is one of the most famous social platforms in China. It has implemented many features from Twitter. The 2197 legitimate user accounts in this dataset are provided by the Tianchi Competition held by Sina Weibo. The spammers are all purchased commercially from multiple vendors on the Internet. We checked them manually and collected 802 suitable \"smart\" spammers accounts.\nPreprocessing: Before directly performing the experiments on the employed datasets, we first delete some accounts with few posts in the two employed since the number of tweets is highly indicative of spammers. For the English Honeypot dataset, we remove stopwords, punctuations, non-ASCII words and apply stemming. For the Chinese Weibo dataset, we perform segmentation with \"Jieba\", a Chinese text segmentation tool. After preprocessing steps, the Weibo dataset contains 2197 legitimate users and 802 spammers, and the honeypot dataset contains 2218 legitimate users and 2947 spammers. It is worth mentioning that the Honeypot dataset has been slashed because most of the Twitter accounts only have limited number of posts, which are not enough to show their interest inclination.\nEvaluation Metrics\nThe evaluating indicators in our model are show in 2 . We calculate precision, recall and F1-score (i.e. F1 score) as in Eq. ( 19 ). Precision is the ratio of selected accounts that are spammers. Recall is the ratio of spammers that are detected so. F1-score is the harmonic mean of precision and recall.\n$$precision =\\frac{TP}{TP+FP}, recall =\\frac{TP}{TP+FN}\\nonumber \\\\ F1-score = \\frac{2\\times precision \\times recall}{precision + recall}$$   (Eq. 19)\nPerformance Comparisons with Baseline\nThree baseline classification methods: Support Vector Machines (SVM), Adaboost, and Random Forests are adopted to evaluate our extracted features. We test each classification algorithm with scikit-learn BIBREF9 and run a 10-fold cross validation. On each dataset, the employed classifiers are trained with individual feature first, and then with the combination of the two features. From 1 , we can see that GOSS+LOSS achieves the best performance on F1-score among all others. Besides, the classification by combination of LOSS and GOSS can increase accuracy by more than 3% compared with raw topic distribution probability.\nComparison with Other Features\nTo compare our extracted features with previously used features for spammer detection, we use three most discriminative feature sets according to Lee et al. lee2011seven( 4 ). Two classifiers (Adaboost and SVM) are selected to conduct feature performance comparisons. Using Adaboost, our LOSS+GOSS features outperform all other features except for UFN which is 2% higher than ours with regard to precision on the Honeypot dataset. It is caused by the incorrectly classified spammers who are mostly news source after our manual check. They keep posting all kinds of news pieces covering diverse topics, which is similar to the behavior of fake accounts. However, UFN based on friendship networks is more useful for public accounts who possess large number of followers. The best recall value of our LOSS+GOSS features using SVM is up to 6% higher than the results by other feature groups. Regarding F1-score, our features outperform all other features. To further show the advantages of our proposed features, we compare our combined LOSS+GOSS with the combination of all the features from Lee et al. lee2011seven (UFN+UC+UH). It's obvious that LOSS+GOSS have a great advantage over UFN+UC+UH in terms of recall and F1-score. Moreover, by combining our LOSS+GOSS features and UFN+UC+UH features together, we obtained another 7.1% and 2.3% performance gain with regard to precision and F1-score by Adaboost. Though there is a slight decline in terms of recall. By SVM, we get comparative results on recall and F1-score but about 3.5% improvement on precision.\nConclusion\nIn this paper, we propose a novel feature extraction method to effectively detect \"smart\" spammers who post seemingly legitimate tweets and are thus difficult to identify by existing spammer classification methods. Using the LDA model, we obtain the topic probability for each Twitter user. By utilizing the topic probability result, we extract our two topic-based features: GOSS and LOSS which represent the account with global and local information. Experimental results on a public dataset and a self-built Chinese microblog dataset validate the effectiveness of the proposed features.\nFuture Work\nIn future work, the combination method of local and global information can be further improved to maximize their individual strengths. We will also apply decision theory to enhancing the performance of our proposed features. Moreover, we are also building larger datasets on both Twitter and Weibo to validate our method. Moreover, larger datasets on both Twitter and Weibo will be built to further validate our method."
+  ],
+  "questions": [
+    {
+      "id": "091b4028a3b5e9d8248c58f17a62fd16c878da69693cfbfb",
+      "question": "LDA is an unsupervised method; is this paper introducing an unsupervised approach to spam detection?",
+      "references": [
+        "No",
+        "No"
+      ],
+      "native_question": "dac087e1328e65ca08f66d8b5307d6624bf3943f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11933,
+                  12558
+                ]
+              ],
+              "text": "Three baseline classification methods: Support Vector Machines (SVM), Adaboost, and Random Forests are adopted to evaluate our extracted features. We test each classification algorithm with scikit-learn BIBREF9 and run a 10-fold cross validation. On each dataset, the employed classifiers are trained with individual feature first, and then with the combination of the two features. From 1 , we can see that GOSS+LOSS achieves the best performance on F1-score among all others. Besides, the classification by combination of LOSS and GOSS can increase accuracy by more than 3% compared with raw topic distribution probability."
+            }
+          ],
+          "id": "6e2b7e26d39d894900c57bb95a143e122282fb17",
+          "kind": "text",
+          "reference": "No"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11933,
+                  12558
+                ]
+              ],
+              "text": "Three baseline classification methods: Support Vector Machines (SVM), Adaboost, and Random Forests are adopted to evaluate our extracted features. We test each classification algorithm with scikit-learn BIBREF9 and run a 10-fold cross validation. On each dataset, the employed classifiers are trained with individual feature first, and then with the combination of the two features. From 1 , we can see that GOSS+LOSS achieves the best performance on F1-score among all others. Besides, the classification by combination of LOSS and GOSS can increase accuracy by more than 3% compared with raw topic distribution probability."
+            }
+          ],
+          "id": "ce70b0cd6afffe44d67d97f58a63df57d4d87b85",
+          "kind": "text",
+          "reference": "No"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "yes",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "yes",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "yes",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "yes"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "yes"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "yes"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "yes"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "yes"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "yes"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes"
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes"
+        }
+      }
+    },
+    {
+      "id": "9c46084d667b60a92a3cebfb8fa56436fa1497668ce2af56",
+      "question": "What is the benchmark dataset and is its quality high?",
+      "references": [
+        "Social Honeypot dataset (public) and Weibo dataset (self-collected); yes",
+        "Social Honeypot, which is not of high quality"
+      ],
+      "native_question": "a1645d0ba50e4c29f0feb806521093e7b1459081",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9754,
+                  9904
+                ]
+              ],
+              "text": "We use one public dataset Social Honeypot dataset and one self-collected dataset Weibo dataset to validate the effectiveness of our proposed features."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10638,
+                  11419
+                ]
+              ],
+              "text": "Preprocessing: Before directly performing the experiments on the employed datasets, we first delete some accounts with few posts in the two employed since the number of tweets is highly indicative of spammers. For the English Honeypot dataset, we remove stopwords, punctuations, non-ASCII words and apply stemming. For the Chinese Weibo dataset, we perform segmentation with \"Jieba\", a Chinese text segmentation tool. After preprocessing steps, the Weibo dataset contains 2197 legitimate users and 802 spammers, and the honeypot dataset contains 2218 legitimate users and 2947 spammers. It is worth mentioning that the Honeypot dataset has been slashed because most of the Twitter accounts only have limited number of posts, which are not enough to show their interest inclination."
+            }
+          ],
+          "id": "a62db50ac378e2b1e120f85a4d1de913cf96f8a0",
+          "kind": "text",
+          "reference": "Social Honeypot dataset (public) and Weibo dataset (self-collected); yes"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9754,
+                  9904
+                ]
+              ],
+              "text": "We use one public dataset Social Honeypot dataset and one self-collected dataset Weibo dataset to validate the effectiveness of our proposed features."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10638,
+                  11419
+                ]
+              ],
+              "text": "Preprocessing: Before directly performing the experiments on the employed datasets, we first delete some accounts with few posts in the two employed since the number of tweets is highly indicative of spammers. For the English Honeypot dataset, we remove stopwords, punctuations, non-ASCII words and apply stemming. For the Chinese Weibo dataset, we perform segmentation with \"Jieba\", a Chinese text segmentation tool. After preprocessing steps, the Weibo dataset contains 2197 legitimate users and 802 spammers, and the honeypot dataset contains 2218 legitimate users and 2947 spammers. It is worth mentioning that the Honeypot dataset has been slashed because most of the Twitter accounts only have limited number of posts, which are not enough to show their interest inclination."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12590,
+                  14147
+                ]
+              ],
+              "text": "To compare our extracted features with previously used features for spammer detection, we use three most discriminative feature sets according to Lee et al. lee2011seven( 4 ). Two classifiers (Adaboost and SVM) are selected to conduct feature performance comparisons. Using Adaboost, our LOSS+GOSS features outperform all other features except for UFN which is 2% higher than ours with regard to precision on the Honeypot dataset. It is caused by the incorrectly classified spammers who are mostly news source after our manual check. They keep posting all kinds of news pieces covering diverse topics, which is similar to the behavior of fake accounts. However, UFN based on friendship networks is more useful for public accounts who possess large number of followers. The best recall value of our LOSS+GOSS features using SVM is up to 6% higher than the results by other feature groups. Regarding F1-score, our features outperform all other features. To further show the advantages of our proposed features, we compare our combined LOSS+GOSS with the combination of all the features from Lee et al. lee2011seven (UFN+UC+UH). It's obvious that LOSS+GOSS have a great advantage over UFN+UC+UH in terms of recall and F1-score. Moreover, by combining our LOSS+GOSS features and UFN+UC+UH features together, we obtained another 7.1% and 2.3% performance gain with regard to precision and F1-score by Adaboost. Though there is a slight decline in terms of recall. By SVM, we get comparative results on recall and F1-score but about 3.5% improvement on precision."
+            }
+          ],
+          "id": "d04ec21f3ee903ed05b3f9f5756efa1c26f9a3c7",
+          "kind": "text",
+          "reference": "Social Honeypot, which is not of high quality"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.5,
+            "prediction": "Social Honeypot dataset"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.2857142857142857,
+          "prediction": "The Social Honeypot dataset, which has been validated through extensive experiments and outperforms other features in precision, recall, and F1-score."
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.5263157894736842,
+          "prediction": "The benchmark dataset is the Social Honeypot dataset, and its quality is high."
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.4444444444444445,
+          "prediction": "The benchmark dataset is the Honeypot dataset, and its quality is high."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.2285714285714286,
+          "prediction": "The Social Honeypot dataset, which has been used to collect 19,276 legitimate users and 22,223 spammers in their datasets along with their tweet content in 7 months."
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5555555555555556,
+          "prediction": "The benchmark dataset is the Social Honeypot dataset; its quality is high."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5555555555555556,
+          "prediction": "The benchmark dataset is the Social Honeypot dataset; its quality is high."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.7142857142857143,
+          "prediction": "Social Honeypot dataset; quality is high."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Microblogging platforms like Twitter and Weibo allow users to post short messages, but they are also exploited by spammers to spread malicious links and unsolicited content. Traditional anti-spam methods struggle against \"smart\" spammers—human-like accounts with detailed profiles and photos—who blend in with legitimate users. These spammers fall into two categories: content polluters, who post repetitive promotional content, and fake accounts, which mimic real users by copying and retweeting others’ posts. Legitimate users focus on limited, consistent topics, while spammers show distinct patterns: content polluters concentrate on specific topics, and fake accounts spread interest across many topics due to random behavior.\n\nTo detect such spammers, this paper introduces two topic-based features derived from the Latent Dirichlet Allocation (LDA) model. Each user’s historical tweets are treated as a document, and LDA computes a topic probability vector for each. The Local Outlier Standard Score (LOSS) captures how a user’s interests vary across topics, while the Global Outlier Standard Score (GOSS) measures how strongly a user is interested in a specific topic compared to others. GOSS is calculated by normalizing individual topic scores against the average and variance across users, highlighting extreme interests or lack thereof.\n\nThese features are novel in spam detection, as prior work has focused on behavioral or network features, not topic distributions. Experimental results on both the Honeypot dataset and a newly built Weibo dataset show that the proposed method outperforms state-of-the-art approaches in identifying human-like spammers. On the Weibo dataset, fake accounts show flatter topic distributions than legitimate users, enabling clear distinction through topic pattern analysis. The method effectively leverages both local and global topic behaviors to detect spammers with high accuracy.",
+          "stored_tokens": 359,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b2c6cb832fc4c71005a16daa2a41cb8e6db454b722739212558a6344c789df93",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 153, \"rendered_sha256\": \"b2c6cb832fc4c71005a16daa2a41cb8e6db454b722739212558a6344c789df93\", \"stored_tokens\": 359, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Microblogging platforms like Twitter and Weibo are frequently exploited by \"smart\" spammers—human-like accounts with detailed profiles and photos—who blend in with legitimate users. These spammers fall into two types: content polluters, who repeat promotional content on specific topics, and fake accounts, which spread interest across many topics through random behavior. Legitimate users maintain consistent, focused topics, while spammers show distinct patterns in topic engagement.\n\nTo detect such spammers, this paper introduces two topic-based features using the Latent Dirichlet Allocation (LDA) model. Each user’s tweets are treated as a document, and LDA generates a topic probability vector. The Global Outlier Standard Score (GOSS) measures how strongly a user is interested in a specific topic relative to others, normalized by average and variance across users. The Local Outlier Standard Score (LOSS) evaluates a user’s interest in a topic based solely on their own content, capturing local variation in topic preferences. These features are derived from a user’s topic distribution and represent global and local interest patterns.\n\nThe method is validated on two datasets: the Social Honeypot dataset (19,276 legitimate users, 22,223 spammers) and a self-collected Weibo dataset (2,197 legitimate users, 802 spammers). Preprocessing includes removing low-post accounts, filtering stop words, and applying Chinese text segmentation. After filtering, the Honeypot dataset contains 2218 legitimate and 2947 spam accounts, while the Weibo dataset has 2197 and 802 respectively.\n\nPerformance is evaluated using precision, recall, and F1-score. GOSS+LOSS outperforms baseline methods (SVM, Adaboost, Random Forest) and achieves over 3% higher accuracy than raw topic distributions. Compared to prior features like UFN, UC, and UH, GOSS+LOSS shows superior recall and F1-score, with up to 6% better recall using SVM. When combined with other features, the hybrid model gains additional 7.1% precision and 2.3% F1-score via Adaboost, though recall slightly decreases. Future work includes refining the local-global feature fusion, applying decision theory, and expanding datasets on both Twitter and Weibo.",
+          "stored_tokens": 478,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "79014777c2e7b7837b380ae3f9e4a40fab38fb7b978e94f3da4cfc5cdf07240f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 34, \"rendered_sha256\": \"79014777c2e7b7837b380ae3f9e4a40fab38fb7b978e94f3da4cfc5cdf07240f\", \"stored_tokens\": 478, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"GOSS_calculation\":\"GOSS(x_ik) = (x_ik - μ(x_k)) / sqrt(sum((x_ik - μ(x_k))²)), where μ(x_k) is the average interest in topic k across all users.\",\"datasets\":[\"Honeypot dataset (used for analysis)\",\"Weibo dataset (contains both legitimate users and spammers, built by authors)\"],\"features_extracted\":[\"Local Outlier Standard Score (LOSS): captures user's interest variation across topics\",\"Global Outlier Standard Score (GOSS): measures user's interest in a specific topic relative to others\"],\"insight\":\"Topic distribution differences enable effective discrimination between spammers and legitimate users.\",\"key_contribution\":\"First to use topic-based features (LOSS and GOSS) for human-like spammer detection.\",\"legitimate_user_pattern\":\"Focus on limited, relevant topics; rarely post unrelated content.\",\"methodology\":\"Use LDA model to treat each user's historical tweets as a document and compute topic probability vectors.\",\"performance\":\"Outperforms state-of-the-art methods on both public and self-collected datasets.\",\"spammer_patterns\":\"Content polluters: narrow topic focus; fake accounts: broad, random topic coverage.\",\"spammer_types\":\"Two types: content polluters (ad-focused tweets) and fake accounts (random retweets mimicking real users).\",\"topic_detection_basis\":\"Spammers and legitimate users differ in topic distribution patterns, especially on topics like commercial and weather.\"}",
+          "stored_tokens": 293,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9f70e755351cc747f955f4a4696534ed1ebcc341225363693d9474e863e55a53",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 219, \"rendered_sha256\": \"9f70e755351cc747f955f4a4696534ed1ebcc341225363693d9474e863e55a53\", \"stored_tokens\": 293, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"GOSS_calculation\":\"GOSS(x_ik) = (x_ik - μ(x_k)) / sqrt(sum((x_ik - μ(x_k))²)), where μ(x_k) is the average interest in topic k across all users.\",\"LOSS_calculation\":\"LOSS(x_ik) = (x_ik - μ(x_i)) / sqrt(sum((x_ik - μ(x_i))²)), where μ(x_i) is the average interest in all topics for user i.\",\"baseline_methods\":[\"SVM\",\"Adaboost\",\"Random Forests\"],\"comparison\":\"Outperforms baseline features in F1-score; best recall with SVM; slightly lower recall with UFN due to news source misclassification\",\"datasets\":[\"Social Honeypot dataset (60 seed accounts, 19,276 legitimate, 22,223 spammers)\",\"Weibo dataset (2197 legitimate, 802 spammers from commercial purchases)\"],\"evaluation_metrics\":\"Precision (TP/(TP+FP)), Recall (TP/(TP+FN)), F1-score (harmonic mean of precision and recall)\",\"features_extracted\":[\"GOSS: global interest in topic k relative to others\",\"LOSS: local interest in topic k based on user's own content\"],\"future_work\":\"Improve local-global feature fusion, apply decision theory, build larger Twitter and Weibo datasets\",\"insight\":\"Combined GOSS+LOSS outperforms other features in spam detection, especially for 'smart' spammers with legitimate-looking content.\",\"key_contribution\":\"First to use topic-based features (GOSS and LOSS) for human-like spammer detection with strong performance on both public and Chinese social media datasets.\",\"legitimate_user_pattern\":\"Focus on limited, relevant topics; consistent and contextually appropriate posting.\",\"performance\":\"GOSS+LOSS achieves best F1-score; outperforms UFN+UC+UH by 6% in recall and 2.3% in F1-score; combined with other features, gains 7.1% precision and 2.3% F1-score\",\"spammer_patterns\":\"Content polluters (narrow, ad-focused) and fake accounts (broad, random retweets)\",\"spammer_types\":\"Content polluters and fake accounts\",\"topic_detection_basis\":\"Spammers show distinct topic distribution patterns, especially in commercial and weather topics\"}",
+          "stored_tokens": 480,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f18c64e6b184c293983c060cece6fc7685c510b5279038d4a10074258a499094",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 32, \"rendered_sha256\": \"f18c64e6b184c293983c060cece6fc7685c510b5279038d4a10074258a499094\", \"stored_tokens\": 480, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Microblogging platforms like Twitter and Weibo allow users to share short messages, often up to 140 characters, fostering real-time communication. However, spammers exploit these platforms to spread malicious links and unsolicited content, sometimes influencing public opinion and eroding trust. Traditional anti-spam rules struggle against \"smart\" spammers—those with detailed profiles, photos, and human-like behavior that mimic legitimate users. Unlike early spammers who posted only links, these advanced spammers are harder to detect using content alone.\n\nPrevious research has explored spam detection through user behavior, profile features, and network graphs. Some studies use social honeypots to lure spammers into retweeting, creating benchmark datasets. Others analyze URL clustering or social network structures, highlighting the value of relationship-based features. Content modeling has also evolved, with methods like sparse learning applied to detect spam. Yet few studies have used topic-based features, despite evidence that spammers often focus on specific topics like promotions. This gap is especially relevant for smart spammers, whose behavior is more varied and less predictable.\n\nThis paper introduces a novel method using topic-based features derived from historical tweets. Each user’s tweet history is treated as a document, and the Latent Dirichlet Allocation (LDA) model is applied to compute a topic probability vector for each user. Two key features are extracted: the Local Outlier Standard Score (LOSS), which captures how concentrated a user’s interests are across topics, and the Global Outlier Standard Score (GOSS), which measures how a user’s interest in a specific topic compares to others. GOSS is calculated by normalizing individual topic scores relative to the average and standard deviation across users. These features combine local and global patterns to effectively distinguish human-like spammers from legitimate users.\n\nThe approach is novel—being the first to use topic distributions for spam classification. Experiments on both a public dataset and a self-collected Weibo dataset show superior performance compared to existing methods. The Weibo dataset includes both legitimate users and spammers, enabling robust evaluation. Observations reveal that content polluters focus narrowly on specific topics, while fake accounts, created by copying others, spread interest across many topics. These differences in topic distribution patterns allow effective detection. On the Honeypot dataset, spammers show narrower topic distributions, indicating a higher concentration of content polluters. On Weibo, fake accounts dominate, leading to flatter distributions. These patterns confirm that topic-based features can reliably identify spammers.",
+          "stored_tokens": 502,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fd599ca182bfde30d3575eb5f44de7f4f0e95092ca66ee01af5b020f93853ac5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 522, \"rendered_sha256\": \"fd599ca182bfde30d3575eb5f44de7f4f0e95092ca66ee01af5b020f93853ac5\", \"stored_tokens\": 502, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Microblogging platforms like Twitter and Weibo enable real-time communication through short messages, but they are frequently exploited by spammers to spread malicious links and influence public opinion. Traditional spam detection methods struggle against \"smart\" spammers—those with detailed profiles, photos, and human-like behavior that mimic legitimate users. These advanced spammers evade detection by blending into real user activity, making content-based rules insufficient.\n\nThis paper introduces a novel approach using topic-based features derived from users’ historical tweets. Each user’s tweet history is treated as a document, and the Latent Dirichlet Allocation (LDA) model computes a topic probability vector. Two key features are extracted: the Local Outlier Standard Score (LOSS) and the Global Outlier Standard Score (GOSS). LOSS measures how concentrated a user’s interests are across topics by comparing individual topic scores to the user’s average interest. GOSS normalizes a user’s interest in a specific topic relative to the average and standard deviation across all users, capturing global outlier behavior. These features combine local and global patterns to effectively distinguish spammers from legitimate users.\n\nThe method is validated on two datasets: the Social Honeypot dataset and a self-collected Weibo dataset. The Honeypot dataset includes 19,276 legitimate users and 22,223 spammers collected over seven months through social honeypots. The Weibo dataset contains 2,197 legitimate users and 802 commercially purchased \"smart\" spammers, manually verified for authenticity. Preprocessing removes low-post accounts and applies text cleaning—stopword removal, stemming in English, and Jieba segmentation in Chinese—to ensure data quality. After filtering, the Honeypot dataset has 2,218 legitimate and 2,947 spam accounts, while Weibo retains 2,197 legitimate and 802 spam accounts.\n\nPerformance is evaluated using precision, recall, and F1-score. Precision measures the proportion of detected spammers that are actually spam, recall measures the proportion of real spammers correctly identified, and F1-score balances both. Experiments show that combining LOSS and GOSS achieves the highest F1-score, outperforming baseline methods like SVM, Adaboost, and Random Forests. On both datasets, the combined features improve accuracy by over 3% compared to raw topic distributions.\n\nCompared to prior features such as UFN (friendship network), UC (user content), and UH (user history), the LOSS+GOSS combination outperforms all others in recall and F1-score. It achieves up to 6% higher recall with SVM and surpasses UFN+UC+UH in both metrics. When combined with existing features, the hybrid model gains additional performance—7.1% in precision and 2.3% in F1-score with Adaboost, though recall slightly decreases. The results confirm that topic-based features are more effective at identifying spammers, especially those with narrow, focused content patterns.\n\nContent polluters show narrow topic distributions, while fake accounts spread interests across many topics. On Honeypot, spammers exhibit concentrated interests, indicating a higher prevalence of content polluters. On Weibo, fake accounts dominate, leading to flatter topic distributions. These patterns validate that topic-based features reliably detect spam. Future work includes refining the integration of local and global information, applying decision theory, and expanding datasets on both Twitter and Weibo to further validate the method.",
+          "stored_tokens": 713,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0113b5d08e27a584515e6f09041a708262c7b8bf6d54a10db84489a4210ca429",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 311, \"rendered_sha256\": \"0113b5d08e27a584515e6f09041a708262c7b8bf6d54a10db84489a4210ca429\", \"stored_tokens\": 713, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"conclusion\":\"Topic-based features, derived from LDA topic distributions, are effective in detecting human-like spammers due to differences in topic interest patterns.\",\"datasets\":[\"Honeypot dataset (contains bot accounts)\",\"Weibo dataset (contains both legitimate users and spammers)\"],\"feature_uses\":\"LOSS and GOSS combine local and global topic information to effectively distinguish human-like spammers from legitimate users.\",\"lda_model\":\"Each document is a bag of words; each word assigned to a topic; topic distributions modeled via multinomial distributions; hyperparameters α=0.3, topic-word distribution set to 0.01 and 15; Gibbs sampling used for inference.\",\"legitimate_user_patterns\":\"Focus on limited topics of interest; rarely post unrelated content.\",\"methodology\":\"Use LDA model to treat each user's historical tweets as a document and compute topic probability vectors.\",\"novelty\":\"First use of topic-based features in spammer classification; outperforms state-of-the-art methods on both public and self-collected datasets.\",\"spammer_patterns\":\"Content polluters: narrow topic focus; fake accounts: broad topic focus due to random retweets.\",\"spammer_types\":\"Two types: content polluters (focus on ads/campaigns) and fake accounts (random copies of others to avoid detection).\",\"topic_distribution_difference\":\"Spammers and legitimate users show distinct topic distributions; spammers have narrower or flatter distributions depending on dataset.\",\"topic_features\":{\"GOSS\":\"Global Outlier Standard Score; measures user's interest in a specific topic relative to others; high/low values indicate extreme interest or disinterest\",\"LOSS\":\"Local Outlier Standard Score; captures user's interest variation across topics\"}}",
+          "stored_tokens": 340,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2011d6dff929e5b8442aeaa61e467a64c3106dc082451a6fa6d9c85060311b3a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 684, \"rendered_sha256\": \"2011d6dff929e5b8442aeaa61e467a64c3106dc082451a6fa6d9c85060311b3a\", \"stored_tokens\": 340, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"Topic-based features (GOSS and LOSS) effectively detect 'smart' spammers by capturing both global and local topic interests; outperform existing methods in precision, recall, and F1-score.\",\"datasets\":[\"Social Honeypot dataset (60 seed accounts; 19,276 legitimate, 22,223 spammers)\",\"Weibo dataset (2197 legitimate, 802 spammers; manually verified commercial spammers)\"],\"evaluation_metrics\":\"Precision (TP/(TP+FP)), Recall (TP/(TP+FN)), F1-score (harmonic mean of precision and recall)\",\"feature_uses\":\"GOSS and LOSS combine global and local topic information to distinguish spammers from legitimate users; GOSS measures interest relative to others; LOSS measures variation in interest across topics using per-user tweet content.\",\"future_work\":\"Improve local-global feature fusion; apply decision theory; build larger datasets on Twitter and Weibo\",\"lda_model\":\"Each user's tweets treated as a document; topics assigned via multinomial distribution; hyperparameters α=0.3, topic-word distribution 0.01 and 15; Gibbs sampling used for inference.\",\"legitimate_user_patterns\":\"Focus on limited, consistent topics; avoid unrelated content.\",\"novelty\":\"First use of topic-based features in spammer classification; superior performance over baseline methods (SVM, Adaboost, Random Forest) and prior feature sets (UFN, UC, UH) on both public and self-collected datasets\",\"performance_comparison\":\"GOSS+LOSS achieves highest F1-score; combination improves accuracy by >3% over raw topic distributions; outperforms UFN, UC, UH in recall and F1; combined with UFN+UC+UH, gains +7.1% precision and +2.3% F1 (Adaboost); +3.5% precision (SVM); slight recall drop in combined model\",\"preprocessing\":\"Remove low-post accounts; Honeypot: remove stopwords, punctuations, non-ASCII; Weibo: use Jieba for segmentation; final datasets: 2218 legitimate, 2947 spammers (Honeypot); 2197 legitimate, 802 spammers (Weibo)\",\"spammer_patterns\":\"Content polluters: narrow focus on ads/campaigns; fake accounts: broad, random retweets due to lack of authenticity.\",\"spammer_types\":\"Two types: content polluters (targeted ads) and fake accounts (random copies to evade detection).\",\"topic_distribution_difference\":\"Spammers show narrower or flatter topic distributions than legitimate users; variation depends on dataset.\",\"topic_features\":{\"GOSS\":\"Global Outlier Standard Score; measures user's interest in a topic relative to others; high/low values indicate extreme interest or disinterest\",\"LOSS\":\"Local Outlier Standard Score; computes interest variation across topics using only user's own content; calculated via mean deviation from topic average\"}}",
+          "stored_tokens": 613,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4cda75bc6b6c3aa3e266e1bbb431d6e2285d1a9c800f6458ec510410af2bb0ba",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 411, \"rendered_sha256\": \"4cda75bc6b6c3aa3e266e1bbb431d6e2285d1a9c800f6458ec510410af2bb0ba\", \"stored_tokens\": 613, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Microblogging platforms like Twitter and Weibo allow users to share short messages, often up to 140 characters, fostering real-time communication. However, spammers exploit these platforms to spread malicious links and unsolicited content, sometimes mimicking legitimate users through detailed profiles and photos. Traditional anti-spam methods struggle to detect \"smart\" spammers—those who blend in by posting content similar to real users. While prior research has explored behavioral patterns, profile features, and network graphs, few have focused on topic-based analysis, especially for human-like spammers.\n\nThis paper introduces a novel approach using topic modeling to distinguish spammers from legitimate users. It treats each user’s historical tweets as a document and applies the Latent Dirichlet Allocation (LDA) model to compute topic distributions. Two new topic-based features are derived: the Local Outlier Standard Score (LOSS), which captures how concentrated a user’s interests are across topics, and the Global Outlier Standard Score (GOSS), which measures how a user’s interest in a specific topic compares to others. GOSS evaluates deviation from the average interest in a topic across the dataset, identifying users with unusually high or low engagement.\n\nObservations show that spammers fall into two categories: content polluters, who focus on promotional topics, and fake accounts, which mimic real users by randomly retweeting content. Legitimate users typically concentrate on a few relevant topics, while fake accounts show broad, random interests. These differences are visible in topic distribution patterns, especially in datasets like the Honeypot and Weibo datasets. On the Honeypot dataset, spammers have narrower topic distributions, indicating a focus on limited topics. In contrast, on the Weibo dataset, fake accounts dominate with flatter, more dispersed distributions.\n\nThe method uses Gibbs sampling to efficiently infer LDA topic probabilities. The resulting topic vectors are used to compute LOSS and GOSS, which effectively identify human-like spammers. This is the first study to apply topic-based features in spammer classification. Experiments on both public and self-collected datasets show superior performance compared to existing methods. A new Weibo dataset is also built, containing both legitimate users and spammers, enabling further validation. The combination of local and global topic insights provides a robust way to detect spammers that evade traditional detection systems.",
+          "stored_tokens": 469,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e74d59b8c9011045b41bb09b7fc347f020864a591615297750c9d02d2743b875",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1579, \"rendered_sha256\": \"e74d59b8c9011045b41bb09b7fc347f020864a591615297750c9d02d2743b875\", \"stored_tokens\": 469, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Microblogging platforms like Twitter and Weibo enable real-time communication through short posts, but spammers exploit these spaces to spread malicious links and mimic legitimate users using detailed profiles and photos. Traditional anti-spam methods often fail against \"smart\" spammers who blend in by posting content indistinguishable from real users. This paper introduces a topic-based approach using Latent Dirichlet Allocation (LDA) to analyze users’ historical posts, treating each user’s tweets as a document. Two new topic features are derived: the Local Outlier Standard Score (LOSS) and the Global Outlier Standard Score (GOSS). LOSS measures how a user’s interest in a specific topic deviates from their average interest across all topics, based solely on their own content. GOSS evaluates how a user’s engagement with a topic compares to the average engagement across the entire dataset, identifying extreme deviations. These features capture both local and global patterns in topic behavior.\n\nSpammers are categorized into two types: content polluters, who focus on promotional topics, and fake accounts that mimic real users by randomly retweeting content. Legitimate users typically show focused, relevant interests, while fake accounts exhibit broad, random topic distributions. On the Honeypot dataset, spammers have narrower topic distributions, indicating a narrow focus. On the Weibo dataset, fake accounts dominate with flatter, more dispersed distributions. The method uses Gibbs sampling to infer LDA topic probabilities and computes LOSS and GOSS to detect human-like spammers. Experiments on both public and self-collected datasets show superior performance compared to existing methods.\n\nThe study uses two datasets: the Social Honeypot dataset, which includes 19,276 legitimate users and 22,223 spammers collected over seven months from Twitter seed accounts, and a self-built Weibo dataset with 2,197 legitimate users and 802 commercially purchased, manually verified \"smart\" spammers. Preprocessing removes low-post accounts and applies text cleaning—stopword removal, stemming in English, and Jieba segmentation in Chinese. After filtering, the Honeypot dataset contains 2,218 legitimate and 2,947 spam accounts, while the Weibo dataset has 2,197 legitimate and 802 spam accounts. Evaluation is based on precision, recall, and F1-score, with F1-score being the harmonic mean of precision and recall.\n\nCompared to baseline methods—SVM, Adaboost, and Random Forest—GOSS combined with LOSS achieves the highest F1-score, improving accuracy by over 3% compared to raw topic distributions. When compared to prior features like UFN, UC, and UH, LOSS+GOSS outperforms all in recall and F1-score, with a 6% higher recall using SVM. Even when combined with UFN+UC+UH, the combined features yield additional gains of 7.1% in precision and 2.3% in F1-score using Adaboost. Future work includes refining the integration of local and global topic features, applying decision theory, and expanding datasets on both Twitter and Weibo to further validate the method. This is the first study to apply topic-based features for detecting human-like spammers, offering a robust solution to evade traditional detection systems.",
+          "stored_tokens": 679,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ff9f9695e7c222267c1017d58a8296a35c2ee1c6bc8912287bf1b23a135bc7e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1369, \"rendered_sha256\": \"ff9f9695e7c222267c1017d58a8296a35c2ee1c6bc8912287bf1b23a135bc7e5\", \"stored_tokens\": 679, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"GOSS_calculation\":\"GOSS(x_ik) = (x_ik - μ(x_k)) / sqrt(sum((x_ik - μ(x_k))^2)), where μ(x_k) is the average interest in topic k across all users.\",\"datasets\":[\"Honeypot dataset (used for analysis)\",\"Weibo dataset (contains both legitimate users and spammers, built by authors)\"],\"features_extracted\":[\"Local Outlier Standard Score (LOSS): captures user's interest variation across topics\",\"Global Outlier Standard Score (GOSS): measures user's interest in a specific topic relative to others\"],\"key_contributions\":[\"First to use topic-based features for spammer classification\",\"Effective in distinguishing human-like spammers from legitimate users using both local and global topic patterns\"],\"legitimate_user_patterns\":\"Focus on limited, relevant topics; rarely post unrelated content.\",\"methodology\":\"Use LDA model to treat each user's historical tweets as a document and compute topic probability vectors.\",\"performance\":\"Outperforms state-of-the-art methods on both public and self-collected datasets\",\"spammer_patterns\":\"Content polluters: narrow topic focus; fake accounts: broad, random topic coverage due to copying.\",\"spammer_types\":\"Two types: content polluters (focus on ads/campaigns) and fake accounts (random copies of others to avoid detection).\",\"topic_distribution_difference\":\"Spammers show distinct topic distribution patterns from legitimate users, especially on topics like commercial and weather.\"}",
+          "stored_tokens": 293,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "05679f9a9be80ce9ed738267affeade7a66e7617eed02e54d9b4e9e2203f64e6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1755, \"rendered_sha256\": \"05679f9a9be80ce9ed738267affeade7a66e7617eed02e54d9b4e9e2203f64e6\", \"stored_tokens\": 293, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"GOSS_calculation\":\"GOSS(x_ik) = (x_ik - μ(x_k)) / sqrt(sum((x_ik - μ(x_k))^2)), where μ(x_k) is the average interest in topic k across all users.\",\"LOSS_calculation\":\"LOSS(x_ik) = (x_ik - μ(x_i)) / sqrt(sum((x_ik - μ(x_i))^2)), where μ(x_i) is the average interest in all topics for user i.\",\"comparison_with_baselines\":\"LOSS+GOSS outperforms UFN, UC, UH; best recall and F1-score; 6% higher recall with SVM; 7.1% precision gain when combined with UFN+UC+UH\",\"datasets\":[\"Social Honeypot dataset (60 seed accounts, 19,276 legitimate, 22,223 spammers)\",\"Weibo dataset (2197 legitimate, 802 spammers from commercial purchases)\"],\"evaluation_metrics\":\"Precision (TP/(TP+FP)), Recall (TP/(TP+FN)), F1-score (2×P×R/(P+R))\",\"features_extracted\":[\"Local Outlier Standard Score (LOSS): uses user's own content to measure interest variation across topics\",\"Global Outlier Standard Score (GOSS): measures user's interest in a specific topic relative to others across all users\"],\"future_work\":\"Improve local-global feature fusion; apply decision theory; build larger datasets on Twitter and Weibo\",\"key_contributions\":[\"First to use topic-based features for spammer classification\",\"Outperforms existing features in precision, recall, and F1-score\",\"Effective in distinguishing human-like spammers from legitimate users using local and global topic patterns\"],\"methodology\":\"Apply LDA to user tweets to generate topic probability vectors; extract GOSS and LOSS from these vectors\",\"performance\":\"GOSS+LOSS achieves best F1-score; outperforms SVM, Adaboost, Random Forests; gains >3% accuracy over raw topic distribution\",\"spammer_patterns\":\"Content polluters: narrow focus on ads/campaigns; fake accounts: broad, random topic coverage via copying\",\"spammer_types\":\"Two types: content polluters and fake accounts\",\"topic_distribution_difference\":\"Spammers show distinct patterns, especially in commercial and weather topics\"}",
+          "stored_tokens": 478,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6f98d6175dc1602541b57f528ebb0df488a58e79dad3f3091e05c2e612995aa4",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1570, \"rendered_sha256\": \"6f98d6175dc1602541b57f528ebb0df488a58e79dad3f3091e05c2e612995aa4\", \"stored_tokens\": 478, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1604.08504"
+}

@@ -1,0 +1,649 @@
+{
+  "paper_id": "1499a1624a4f52a3ba09cc0d27d857c0254b49316cb332fa18a46e022b0ed127",
+  "block": 3,
+  "source_chunks": [
+    "Introduction\nText simplification aims to reduce the lexical and structural complexity of a text, while still retaining the semantic meaning, which can help children, non-native speakers, and people with cognitive disabilities, to understand text better. One of the methods of automatic text simplification can be generally divided into three categories: lexical simplification (LS) BIBREF0 , BIBREF1 , rule-based BIBREF2 , and machine translation (MT) BIBREF3 , BIBREF4 . LS is mainly used to simplify text by substituting infrequent and difficult words with frequent and easier words. However, there are several challenges for the LS approach: a great number of transformation rules are required for reasonable coverage and should be applied based on the specific context; third, the syntax and semantic meaning of the sentence is hard to retain. Rule-based approaches use hand-crafted rules for lexical and syntactic simplification, for example, substituting difficult words in a predefined vocabulary. However, such approaches need a lot of human-involvement to manually define these rules, and it is impossible to give all possible simplification rules. MT-based approach has attracted great attention in the last several years, which addresses text simplification as a monolingual machine translation problem translating from 'ordinary' and 'simplified' sentences.\nIn recent years, neural Machine Translation (NMT) is a newly-proposed deep learning approach and achieves very impressive results BIBREF5 , BIBREF6 , BIBREF7 . Unlike the traditional phrased-based machine translation system which operates on small components separately, NMT system is being trained end-to-end, without the need to have external decoders, language models or phrase tables. Therefore, the existing architectures in NMT are used for text simplification BIBREF8 , BIBREF4 . However, most recent work using NMT is limited to the training data that are scarce and expensive to build. Language models trained on simplified corpora have played a central role in statistical text simplification BIBREF9 , BIBREF10 . One main reason is the amount of available simplified corpora typically far exceeds the amount of parallel data. The performance of models can be typically improved when trained on more data. Therefore, we expect simplified corpora to be especially helpful for NMT models.\nIn contrast to previous work, which uses the existing NMT models, we explore strategy to include simplified training corpora in the training process without changing the neural network architecture. We first propose to pair simplified training sentences with synthetic ordinary sentences during training, and treat this synthetic data as additional training data. We obtain synthetic ordinary sentences through back-translation, i.e. an automatic translation of the simplified sentence into the ordinary sentence BIBREF11 . Then, we mix the synthetic data into the original (simplified-ordinary) data to train NMT model. Experimental results on two publicly available datasets show that we can improve the text simplification quality of NMT models by mixing simplified sentences into the training set over NMT model only using the original training data.\nRelated Work\nAutomatic TS is a complicated natural language processing (NLP) task, which consists of lexical and syntactic simplification levels BIBREF12 . It has attracted much attention recently as it could make texts more accessible to wider audiences, and used as a pre-processing step, improve performances of various NLP tasks and systems BIBREF13 , BIBREF14 , BIBREF15 . Usually, hand-crafted, supervised, and unsupervised methods based on resources like English Wikipedia and Simple English Wikipedia (EW-SEW) BIBREF10 are utilized for extracting simplification rules. It is very easy to mix up the automatic TS task and the automatic summarization task BIBREF3 , BIBREF16 , BIBREF6 . TS is different from text summarization as the focus of text summarization is to reduce the length and redundant content.\nAt the lexical level, lexical simplification systems often substitute difficult words using more common words, which only require a large corpus of regular text to obtain word embeddings to get words similar to the complex word BIBREF1 , BIBREF9 . Biran et al. BIBREF0 adopted an unsupervised method for learning pairs of complex and simpler synonyms from a corpus consisting of Wikipedia and Simple Wikipedia. At the sentence level, a sentence simplification model was proposed by tree transformation based on statistical machine translation (SMT) BIBREF3 . Woodsend and Lapata BIBREF17 presented a data-driven model based on a quasi-synchronous grammar, a formalism that can naturally capture structural mismatches and complex rewrite operations. Wubben et al. BIBREF18 proposed a phrase-based machine translation (PBMT) model that is trained on ordinary-simplified sentence pairs. Xu et al. BIBREF19 proposed a syntax-based machine translation model using simplification-specific objective functions and features to encourage simpler output.\nCompared with SMT, neural machine translation (NMT) has shown to produce state-of-the-art results BIBREF5 , BIBREF7 . The central approach of NMT is an encoder-decoder architecture implemented by recurrent neural networks, which can represent the input sequence as a vector, and then decode that vector into an output sequence. Therefore, NMT models were used for text simplification task, and achieved good results BIBREF8 , BIBREF4 , BIBREF20 . The main limitation of the aforementioned NMT models for text simplification depended on the parallel ordinary-simplified sentence pairs. Because ordinary-simplified sentence pairs are expensive and time-consuming to build, the available largest data is EW-SEW that only have 296,402 sentence pairs. The dataset is insufficiency for NMT model if we want to NMT model can obtain the best parameters. Considering simplified data plays an important role in boosting fluency for phrase-based text simplification, and we investigate the use of simplified data for text simplification. We are the first to show that we can effectively adapt neural translation models for text simplifiation with simplified corpora.\nSimplified Corpora\nWe collected a simplified dataset from Simple English Wikipedia that are freely available, which has been previously used for many text simplification methods BIBREF0 , BIBREF10 , BIBREF3 . The simple English Wikipedia is pretty easy to understand than normal English Wikipedia. We downloaded all articles from Simple English Wikipedia. For these articles, we removed stubs, navigation pages and any article that consisted of a single sentence. We then split them into sentences with the Stanford CorNLP BIBREF21 , and deleted these sentences whose number of words are smaller than 10 or large than 40. After removing repeated sentences, we chose 600K sentences as the simplified data with 11.6M words, and the size of vocabulary is 82K.\nText Simplification using Neural Machine Translation\nOur work is built on attention-based NMT BIBREF5 as an encoder-decoder network with recurrent neural networks (RNN), which simultaneously conducts dynamic alignment and generation of the target simplified sentence.\nThe encoder uses a bidirectional RNN that consists of forward and backward RNN. Given a source sentence INLINEFORM0 , the forward RNN and backward RNN calculate forward hidden states INLINEFORM1 and backward hidden states INLINEFORM2 , respectively. The annotation vector INLINEFORM3 is obtained by concatenating INLINEFORM4 and INLINEFORM5 .\nThe decoder is a RNN that predicts a target simplificated sentence with Gated Recurrent Unit (GRU) BIBREF22 . Given the previously generated target (simplified) sentence INLINEFORM0 , the probability of next target word INLINEFORM1 is DISPLAYFORM0\nwhere INLINEFORM0 is a non-linear function, INLINEFORM1 is the embedding of INLINEFORM2 , and INLINEFORM3 is a decoding state for time step INLINEFORM4 .\nState INLINEFORM0 is calculated by DISPLAYFORM0\nwhere INLINEFORM0 is the activation function GRU.\nThe INLINEFORM0 is the context vector computed as a weighted annotation INLINEFORM1 , computed by DISPLAYFORM0\nwhere the weight INLINEFORM0 is computed by DISPLAYFORM0 DISPLAYFORM1\nwhere INLINEFORM0 , INLINEFORM1 and INLINEFORM2 are weight matrices. The training objective is to maximize the likelihood of the training data. Beam search is employed for decoding.\nSynthetic Simplified Sentences\nWe train an auxiliary system using NMT model from the simplified sentence to the ordinary sentence, which is first trained on the available parallel data. For leveraging simplified sentences to improve the quality of NMT model for text simplification, we propose to adapt the back-translation approach proposed by Sennrich et al. BIBREF11 to our scenario. More concretely, Given one sentence in simplified sentences, we use the simplified-ordinary system in translate mode with greedy decoding to translate it to the ordinary sentences, which is denoted as back-translation. This way, we obtain a synthetic parallel simplified-ordinary sentences. Both the synthetic sentences and the available parallel data are used as training data for the original NMT system.\nEvaluation\nWe evaluate the performance of text simplification using neural machine translation on available parallel sentences and additional simplified sentences.\nDataset. We use two simplification datasets (WikiSmall and WikiLarge). WikiSmall consists of ordinary and simplified sentences from the ordinary and simple English Wikipedias, which has been used as benchmark for evaluating text simplification BIBREF17 , BIBREF18 , BIBREF8 . The training set has 89,042 sentence pairs, and the test set has 100 pairs. WikiLarge is also from Wikipedia corpus whose training set contains 296,402 sentence pairs BIBREF19 , BIBREF20 . WikiLarge includes 8 (reference) simplifications for 2,359 sentences split into ",
+    "2,000 for development and 359 for testing.\nMetrics. Three metrics in text simplification are chosen in this paper. BLEU BIBREF5 is one traditional machine translation metric to assess the degree to which translated simplifications differed from reference simplifications. FKGL measures the readability of the output BIBREF23 . A small FKGL represents simpler output. SARI is a recent text-simplification metric by comparing the output against the source and reference simplifications BIBREF20 .\nWe evaluate the output of all systems using human evaluation. The metric is denoted as Simplicity BIBREF8 . The three non-native fluent English speakers are shown reference sentences and output sentences. They are asked whether the output sentence is much simpler (+2), somewhat simpler (+1), equally (0), somewhat more difficult (-1), and much more difficult (-2) than the reference sentence.\nMethods. We use OpenNMT BIBREF24 as the implementation of the NMT system for all experiments BIBREF5 . We generally follow the default settings and training procedure described by Klein et al.(2017). We replace out-of-vocabulary words with a special UNK symbol. At prediction time, we replace UNK words with the highest probability score from the attention layer. OpenNMT system used on parallel data is the baseline system. To obtain a synthetic parallel training set, we back-translate a random sample of 100K sentences from the collected simplified corpora. OpenNMT used on parallel data and synthetic data is our model. The benchmarks are run on a Intel(R) Core(TM) i7-5930K CPU@3.50GHz, 32GB Mem, trained on 1 GPU GeForce GTX 1080 (Pascal) with CUDA v. 8.0.\nWe choose three statistical text simplification systems. PBMT-R is a phrase-based method with a reranking post-processing step BIBREF18 . Hybrid performs sentence splitting and deletion operations based on discourse representation structures, and then simplifies sentences with PBMT-R BIBREF25 . SBMT-SARI BIBREF19 is syntax-based translation model using PPDB paraphrase database BIBREF26 and modifies tuning function (using SARI). We choose two neural text simplification systems. NMT is a basic attention-based encoder-decoder model which uses OpenNMT framework to train with two LSTM layers, hidden states of size 500 and 500 hidden units, SGD optimizer, and a dropout rate of 0.3 BIBREF8 . Dress is an encoder-decoder model coupled with a deep reinforcement learning framework, and the parameters are chosen according to the original paper BIBREF20 . For the experiments with synthetic parallel data, we back-translate a random sample of 60 000 sentences from the collected simplified sentences into ordinary sentences. Our model is trained on synthetic data and the available parallel data, denoted as NMT+synthetic.\nResults. Table 1 shows the results of all models on WikiLarge dataset. We can see that our method (NMT+synthetic) can obtain higher BLEU, lower FKGL and high SARI compared with other models, except Dress on FKGL and SBMT-SARI on SARI. It verified that including synthetic data during training is very effective, and yields an improvement over our baseline NMF by 2.11 BLEU, 1.7 FKGL and 1.07 SARI. We also substantially outperform Dress, who previously reported SOTA result. The results of our human evaluation using Simplicity are also presented in Table 1. NMT on synthetic data is significantly better than PBMT-R, Dress, and SBMT-SARI on Simplicity. It indicates that our method with simplified data is effective at creating simpler output.\nResults on WikiSmall dataset are shown in Table 2. We see substantial improvements (6.37 BLEU) than NMT from adding simplified training data with synthetic ordinary sentences. Compared with statistical machine translation models (PBMT-R, Hybrid, SBMT-SARI), our method (NMT+synthetic) still have better results, but slightly worse FKGL and SARI. Similar to the results in WikiLarge, the results of our human evaluation using Simplicity outperforms the other models. In conclusion, Our method produces better results comparing with the baselines, which demonstrates the effectiveness of adding simplified training data.\nConclusion\nIn this paper, we propose one simple method to use simplified corpora during training of NMT systems, with no changes to the network architecture. In the experiments on two datasets, we achieve substantial gains in all tasks, and new SOTA results, via back-translation of simplified sentences into the ordinary sentences, and treating this synthetic data as additional training data. Because we do not change the neural network architecture to integrate simplified corpora, our method can be easily applied to other Neural Text Simplification (NTS) systems. We expect that the effectiveness of our method not only varies with the quality of the NTS system used for back-translation, but also depends on the amount of available parallel and simplified corpora. In the paper, we have only utilized data from Wikipedia for simplified sentences. In the future, many other text sources are available and the impact of not only size, but also of domain should be investigated."
+  ],
+  "questions": [
+    {
+      "id": "51b9066a5f2845e2fdf0d1dcde6833f70ae49ed01aa306db",
+      "question": "what language does this paper focus on?",
+      "references": [
+        "English",
+        "Simple English"
+      ],
+      "native_question": "2c6b50877133a499502feb79a682f4023ddab63e",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6257,
+                  6994
+                ]
+              ],
+              "text": "We collected a simplified dataset from Simple English Wikipedia that are freely available, which has been previously used for many text simplification methods BIBREF0 , BIBREF10 , BIBREF3 . The simple English Wikipedia is pretty easy to understand than normal English Wikipedia. We downloaded all articles from Simple English Wikipedia. For these articles, we removed stubs, navigation pages and any article that consisted of a single sentence. We then split them into sentences with the Stanford CorNLP BIBREF21 , and deleted these sentences whose number of words are smaller than 10 or large than 40. After removing repeated sentences, we chose 600K sentences as the simplified data with 11.6M words, and the size of vocabulary is 82K."
+            }
+          ],
+          "id": "20f32998688fbc1ba3b5abe1e3b8fdf91c183161",
+          "kind": "text",
+          "reference": "English"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6257,
+                  6994
+                ]
+              ],
+              "text": "We collected a simplified dataset from Simple English Wikipedia that are freely available, which has been previously used for many text simplification methods BIBREF0 , BIBREF10 , BIBREF3 . The simple English Wikipedia is pretty easy to understand than normal English Wikipedia. We downloaded all articles from Simple English Wikipedia. For these articles, we removed stubs, navigation pages and any article that consisted of a single sentence. We then split them into sentences with the Stanford CorNLP BIBREF21 , and deleted these sentences whose number of words are smaller than 10 or large than 40. After removing repeated sentences, we chose 600K sentences as the simplified data with 11.6M words, and the size of vocabulary is 82K."
+            }
+          ],
+          "id": "6994f02a03ed49e9bca899a82ff642067de0120a",
+          "kind": "text",
+          "reference": "Simple English"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "English",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "English",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "English",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "English",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "English",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "English"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "English"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        },
+        "2048": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        },
+        "512": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English"
+        }
+      }
+    },
+    {
+      "id": "6b9d0c1e63714067fc0b54c024dc065e63f64cbaf44ab4d0",
+      "question": "by how much did their model improve?",
+      "references": [
+        "For the WikiLarge dataset, the improvement over baseline NMT is 2.11 BLEU, 1.7 FKGL and 1.07 SARI.\nFor the WikiSmall dataset, the improvement over baseline NMT is  8.37 BLEU.",
+        "6.37 BLEU"
+      ],
+      "native_question": "4625cfba3083346a96e573af5464bc26c34ec943",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12746,
+                  13490
+                ]
+              ],
+              "text": "Results. Table 1 shows the results of all models on WikiLarge dataset. We can see that our method (NMT+synthetic) can obtain higher BLEU, lower FKGL and high SARI compared with other models, except Dress on FKGL and SBMT-SARI on SARI. It verified that including synthetic data during training is very effective, and yields an improvement over our baseline NMF by 2.11 BLEU, 1.7 FKGL and 1.07 SARI. We also substantially outperform Dress, who previously reported SOTA result. The results of our human evaluation using Simplicity are also presented in Table 1. NMT on synthetic data is significantly better than PBMT-R, Dress, and SBMT-SARI on Simplicity. It indicates that our method with simplified data is effective at creating simpler output."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  13491,
+                  14109
+                ]
+              ],
+              "text": "Results on WikiSmall dataset are shown in Table 2. We see substantial improvements (6.37 BLEU) than NMT from adding simplified training data with synthetic ordinary sentences. Compared with statistical machine translation models (PBMT-R, Hybrid, SBMT-SARI), our method (NMT+synthetic) still have better results, but slightly worse FKGL and SARI. Similar to the results in WikiLarge, the results of our human evaluation using Simplicity outperforms the other models. In conclusion, Our method produces better results comparing with the baselines, which demonstrates the effectiveness of adding simplified training data."
+            }
+          ],
+          "id": "28e5524127b99b32ed80a8a9190f43956d04ef9d",
+          "kind": "text",
+          "reference": "For the WikiLarge dataset, the improvement over baseline NMT is 2.11 BLEU, 1.7 FKGL and 1.07 SARI.\nFor the WikiSmall dataset, the improvement over baseline NMT is  8.37 BLEU."
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  13491,
+                  14109
+                ]
+              ],
+              "text": "Results on WikiSmall dataset are shown in Table 2. We see substantial improvements (6.37 BLEU) than NMT from adding simplified training data with synthetic ordinary sentences. Compared with statistical machine translation models (PBMT-R, Hybrid, SBMT-SARI), our method (NMT+synthetic) still have better results, but slightly worse FKGL and SARI. Similar to the results in WikiLarge, the results of our human evaluation using Simplicity outperforms the other models. In conclusion, Our method produces better results comparing with the baselines, which demonstrates the effectiveness of adding simplified training data."
+            }
+          ],
+          "id": "3fac20259ebcd7fa5f7fb4bbcbdd449a8653368a",
+          "kind": "text",
+          "reference": "6.37 BLEU"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "2.11 BLEU",
+            "f1": 0.5,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "2.11 BLEU",
+            "f1": 0.5,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "2.11 BLEU, 1.7 FKGL, and 1.07 SARI improvement over the baseline.",
+            "f1": 0.5714285714285715,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.5,
+            "prediction": "2.11 BLEU"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.5,
+            "prediction": "+2.11 BLEU"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.5,
+          "prediction": "2.11 BLEU"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.5,
+          "prediction": "2.11 BLEU"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.43750000000000006,
+          "prediction": "2.11 BLEU, 1.7 FKGL and 1.07 SARI"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.5,
+          "prediction": "2.11 BLEU"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.4117647058823529,
+          "prediction": "Improved by 2.11 BLEU, 1.7 FKGL, and 1.07 SARI."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.4117647058823529,
+          "prediction": "Improved by 2.11 BLEU, 1.7 FKGL, and 1.07 SARI."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.4117647058823529,
+          "prediction": "Improved by +2.11 BLEU, -1.7 FKGL, and +1.07 SARI."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.358974358974359,
+          "prediction": "Improved by +2.11 in BLEU, −1.7 in FKGL, and +1.07 in SARI on WikiLarge."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.4117647058823529,
+          "prediction": "Improved by 2.11 BLEU, 1.7 FKGL, and 1.07 SARI."
+        }
+      }
+    },
+    {
+      "id": "0ce1ee7ab0f1557704a9d7f937e6f5182c665687a3e2b0d9",
+      "question": "what are the sizes of both datasets?",
+      "references": [
+        "training set has 89,042 sentence pairs, and the test set has 100 pairs, training set contains 296,402, 2,000 for development and 359 for testing",
+        "WikiSmall  89 142 sentence pair and  WikiLarge 298 761 sentence pairs. "
+      ],
+      "native_question": "ebf0d9f9260ed61cbfd79b962df3899d05f9ebfb",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9427,
+                  10014
+                ]
+              ],
+              "text": "Dataset. We use two simplification datasets (WikiSmall and WikiLarge). WikiSmall consists of ordinary and simplified sentences from the ordinary and simple English Wikipedias, which has been used as benchmark for evaluating text simplification BIBREF17 , BIBREF18 , BIBREF8 . The training set has 89,042 sentence pairs, and the test set has 100 pairs. WikiLarge is also from Wikipedia corpus whose training set contains 296,402 sentence pairs BIBREF19 , BIBREF20 . WikiLarge includes 8 (reference) simplifications for 2,359 sentences split into 2,000 for development and 359 for testing."
+            }
+          ],
+          "id": "45cc83e1b1cd503b1636123df45066ecdb167ff0",
+          "kind": "text",
+          "reference": "training set has 89,042 sentence pairs, and the test set has 100 pairs, training set contains 296,402, 2,000 for development and 359 for testing"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9427,
+                  10014
+                ]
+              ],
+              "text": "Dataset. We use two simplification datasets (WikiSmall and WikiLarge). WikiSmall consists of ordinary and simplified sentences from the ordinary and simple English Wikipedias, which has been used as benchmark for evaluating text simplification BIBREF17 , BIBREF18 , BIBREF8 . The training set has 89,042 sentence pairs, and the test set has 100 pairs. WikiLarge is also from Wikipedia corpus whose training set contains 296,402 sentence pairs BIBREF19 , BIBREF20 . WikiLarge includes 8 (reference) simplifications for 2,359 sentences split into 2,000 for development and 359 for testing."
+            }
+          ],
+          "id": "d40f635de72ea1ca998611299d4a948a172027ce",
+          "kind": "text",
+          "reference": "WikiSmall  89 142 sentence pair and  WikiLarge 298 761 sentence pairs. "
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "WikiSmall (89,042 training pairs, 100 test pairs) and WikiLarge (296,402 training pairs)",
+            "f1": 0.5142857142857143,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "WikiLarge: 296,402; WikiSmall: 89,042",
+            "f1": 0.26666666666666666,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.5142857142857143,
+            "prediction": "WikiSmall (89,042 training pairs, 100 test pairs) and WikiLarge (296,402 training pairs)"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.26666666666666666,
+            "prediction": "WikiLarge: 296,402; WikiSmall: 89,042"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.5263157894736842,
+          "prediction": "WikiSmall: 89,042 sentence pairs, WikiLarge: 296,402 sentence pairs"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.5454545454545454,
+          "prediction": "WikiSmall has 89,042 sentence pairs and WikiLarge has 296,402 sentence pairs"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.5263157894736842,
+          "prediction": "WikiSmall: 89,042 sentence pairs, WikiLarge: 296,402 sentence pairs"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5128205128205128,
+          "prediction": "WikiSmall: 89,042 sentence pairs (training), 100 pairs (test); WikiLarge: 296,402 sentence pairs (training), 359 sentences (test)."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5128205128205128,
+          "prediction": "WikiSmall: 89,042 sentence pairs (training), 100 pairs (test); WikiLarge: 296,402 sentence pairs (training), 359 sentences (test)."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.22857142857142854,
+          "prediction": "WikiSmall: 89k train, 100 test; WikiLarge: 296k train, 2,000 dev, 359 test."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.3529411764705882,
+          "prediction": "WikiSmall: 89K pairs; WikiLarge: 296K pairs."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.5128205128205128,
+          "prediction": "WikiSmall: 89,042 sentence pairs (training), 100 pairs (test); WikiLarge: 296,402 sentence pairs (training), 359 pairs (test)."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text simplification reduces lexical and structural complexity while preserving meaning, aiding non-native speakers, children, and people with cognitive disabilities. It is typically approached through lexical simplification, rule-based methods, or machine translation. Lexical simplification replaces difficult words with common ones but struggles with context and syntax. Rule-based systems rely on hand-crafted rules, requiring extensive human input and lacking coverage. Machine translation, especially neural machine translation (NMT), has become a leading method by treating simplification as a monolingual translation task from ordinary to simplified text.\n\nNMT uses an encoder-decoder architecture with bidirectional RNNs to capture context and generate simplified output. The encoder processes input sentences into a context vector, while the decoder, using GRUs, generates the simplified sentence step by step. Attention mechanisms dynamically align source and target sentences, improving alignment and fluency. Despite its effectiveness, NMT performance depends heavily on parallel ordinary-simplified sentence pairs, which are scarce and costly to create. The largest available dataset, EW-SEW, contains only 296,402 pairs, limiting model training.\n\nTo address data scarcity, researchers propose using simplified corpora—such as those from Simple English Wikipedia—by generating synthetic ordinary sentences via back-translation. This involves translating simplified sentences into ordinary ones using a pre-trained NMT model. These synthetic pairs are then combined with real parallel data to train the simplification model. Experiments on WikiSmall and WikiLarge datasets show that incorporating simplified training data improves simplification quality without altering the NMT architecture. This approach leverages abundant simplified text to enhance model fluency and performance, offering a practical solution to data limitations.",
+          "stored_tokens": 336,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9d69b368930ebb4ca334087238f7dc8fcfb1b58b8d45c3a999484e835d96c364",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 176, \"rendered_sha256\": \"9d69b368930ebb4ca334087238f7dc8fcfb1b58b8d45c3a999484e835d96c364\", \"stored_tokens\": 336, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text simplification reduces lexical and structural complexity while preserving meaning, helping non-native speakers, children, and people with cognitive disabilities. It is commonly achieved through lexical simplification, rule-based systems, or machine translation, with neural machine translation (NMT) now leading due to its ability to capture context via encoder-decoder architectures with attention mechanisms. The encoder processes input sentences into a context vector, while the decoder generates simplified output step by step, using GRUs and dynamic alignment to improve fluency. However, high-quality parallel ordinary-simplified sentence pairs—essential for training—are scarce and expensive to create. The largest available dataset, EW-SEW, contains only 296,402 pairs, limiting model performance.\n\nTo overcome data scarcity, researchers use back-translation: simplified sentences from sources like Simple English Wikipedia are translated into ordinary text using a pre-trained NMT model, creating synthetic parallel data. This synthetic data is combined with real pairs to train simplification models without altering the NMT architecture. Experiments on WikiSmall and WikiLarge show that adding synthetic data improves simplification quality, fluency, and readability. The method is evaluated using BLEU, FKGL, and SARI—where lower FKGL and higher SARI indicate simpler, more accurate output—alongside human evaluation via Simplicity, where native speakers rate output simplicity on a -2 to +2 scale.\n\nUsing OpenNMT with default settings, the study trains on 2,000 development and 359 testing sentences, running on an i7-5930K CPU, 32GB RAM, and a GTX 1080 GPU. Models tested include PBMT-R, Hybrid, SBMT-SARI, and neural systems like NMT and Dress. Results show NMT+synthetic outperforms all baselines in BLEU, FKGL, and SARI, achieving a 2.11 BLEU, 1.7 FKGL, and 1.07 SARI improvement over baseline NMT. Human evaluations confirm superior simplicity in output, especially compared to PBMT-R, Dress, and SBMT-SARI. On WikiSmall, gains reach 6.37 BLEU. The method is simple, scalable, and compatible with existing NMT systems, offering a practical solution to data limitations. Future work should explore domain diversity and larger, varied simplified corpora.",
+          "stored_tokens": 489,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b5546a0239ab51c98439ba9f593cfc35f10d6b20b2fa8cf3a02bff8e43b5f2a8",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 23, \"rendered_sha256\": \"b5546a0239ab51c98439ba9f593cfc35f10d6b20b2fa8cf3a02bff8e43b5f2a8\", \"stored_tokens\": 489, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"LS\":\"Replaces rare/difficult words with common/easier ones; requires many context-sensitive rules; struggles with syntax and semantics.\",\"MT\":\"Treats simplification as monolingual translation from 'ordinary' to 'simplified' text.\",\"NMT\":\"End-to-end neural machine translation using encoder-decoder with RNNs; outperforms traditional MT; uses attention mechanism for dynamic alignment.\",\"NMT_limitation\":\"Relies on scarce parallel ordinary-simplified sentence pairs; large datasets like EW-SEW have only 296,402 pairs.\",\"evaluation\":\"Tested on WikiSmall (89k training, 100 test) and WikiLarge (296k training); improves simplification quality over original training data.\",\"key_findings\":\"Using simplified corpora in training boosts NMT performance; first to show effective adaptation of NMT to simplification using simplified data alone.\",\"methods\":[\"lexical simplification (LS)\",\"rule-based\",\"machine translation (MT)\"],\"rule_based\":\"Uses hand-crafted rules for word/syntax simplification; needs extensive human input; cannot cover all possible rules.\",\"simplified_corpora\":\"Collected from Simple English Wikipedia; cleaned to 600K sentences, 11.6M words, 82K vocabulary; widely used in simplification research.\",\"synthetic_data\":\"Generated via back-translation: simplify → translate to ordinary → use as synthetic parallel data.\",\"text_simplification\":\"Reduces lexical and structural complexity while preserving meaning, aiding children, non-native speakers, and people with cognitive disabilities.\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original data to train NMT models without changing architecture.\"}",
+          "stored_tokens": 343,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "da72ff4f41382d2a8a2b946c1e5c4e723001f323fa47a6c4f2b32cc3f2b376b4",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 169, \"rendered_sha256\": \"da72ff4f41382d2a8a2b946c1e5c4e723001f323fa47a6c4f2b32cc3f2b376b4\", \"stored_tokens\": 343, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"LS\":\"Replaces rare/difficult words with common/easier ones; requires many context-sensitive rules; struggles with syntax and semantics.\",\"MT\":\"Treats simplification as monolingual translation from 'ordinary' to 'simplified' text.\",\"NMT\":\"End-to-end neural machine translation using encoder-decoder with RNNs; outperforms traditional MT; uses attention mechanism for dynamic alignment.\",\"NMT_limitation\":\"Relies on scarce parallel ordinary-simplified sentence pairs; large datasets like EW-SEW have only 296,402 pairs.\",\"evaluation\":\"Tested on WikiSmall (89k training, 100 test) and WikiLarge (296k training); improves simplification quality over original training data.\",\"key_findings\":\"Using simplified corpora in training boosts NMT performance; first to show effective adaptation of NMT to simplification using simplified data alone.\",\"methods\":[\"lexical simplification (LS)\",\"rule-based\",\"machine translation (MT)\"],\"rule_based\":\"Uses hand-crafted rules for word/syntax simplification; needs extensive human input; cannot cover all possible rules.\",\"simplified_corpora\":\"Collected from Simple English Wikipedia; cleaned to 600K sentences, 11.6M words, 82K vocabulary; widely used in simplification research.\",\"synthetic_data\":\"Generated via back-translation: simplify → translate to ordinary → use as synthetic parallel data.\",\"text_simplification\":\"Reduces lexical and structural complexity while preserving meaning, aiding children, non-native speakers, and people with cognitive disabilities.\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original data to train NMT models without changing architecture.\"}",
+          "stored_tokens": 343,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "da72ff4f41382d2a8a2b946c1e5c4e723001f323fa47a6c4f2b32cc3f2b376b4",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text simplification reduces lexical and structural complexity while preserving meaning, aiding children, non-native speakers, and people with cognitive disabilities. It is typically approached through lexical simplification (replacing hard words with common ones), rule-based methods using hand-crafted dictionaries, or machine translation (MT). Among these, neural machine translation (NMT) has shown superior performance due to its end-to-end training, avoiding the need for phrase tables or external language models. NMT models use encoder-decoder architectures with recurrent neural networks (RNNs), where the encoder processes input sentences via bidirectional RNNs to generate context vectors, and the decoder generates simplified output using gated units like GRUs. Attention mechanisms allow dynamic alignment between source and target sentences, improving translation accuracy.\n\nA major challenge in NMT-based simplification is the scarcity of parallel ordinary-simplified sentence pairs. The largest available dataset, from Simple English Wikipedia, contains only 296,402 pairs, which is insufficient for optimal model training. To address this, researchers propose using simplified corpora—large collections of simplified text—as a source of additional training data. A key method involves back-translation: translating simplified sentences into ordinary ones using a pre-trained NMT model, creating synthetic parallel data. This synthetic data is then combined with existing parallel data to train the original NMT model. This approach does not alter the network architecture but enhances performance by increasing training data diversity and coverage.\n\nExperiments on two datasets—WikiSmall (89,042 training pairs, 100 test pairs) and WikiLarge (296,402 training pairs)—show that incorporating synthetic simplified sentences improves text simplification quality. The simplified corpus used contains 600,000 sentences, 11.6 million words, and a vocabulary of 82,000 terms, derived from filtered Simple English Wikipedia articles. The synthetic data is generated through back-translation, where simplified sentences are translated into ordinary ones using a simplified-to-ordinary NMT model. This process produces a larger, more diverse training set that helps the model learn better simplification patterns. Results demonstrate that mixing synthetic data with original training data leads to more fluent, accurate, and contextually appropriate simplifications. This method is especially effective because simplified corpora are abundant and easier to obtain than parallel data.",
+          "stored_tokens": 476,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2365ff851db8eadf2f2d350d678b729ad414034a7ebe7a1b1d0e9c6ba8f39320",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 548, \"rendered_sha256\": \"2365ff851db8eadf2f2d350d678b729ad414034a7ebe7a1b1d0e9c6ba8f39320\", \"stored_tokens\": 476, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text simplification reduces lexical and structural complexity while preserving meaning, helping children, non-native speakers, and people with cognitive disabilities. It is commonly achieved through lexical replacement, rule-based dictionaries, or machine translation, with neural machine translation (NMT) showing superior performance due to its end-to-end training and ability to learn complex patterns without relying on phrase tables or external models. NMT systems use encoder-decoder architectures with recurrent units like GRUs or LSTMs, where bidirectional encoders capture context and attention mechanisms enable dynamic alignment between source and target sentences, improving accuracy and fluency.\n\nA major challenge is the lack of parallel ordinary-simplified sentence pairs. The largest available dataset—Simple English Wikipedia—contains only 296,402 pairs, which is insufficient for robust training. To address this, researchers use simplified corpora as a source of synthetic data through back-translation: simplified sentences are translated into ordinary ones using a pre-trained NMT model, creating artificial parallel data. This synthetic data is combined with real parallel data to train the original NMT model without altering its architecture, increasing training diversity and improving simplification quality.\n\nExperiments on WikiSmall (89,042 training pairs, 100 test pairs) and WikiLarge (296,402 training pairs) show that adding synthetic data significantly improves results. The simplified corpus used contains 600,000 sentences, 11.6 million words, and 82,000 vocabulary terms, derived from filtered Wikipedia articles. Back-translation is applied to random samples—100,000 for development and 359 for testing—of these sentences. The synthetic data is used to train models on both datasets, with results showing higher BLEU scores, lower FKGL (indicating better readability), and improved SARI (a metric comparing output to source and reference simplifications).\n\nThree key metrics are used: BLEU evaluates translation quality, FKGL measures output readability (lower values mean simpler text), and SARI assesses similarity to both source and reference simplifications. Human evaluation, conducted by three non-native English speakers, rates output simplicity on a scale from -2 (much more difficult) to +2 (much simpler). The results show that NMT+synthetic consistently outperforms baseline and other models in both automatic and human evaluations. On WikiLarge, NMT+synthetic improves baseline performance by 2.11 BLEU, 1.7 FKGL, and 1.07 SARI, and surpasses previous state-of-the-art results, including those from Dress. On WikiSmall, it achieves a 6.37 BLEU gain over baseline, though SARI and FKGL are slightly lower than in larger datasets.\n\nThe OpenNMT framework is used for all experiments, following default settings from Klein et al. (2017), with out-of-vocabulary words replaced by UNK tokens and predicted via attention layer probabilities. The system runs on an Intel i7-5930K CPU, 32GB RAM, and a GTX 1080 GPU. Models tested include phrase-based PBMT-R, hybrid sentence-splitting systems, syntax-based SBMT-SARI, and neural systems like basic NMT and Dress. The NMT+synthetic model, trained on both real and back-translated synthetic data, consistently produces simpler, more fluent, and more accurate outputs.\n\nThe method is simple, scalable, and architecture-agnostic—no changes to the neural network are needed. It is effective across both small and large datasets and outperforms statistical and neural baselines in automatic and human evaluations. While current work uses only Wikipedia-based simplified text, future research could explore domain diversity and larger, more varied corpora to further improve performance. The effectiveness of the method depends on the quality of the back-translation model and the size and domain of the simplified corpus.",
+          "stored_tokens": 804,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1fc97af765a43756c8078471cf6ff1f90791b686fad73bc004e753cd2589d8fa",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 220, \"rendered_sha256\": \"1fc97af765a43756c8078471cf6ff1f90791b686fad73bc004e753cd2589d8fa\", \"stored_tokens\": 804, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"evaluation_datasets\":{\"WikiLarge\":{\"reference_simplifications\":8,\"sentences\":2359,\"train\":296402},\"WikiSmall\":{\"test\":100,\"train\":89042}},\"key_innovation\":\"First to show that simplified corpora can effectively enhance NMT-based text simplification without altering network architecture.\",\"lexical_simplification\":\"Replaces infrequent/difficult words with frequent/easier ones; requires many context-sensitive rules; struggles to retain syntax and semantics.\",\"methods\":[\"lexical simplification (LS)\",\"rule-based\",\"machine translation (MT)\"],\"mt_approach\":\"Treats simplification as monolingual machine translation from 'ordinary' to 'simplified' text.\",\"nmt\":\"Neural Machine Translation using encoder-decoder RNNs; end-to-end training without external models or phrase tables; outperforms traditional SMT methods.\",\"nmt_limitation\":\"Relies on parallel ordinary-simplified sentence pairs, which are scarce and expensive to build; largest available dataset (EW-SEW) has only 296,402 pairs.\",\"performance_improvement\":\"Mixing simplified training data improves text simplification quality on both WikiSmall and WikiLarge datasets.\",\"rule_based\":\"Uses hand-crafted rules to substitute difficult words; requires significant human effort to define rules; cannot cover all possible simplifications.\",\"simplified_corpora\":\"Collected from Simple English Wikipedia; cleaned by removing stubs, navigation pages, single-sentence articles; split into sentences using Stanford CorNLP; filtered to 600K sentences (11.6M words, 82K vocabulary).\",\"synthetic_data\":\"Generated via back-translation: simplified sentences are translated to ordinary sentences using an NMT model trained on parallel data.\",\"task_difference\":\"Text simplification differs from summarization: focuses on simplifying content, not reducing length or redundancy.\",\"text_simplification\":\"Reduces lexical and structural complexity while preserving semantic meaning, aiding children, non-native speakers, and people with cognitive disabilities.\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original parallel data to train NMT models without changing architecture.\"}",
+          "stored_tokens": 439,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "387f9d8f1b4b36a64b2bc0572c7bed4ca1bfc21c0e38fcb071b36adeda3a6ecb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 585, \"rendered_sha256\": \"387f9d8f1b4b36a64b2bc0572c7bed4ca1bfc21c0e38fcb071b36adeda3a6ecb\", \"stored_tokens\": 439, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"Proposes simple method to use simplified corpora in NMT training without architecture changes; achieves SOTA results on both datasets; effectiveness depends on back-translation quality and corpus size/domain; future work includes broader text sources and domain impact\",\"evaluation_datasets\":{\"WikiLarge\":{\"dev\":2000,\"reference_simplifications\":8,\"sentences\":2359,\"test\":359,\"train\":296402},\"WikiSmall\":{\"dev\":2000,\"test\":100,\"train\":89042}},\"hardware\":\"Intel i7-5930K CPU, 32GB RAM, GTX 1080 GPU (CUDA 8.0)\",\"key_innovation\":\"First to show simplified corpora enhance NMT-based text simplification without altering network architecture\",\"methods\":{\"Dress\":\"Encoder-decoder with deep reinforcement learning; parameters from original paper\",\"Hybrid\":\"Splits and deletes sentences based on discourse structure, then simplifies with PBMT-R\",\"NMT\":\"Attention-based encoder-decoder with LSTM layers (500 hidden units), SGD, 0.3 dropout; trained via OpenNMT\",\"PBMT-R\":\"Phrase-based with reranking post-processing\",\"SBMT-SARI\":\"Syntax-based using PPDB paraphrase database; tuned with SARI\"},\"metrics\":{\"BLEU\":\"Traditional MT metric; measures similarity to reference simplifications\",\"FKGL\":\"Readability metric; lower values indicate simpler output\",\"SARI\":\"Text simplification metric; compares output to source and reference simplifications\",\"Simplicity\":\"Human evaluation; assesses perceived simplicity on a -2 to +2 scale\"},\"nmt_approach\":\"Treats simplification as monolingual machine translation from 'ordinary' to 'simplified' text\",\"nmt_limitation\":\"Relies on scarce parallel ordinary-simplified pairs; largest dataset (EW-SEW) has 296,402 pairs\",\"performance_improvement\":{\"WikiLarge\":{\"BLEU\":\"+2.11\",\"FKGL\":\"-1.7\",\"SARI\":\"+1.07\",\"human_simplicity\":\"significantly better than PBMT-R, Dress, SBMT-SARI\"},\"WikiSmall\":{\"BLEU\":\"+6.37\",\"human_simplicity\":\"outperforms all baselines\"}},\"rule_based\":\"Hand-crafted rules for word substitution; requires human effort; limited coverage\",\"synthetic_data\":{\"generation\":\"Back-translation using NMT model trained on parallel data\",\"sample_size\":{\"WikiLarge\":\"100K\",\"WikiSmall\":\"60K\"},\"source\":\"Collected simplified corpora from Simple English Wikipedia\"},\"task_difference\":\"Text simplification focuses on reducing complexity while preserving meaning, unlike summarization\",\"text_simplification\":\"Reduces lexical and structural complexity while preserving semantic meaning\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original parallel data; synthetic data generated via back-translation of 100K (WikiLarge) or 60K (WikiSmall) simplified sentences\"}",
+          "stored_tokens": 622,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b8eeaa450bbb8b8652bd1789ab3bada8e83dfbf30b9f8152d626742dd7d6eab1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 402, \"rendered_sha256\": \"b8eeaa450bbb8b8652bd1789ab3bada8e83dfbf30b9f8152d626742dd7d6eab1\", \"stored_tokens\": 622, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text simplification reduces lexical and structural complexity while preserving meaning, aiding non-native speakers, children, and people with cognitive disabilities. It is typically approached through lexical simplification (replacing hard words with common ones), rule-based methods using hand-crafted dictionaries, or machine translation (MT). Among these, neural machine translation (NMT) has shown superior performance due to its end-to-end training, avoiding the need for phrase tables or external models. NMT models use encoder-decoder architectures with recurrent neural networks, where the encoder processes input sentences through bidirectional RNNs to generate context vectors, and the decoder generates simplified output using gated recurrent units (GRUs) with attention mechanisms.\n\nA key challenge in NMT-based simplification is the scarcity of parallel ordinary-simplified sentence pairs, which are expensive and time-consuming to create. The largest available dataset, from Simple English Wikipedia, contains only 296,402 pairs, limiting model training. To address this, researchers propose using simplified corpora—large collections of simplified text—as a source of additional training data. A synthetic dataset is generated via back-translation: simplified sentences are automatically translated into ordinary sentences using a pre-trained NMT model, creating pseudo-parallel data. This synthetic data is then combined with existing parallel data to train the main NMT model.\n\nExperiments on WikiSmall and WikiLarge datasets show that incorporating simplified sentences through back-translation improves text simplification quality. The method does not alter the neural network architecture but enhances performance by leveraging abundant simplified text. The simplified corpus used contains 600,000 sentences, 11.6 million words, and a vocabulary of 82,000 terms, derived from filtered Simple English Wikipedia articles. The model is trained to maximize likelihood, with beam search used during decoding. This approach is especially effective because simplified corpora are more plentiful than parallel data, offering a scalable way to improve fluency and accuracy in text simplification.",
+          "stored_tokens": 398,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ec7c93b0a08d387fd50193677f8859fa51f56c138a51aa93c6a46f085a7ddfdd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1650, \"rendered_sha256\": \"ec7c93b0a08d387fd50193677f8859fa51f56c138a51aa93c6a46f085a7ddfdd\", \"stored_tokens\": 398, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text simplification improves readability by reducing lexical and structural complexity while preserving meaning, benefiting non-native speakers, children, and individuals with cognitive disabilities. It is commonly achieved through lexical replacement, rule-based dictionaries, or machine translation, with neural machine translation (NMT) showing superior performance due to its end-to-end training and ability to learn context through attention mechanisms. NMT models use encoder-decoder architectures with bidirectional RNNs to capture sentence context and gated recurrent units (GRUs) to generate simplified output. A major challenge is the scarcity of parallel ordinary-simplified sentence pairs, which are costly to produce. To address this, researchers use back-translation: simplified sentences are translated into ordinary sentences using a pre-trained NMT model, creating synthetic parallel data that supplements existing datasets.\n\nThe largest available parallel dataset, from Simple English Wikipedia, contains only 296,402 pairs. A simplified corpus of 600,000 sentences—11.6 million words and 82,000 vocabulary terms—is used to generate synthetic data via back-translation. This synthetic data is combined with real parallel data to train the NMT model, without altering the network architecture. The model is trained to maximize likelihood and decoded using beam search. Experiments on WikiSmall and WikiLarge datasets show consistent improvements in simplification quality when synthetic data is included.\n\nThree key metrics are used to evaluate performance: BLEU, which measures similarity to reference simplifications; FKGL, where lower values indicate simpler text; and SARI, which compares output to both source and reference simplifications. Human evaluation, conducted by three non-native fluent English speakers, assesses perceived simplicity on a scale from -2 (much more difficult) to +2 (much simpler). The OpenNMT framework is used for all experiments, following default settings from Klein et al. (2017), with out-of-vocabulary words replaced by UNK and later resolved via attention-based prediction.\n\nThe study compares several systems: PBMT-R (phrase-based with reranking), Hybrid (sentence splitting and deletion using discourse structures), SBMT-SARI (syntax-based with PPDB and SARI tuning), and two neural models—NMT (attention-based with two LSTM layers, 500 hidden units, SGD, 0.3 dropout) and Dress (encoder-decoder with deep reinforcement learning). For synthetic data experiments, 100,000 sentences are back-translated from the simplified corpus, and 60,000 are used in the NMT+synthetic model. Results show that NMT+synthetic outperforms all baselines in BLEU, FKGL, and SARI, achieving a 2.11 BLEU, 1.7 FKGL, and 1.07 SARI improvement over the baseline. Human evaluations confirm that NMT+synthetic produces significantly simpler output than other models.\n\nOn WikiSmall, the method improves BLEU by 6.37 and outperforms statistical models, though FKGL and SARI are slightly lower. Human evaluation again shows superior simplicity. The findings demonstrate that synthetic data from simplified corpora effectively enhances text simplification, even without architectural changes. The method is scalable and applicable to other NTS systems. Future work should explore diverse text sources and domains to assess how corpus size and domain affect performance.",
+          "stored_tokens": 686,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cc3726169604e551dc891c04fe308aa3617b4fb2257af32ae311c4c020124ae4",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1362, \"rendered_sha256\": \"cc3726169604e551dc891c04fe308aa3617b4fb2257af32ae311c4c020124ae4\", \"stored_tokens\": 686, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"common_mistake\":\"Confusing text simplification with text summarization; simplification preserves content, reduces complexity; summarization reduces length and redundancy.\",\"dataset\":{\"simple_english_wikipedia\":\"Collected from Simple English Wikipedia; cleaned by removing stubs, navigation pages, single-sentence articles; split into sentences using Stanford CorNLP; filtered to 600K sentences (11.6M words, 82K vocab); used as simplified training data.\",\"wikilarge\":\"296,402 training pairs; includes 8 reference simplifications for 2,359 sentences; largest available parallel dataset.\",\"wikismall\":\"89,042 training pairs, 100 test pairs; benchmark dataset.\"},\"key_innovation\":\"First to show that simplified corpora can effectively enhance NMT-based text simplification without altering network architecture.\",\"lexical_simplification\":\"Replaces rare/difficult words with common/easier ones; requires many context-sensitive rules; struggles to retain syntax and semantics.\",\"methods\":[\"lexical simplification (LS)\",\"rule-based\",\"machine translation (MT)\"],\"mt_approach\":\"Treats simplification as monolingual translation from 'ordinary' to 'simplified' text.\",\"nmt\":\"Neural Machine Translation using encoder-decoder RNNs; end-to-end training; outperforms traditional phrase-based MT; uses attention mechanisms for dynamic alignment.\",\"nmt_limitation\":\"Relies on parallel ordinary-simplified sentence pairs, which are scarce and expensive to build.\",\"results\":\"Improves text simplification quality on both WikiSmall and WikiLarge datasets by incorporating simplified corpora into training.\",\"rule_based\":\"Uses hand-crafted rules to substitute words; needs extensive human input; cannot cover all possible rules.\",\"simplified_corpora\":\"Larger and more accessible than parallel data; used to boost model performance.\",\"synthetic_data\":\"Generated via back-translation: simplified sentences are translated to ordinary sentences using an NMT model trained on existing parallel data.\",\"text_simplification\":\"Reduces lexical and structural complexity while preserving meaning, aiding children, non-native speakers, and people with cognitive disabilities.\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original parallel data to train NMT model without changing architecture.\"}",
+          "stored_tokens": 457,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ea69dd4401b13112af814f29f7ea9af0304bf97eb45eadcc99078f936592e2d1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1591, \"rendered_sha256\": \"ea69dd4401b13112af814f29f7ea9af0304bf97eb45eadcc99078f936592e2d1\", \"stored_tokens\": 457, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"common_mistake\":\"Confusing text simplification with text summarization; simplification preserves content, reduces complexity; summarization reduces length and redundancy.\",\"conclusion\":\"Proposes simple method to use simplified corpora in NMT training without architecture changes; effective on both WikiLarge and WikiSmall; gains in BLEU, FKGL, SARI, and human-rated simplicity; scalable to other NTS systems; future work includes domain and source diversity beyond Wikipedia\",\"dataset\":{\"development\":\"2,000 sentences\",\"simple_english_wikipedia\":\"Collected from Simple English Wikipedia; cleaned by removing stubs, navigation pages, single-sentence articles; split into sentences using Stanford CorNLP; filtered to 600K sentences (11.6M words, 82K vocab); used as simplified training data.\",\"testing\":\"359 sentences\",\"wikilarge\":\"296,402 training pairs; includes 8 reference simplifications for 2,359 sentences; largest available parallel dataset.\",\"wikismall\":\"89,042 training pairs, 100 test pairs; benchmark dataset.\"},\"key_innovation\":\"First to show that simplified corpora can effectively enhance NMT-based text simplification without altering network architecture.\",\"lexical_simplification\":\"Replaces rare/difficult words with common/easier ones; requires many context-sensitive rules; struggles to retain syntax and semantics.\",\"methods\":[\"lexical simplification (LS)\",\"rule-based\",\"machine translation (MT)\"],\"metrics\":[\"BLEU (traditional MT metric)\",\"FKGL (lower = simpler output)\",\"SARI (compares output to source and reference simplifications)\",\"Simplicity (human evaluation: +2 to -2 scale)\"],\"mt_approach\":\"Treats simplification as monolingual translation from 'ordinary' to 'simplified' text.\",\"nmt\":\"Neural Machine Translation using encoder-decoder RNNs; end-to-end training; outperforms traditional phrase-based MT; uses attention mechanisms for dynamic alignment.\",\"nmt_limitation\":\"Relies on parallel ordinary-simplified sentence pairs, which are scarce and expensive to build.\",\"results\":{\"human_evaluation\":\"NMT+synthetic consistently rated as simpler by native and non-native speakers\",\"wikilarge\":{\"baseline\":\"NMT only\",\"bleu\":\"+2.11\",\"fkgl\":\"-1.7\",\"model\":\"NMT+synthetic\",\"outperforms\":\"Dress (previously SOTA)\",\"sari\":\"+1.07\",\"simplicity\":\"significantly better than PBMT-R, Dress, SBMT-SARI\"},\"wikismall\":{\"bleu\":\"+6.37\",\"fkgl\":\"slightly worse\",\"model\":\"NMT+synthetic\",\"sari\":\"slightly worse\",\"simplicity\":\"outperforms all baselines\"}},\"synthetic_data\":\"Generated via back-translation: simplified sentences are translated to ordinary sentences using an NMT model trained on existing parallel data.\",\"system_comparison\":{\"dress\":\"deep reinforcement learning; slightly worse FKGL and SARI than NMT+synthetic\",\"hybrid\":\"sentence splitting/deletion + PBMT-R; outperformed by NMT+synthetic\",\"nmt\":\"basic attention-based model with 2 LSTM layers, 500 hidden units, dropout 0.3\",\"nmt_plus_synthetic\":\"trained on parallel + synthetic data; achieves new SOTA results\",\"pbmt_r\":\"phrase-based with reranking; outperformed by NMT+synthetic\",\"sbmt_sari\":\"syntax-based with PPDB; outperformed by NMT+synthetic\"},\"text_simplification\":\"Reduces lexical and structural complexity while preserving meaning, aiding children, non-native speakers, and people with cognitive disabilities.\",\"training_strategy\":\"Mix synthetic simplified-ordinary pairs with original parallel data to train NMT model without changing architecture.\"}",
+          "stored_tokens": 782,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "723e8db1f339bfcda453d840934798d7622fc09b546a74289bbf6afcc41d80cf",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1266, \"rendered_sha256\": \"723e8db1f339bfcda453d840934798d7622fc09b546a74289bbf6afcc41d80cf\", \"stored_tokens\": 782, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1810.04428"
+}

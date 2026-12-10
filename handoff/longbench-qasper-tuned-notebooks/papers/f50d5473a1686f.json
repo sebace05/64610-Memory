@@ -1,0 +1,344 @@
+{
+  "paper_id": "f50d5473a1686f75a6689888307e06156fdc61d31b1dddd923a038c5331db528",
+  "block": 0,
+  "source_chunks": [
+    "Introduction\nPre-training of language models has been shown to provide large improvements for a range of language understanding tasks BIBREF0 , BIBREF1 , BIBREF2 , BIBREF3 . The key idea is to train a large generative model on vast corpora and use the resulting representations on tasks for which only limited amounts of labeled data is available. Pre-training of sequence to sequence models has been previously investigated for text classification BIBREF4 but not for text generation. In neural machine translation, there has been work on transferring representations from high-resource language pairs to low-resource settings BIBREF5 .\nIn this paper, we apply pre-trained representations from language models to language generation tasks that can be modeled by sequence to sequence architectures. Previous work on integrating language models with sequence to sequence models focused on the decoder network and added language model representations right before the output of the decoder BIBREF6 . We extend their study by investigating several other strategies such as inputting ELMo-style representations BIBREF0 or fine-tuning the language model (§ SECREF2 ).\nOur experiments rely on strong transformer-based language models trained on up to six billion tokens (§ SECREF3 ). We present a detailed study of various strategies in different simulated labeled training data scenarios and observe the largest improvements in low-resource settings but gains of over 1 BLEU are still possible when five million sentence-pairs are available. The most successful strategy to integrate pre-trained representations is as input to the encoder network (§ SECREF4 ).\nStrategies to add representations\nWe consider augmenting a standard sequence to sequence model with pre-trained representations following an ELMo-style regime (§ SECREF2 ) as well as by fine-tuning the language model (§ SECREF3 ).\nELMo augmentation\nThe ELMo approach of BIBREF0 forms contextualized word embeddings based on language model representations without adjusting the actual language model parameters. Specifically, the ELMo module contains a set of parameters INLINEFORM0 to form a linear combination of the INLINEFORM1 layers of the language model: ELMo = INLINEFORM2 where INLINEFORM3 is a learned scalar, INLINEFORM4 is a constant to normalize the INLINEFORM5 to sum to one and INLINEFORM6 is the output of the INLINEFORM7 -th language model layer; the module also considers the input word embeddings of the language model. We also apply layer normalization BIBREF7 to each INLINEFORM8 before computing ELMo vectors.\nWe experiment with an ELMo module to input contextualized embeddings either to the encoder () or the decoder (). This provides word representations specific to the current input sentence and these representations have been trained on much more data than is available for the text generation task.\nFine-tuning approach\nFine-tuning the pre-trained representations adjusts the language model parameters by the learning signal of the end-task BIBREF1 , BIBREF3 . We replace learned input word embeddings in the encoder network with the output of the language model (). Specifically, we use the language model representation of the layer before the softmax and feed it to the encoder. We also add dropout to the language model output. Tuning separate learning rates for the language model and the sequence to sequence model may lead to better performance but we leave this to future work. However, we do tune the number of encoder blocks INLINEFORM0 as we found this important to obtain good accuracy for this setting. We apply the same strategy to the decoder: we input language model representations to the decoder network and fine-tune the language model when training the sequence to sequence model ().\nDatasets\nWe train language models on two languages: One model is estimated on the German newscrawl distributed by WMT'18 comprising 260M sentences or 6B tokens. Another model is trained on the English newscrawl data comprising 193M sentences or 5B tokens. We learn a joint Byte-Pair-Encoding (BPE; Sennrich et al., 2016) vocabulary of 37K types on the German and English newscrawl and train the language models with this vocabulary.\nWe consider two benchmarks: Most experiments are run on the WMT'18 English-German (en-de) news translation task and we validate our findings on the WMT'18 English-Turkish (en-tr) news task. For WMT'18 English-German, the training corpus consists of all available bitext excluding the ParaCrawl corpus and we remove sentences longer than 250 tokens as well as sentence-pairs with a source/target length ratio exceeding 1.5. This results in 5.18M sentence pairs. We tokenize all data with the Moses tokenizer BIBREF8 and apply the BPE vocabulary learned on the monolingual corpora.\nFor WMT'18 English-Turkish, we use all of the available bitext comprising 208K sentence-pairs without any filtering. We develop on newstest2017 and test on newstest2018. For en-tr we only experiment with adding representations to the encoder and therefore apply the language model vocabulary to the source side. For the target vocabulary we learn a BPE code with 32K merge operations on the Turkish side of the bitext. Both datasets are evaluated in terms of case-sensitive de-tokenized BLEU BIBREF9 , BIBREF10 .\nWe consider the abstractive document summarization task comprising over 280K news articles paired with multi-sentence summaries. is a widely used dataset for abstractive text summarization. Following BIBREF11 , we report results on the non-anonymized version of rather than the entity-anonymized version BIBREF12 , BIBREF13 because the language model was trained on full text. Articles are truncated to 400 tokens BIBREF11 and we use a BPE vocabulary of 32K types BIBREF14 . We evaluate in terms of F1-Rouge, that is Rouge-1, Rouge-2 and Rouge-L BIBREF15 .\nLanguage model pre-training\nWe consider two types of architectures: a bi-directional language model to augment the sequence to sequence encoder and a uni-directional model to augment the decoder. Both use self-attention BIBREF16 and the uni-directional model contains INLINEFORM0 transformer blocks, followed by a word classifier to predict the next word on the right. The bi-directional model solves a cloze-style token prediction task at training time BIBREF17 . The model consists of two towers, the forward tower operates left-to-right and the tower operating right-to-left as backward tower; each tower contains INLINEFORM1 transformer blocks. The forward and backward representations are combined via a self-attention module and the output of this module is used to predict the token at position INLINEFORM2 . The model has access to the entire input surrounding the current target token. Models use the standard settings for the Big Transformer BIBREF16 . The bi-directional model contains 353M parameters and the uni-directional model 190M parameters. Both models were trained for 1M steps using Nesterov's accelerated gradient BIBREF18 with momentum INLINEFORM3 following BIBREF19 . The learning rate is linearly warmed up from INLINEFORM4 to 1 for 16K steps and then annealed using a cosine learning rate schedule with a single phase to 0.0001 BIBREF20 . We train on 32 Nvidia V100 SXM2 GPUs and use the NCCL2 library as well as the torch distributed package for inter-GPU communication. Training relies on 16-bit floating point operations BIBREF21 and it took six days for the bi-directional model and four days for the uni-directional model.\nSequence to sequence model\nWe use the transformer implementation of the fairseq toolkit BIBREF22 . The WMT en-de and en-tr experiments are based on the Big Transformer sequence to sequence architecture with 6 blocks in the encoder and decoder. For abstractive summarization we use a base transformer model BIBREF16 . We tune dropout values of between 0.1 and 0.4 on the validation set. Models are optimized with Adam BIBREF23 using INLINEFORM0 , INLINEFORM1 , and INLINEFORM2 and we use the same learning rate schedule as BIBREF16 ; we perform 10K-200K depending on bitext size. All models use label smoothing with a uniform prior distribution over the vocabulary INLINEFORM3 BIBREF24 , BIBREF25 . We run experiments on 8 GPUs and generate translations with a beam of size 5.\nMachine translation\nWe first present a comparison of the various strategies in different simulated parallel corpus size settings. For each experiment, we tune the dropout applied to the language model representations, and we reduce the number of optimizer steps for smaller bitext setups as models converge faster; all other hyper-parameters are equal between setups. Our baseline is a Big Transformer model and we also consider a variant where we share token embeddings between the encoder and decoder (; Inan et al., 2016; Press & Wolf, 2016).\nFigure FIGREF10 shows results averaged over six test sets relative to the baseline which does not share source and target embeddings (Appendix SECREF6 shows a detailed breakdown). performs very well with little labeled data but the gains erode to practically zero in large bitext settings. Pre-trained language model representations are most effective in low bitext setups. The best performing strategy is ELMo embeddings input to the encoder (). This improves the baseline by 3.8 BLEU in the 160K bitext setting and it still improves the 5.2M setting by over 1 BLEU.\nWe further improve by ",
+    "sharing learned word representations in the decoder by tying input and output embeddings (). This configuration performs even better than with a gain of 5.3 BLEU in the 160K setup. Sharing decoder embeddings is equally applicable to . Language model representations are much less effective in the decoder: improves the 160K bitext setup but yields no improvements thereafter and performs even worse. We conjecture that pre-trained representations give much easier wins in the encoder. Table TABREF14 shows additional results on newstest2018.\nPre-trained representations mostly impacts the training time of the sequence to sequence model (see Appendix SECREF7 ): slows throughput during training by about 5.3x and is even slower because of the need to backpropagate through the LM for fine-tuning (9.2x). However, inference is only 12-14% slower than the baseline when adding pre-trained embeddings to the encoder (, ). This is because the LM computation can be paralelized for all input tokens. Inference is much slower when adding representations to the decoder because the LM needs to be invoked repeatedly. Our current implementation does not cache LM operations for the previous state and can be made much faster.\nThe baseline uses a BPE vocabulary estimated on the language model corpora (§ SECREF3 ). Appendix SECREF6 shows that this vocabulary actually leads to sligtly better performance than a joint BPE code learned on the bitext as is usual.\nNext, we validate our findings on the WMT'18 English-Turkish task for which the bitext is truly limited (208K sentence-pairs). We use the language model vocab for the the English side of the bitext and a BPE vocabulary learned on the Turkish side. Table TABREF15 shows that ELMo embeddings for the encoder improve English-Turkish translation.\nAbstractive summarization\nFollowing BIBREF11 , we experiment on the non-anonymized version of . When generating summaries, we follow standard practice of tuning the maximum output length and disallow repeating the same trigram BIBREF27 , BIBREF14 . For this task we train language model representations on the combination of newscrawl and the training data. Table TABREF16 shows that pre-trained embeddings can significantly improve on top of a strong baseline transformer. We also compare to BIBREF26 who use a task-specific architecture compared to our generic sequence to sequence baseline. Pre-trained representations are complementary to their method.\nConclusion\nWe presented an analysis of different strategies to add pre-trained language model representations to sequence to sequence models for neural machine translation and abstractive document summarization. Adding pre-trained representations is very effective for the encoder network and while returns diminish when more labeled data becomes available, we still observe improvements when millions of examples are available. In future research we will investigate ways to improve the decoder with pre-trained representations."
+  ],
+  "questions": [
+    {
+      "id": "0d39f8e4a71796ad340444ae3e5fe23b51beb9f47247d8a1",
+      "question": "What language model architectures are used?",
+      "references": [
+        "uni-directional model to augment the decoder",
+        "bi-directional language model to augment the sequence to sequence encoder ,  uni-directional model to augment the decoder"
+      ],
+      "native_question": "4d47bef19afd70c10bbceafd1846516546641a2f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5899,
+                  7524
+                ]
+              ],
+              "text": "We consider two types of architectures: a bi-directional language model to augment the sequence to sequence encoder and a uni-directional model to augment the decoder. Both use self-attention BIBREF16 and the uni-directional model contains INLINEFORM0 transformer blocks, followed by a word classifier to predict the next word on the right. The bi-directional model solves a cloze-style token prediction task at training time BIBREF17 . The model consists of two towers, the forward tower operates left-to-right and the tower operating right-to-left as backward tower; each tower contains INLINEFORM1 transformer blocks. The forward and backward representations are combined via a self-attention module and the output of this module is used to predict the token at position INLINEFORM2 . The model has access to the entire input surrounding the current target token. Models use the standard settings for the Big Transformer BIBREF16 . The bi-directional model contains 353M parameters and the uni-directional model 190M parameters. Both models were trained for 1M steps using Nesterov's accelerated gradient BIBREF18 with momentum INLINEFORM3 following BIBREF19 . The learning rate is linearly warmed up from INLINEFORM4 to 1 for 16K steps and then annealed using a cosine learning rate schedule with a single phase to 0.0001 BIBREF20 . We train on 32 Nvidia V100 SXM2 GPUs and use the NCCL2 library as well as the torch distributed package for inter-GPU communication. Training relies on 16-bit floating point operations BIBREF21 and it took six days for the bi-directional model and four days for the uni-directional model."
+            }
+          ],
+          "id": "17d21bd117c1f58a835b9eb9fadef0bd1a293ecc",
+          "kind": "text",
+          "reference": "uni-directional model to augment the decoder"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5899,
+                  7524
+                ]
+              ],
+              "text": "We consider two types of architectures: a bi-directional language model to augment the sequence to sequence encoder and a uni-directional model to augment the decoder. Both use self-attention BIBREF16 and the uni-directional model contains INLINEFORM0 transformer blocks, followed by a word classifier to predict the next word on the right. The bi-directional model solves a cloze-style token prediction task at training time BIBREF17 . The model consists of two towers, the forward tower operates left-to-right and the tower operating right-to-left as backward tower; each tower contains INLINEFORM1 transformer blocks. The forward and backward representations are combined via a self-attention module and the output of this module is used to predict the token at position INLINEFORM2 . The model has access to the entire input surrounding the current target token. Models use the standard settings for the Big Transformer BIBREF16 . The bi-directional model contains 353M parameters and the uni-directional model 190M parameters. Both models were trained for 1M steps using Nesterov's accelerated gradient BIBREF18 with momentum INLINEFORM3 following BIBREF19 . The learning rate is linearly warmed up from INLINEFORM4 to 1 for 16K steps and then annealed using a cosine learning rate schedule with a single phase to 0.0001 BIBREF20 . We train on 32 Nvidia V100 SXM2 GPUs and use the NCCL2 library as well as the torch distributed package for inter-GPU communication. Training relies on 16-bit floating point operations BIBREF21 and it took six days for the bi-directional model and four days for the uni-directional model."
+            }
+          ],
+          "id": "75fdd2c1e52af3d2d58b44a53f81d72e0d505b07",
+          "kind": "text",
+          "reference": "bi-directional language model to augment the sequence to sequence encoder ,  uni-directional model to augment the decoder"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "bi-directional and uni-directional",
+            "f1": 0.25,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "bi_directional and uni_directional",
+            "f1": 0.25,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "transformer",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "bi-directional and uni-directional",
+            "f1": 0.25,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "Big Transformer",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "bi-directional (353M params, cloze-style prediction, 2 towers, 353M params) and uni-directional (190M params, left-to-right, 190M params)",
+            "f1": 0.13333333333333333,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "transformer architectures"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.13333333333333333,
+            "prediction": "bi-directional (353M params, cloze-style prediction, 2 towers, 353M params) and uni-directional (190M params, left-to-right, 190M params)"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.3157894736842105,
+          "prediction": "bi-directional and uni-directional language models"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.35294117647058826,
+          "prediction": "bi-directional language model"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.3157894736842105,
+          "prediction": "bi-directional and uni-directional language models"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.3157894736842105,
+          "prediction": "bi-directional and uni-directional language models"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.21052631578947364,
+          "prediction": "Bi-directional and uni-directional transformer architectures."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.21052631578947364,
+          "prediction": "Bi-directional and uni-directional transformer architectures."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.18181818181818182,
+          "prediction": "Bi-directional (353M params) and uni-directional (190M params) transformers."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.19047619047619047,
+          "prediction": "Big Transformer, ELMo-style encoder, decoder with tying"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.21052631578947364,
+          "prediction": "Bi-directional and uni-directional transformer architectures."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Pre-training large language models enhances language understanding tasks by leveraging vast corpora to generate rich representations, which can then be applied to low-resource tasks with limited labeled data. In this work, pre-trained representations are integrated into sequence-to-sequence models for text generation, particularly in machine translation and summarization. Previous approaches focused on adding language model features to the decoder, but this study explores inputting ELMo-style contextual embeddings or fine-tuning the language model itself. The most effective strategy is feeding ELMo-style representations directly into the encoder, which yields significant gains—up to 3.8 BLEU in small datasets and over 1 BLEU even with 5.2 million sentence pairs.  \n\nTwo large transformer-based language models are pre-trained: a bi-directional model with 353M parameters and a uni-directional model with 190M, both trained on 6B and 5B tokens from German and English newscrawls. A shared 37K BPE vocabulary is used across languages. Experiments are conducted on WMT’18 English-German (5.18M pairs) and English-Turkish (208K pairs), with evaluation using case-sensitive de-tokenized BLEU. For summarization, the dataset includes over 280K news articles, evaluated via F1-Rouge (Rouge-1, Rouge-2, Rouge-L). The sequence-to-sequence models use fairseq’s transformer architecture with 6 encoder-decoder blocks, tuned for dropout between 0.1 and 0.4, and trained with Adam and label smoothing. Training occurs on 8 GPUs with beam size 5. Pre-training takes six days for the bi-directional model and four days for the uni-directional model. Results show strong performance in low-resource settings, with encoder-based ELMo embeddings delivering the best improvements.",
+          "stored_tokens": 388,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "36bfc76215baac46fa8fa9757da7f8e611626a18c600c1b2c77b9071be72894d",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 124, \"rendered_sha256\": \"36bfc76215baac46fa8fa9757da7f8e611626a18c600c1b2c77b9071be72894d\", \"stored_tokens\": 388, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Pre-trained language model representations significantly enhance sequence-to-sequence models for machine translation and summarization, especially in low-resource settings. Feeding ELMo-style contextual embeddings directly into the encoder yields the strongest gains—up to 3.8 BLEU on small datasets and over 1 BLEU even with 5.2 million sentence pairs. This approach outperforms adding representations to the decoder, where improvements are limited and diminish with larger datasets. Sharing input and output embeddings in the decoder improves performance by 5.3 BLEU in a 160K setup, but pre-trained representations are far more effective in the encoder.  \n\nTwo transformer models—bi-directional (353M params) and uni-directional (190M)—are pre-trained on 6B and 5B tokens from German and English newscrawls, using a shared 37K BPE vocabulary. Experiments on WMT’18 English-German (5.18M pairs) and English-Turkish (208K pairs) show consistent gains, with encoder-based ELMo embeddings improving English-Turkish translation. For summarization, over 280K news articles are used, evaluated via F1-Rouge, where pre-trained embeddings boost performance beyond a strong baseline.  \n\nTraining with pre-trained embeddings slows training throughput by 5.3x (up to 9.2x for fine-tuning via backpropagation), but inference is only 12–14% slower when used in the encoder due to parallelizable LM computation. In contrast, decoder-based use causes much slower inference due to repeated LM invocations. The baseline uses a BPE vocabulary derived from the language model corpora, which slightly outperforms joint bitext-based BPE. Pre-trained embeddings remain beneficial even with millions of examples, showing complementary value to task-specific architectures. Future work will explore better decoder integration.",
+          "stored_tokens": 395,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2a84f461395dd1015cf8e5e1f82ab5085c1a1f5c787dee60113772f65277aeb0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 117, \"rendered_sha256\": \"2a84f461395dd1015cf8e5e1f82ab5085c1a1f5c787dee60113772f65277aeb0\", \"stored_tokens\": 395, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"datasets\":{\"WMT_en_de\":\"5.18M sentence pairs (filtered by length and ratio); evaluated on newstest2017/2018 with case-sensitive BLEU.\",\"WMT_en_tr\":\"208K pairs; no filtering; encoder-only representation addition; Turkish BPE (32K merges).\",\"summarization\":\"280K articles; truncated to 400 tokens; BPE 32K; evaluated on F1-Rouge (Rouge-1,2,L); non-anonymized version used.\"},\"models\":{\"LM_architectures\":{\"bi_directional\":\"353M params, 2 towers (left/right), self-attention, cloze-style prediction; trained 1M steps, 6 days.\",\"uni_directional\":\"190M params, 1 tower, left-to-right, next-word prediction; trained 1M steps, 4 days.\"},\"seq2seq\":\"Fairseq transformer; 6 encoder/decoder blocks; dropout 0.1–0.4; Adam optimizer; label smoothing; beam size 5; 8 GPUs.\"},\"pre_training\":\"Language models pre-trained on 5B–6B tokens (German/English newscrawl) improve text generation via sequence-to-sequence architectures, especially in low-resource settings.\",\"results\":\"ELMo input to encoder yields best performance: +3.8 BLEU in 160K bitext, >1 BLEU in 5.2M; gains diminish in large datasets; pre-training most effective with <5M sentence pairs.\",\"strategies\":{\"ELMo\":\"Contextual embeddings from language model layers (with layer normalization) injected into encoder or decoder; trained without updating LM parameters.\",\"fine_tuning\":\"Replace encoder/decoder input embeddings with LM outputs (before softmax), add dropout; tune encoder blocks and learning rates; effective in both encoder and decoder.\"}}",
+          "stored_tokens": 396,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3cbcdbe63b8a984b529c12ead5294b32d56c2baf509235f160f70141f6253c30",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 116, \"rendered_sha256\": \"3cbcdbe63b8a984b529c12ead5294b32d56c2baf509235f160f70141f6253c30\", \"stored_tokens\": 396, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"datasets\":{\"WMT_en_de\":\"5.18M sentence pairs (filtered by length and ratio); evaluated on newstest2017/2018 with case-sensitive BLEU.\",\"WMT_en_tr\":\"208K pairs; no filtering; encoder-only representation addition; Turkish BPE (32K merges).\",\"summarization\":\"280K articles; truncated to 400 tokens; BPE 32K; evaluated on F1-Rouge (Rouge-1,2,L); non-anonymized version used.\"},\"models\":{\"LM_architectures\":{\"bi_directional\":\"353M params, 2 towers (left/right), self-attention, cloze-style prediction; trained 1M steps, 6 days.\",\"uni_directional\":\"190M params, 1 tower, left-to-right, next-word prediction; trained 1M steps, 4 days.\"},\"seq2seq\":\"Fairseq transformer; 6 encoder/decoder blocks; dropout 0.1–0.4; Adam optimizer; label smoothing; beam size 5; 8 GPUs.\"},\"pre_training\":\"Language models pre-trained on 5B–6B tokens (German/English newscrawl) improve text generation via sequence-to-sequence architectures, especially in low-resource settings.\",\"results\":\"ELMo input to encoder yields best performance: +3.8 BLEU in 160K bitext, >1 BLEU in 5.2M; gains diminish in large datasets; pre-training most effective with <5M sentence pairs.\",\"strategies\":{\"ELMo\":\"Contextual embeddings from language model layers (with layer normalization) injected into encoder or decoder; trained without updating LM parameters.\",\"fine_tuning\":\"Replace encoder/decoder input embeddings with LM outputs (before softmax), add dropout; tune encoder blocks and learning rates; effective in both encoder and decoder.\"}}",
+          "stored_tokens": 396,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "3cbcdbe63b8a984b529c12ead5294b32d56c2baf509235f160f70141f6253c30",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Pre-training large language models has significantly improved language understanding tasks by leveraging vast unlabeled corpora. These models generate rich contextual representations that can be transferred to downstream tasks with limited labeled data. In this work, pre-trained representations are applied to sequence-to-sequence language generation tasks, such as machine translation and text summarization, where labeled data is often scarce. Previous studies focused on integrating language model outputs directly into the decoder, but this paper explores alternative strategies, including inputting ELMo-style contextual embeddings into the encoder or fine-tuning the pre-trained language model.\n\nThe study uses transformer-based language models trained on up to six billion tokens from German and English newscrawls. A shared BPE vocabulary of 37K types is learned from both monolingual corpora. Two main models are used: a bi-directional model with 353M parameters and a uni-directional model with 190M parameters. Both are trained for 1 million steps using Nesterov momentum, cosine learning rate decay, and 16-bit floating-point operations across 32 V100 GPUs. The bi-directional model takes six days to train, while the uni-directional model takes four days.\n\nExperiments are conducted on two translation benchmarks: WMT’18 English-German (en-de) and English-Turkish (en-tr). For en-de, 5.18M sentence pairs are used after filtering, with sentences under 250 tokens and a source-target length ratio below 1.5. For en-tr, 208K pairs are used without filtering. Both tasks are evaluated using case-sensitive, de-tokenized BLEU scores. The abstractive summarization task uses over 280K news articles paired with summaries, evaluated via F1-Rouge (Rouge-1, Rouge-2, Rouge-L). Articles are truncated to 400 tokens and use a 32K BPE vocabulary.\n\nThree strategies are tested: ELMo-style embeddings, fine-tuning the language model, and sharing embeddings between encoder and decoder. ELMo embeddings—formed by a linear combination of language model layers with learned weights and layer normalization—are input either to the encoder or decoder. Fine-tuning replaces the encoder’s input embeddings with language model outputs from before the softmax, with dropout applied. The most effective strategy is inputting ELMo representations into the encoder, which improves performance by 3.8 BLEU in a 160K bitext setting and still delivers over 1 BLEU gain in a 5.2M setting. Gains diminish in large datasets, indicating strong effectiveness in low-resource scenarios. The best results are achieved when pre-trained representations are integrated into the encoder, especially when labeled data is limited.",
+          "stored_tokens": 572,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "78480089efd26b18435820eff6554d2c50a66699190900da42eefb3aec229958",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 452, \"rendered_sha256\": \"78480089efd26b18435820eff6554d2c50a66699190900da42eefb3aec229958\", \"stored_tokens\": 572, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Pre-training large language models enhances language understanding and enables effective transfer to downstream tasks with limited labeled data. This work applies pre-trained representations to sequence-to-sequence tasks like machine translation and text summarization, where labeled data is scarce. Models are based on transformer architectures trained on up to six billion tokens from German and English newscrawls, using a shared 37K BPE vocabulary. Two models are used: a bi-directional one with 353M parameters and a uni-directional one with 190M parameters, both trained for 1 million steps on 32 V100 GPUs using Nesterov momentum, cosine decay, and 16-bit precision. The bi-directional model takes six days to train; the uni-directional takes four days.\n\nExperiments focus on WMT’18 English-German (5.18M pairs, filtered) and English-Turkish (208K pairs, no filtering). BLEU scores are case-sensitive and de-tokenized. For summarization, over 280K news articles with summaries are used, truncated to 400 tokens and evaluated via F1-Rouge. Three strategies are tested: inputting ELMo-style contextual embeddings into the encoder or decoder, fine-tuning the language model, and sharing embeddings between encoder and decoder. The most effective approach is feeding ELMo representations into the encoder, which boosts BLEU by 3.8 in a 160K setting and still provides over 1 BLEU gain in a 5.2M setting. Gains diminish with larger datasets, indicating strong performance in low-resource scenarios.\n\nSharing decoder input and output embeddings—tying them together—delivers even better results, improving BLEU by 5.3 in the 160K setup. This configuration works equally well across tasks. In contrast, using pre-trained representations in the decoder yields only marginal gains early on and performs worse as data grows. We conclude that pre-trained representations offer stronger benefits in the encoder. Inference with encoder embeddings is only 12–14% slower than baseline due to parallelized LM computation, while decoder use is much slower due to repeated LM calls and lack of caching. Training is slowed by 5.3x when using pre-trained embeddings and up to 9.2x during fine-tuning due to backpropagation through the language model.\n\nThe baseline uses a BPE vocabulary derived from the language model corpora, which slightly outperforms joint BPE codes learned on bitexts. On the limited English-Turkish task (208K pairs), ELMo embeddings in the encoder improve translation performance. In summarization, pre-trained embeddings significantly boost a strong transformer baseline, especially when trained on combined newscrawl and training data. Results show they are complementary to task-specific architectures, offering consistent gains across settings. Future work will explore better integration of pre-trained representations in the decoder.",
+          "stored_tokens": 607,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "26c34f019a77c851502fd8c2576e3e0faa9230d6b0020db1179aa5cdfac4a71b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 417, \"rendered_sha256\": \"26c34f019a77c851502fd8c2576e3e0faa9230d6b0020db1179aa5cdfac4a71b\", \"stored_tokens\": 607, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"datasets\":{\"summarization\":{\"dataset\":\"280K news articles with summaries\",\"metric\":\"F1-Rouge (Rouge-1, Rouge-2, Rouge-L)\",\"truncation\":\"400 tokens\",\"vocab\":\"32K BPE\"},\"wmt_en_de\":{\"filtering\":\"remove long sentences (>250 tokens), source/target ratio >1.5\",\"size\":\"5.18M sentence pairs\",\"tokenization\":\"Moses tokenizer, BPE 37K vocab\"},\"wmt_en_tr\":{\"filtering\":\"no filtering\",\"size\":\"208K sentence pairs\",\"vocabulary\":{\"source\":\"language model vocab\",\"target\":\"32K BPE merges on Turkish\"}}},\"key_idea\":\"Use pre-trained language model representations in sequence-to-sequence models for text generation, especially where labeled data is limited.\",\"language_models\":{\"architectures\":[\"bi-directional (353M params, cloze-style prediction, 2 towers, 353M params)\",\"uni-directional (190M params, left-to-right, 190M params)\"],\"training\":\"Trained on 6B (German) and 5B (English) tokens using BPE vocab of 37K types; 1M steps, Nesterov momentum, cosine decay to 0.0001, 32 V100 GPUs, 16-bit precision; bi-directional took 6 days, uni-directional 4 days.\"},\"performance\":\"ELMo input to encoder yields best results: +3.8 BLEU in 160K bitext, >1 BLEU in 5.2M bitext; gains diminish in large datasets; pre-training most effective in low-resource settings; baseline is Big Transformer with no shared embeddings.\",\"pre_training_benefits\":\"Pre-training large language models on vast corpora improves language understanding tasks by providing rich representations for low-resource settings.\",\"sequence_to_sequence\":{\"base_model\":\"transformer (fairseq)\",\"en_de_en_tr\":\"Big Transformer with 6 encoder/decoder blocks\",\"hyperparams\":{\"beam_size\":5,\"dropout\":\"0.1–0.4\",\"label_smoothing\":\"uniform prior\",\"learning_rate\":\"same as Big Transformer\",\"optimizer\":\"Adam\",\"steps\":\"10K–200K\"},\"summarization\":\"base transformer\",\"training\":\"8 GPUs\"},\"strategies\":{\"ELMo_augmentation\":\"Inputs contextualized embeddings from ELMo-style modules (linear combination of language model layers with learned weights and layer normalization) to encoder or decoder; representations are trained on large data and specific to input sentences.\",\"fine_tuning\":\"Replaces encoder/decoder input embeddings with language model outputs (before softmax), adds dropout, and fine-tunes language model parameters via end-task signals; number of encoder blocks is tuned for performance.\"}}",
+          "stored_tokens": 583,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "aa255152e74590864f7c40fd91018f613fd322c5030257274db0f5ec1448ff0c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 441, \"rendered_sha256\": \"aa255152e74590864f7c40fd91018f613fd322c5030257274db0f5ec1448ff0c\", \"stored_tokens\": 583, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"datasets\":{\"summarization\":{\"dataset\":\"280K news articles with summaries\",\"metric\":\"F1-Rouge (Rouge-1, Rouge-2, Rouge-L)\",\"truncation\":\"400 tokens\",\"vocab\":\"32K BPE\"},\"wmt_en_de\":{\"filtering\":\"remove long sentences (>250 tokens), source/target ratio >1.5\",\"size\":\"5.18M sentence pairs\",\"tokenization\":\"Moses tokenizer, BPE 37K vocab\"},\"wmt_en_tr\":{\"filtering\":\"no filtering\",\"size\":\"208K sentence pairs\",\"vocabulary\":{\"source\":\"language model vocab\",\"target\":\"32K BPE merges on Turkish\"}}},\"key_idea\":\"Use pre-trained language model representations in sequence-to-sequence models for text generation, especially where labeled data is limited.\",\"language_models\":{\"architectures\":[\"bi-directional (353M params, cloze-style prediction, 2 towers, 353M params)\",\"uni-directional (190M params, left-to-right, 190M params)\"],\"training\":\"Trained on 6B (German) and 5B (English) tokens using BPE vocab of 37K types; 1M steps, Nesterov momentum, cosine decay to 0.0001, 32 V100 GPUs, 16-bit precision; bi-directional took 6 days, uni-directional 4 days.\"},\"performance\":\"ELMo input to encoder yields best results: +3.8 BLEU in 160K bitext, >1 BLEU in 5.2M bitext; gains diminish in large datasets; pre-training most effective in low-resource settings; baseline is Big Transformer with no shared embeddings.\",\"pre_training_benefits\":\"Pre-training large language models on vast corpora improves language understanding tasks by providing rich representations for low-resource settings.\",\"sequence_to_sequence\":{\"base_model\":\"transformer (fairseq)\",\"en_de_en_tr\":\"Big Transformer with 6 encoder/decoder blocks\",\"hyperparams\":{\"beam_size\":5,\"dropout\":\"0.1–0.4\",\"label_smoothing\":\"uniform prior\",\"learning_rate\":\"same as Big Transformer\",\"optimizer\":\"Adam\",\"steps\":\"10K–200K\"},\"summarization\":\"base transformer\",\"training\":\"8 GPUs\"},\"strategies\":{\"ELMo_augmentation\":\"Inputs contextualized embeddings from ELMo-style modules (linear combination of language model layers with learned weights and layer normalization) to encoder or decoder; representations are trained on large data and specific to input sentences.\",\"fine_tuning\":\"Replaces encoder/decoder input embeddings with language model outputs (before softmax), adds dropout, and fine-tunes language model parameters via end-task signals; number of encoder blocks is tuned for performance.\"}}",
+          "stored_tokens": 583,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "aa255152e74590864f7c40fd91018f613fd322c5030257274db0f5ec1448ff0c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Pre-training large language models on vast corpora significantly boosts performance in language understanding tasks. These models generate rich contextual representations that can be leveraged in downstream tasks with limited labeled data. In this work, pre-trained representations are applied to sequence-to-sequence language generation tasks, such as machine translation and text summarization, where labeled data is scarce. Prior studies focused on integrating language model outputs into the decoder, but this paper explores broader strategies, including inputting ELMo-style contextual embeddings into the encoder or fine-tuning the pre-trained language model itself.\n\nThe experiments use transformer-based language models trained on up to six billion tokens from German and English newscrawls. A shared BPE vocabulary of 37K types is learned from both monolingual corpora. Two main benchmarks are used: WMT’18 English-German (en-de) and English-Turkish (en-tr). For en-de, 5.18M sentence pairs are used after filtering, while en-tr uses 208K pairs with no filtering. Both tasks are evaluated using case-sensitive, de-tokenized BLEU scores. For summarization, the dataset includes over 280K news articles with multi-sentence summaries, evaluated via F1-Rouge (Rouge-1, Rouge-2, Rouge-L).\n\nTwo types of language models are used: a bi-directional model with 353M parameters and a uni-directional model with 190M parameters. Both use self-attention and are trained for 1M steps with Nesterov momentum and cosine learning rate decay. Training takes six days for the bi-directional and four days for the uni-directional model, using 32 V100 GPUs. The sequence-to-sequence models are based on the fairseq toolkit, using a Big Transformer architecture with six encoder and decoder blocks. Dropout is tuned between 0.1 and 0.4, and models are trained with Adam, label smoothing, and a beam size of five.\n\nThe most effective strategy is inputting ELMo-style contextual embeddings into the encoder. This approach delivers a 3.8 BLEU improvement over the baseline in a 160K sentence setting and still provides over 1 BLEU gain in a 5.2M sentence setting. Fine-tuning the language model by replacing encoder input embeddings with language model outputs also improves performance, especially when combined with dropout. However, gains diminish in large datasets. The best results are achieved when pre-trained representations are fed into the encoder, showing strong benefits in low-resource scenarios.",
+          "stored_tokens": 529,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "64d80a549afee6609d4d7442167aa786180c0d871679e8e922da0d0606eb12be",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1519, \"rendered_sha256\": \"64d80a549afee6609d4d7442167aa786180c0d871679e8e922da0d0606eb12be\", \"stored_tokens\": 529, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Pre-training large language models on vast corpora enhances performance in language understanding, especially in low-resource settings. This work applies pre-trained representations to sequence-to-sequence tasks like machine translation and text summarization, where labeled data is scarce. Models are trained on up to six billion tokens from German and English newscrawls using a shared 37K BPE vocabulary. Two benchmarks are used: WMT’18 English-German (5.18M pairs) and English-Turkish (208K pairs), evaluated with case-sensitive, de-tokenized BLEU scores. Summarization uses over 280K news articles with multi-sentence summaries, assessed via F1-Rouge (Rouge-1, Rouge-2, Rouge-L).\n\nTwo transformer-based models are employed: a bi-directional one with 353M parameters and a uni-directional one with 190M parameters. Both are trained for 1M steps with Nesterov momentum and cosine decay, using 32 V100 GPUs—six days for the bi-directional, four for the uni-directional. The sequence-to-sequence models use a Big Transformer architecture with six encoder and decoder blocks. Dropout is tuned between 0.1 and 0.4, and training uses Adam with label smoothing and a beam size of five.\n\nThe most effective strategy is feeding ELMo-style contextual embeddings into the encoder. This yields a 3.8 BLEU improvement in a 160K sentence setting and still provides over 1 BLEU gain in a 5.2M setting. Fine-tuning the language model by replacing encoder inputs with LM outputs also improves performance, especially with dropout, though gains diminish with larger datasets. Sharing decoder embeddings—tying input and output embeddings—delivers a 5.3 BLEU gain in the 160K setup and performs well across tasks. However, pre-trained representations are less effective in the decoder: they improve the 160K bitext setup but offer no gains beyond that and perform worse in larger datasets.\n\nAdding pre-trained embeddings to the encoder slows training throughput by 5.3x, and up to 9.2x during fine-tuning due to backpropagation through the language model. Inference is only 12–14% slower because LM computation can be parallelized across all input tokens. In contrast, decoder-based use is much slower due to repeated LM invocations, especially without caching. The baseline uses a BPE vocabulary derived from the language model corpora, which slightly outperforms a joint BPE code learned on the bitext.\n\nOn the English-Turkish task with limited data (208K pairs), ELMo embeddings in the encoder improve translation performance. In abstractive summarization, pre-trained embeddings significantly boost a strong baseline transformer, even when trained on combined newscrawl and training data. Results show they are complementary to task-specific architectures like those in BIBREF26. Overall, pre-trained representations deliver strong benefits in the encoder, with gains persisting even at scale, though diminishing over time. Future work will focus on improving decoder integration.",
+          "stored_tokens": 655,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "323e7f98a0754f475e0358c5c6ef6242f04f3c577c139e87c15934a4e5411060",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1393, \"rendered_sha256\": \"323e7f98a0754f475e0358c5c6ef6242f04f3c577c139e87c15934a4e5411060\", \"stored_tokens\": 655, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"best_strategy\":\"ELMo embeddings input to encoder achieves best results, improving baseline by 3.8 BLEU in 160K bitext and over 1 BLEU in 5.2M bitext; most effective in low-resource settings.\",\"datasets\":{\"summarization\":{\"dataset\":\"280K news articles with summaries\",\"metric\":\"F1-Rouge (Rouge-1, Rouge-2, Rouge-L)\",\"truncation\":\"400 tokens\",\"vocab\":\"32K BPE\"},\"wmt_en_de\":{\"evaluation\":\"case-sensitive de-tokenized BLEU\",\"filtering\":\"remove long sentences (>250 tokens), source/target ratio >1.5\",\"size\":\"5.18M sentence pairs\",\"vocab\":\"37K BPE from monolingual corpora\"},\"wmt_en_tr\":{\"evaluation\":\"case-sensitive de-tokenized BLEU\",\"filtering\":\"no filtering\",\"size\":\"208K sentence pairs\",\"vocab\":\"source: 37K, target: 32K BPE\"}},\"key_idea\":\"Use pre-trained language model representations in sequence-to-sequence models for text generation, especially where labeled data is limited.\",\"language_models\":{\"architectures\":[\"bi-directional (353M params, cloze-style prediction, 2 towers, 353M params)\",\"uni-directional (190M params, left-to-right, 190M params)\"],\"training\":\"Trained on 6B (German) and 5B (English) tokens using BPE vocab of 37K types; 1M steps, Nesterov momentum, cosine decay to 0.0001, 32 V100 GPUs, 6 days (bi-directional), 4 days (uni-directional)\"},\"model_setup\":\"Sequence-to-sequence models use fairseq transformer (6 encoder/decoder blocks for WMT, base model for summarization), tuned dropout (0.1–0.4), Adam optimizer, label smoothing, beam size 5, 8 GPUs\",\"pre_training_benefits\":\"Pre-training large language models on vast corpora improves language understanding tasks by providing rich representations for low-resource settings.\",\"strategies\":{\"ELMo_augmentation\":\"Inputs contextualized embeddings from ELMo-style modules (linear combination of language model layers with learned weights and layer normalization) to encoder or decoder; representations are trained on large data and specific to input sentences.\",\"fine_tuning\":\"Replaces encoder/decoder input embeddings with language model outputs (before softmax), adds dropout, and fine-tunes language model parameters via end-task signals; number of encoder blocks is tuned for performance.\"}}",
+          "stored_tokens": 550,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d39f7ccaaa7d12dddf19f2e4fbedb8b4c6888c5b18bdbedb1e7305ee1ca99b79",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1498, \"rendered_sha256\": \"d39f7ccaaa7d12dddf19f2e4fbedb8b4c6888c5b18bdbedb1e7305ee1ca99b79\", \"stored_tokens\": 550, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"best_strategy\":\"ELMo embeddings input to encoder achieves best results, improving baseline by 3.8 BLEU in 160K bitext and over 1 BLEU in 5.2M bitext; most effective in low-resource settings.\",\"datasets\":{\"summarization\":{\"dataset\":\"280K news articles with summaries\",\"metric\":\"F1-Rouge (Rouge-1, Rouge-2, Rouge-L)\",\"truncation\":\"400 tokens\",\"vocab\":\"32K BPE\"},\"wmt_en_de\":{\"evaluation\":\"case-sensitive de-tokenized BLEU\",\"filtering\":\"remove long sentences (>250 tokens), source/target ratio >1.5\",\"size\":\"5.18M sentence pairs\",\"vocab\":\"37K BPE from monolingual corpora\"},\"wmt_en_tr\":{\"evaluation\":\"case-sensitive de-tokenized BLEU\",\"filtering\":\"no filtering\",\"size\":\"208K sentence pairs\",\"vocab\":\"source: 37K, target: 32K BPE\"}},\"key_idea\":\"Use pre-trained language model representations in sequence-to-sequence models for text generation, especially where labeled data is limited.\",\"language_models\":{\"architectures\":[\"bi-directional (353M params, cloze-style prediction, 2 towers, 353M params)\",\"uni-directional (190M params, left-to-right, 190M params)\"],\"training\":\"Trained on 6B (German) and 5B (English) tokens using BPE vocab of 37K types; 1M steps, Nesterov momentum, cosine decay to 0.0001, 32 V100 GPUs, 6 days (bi-directional), 4 days (uni-directional)\"},\"model_setup\":\"Sequence-to-sequence models use fairseq transformer (6 encoder/decoder blocks for WMT, base model for summarization), tuned dropout (0.1–0.4), Adam optimizer, label smoothing, beam size 5, 8 GPUs\",\"pre_training_benefits\":\"Pre-training large language models on vast corpora improves language understanding tasks by providing rich representations for low-resource settings.\",\"strategies\":{\"ELMo_augmentation\":\"Inputs contextualized embeddings from ELMo-style modules (linear combination of language model layers with learned weights and layer normalization) to encoder or decoder; representations are trained on large data and specific to input sentences.\",\"fine_tuning\":\"Replaces encoder/decoder input embeddings with language model outputs (before softmax), adds dropout, and fine-tunes language model parameters via end-task signals; number of encoder blocks is tuned for performance.\"}}",
+          "stored_tokens": 550,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "d39f7ccaaa7d12dddf19f2e4fbedb8b4c6888c5b18bdbedb1e7305ee1ca99b79",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1903.09722"
+}

@@ -1,0 +1,999 @@
+{
+  "paper_id": "21371768afd52107ed81a3fb1dc52ea59e9afae72dc23082f88ccf54c350386d",
+  "block": 5,
+  "source_chunks": [
+    "Introduction\nAutomatically answering questions, especially in the open-domain setting (i.e., where minimal or no contextual knowledge is explicitly provided), requires bringing to bear considerable amount of background knowledge and reasoning abilities. For example, knowing the answers to the two questions in Figure FIGREF1 requires identifying a specific ISA relation (i.e., that cooking is a type of learned behavior) as well as recalling the definition of a concept (i.e., that global warming is defined as a worldwide increase in temperature). In the multiple-choice setting, which is the variety of question-answering (QA) that we focus on in this paper, there is also pragmatic reasoning involved in selecting optimal answer choices (e.g., while greenhouse effect might in some other context be a reasonable answer to the second question in Figure FIGREF1, global warming is a preferable candidate).\nRecent successes in QA, driven largely by the creation of new resources BIBREF2, BIBREF3, BIBREF4, BIBREF5 and advances in model pre-training BIBREF6, BIBREF7, raise a natural question: do state-of-the-art multiple-choice QA (MCQA) models that excel at standard tasks really have basic knowledge and reasoning skills?\nMost existing MCQA datasets are constructed through either expensive crowd-sourcing BIBREF8 or hand engineering effort, in the former case making it possible to collect large amounts of data at the cost of losing systematic control over the semantics of the target questions. Hence, doing a controlled experiment to answer such a question for QA is difficult given a lack of targeted challenge datasets.\nHaving definitive empirical evidence of model competence on any given phenomenon requires constructing a wide range of systematic tests. For example, in measuring competence of definitions, not only do we want to see that the model can handle individual questions such as Figure FIGREF1.1 inside of benchmark tasks, but that it can answer a wider range of questions that exhaustively cover a broad set of concepts and question perturbations (i.e., systematic adjustments to how the questions are constructed). The same applies to ISA reasoning; not only is it important to recognize in the question in Figure FIGREF1.1 that cooking is a learned behavior, but also that cooking is a general type of behavior or, through a few more inferential steps, a type of human activity.\nIn this paper, we look at systematically constructing such tests by exploiting the vast amounts of structured information contained in various types of expert knowledge such as knowledge graphs and lexical taxonomies. Our general methodology works as illustrated in Figure FIGREF1: given any MCQA model trained on a set of benchmark tasks, we systematically generate a set of synthetic dataset probes (i.e., MCQA renderings of the target information) from information in expert knowledge sources. We then use these probes to ask two empirical questions: 1) how well do models trained on benchmark tasks perform on these probing tasks and; 2) can such models be re-trained to master new challenges with minimal performance loss on their original tasks?\nWhile our methodology is amenable to any knowledge source and set of models/benchmark tasks, we focus on probing state-of-the-art transformer models BIBREF7, BIBREF9 in the domain of science MCQA. For sources of expert knowledge, we use WordNet, a comprehensive lexical ontology, and other publicly available dictionary resources. We devise probes that measure model competence in definition and taxonomic knowledge in different settings (including hypernymy, hyponymy, and synonymy detection, and word sense disambiguation). This choice is motivated by fact that the science domain is considered particularly challenging for QA BIBREF10, BIBREF11, BIBREF12, and existing science benchmarks are known to involve widespread use of such knowledge (see BIBREF1, BIBREF13 for analysis), which is also arguably fundamental to more complex forms of reasoning.\nWe show that accurately probing QA models via synthetic datasets is not straightforward, as unexpected artifacts can easily arise in such data. This motivates our carefully constructed baselines and close data inspection to ensure probe quality.\nOur results confirm that transformer-based QA models have a remarkable ability to recognize certain types of knowledge captured in our probes—even without additional fine-tuning. Such models can even outperform strong task-specific models trained directly on our probing tasks (e.g., on definitions, our best model achieves 77% test accuracy without specialized training, as opposed to 51% for a task-specific LSTM-based model). We also show that the same models can be effectively re-fine-tuned on small samples (even 100 examples) of probe data, and that high performance on the probes tends to correlate with a smaller drop in the model's performance on the original QA task.\nOur comprehensive assessment reveals several interesting nuances to the overall positive trend. For example, the performance of even the best QA models degrades substantially on our hyponym probes (by 8-15%) when going from 1-hop links to 2-hops. Further, the accuracy of even our best models on the WordNetQA probe drops by 14-44% under our cluster-based analysis, which assesses whether a model knows several facts about each individual concept, rather than just being good at answering isolated questions. State-of-the-art QA models thus have much room to improve even in some fundamental building blocks, namely definitions and taxonomic hierarchies, of more complex forms of reasoning.\nRelated Work\nWe follow recent work on constructing challenge datasets for probing neural models, which has primarily focused on the task of natural language inference (NLI) BIBREF14, BIBREF15, BIBREF16, BIBREF17, BIBREF18. Most of this work looks at constructing data through adversarial generation methods, which have also been found useful for creating stronger models BIBREF19. There has also been work on using synthetic data of the type we consider in this paper BIBREF20, BIBREF21, BIBREF22. We closely follow the methodology of BIBREF22, who use hand-constructed linguistic fragments to probe NLI models and study model re-training using a variant of the inoculation by fine-tuning strategy of BIBREF23. In contrast, we focus on probing open-domain MCQA models (see BIBREF24 for a related study in the reading comprehension setting) as well as constructing data from much larger sources of structured knowledge.\nOur main study focuses on probing the BERT model and fine-tuning approach of BIBREF7, and other variants thereof, which are all based on the transformer architecture of BIBREF25. Related to our efforts, there have been recent studies into the types of relational knowledge contained in large-scale knowledge models BIBREF26, BIBREF27, BIBREF28, which, similar to our work, probe models using structured knowledge sources. This prior work, however, primarily focuses on unearthing the knowledge contained in the underlying language models as is without further training, using simple (single token) cloze-style probing tasks and templates (similar to what we propose in Section SECREF3). In contrast, we focus on understanding the knowledge contained in language models after they have been trained for a QA end-task using benchmark datasets in which such knowledge is expected to be widespread. Further, our evaluation is done before and after these models are fine-tuned on our probe QA tasks, using a more complex set of QA templates and target inferences.\nThe use of lexical resources and knowledge graphs such as WordNet to construct datasets has a long history, and has recently appeared in work on adversarial attacks BIBREF14, BIBREF29 and general task construction BIBREF30, BIBREF31. In the area of MCQA, there is related work on constructing questions from tuples BIBREF32, BIBREF3, both of which involve standard crowd annotation to elicit question-answer pairs (see also BIBREF33, BIBREF34). In contrast to this work, we focus on generating data in an entirely automatic fashion, which obviates the need for expensive annotation and gives us the flexibility to construct much larger datasets that control a rich set of semantic aspects of the target questions.\nDataset Probes and Construction\nOur probing methodology starts by constructing challenge datasets (Figure FIGREF1, yellow box) from a target set of knowledge resources. Each of our probing datasets consists of multiple-choice questions that include a question $\\textbf {q}$ and a set of answer choices or candidates $\\lbrace a_{1},...a_{N}\\rbrace $. This section describes in detail the 5 different datasets we build, which are drawn from two sources of expert knowledge, namely WordNet BIBREF35 and the GNU Collaborative International Dictionary of English (GCIDE). We describe each resource in turn, and explain how the resulting dataset probes, which we call WordNetQA and DictionaryQA, are constructed.\nFor convenience, we will describe each source of expert knowledge as a directed, edge-labeled graph $G$. The nodes of this graph are $\\mathcal {V} = \\mathcal {C} \\cup \\mathcal {W} \\cup \\mathcal {S} \\cup \\mathcal {D}$, where $\\mathcal {C}$ is a set of atomic concepts, $\\mathcal {W}$ a set of words, $\\mathcal {S}$ a set of sentences, and $\\mathcal {D}$ a set of definitions (see Table TABREF4 for details for WordNet and GCIDE). Each edge of $G$ is directed from an atomic concept in $\\mathcal {C}$ to another node in $V$, and is labeled with a relation, such as hypernym or isa$^\\uparrow $, from a set of relations $\\mathcal {R}$ (see Table TABREF4).\nWhen defining our probe question ",
+    "templates, it will be useful to view $G$ as a set of (relation, source, target) triples $\\mathcal {T} \\subseteq \\mathcal {R} \\times \\mathcal {C} \\times \\mathcal {V}$. Due to their origin in an expert knowledge source, such triples preserve semantic consistency. For instance, when the relation in a triple is def, the corresponding edge maps a concept in $\\mathcal {C}$ to a definition in $\\mathcal {D}$.\nTo construct probe datasets, we rely on two heuristic functions, defined below for each individual probe: $\\textsc {gen}_{\\mathcal {Q}}(\\tau )$, which generates gold question-answer pairs $(\\textbf {q},\\textbf {a})$ from a set of triples $\\tau \\subseteq \\mathcal {T}$ and question templates $\\mathcal {Q}$, and $\\textsc {distr}(\\tau ^{\\prime })$, which generates distractor answers choices $\\lbrace a^{\\prime }_{1},...a^{\\prime }_{N-1} \\rbrace $ based on another set of triples $\\tau ^{\\prime }$ (where usually $\\tau \\subset \\tau ^{\\prime }$). For brevity, we will use $\\textsc {gen}(\\tau )$ to denote $\\textsc {gen}_{\\mathcal {Q}}(\\tau )$, leaving question templates $\\mathcal {Q}$ implicit.\nDataset Probes and Construction ::: WordNetQA\nWordNet is an English lexical database consisting of around 117k concepts, which are organized into groups of synsets that each contain a gloss (i.e., a definition of the target concept), a set of representative English words (called lemmas), and, in around 33k synsets, example sentences. In addition, many synsets have ISA links to other synsets that express complex taxonomic relations. Figure FIGREF6 shows an example and Table TABREF4 summarizes how we formulate WordNet as a set of triples $\\mathcal {T}$ of various types. These triples together represent a directed, edge-labeled graph $G$. Our main motivation for using WordNet, as opposed to a resource such as ConceptNet BIBREF36, is the availability of glosses ($\\mathcal {D}$) and example sentences ($\\mathcal {S}$), which allows us to construct natural language questions that contextualize the types of concepts we want to probe.\nDataset Probes and Construction ::: WordNetQA ::: Example Generation @!START@$\\textsc {gen}(\\tau )$@!END@.\nWe build 4 individual datasets based on semantic relations native to WordNet (see BIBREF37): hypernymy (i.e., generalization or ISA reasoning up a taxonomy, ISA$^\\uparrow $), hyponymy (ISA$^{\\downarrow }$), synonymy, and definitions. To generate a set of questions in each case, we employ a number of rule templates $\\mathcal {Q}$ that operate over tuples. A subset of such templates is shown in Table TABREF8. The templates were designed to mimic naturalistic questions we observed in our science benchmarks.\nFor example, suppose we wish to create a question $\\textbf {q}$ about the definition of a target concept $c \\in \\mathcal {C}$. We first select a question template from $\\mathcal {Q}$ that first introduces the concept $c$ and its lemma $l \\in \\mathcal {W}$ in context using the example sentence $s \\in \\mathcal {S}$, and then asks to identify the corresponding WordNet gloss $d \\in \\mathcal {D}$, which serves as the gold answer $\\textbf {a}$. The same is done for ISA reasoning; each question about a hypernym/hyponym relation between two concepts $c \\rightarrow ^{\\uparrow /\\downarrow } c^{\\prime } \\in \\mathcal {T}_{i}$ (e.g., $\\texttt {dog} \\rightarrow ^{\\uparrow /\\downarrow } \\texttt {animal/terrier}$) first introduces a context for $c$ and then asks for an answer that identifies $c^{\\prime }$ (which is also provided with a gloss so as to contain all available context).\nIn the latter case, the rules $(\\texttt {isa}^{r},c,c^{\\prime }) \\in \\mathcal {T}_i$ in Table TABREF8 cover only direct ISA links from $c$ in direction $r \\in \\lbrace \\uparrow ,\\downarrow \\rbrace $. In practice, for each $c$ and direction $r$, we construct tests that cover the set HOPS$(c,r)$ of all direct as well as derived ISA relations of $c$:\nThis allows us to evaluate the extent to which models are able to handle complex forms of reasoning that require several inferential steps or hops.\nDataset Probes and Construction ::: WordNetQA ::: Distractor Generation: @!START@$\\textsc {distr}(\\tau ^{\\prime })$@!END@.\nAn example of how distractors are generated is shown in Figure FIGREF6, which relies on similar principles as above. For each concept $c$, we choose 4 distractor answers that are close in the WordNet semantic space. For example, when constructing hypernymy tests for $c$ from the set hops$(c,\\uparrow )$, we build distractors by drawing from $\\textsc {hops}(c,\\downarrow )$ (and vice versa), as well as from the $\\ell $-deep sister family of $c$, defined as follows. The 1-deep sister family is simply $c$'s siblings or sisters, i.e., the other children $\\tilde{c} \\ne c$ of the parent node $c^{\\prime }$ of $c$. For $\\ell > 1$, the $\\ell $-deep sister family also includes all descendants of each $\\tilde{c}$ up to $\\ell -1$ levels deep, denoted $\\textsc {hops}_{\\ell -1}(\\tilde{c},\\downarrow )$. Formally:\nFor definitions and synonyms we build distractors from all of these sets (with a similar restriction on the depth of sister distractors as noted above). In doing this, we can systematically investigate model performance on a wide range of distractor sets.\nDataset Probes and Construction ::: WordNetQA ::: Perturbations and Semantic Clusters\nBased on how we generate data, for each concept $c$ (i.e., atomic WordNet synset) and probe type (i.e., definitions, hypernymy, etc.), we have a wide variety of questions related to $c$ that manipulate 1) the complexity of reasoning that is involved (e.g., the number of inferential hops) and; 2) the types of distractors (or distractor perturbations) that are employed. We call such sets semantic clusters. As we describe in the next section, semantic clusters allow us to devise new types of evaluation that reveal whether models have comprehensive and consistent knowledge of target concepts (e.g., evaluating whether a model can correctly answer several questions associated with a concept, as opposed to a few disjoint instances).\nDetails of the individual datasets are shown in Table TABREF12. From these sets, we follow BIBREF22 in allocating a maximum of 3k examples for training and reserve the rest for development and testing. Since we are interested in probing, having large held-out sets allows us to do detailed analysis and cluster-based evaluation.\nDataset Probes and Construction ::: DictionaryQA\nThe DictionaryQA dataset is created from the GCIDE dictionary, which is a comprehensive open-source English dictionary built largely from the Webster's Revised Unabridged Dictionary BIBREF38. Each entry consists of a word, its part-of-speech, its definition, and an optional example sentence (see Table TABREF14). Overall, 33k entries (out of a total of 155k) contain example sentences/usages. As with the WordNet probes, we focus on this subset so as to contextualize each word being probed. In contrast to WordNet, GCIDE does not have ISA relations or explicit synsets, so we take each unique entry to be a distinct sense. We then use the dictionary entries to create a probe that centers around word-sense disambiguation, as described below.\nDataset Probes and Construction ::: DictionaryQA ::: Example and Distractor Generation.\nTo generate gold questions and answers, we use the same generation templates for definitions exemplified in Figure TABREF8 for WordNetQA. To generate distractors, we simply take alternative definitions for the target words that represent a different word sense (e.g., the alternative definitions of gift shown in Table TABREF14), as well as randomly chosen definitions if needed to create a 5-way multiple choice question. As above, we reserve a maximum of 3k examples for training. Since we have only 9k examples in total in this dataset (see WordSense in Table TABREF12), we also reserve 3k each for development and testing.\nWe note that initial attempts to build this dataset through standard random splitting gave rise to certain systematic biases that were exploited by the choice-only baseline models described in the next section, and hence inflated overall model scores. After several efforts at filtering we found that, among other factors, using definitions from entries without example sentences as distractors (e.g., the first two entries in Table TABREF14) had a surprising correlation with such biases. This suggests that possible biases involving differences between dictionary entries with and without examples can taint the resulting automatically generated MCQA dataset (for more discussion on the pitfalls involved with automatic ",
+    "dataset construction, see Section SECREF5).\nProbing Methodology and Modeling\nGiven the probes above, we now can start to answer the empirical questions posed at the beginning. Our main focus is on looking at transformer-based MCQA models trained in the science domain (using the benchmarks shown in Table TABREF21). In this section, we provide details of MCQA and the target models, as well as several baselines that we use to sanity check our new datasets. To evaluate model competence, we look at a combination of model performance after science pre-training and after additional model fine-tuning using the lossless inoculation strategy of BIBREF22 (Section SECREF22). In Section SECREF24, we also discuss a cluster-level accuracy metric for measuring performance over semantic clusters.\nProbing Methodology and Modeling ::: Task Definition and Modeling\nGiven a dataset $D =\\lbrace (\\textbf {q}^{(d)}, \\lbrace a_{1}^{(d)},..., a_{N}^{(d)}\\rbrace ) \\rbrace _{d}^{\\mid D \\mid }$ consisting of pairs of questions stems $\\textbf {q}$ and answer choices $a_{i}$, the goal is to find the correct answer $a_{i^{*}}$ that correctly answers each $\\textbf {q}$. Throughout this paper, we look at 5-way multiple-choice problems (i.e., where each $N=5$).\nProbing Methodology and Modeling ::: Task Definition and Modeling ::: Question+Answer Encoder.\nTo model this, our investigation centers around the use of the transformer-based BIBREF25 BERT encoder and fine-tuning approach of BIBREF7 (see also BIBREF6). For each question and individual answer pair $q^{(j)}_{a_{i}}$, we assume the following rendering of this input:\nwhich is run through the pre-trained BERT encoder to generate a representation for $ q^{(j)}_{a_{i}}$ using the hidden state representation for CLS (i.e., the classifier token) $\\textbf {c}_{i}$:\nThe probability of a given answer $p^{(j)}_{i}$ is then computed as $p^{(j)}_{i} \\propto e^{\\textbf {v}\\cdot \\textbf {c}^{(j)}_{i}}$, which uses an additional set of classification parameters $\\textbf {v} \\in \\mathbb {R}^{H}$ that are optimized (along with the full transformer network) by taking the final loss of the probability of each correct answer $p_{i^{*}}$ over all answer choices:\nWe specifically use BERT-large uncased with whole-word masking, as well as the RoBERTa-large model from BIBREF9, which is a more robustly trained version of the original BERT model. Our system uses the implementations provided in AllenNLP BIBREF39 and Huggingface BIBREF40.\nProbing Methodology and Modeling ::: Task Definition and Modeling ::: Baselines and Sanity Checks.\nWhen creating synthetic datasets, it is important to ensure that systematic biases, or annotation artifacts BIBREF41, are not introduced into the resulting probes and that the target datasets are sufficiently challenging (or good, in the sense of BIBREF42). To test for this, we use several of the MCQA baseline models first introduced in BIBREF0, which take inspiration from the LSTM-based models used in BIBREF43 for NLI and various partial-input baselines based on these models.\nFollowing the notation from BIBREF0, for any given sequence $s$ of tokens in $\\lbrace q^{(j)}, a_{1}^{(j)},...,a_{N}^{(j)}\\rbrace $ in $D$, an encoding of $s$ is given as $h_{s}^{(j)} = \\textbf {BiLSTM}(\\textsc {embed}(s)) \\in \\mathbb {R}^{|s| \\times 2h}$ (where $h$ is the dimension of the hidden state in each directional network, and embed$(\\cdot )$ is an embedding function that assigns token-level embeddings to each token in $s$). A contextual representation for each $s$ is then built by applying an element-wise max operation over $h_{s}$ as follows:\nWith these contextual representations, different baseline models can be constructed. For example, a Choice-Only model, which is a variant of the well-known hypothesis-only baseline used in NLI BIBREF46, scores each choice $c_{i}$ in the following way:\nfor $\\textbf {W}^{T} \\in \\mathbb {R}^{2h}$ independently of the question and assigns a probability to each answer $p_{i}^{(j)} \\propto e^{\\alpha _{i}^{(j)}}$.\nA slight variant of this model, the Choice-to-choice model, tries to single out a given answer choice relative to other choices by scoring all choice pairs $\\alpha _{i,i^{\\prime }}^{(j)} = \\textsc {Att}(r^{(j)}_{c_{i}},r^{(j)}_{c_{i^{\\prime }}}) \\in \\mathbb {R}$ using a learned attention mechanism Att and finding the choice with the minimal similarity to other options (for full details, see their original paper). In using these partial-input baselines, which we train directly on each target probe, we can check whether systematic biases related to answer choices were introduced into the data creation process.\nA Question-to-choice model, in contrast, uses the contextual representations for each question and individual choice and an attention model Att model to get a score $\\alpha ^{(j)}_{q,i} = \\textsc {Att}(r^{(j)}_{q},r^{(j)}_{c_{i}}) \\in \\mathbb {R}$ as above. Here we also experiment with using ESIM BIBREF47 to generate the contextual representations $r$, as well as a simpler VecSimilarity model that measures the average vector similarity between question and answer tokens: $\\alpha ^{(j)}_{q,i} = \\textsc {Sim}(\\textsc {embed}(q^{(j)}),\\textsc {embed}(c^{(j)}_{i}))$. In contrast to the models above, these sets of baselines are used to check for artifacts between questions and answers that are not captured in the partial-input baselines (see discussion in BIBREF49) and ensure that the overall MCQA tasks are sufficiently difficult for our transformer models.\nProbing Methodology and Modeling ::: Inoculation and Pre-training\nUsing the various models introduced above, we train these models on benchmark tasks in the science domain and look at model performance on our probes with and without additional training on samples of probe data, building on the idea of inoculation from BIBREF23. Model inoculation is the idea of continuing to train models on new challenge tasks (in our cases, separately for each probe) using only a small amount of examples. Unlike in ordinary fine-tuning, the goal is not to learn an entirely re-purposed model, but to improve on (or vaccinate against) particular phenomena (e.g., our synthetic probes) that potentially deviate from a model's original training distribution (but that nonetheless might involve knowledge already contained in the model).\nIn the variant proposed in BIBREF22, for each pre-trained (science) model and architecture $M_{a}$ we continue training the model on $k$ new probe examples (with a maximum of $k=$ 3k) under a set of different hyper-parameter configurations $j \\in \\lbrace 1, ..., J\\rbrace $ and identify, for each $k$, the model $M_{*}^{a,k}$ with the best aggregate performance $S$ on the original (orig) and new task:\nAs in BIBREF22, we found all models to be especially sensitive to different learning rates, and performed comprehensive hyper-parameters searches that also manipulate the number of iterations and random seeds used.\nUsing this methodology, we can see how much exposure to new data it takes for a given model to master a new task, and whether there are phenomena that stress particular models (e.g., lead to catastrophic forgetting of the original task). Given the restrictions on the number of fine-tuning examples, our assumption is that when models are able to maintain good performance on their original task during inoculation, the quickness with which they are able to learn the inoculated task provides evidence of prior competence, which is precisely what we aim to probe. To measure past performance, we define a model's inoculation cost as the difference in the performance of this model on its original task before and after inoculation.\nWe pre-train on an aggregated training set of the benchmark science exams detailed in Table TABREF21, and created an aggregate development set of around 4k science questions for evaluating overall science performance and inoculation costs. To handle the mismatch between number of answer choices in these sets, we made all sets 5-way by adding empty answers as needed. We also experimented with a slight variant of inoculation, called add-some inoculation, which involves balancing the inoculation training sets with naturalistic science questions. We reserve the MCQL dataset in Table TABREF21 for this purpose, and experiment with balancing each probe example with a science example (x1 matching) and adding twice as many science questions (x2 matching, up to 3k) for each new example.\nProbing Methodology and Modeling ::: Evaluating Model Competence\nThe standard way to evaluate our MCQA models is by looking at the overall accuracy of the correct answer prediction, or what we call instance-level accuracy (as in ",
+    "Table TABREF25). Given the nature of our data and the existence of semantic clusters as detailed in Section SECREF11 (i.e., sets of questions and answers under different distractor choices and inference complexity), we also measure a model's cluster-level (or strict cluster) accuracy, which requires correctly answering all questions in a cluster. Example semantic clusters are shown in Table TABREF30; in the first case, there are 6 ISA$^\\uparrow $ questions (including perturbations) about the concept trouser.n.01 (e.g., involving knowing that trousers are a type of consumer good and garment/clothing), which a model must answer in order to receive full credit.\nOur cluster-based analysis is motivated by the idea that if a model truly knows the meaning of a given concept, such as the concept of trousers, then it should be able to answer arbitrary questions about this concept without sensitivity to varied distractors. While our strict cluster metric is simplistic, it takes inspiration from work on visual QA BIBREF53, and allows us to evaluate how consistent and robust models are across our different probes, and to get insight into whether errors are concentrated on a small set of concepts or widespread across clusters.\nResults and Findings\nIn this section, we provide the results of the empirical questions first introduced in Figure FIGREF1, starting with the results of our baseline models.\nResults and Findings ::: Are our Probes Sufficiently Challenging?\nAs shown in Table TABREF25, most of our partial-input baselines (i.e., Choice-Only and Choice-to-Choice models) failed to perform well on our dataset probes across a wide range of models, showing that such probes are generally immune from biases relating to how distractors were generated. As already discussed in Section SECREF13, however, initial versions of the DictionaryQA dataset had unforeseen biases partly related to whether distractors were sampled from entries without example sentences, which resulted in high Choice-Only-GloVe scores ranging around 56% accuracy before a filtering step was applied to remove these distractors.\nWe had similar issues with the hypernymy probe which, even after a filtering step that used our Choice-to-Choice-GloVe model, still leads to high results on the BERT and RoBERTa choice-only models. Given that several attempts were made to entirely de-duplicate the different splits (both in terms of gold answers and distractor types), the source of these biases is not at all obvious, which shows how easy it is for unintended biases in expert knowledge to appear in the resulting datasets and the importance of having rigorous baselines. We also note the large gap in some cases between the BERT and RoBERTa versus GloVe choice-only models, which highlights the need for having partial-input baselines that use the best available models.\nUsing a more conventional set of Task-Specific QA models (i.e., the LSTM-based Question-to-Choice models trained directly on the probes), we can see that results are not particularly strong on any of the datasets, suggesting that our probes are indeed sufficiently challenging and largely immune from overt artifacts. The poor performance of the VecSimilarity (which uses pre-trained Word2Vec embeddings without additional training) provides additional evidence that elementary lexical matching strategies are insufficient for solving any of the probing tasks.\nResults and Findings ::: How well do pre-trained MCQA models do?\nScience models that use non-transformer based encoders, such as the ESIM model with GloVe and ELMO, perform poorly across all probes, in many cases scoring near random chance, showing limits to how well they generalize from science to other tasks even with pre-trained GloVe and ELMO embeddings. In sharp contrast, the transformer models have mixed results, the most striking result being the RoBERTa models on the definitions and synonymy probes (achieving a test accuracy of 77% and 61%, respectively), which outperform several of the task-specific LSTM models trained directly on the probes. At first glance, this suggests that RoBERTa, which generally far outpaces even BERT across most probes, has high competence of definitions and synonyms even without explicit training on our new tasks.\nGiven the controlled nature of our probes, we can get a more detailed view of how well the science models are performing across different reasoning and distractor types, as shown in the first column of Figure FIGREF28 for ESIM and RoBERTa. The ESIM science model without training has uniformly poor performance across all categories, whereas the performance of RoBERTa is more varied. Across all datasets and number of hops (i.e., the rows in the heat maps), model performance for RoBERTa is consistently highest among examples with random distractors (i.e., the first column), and lowest in cases involving distractors that are closest in WordNet space (e.g., sister and ISA, or up/down, distractors of distance $k^{\\prime }=1$). This is not surprising, given that, in the first case, random distractors are likely to be the easiest category (and the opposite for distractors close in space), but suggests that RoBERTa might only be getting the easiest cases correct.\nModel performance also clearly degrades for hypernymy and hyponymy across all models as the number of hops $k$ increases (see red dashed boxes). For example, problems that involve hyponym reasoning with sister distractors of distance $k^{\\prime }=1$ (i.e., the second column) degrades from 47% to 15% when the number of hops $k$ increases from 1 to 4. This general tendency persists even after additional fine-tuning, as we discuss next, and gives evidence that models are limited in their capacity for certain types of multi-hop inferences.\nAs discussed by BIBREF26, the choice of generation templates can have a significant effect on model performance. The results so far should therefore be regarded as a lower bound on model competence. It is possible that model performance is high for definitions, for example, because the associated templates best align with the science training distribution (which we know little about). For this reason, the subsequent inoculation step is important—it gives the model an opportunity to learn about our target templates and couple this learned knowledge with its general knowledge acquired during pre-training and science training (which is, again, what we aim to probe).\nResults and Findings ::: Can Models Be Effectively Inoculated?\nModel performance after additional fine-tuning, or inoculation, is shown in the last 3 rows of Table TABREF25, along with learning curves shown in Figure FIGREF29 for a selection of probes and models. In the former case, the performance represents the model (and inoculation amount) with the highest aggregate performance over the old task and new probe. Here we again see the transformer-based models outperform non-transformer models, and that better models correlate with lower inoculation costs. For example, when inoculating on synonymy, the cost for ESIM is around 7% reduced accuracy on its original task, as opposed to $< 1$% and around 1% for BERT and RoBERTa, respectively. This shows the high capacity for transformer models to absorb new tasks with minimal costs, as also observed in BIBREF22 for NLI.\nAs shown in Figure FIGREF29, transformer models tend to learn most tasks fairly quickly while keeping constant scores on their original tasks (i.e., the flat dashed lines observed in plots 1-4), which gives evidence of high competence. In both cases, add-some inoculation proves to be a cheap and easy way to 1) improve scores on the probing tasks (i.e., the solid black and blue lines in plot 1) and; 2) minimize loss on science (e.g., the blue and black dashed lines in plots 2-4). The opposite is the case for ESIM (plots 5-6); models are generally unable to simultaneously learn individual probes without degrading on their original task, and adding more science data during inoculation confuses models on both tasks.\nAs shown in Figure FIGREF28, RoBERTa is able to significantly improve performance across most categories even after inoculation with a mere 100 examples (the middle plot), which again provides strong evidence of prior competence. As an example, RoBERTa improves on 2-hop hyponymy inference with random distractors by 18% (from 59% to 77%). After 3k examples, the model has high performance on virtually all categories (the same score increases from 59% to 87%), however results still tends to degrade as a function of hop and distractor complexity, as discussed above.\nDespite the high performance of our transformer models after inoculation, model performance on most probes (with the exception of Definitions) averages around 80% for our best models. This suggests that there is still considerable room for improvement, especially for synonymy and word sense, which is a topic that we discuss more in Section SECREF6.\nResults and Findings ::: Are Models Consistent across Clusters?\nTable TABREF32 shows cluster-level accuracies for the different WordNetQA probes. As with performance across the different inference/distractor categories, these results are mixed. For some probes, such as definitions, our best models appear to be rather robust; e.g., our RoBERTa model has a cluster accuracy of $75\\%$, meaning that it can answer all questions perfectly for 75% of the target concepts and that errors are concentrated on a small minority (25%) of concepts. On synonymy and hypernymy, both BERT and RoBERTa appear robust on the majority of concepts, showing that errors are similarly concentrated. In contrast, our best model on hyponymy has an accuracy of 36%, meaning that its errors are spread across ",
+    "many concepts, thus suggesting less robustness.\nTable TABREF30 shows a selection of semantic clusters involving ISA reasoning, as well as the model performance over different answers (shown symbolically) and perturbations. For example, in the the second case, the cluster is based around the concept/synset oppose.v.06 and involves 4 inferences and a total 24 questions (i.e., inferences with perturbations). Our weakest model, ESIM, answers only 5 out of 24 questions correctly, whereas RoBERTa gets 21/24. In the other cases, RoBERTa gets all clusters correct, whereas BERT and ESIM get none of them correct.\nWe emphasize that these results only provide a crude look into model consistency and robustness. Recalling again the details in Table TABREF12, probes differ in terms of average size of clusters. Hyponymy, in virtue of having many more questions per cluster, might simply be a much more difficult dataset. In addition, such a strict evaluation does not take into account potential errors inside of clusters, which is an important issue that we discuss in the next section. We leave addressing such issues and coming up with more insightful cluster-based metrics for future work.\nDiscussion and Conclusion\nWe presented several new challenge datasets and a novel methodology for automatically building such datasets from knowledge graphs and taxonomies. We used these to probe state-of-the-art open-domain QA models (centering around models based on variants of BERT). While our general methodology is amendable to any target knowledge resource or QA model/domain, we focus on probing definitions and ISA knowledge using open-source dictionaries and MCQA models trained in the science domain.\nWe find, consistent with recent probing studies BIBREF26, that transformer-based models have a remarkable ability to answer questions that involve complex forms of relational knowledge, both with and without explicit exposure to our new target tasks. In the latter case, a newer RoBERTa model trained only on benchmark science tasks is able to outperform several task-specific LSTM-based models trained directly on our probing data. When re-trained on small samples (e.g., 100 examples) of probing data using variations of the lossless inoculation strategy from BIBREF22, RoBERTa is able to master many aspects of our probes with virtually no performance loss on its original QA task.\nThese positive results suggest that transformer-based models, especially models additionally fine-tuned on small samples of synthetic data, can be used in place of task-specific models used for querying relational knowledge, as has already been done for targeted tasks such as word sense disambiguation BIBREF54. Since models seem to already contain considerable amounts of relational knowledge, our simple inoculation strategy, which tries to nudge models to bring out this knowledge explicitly, could serve as a cheaper alternative to recent attempts to build architectures that explicitly incorporate structured knowledge BIBREF55; we see many areas where our inoculation strategy could be improved for such purposes, including having more complex loss functions that manage old and new information, as well as using techniques that take into account network plasticity BIBREF56.\nThe main appeal of using automatically generate datasets is the ability to systematically manipulate and control the complexity of target questions, which allows for more controlled experimentation and new forms of evaluation. Despite the positive results described above, results that look directly at the effect of different types of distractors and the complexity of reasoning show that our best models, even after additional fine-tuning, struggle with certain categories of hard distractors and multi-hop inferences. For some probes, our cluster-based analysis also reveals that errors are widespread across concept clusters, suggesting that models are not always consistent and robust. These results, taken together with our findings about the vulnerability of synthetic datasets to systematic biases, suggest that there is much room for improvement and that the positive results should be taken with a grain of salt. Developing better ways to evaluate semantic clusters and model robustness would be a step in this direction.\nWe emphasize that using synthetic versus naturalistic QA data comes with important trade-offs. While we are able to generate large amounts of systematically controlled data at virtually no cost or need for manual annotation, it is much harder to validate the quality of such data at such a scale and such varying levels of complexity. Conversely, with benchmark QA datasets, it is much harder to perform the type of careful manipulations and cluster-based analyses we report here. While we assume that the expert knowledge we employ, in virtue of being hand-curated by human experts, is generally correct, we know that such resources are fallible and error-prone. Initial crowd-sourcing experiments that look at validating samples of our data show high agreement across probes and that human scores correlate with the model trends across the probe categories. More details of these studies are left for future work."
+  ],
+  "questions": [
+    {
+      "id": "3ca65b23b3cb316653709b469b4a9b42b790e0350c76ae1a",
+      "question": "Is WordNet useful for taxonomic reasoning for this task?",
+      "references": [
+        "Unanswerable",
+        "Yes"
+      ],
+      "native_question": "75ff6e425ce304a35f18c0230c0d13d3913a31a9",
+      "source_annotations": [
+        {
+          "citations": [],
+          "id": "b251506d26526696784acefed2e6aa17e7720be2",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3157,
+                  4010
+                ]
+              ],
+              "text": "While our methodology is amenable to any knowledge source and set of models/benchmark tasks, we focus on probing state-of-the-art transformer models BIBREF7, BIBREF9 in the domain of science MCQA. For sources of expert knowledge, we use WordNet, a comprehensive lexical ontology, and other publicly available dictionary resources. We devise probes that measure model competence in definition and taxonomic knowledge in different settings (including hypernymy, hyponymy, and synonymy detection, and word sense disambiguation). This choice is motivated by fact that the science domain is considered particularly challenging for QA BIBREF10, BIBREF11, BIBREF12, and existing science benchmarks are known to involve widespread use of such knowledge (see BIBREF1, BIBREF13 for analysis), which is also arguably fundamental to more complex forms of reasoning."
+            }
+          ],
+          "id": "c9fcd4b9fb9a3782aa934f707d2b235103fec9a8",
+          "kind": "text",
+          "reference": "Yes"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "yes"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "yes"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "2048": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_json": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        }
+      }
+    },
+    {
+      "id": "a65a814bec0bd2085660d75fc5eeb39935a7cea44abab2b1",
+      "question": "Are the automatically constructed datasets subject to quality control?",
+      "references": [
+        "No",
+        "No"
+      ],
+      "native_question": "e97186c51d4af490dba6faaf833d269c8256426c",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8319,
+                  8350
+                ],
+                [
+                  10809,
+                  10840
+                ],
+                [
+                  11749,
+                  11780
+                ],
+                [
+                  13742,
+                  13773
+                ],
+                [
+                  14929,
+                  14960
+                ],
+                [
+                  16080,
+                  16111
+                ],
+                [
+                  16874,
+                  16905
+                ]
+              ],
+              "text": "Dataset Probes and Construction"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8351,
+                  9025
+                ]
+              ],
+              "text": "Our probing methodology starts by constructing challenge datasets (Figure FIGREF1, yellow box) from a target set of knowledge resources. Each of our probing datasets consists of multiple-choice questions that include a question $\\textbf {q}$ and a set of answer choices or candidates $\\lbrace a_{1},...a_{N}\\rbrace $. This section describes in detail the 5 different datasets we build, which are drawn from two sources of expert knowledge, namely WordNet BIBREF35 and the GNU Collaborative International Dictionary of English (GCIDE). We describe each resource in turn, and explain how the resulting dataset probes, which we call WordNetQA and DictionaryQA, are constructed."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9026,
+                  9677
+                ]
+              ],
+              "text": "For convenience, we will describe each source of expert knowledge as a directed, edge-labeled graph $G$. The nodes of this graph are $\\mathcal {V} = \\mathcal {C} \\cup \\mathcal {W} \\cup \\mathcal {S} \\cup \\mathcal {D}$, where $\\mathcal {C}$ is a set of atomic concepts, $\\mathcal {W}$ a set of words, $\\mathcal {S}$ a set of sentences, and $\\mathcal {D}$ a set of definitions (see Table TABREF4 for details for WordNet and GCIDE). Each edge of $G$ is directed from an atomic concept in $\\mathcal {C}$ to another node in $V$, and is labeled with a relation, such as hypernym or isa$^\\uparrow $, from a set of relations $\\mathcal {R}$ (see Table TABREF4)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9678,
+                  10115
+                ]
+              ],
+              "text": "When defining our probe question templates, it will be useful to view $G$ as a set of (relation, source, target) triples $\\mathcal {T} \\subseteq \\mathcal {R} \\times \\mathcal {C} \\times \\mathcal {V}$. Due to their origin in an expert knowledge source, such triples preserve semantic consistency. For instance, when the relation in a triple is def, the corresponding edge maps a concept in $\\mathcal {C}$ to a definition in $\\mathcal {D}$."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10116,
+                  10808
+                ]
+              ],
+              "text": "To construct probe datasets, we rely on two heuristic functions, defined below for each individual probe: $\\textsc {gen}_{\\mathcal {Q}}(\\tau )$, which generates gold question-answer pairs $(\\textbf {q},\\textbf {a})$ from a set of triples $\\tau \\subseteq \\mathcal {T}$ and question templates $\\mathcal {Q}$, and $\\textsc {distr}(\\tau ^{\\prime })$, which generates distractor answers choices $\\lbrace a^{\\prime }_{1},...a^{\\prime }_{N-1} \\rbrace $ based on another set of triples $\\tau ^{\\prime }$ (where usually $\\tau \\subset \\tau ^{\\prime }$). For brevity, we will use $\\textsc {gen}(\\tau )$ to denote $\\textsc {gen}_{\\mathcal {Q}}(\\tau )$, leaving question templates $\\mathcal {Q}$ implicit."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10809,
+                  10854
+                ],
+                [
+                  11749,
+                  11794
+                ],
+                [
+                  13742,
+                  13787
+                ],
+                [
+                  14929,
+                  14974
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: WordNetQA"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10855,
+                  11748
+                ]
+              ],
+              "text": "WordNet is an English lexical database consisting of around 117k concepts, which are organized into groups of synsets that each contain a gloss (i.e., a definition of the target concept), a set of representative English words (called lemmas), and, in around 33k synsets, example sentences. In addition, many synsets have ISA links to other synsets that express complex taxonomic relations. Figure FIGREF6 shows an example and Table TABREF4 summarizes how we formulate WordNet as a set of triples $\\mathcal {T}$ of various types. These triples together represent a directed, edge-labeled graph $G$. Our main motivation for using WordNet, as opposed to a resource such as ConceptNet BIBREF36, is the availability of glosses ($\\mathcal {D}$) and example sentences ($\\mathcal {S}$), which allows us to construct natural language questions that contextualize the types of concepts we want to probe."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11749,
+                  11855
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: WordNetQA ::: Example Generation @!START@$\\textsc {gen}(\\tau )$@!END@."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11856,
+                  12365
+                ]
+              ],
+              "text": "We build 4 individual datasets based on semantic relations native to WordNet (see BIBREF37): hypernymy (i.e., generalization or ISA reasoning up a taxonomy, ISA$^\\uparrow $), hyponymy (ISA$^{\\downarrow }$), synonymy, and definitions. To generate a set of questions in each case, we employ a number of rule templates $\\mathcal {Q}$ that operate over tuples. A subset of such templates is shown in Table TABREF8. The templates were designed to mimic naturalistic questions we observed in our science benchmarks."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12366,
+                  13244
+                ]
+              ],
+              "text": "For example, suppose we wish to create a question $\\textbf {q}$ about the definition of a target concept $c \\in \\mathcal {C}$. We first select a question template from $\\mathcal {Q}$ that first introduces the concept $c$ and its lemma $l \\in \\mathcal {W}$ in context using the example sentence $s \\in \\mathcal {S}$, and then asks to identify the corresponding WordNet gloss $d \\in \\mathcal {D}$, which serves as the gold answer $\\textbf {a}$. The same is done for ISA reasoning; each question about a hypernym/hyponym relation between two concepts $c \\rightarrow ^{\\uparrow /\\downarrow } c^{\\prime } \\in \\mathcal {T}_{i}$ (e.g., $\\texttt {dog} \\rightarrow ^{\\uparrow /\\downarrow } \\texttt {animal/terrier}$) first introduces a context for $c$ and then asks for an answer that identifies $c^{\\prime }$ (which is also provided with a gloss so as to contain all available context)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13245,
+                  13593
+                ]
+              ],
+              "text": "In the latter case, the rules $(\\texttt {isa}^{r},c,c^{\\prime }) \\in \\mathcal {T}_i$ in Table TABREF8 cover only direct ISA links from $c$ in direction $r \\in \\lbrace \\uparrow ,\\downarrow \\rbrace $. In practice, for each $c$ and direction $r$, we construct tests that cover the set HOPS$(c,r)$ of all direct as well as derived ISA relations of $c$:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13594,
+                  13741
+                ]
+              ],
+              "text": "This allows us to evaluate the extent to which models are able to handle complex forms of reasoning that require several inferential steps or hops."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13742,
+                  13864
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: WordNetQA ::: Distractor Generation: @!START@$\\textsc {distr}(\\tau ^{\\prime })$@!END@."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  13865,
+                  14672
+                ]
+              ],
+              "text": "An example of how distractors are generated is shown in Figure FIGREF6, which relies on similar principles as above. For each concept $c$, we choose 4 distractor answers that are close in the WordNet semantic space. For example, when constructing hypernymy tests for $c$ from the set hops$(c,\\uparrow )$, we build distractors by drawing from $\\textsc {hops}(c,\\downarrow )$ (and vice versa), as well as from the $\\ell $-deep sister family of $c$, defined as follows. The 1-deep sister family is simply $c$'s siblings or sisters, i.e., the other children $\\tilde{c} \\ne c$ of the parent node $c^{\\prime }$ of $c$. For $\\ell > 1$, the $\\ell $-deep sister family also includes all descendants of each $\\tilde{c}$ up to $\\ell -1$ levels deep, denoted $\\textsc {hops}_{\\ell -1}(\\tilde{c},\\downarrow )$. Formally:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14673,
+                  14928
+                ]
+              ],
+              "text": "For definitions and synonyms we build distractors from all of these sets (with a similar restriction on the depth of sister distractors as noted above). In doing this, we can systematically investigate model performance on a wide range of distractor sets."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14929,
+                  15014
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: WordNetQA ::: Perturbations and Semantic Clusters"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  15015,
+                  15750
+                ]
+              ],
+              "text": "Based on how we generate data, for each concept $c$ (i.e., atomic WordNet synset) and probe type (i.e., definitions, hypernymy, etc.), we have a wide variety of questions related to $c$ that manipulate 1) the complexity of reasoning that is involved (e.g., the number of inferential hops) and; 2) the types of distractors (or distractor perturbations) that are employed. We call such sets semantic clusters. As we describe in the next section, semantic clusters allow us to devise new types of evaluation that reveal whether models have comprehensive and consistent knowledge of target concepts (e.g., evaluating whether a model can correctly answer several questions associated with a concept, as opposed to a few disjoint instances)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  15751,
+                  16079
+                ]
+              ],
+              "text": "Details of the individual datasets are shown in Table TABREF12. From these sets, we follow BIBREF22 in allocating a maximum of 3k examples for training and reserve the rest for development and testing. Since we are interested in probing, having large held-out sets allows us to do detailed analysis and cluster-based evaluation."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  16080,
+                  16128
+                ],
+                [
+                  16874,
+                  16922
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: DictionaryQA"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  16129,
+                  16873
+                ]
+              ],
+              "text": "The DictionaryQA dataset is created from the GCIDE dictionary, which is a comprehensive open-source English dictionary built largely from the Webster's Revised Unabridged Dictionary BIBREF38. Each entry consists of a word, its part-of-speech, its definition, and an optional example sentence (see Table TABREF14). Overall, 33k entries (out of a total of 155k) contain example sentences/usages. As with the WordNet probes, we focus on this subset so as to contextualize each word being probed. In contrast to WordNet, GCIDE does not have ISA relations or explicit synsets, so we take each unique entry to be a distinct sense. We then use the dictionary entries to create a probe that centers around word-sense disambiguation, as described below."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  16874,
+                  16961
+                ]
+              ],
+              "text": "Dataset Probes and Construction ::: DictionaryQA ::: Example and Distractor Generation."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  16962,
+                  17588
+                ]
+              ],
+              "text": "To generate gold questions and answers, we use the same generation templates for definitions exemplified in Figure TABREF8 for WordNetQA. To generate distractors, we simply take alternative definitions for the target words that represent a different word sense (e.g., the alternative definitions of gift shown in Table TABREF14), as well as randomly chosen definitions if needed to create a 5-way multiple choice question. As above, we reserve a maximum of 3k examples for training. Since we have only 9k examples in total in this dataset (see WordSense in Table TABREF12), we also reserve 3k each for development and testing."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  17589,
+                  18354
+                ]
+              ],
+              "text": "We note that initial attempts to build this dataset through standard random splitting gave rise to certain systematic biases that were exploited by the choice-only baseline models described in the next section, and hence inflated overall model scores. After several efforts at filtering we found that, among other factors, using definitions from entries without example sentences as distractors (e.g., the first two entries in Table TABREF14) had a surprising correlation with such biases. This suggests that possible biases involving differences between dictionary entries with and without examples can taint the resulting automatically generated MCQA dataset (for more discussion on the pitfalls involved with automatic dataset construction, see Section SECREF5)."
+            }
+          ],
+          "id": "cc9f15c1050efaa00fd6339cce6f9a59f9a23aa9",
+          "kind": "text",
+          "reference": "No"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  41072,
+                  41987
+                ]
+              ],
+              "text": "We emphasize that using synthetic versus naturalistic QA data comes with important trade-offs. While we are able to generate large amounts of systematically controlled data at virtually no cost or need for manual annotation, it is much harder to validate the quality of such data at such a scale and such varying levels of complexity. Conversely, with benchmark QA datasets, it is much harder to perform the type of careful manipulations and cluster-based analyses we report here. While we assume that the expert knowledge we employ, in virtue of being hand-curated by human experts, is generally correct, we know that such resources are fallible and error-prone. Initial crowd-sourcing experiments that look at validating samples of our data show high agreement across probes and that human scores correlate with the model trends across the probe categories. More details of these studies are left for future work."
+            }
+          ],
+          "id": "9dd75e424c583f2f746794c43d20b9a8b8f44a2a",
+          "kind": "text",
+          "reference": "No"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "yes"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "yes"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes, the automatically constructed datasets are subject to quality control through filtering and baseline testing to remove systematic biases."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes, the automatically constructed datasets are subject to quality control through filtering and baseline testing to remove systematic biases."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Yes, the automatically constructed datasets are subject to quality control through filtering to reduce bias and human validation confirms probe quality."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.18181818181818182,
+          "prediction": "No, the automatically constructed datasets are not subject to quality control."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "State-of-the-art transformer models show strong abilities in recognizing basic knowledge like definitions and taxonomic relationships, even without fine-tuning. These capabilities are tested through synthetic multiple-choice questions generated from structured expert knowledge sources such as WordNet and GCIDE. The probes assess core linguistic and conceptual skills including hypernymy, hyponymy, synonymy, and word sense disambiguation. While models achieve up to 77% accuracy on definition tasks—outperforming task-specific LSTM models (51%)—performance drops significantly in more complex scenarios. Accuracy degrades by 8–15% when moving from one-hop to two-hop taxonomic links and by 14–44% under cluster-based analysis, which evaluates whether models grasp multiple facts about a concept rather than just isolated answers. This reveals gaps in fundamental reasoning skills, especially in handling broader conceptual hierarchies. The models can be effectively retrained on as few as 100 probe examples with minimal loss in original task performance. Unlike prior work focused on NLI or cloze-style probing, this study uses rich, automatically generated QA datasets from large knowledge graphs, enabling systematic, scalable evaluation. The findings highlight both strengths and critical limitations in current QA models’ grasp of basic scientific and lexical knowledge.",
+          "stored_tokens": 259,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f085a736f489955356514ae594e556495755a8240da0a3fc0679c01e2986888c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 253, \"rendered_sha256\": \"f085a736f489955356514ae594e556495755a8240da0a3fc0679c01e2986888c\", \"stored_tokens\": 259, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "State-of-the-art transformer models excel at recognizing basic knowledge like definitions and taxonomic relationships, even without fine-tuning, as demonstrated through synthetic multiple-choice questions derived from expert knowledge sources such as WordNet and GCIDE. These probes evaluate core linguistic skills including hypernymy, hyponymy, synonymy, and word sense disambiguation. Models achieve up to 77% accuracy on definition tasks—outperforming LSTM models at 51%—but performance drops sharply in complex scenarios: accuracy declines by 8–15% when moving from one-hop to two-hop taxonomic links and by 14–44% under cluster-based analysis, which tests whether models grasp multiple facts about a concept. This reveals significant gaps in reasoning, especially in handling broader conceptual hierarchies. The models can be effectively retrained on as few as 100 probe examples with minimal loss in original performance.  \n\nKnowledge is represented as a set of (relation, source, target) triples, preserving semantic consistency. For instance, a \"def\" relation maps a concept to its definition. Probe datasets are constructed using two key functions: $\\textsc{gen}(\\tau)$ generates gold question-answer pairs from triples and templates, while $\\textsc{distr}(\\tau')$ creates distractor options from related triples. In WordNetQA, 4 probe types—hypernymy, hyponymy, synonymy, and definitions—are built using naturalistic templates that incorporate context from glosses and example sentences. Questions are designed to reflect real-world scientific queries, and for each concept, tests cover all direct and derived ISA relations via hops, enabling evaluation of multi-hop reasoning. Distractors are generated from semantically close concepts, including siblings and deeper sister families, to test robustness.  \n\nSemantic clusters group questions by reasoning complexity and distractor type, allowing evaluation of a model’s comprehensive understanding of a concept. For DictionaryQA, built from GCIDE, each dictionary entry represents a distinct word sense, and probes focus on word-sense disambiguation. Distractors come from alternative definitions or randomly selected ones. Initial random splits introduced biases, particularly when using definitions without example sentences, highlighting risks in automatic dataset generation. Both datasets use up to 3k examples for training, with the rest reserved for development and testing, enabling detailed, cluster-based analysis. These methods provide a scalable, systematic way to assess fundamental knowledge and reasoning capabilities in QA models.",
+          "stored_tokens": 503,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "26a6b617ff37f699a9e1e970c4c3d5e4ab496d1ad7d6cb45866d74c45d945322",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 9, \"rendered_sha256\": \"26a6b617ff37f699a9e1e970c4c3d5e4ab496d1ad7d6cb45866d74c45d945322\", \"stored_tokens\": 503, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "State-of-the-art transformer models excel at recognizing basic knowledge like definitions, hypernyms, hyponyms, and synonyms without fine-tuning, achieving up to 77% accuracy—outperforming LSTM models at 51%. Performance drops significantly in complex reasoning: accuracy declines by 8–15% in two-hop taxonomic links and 14–44% under cluster-based analysis, revealing gaps in handling broader conceptual hierarchies. Models can be effectively retrained on as few as 100 probe examples with minimal loss in original performance.  \n\nKnowledge is represented as (relation, source, target) triples, such as \"def\" linking a concept to its definition. Probe datasets use $\\textsc{gen}(\\tau)$ to generate gold question-answer pairs and $\\textsc{distr}(\\tau')$ to create distractors from semantically close concepts. In WordNetQA, five probe types—hypernymy, hyponymy, synonymy, definition, and ISA relations—are built with naturalistic templates using glosses and example sentences. Distractors come from siblings, sister families, or alternative definitions to test robustness. DictionaryQA, from GCIDE, focuses on word-sense disambiguation, with distractors drawn from alternative or random definitions.  \n\nThe evaluation uses 5-way multiple-choice questions (N=5), with answers scored via a transformer-based BERT-large or RoBERTa-large encoder. The CLS token’s hidden state $\\textbf{c}_i$ is used to compute answer probabilities $p_i \\propto e^{\\textbf{v} \\cdot \\textbf{c}_i}$, where $\\textbf{v}$ is optimized during training. Baseline models include Choice-Only, Choice-to-Choice, and Question-to-Choice variants, which test for biases in answer choices or question-answer relationships. These baselines help detect artifacts in synthetic data creation.  \n\nModels are pre-trained on science benchmarks and evaluated using instance-level accuracy. The inoculation strategy involves fine-tuning on small probe sets (up to 3k examples) to assess prior knowledge. Inoculation cost measures performance drop on original tasks after training. Hyperparameter searches focus on learning rates, iterations, and random seeds. Add-some inoculation balances probe examples with naturalistic science questions to improve generalization. Cluster-level accuracy evaluates performance across semantic clusters, reflecting reasoning complexity.",
+          "stored_tokens": 497,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3d8dcaf1dd62005f4e8bbd064d9593d13fc474341536408415b3aa5b4f79e02f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 15, \"rendered_sha256\": \"3d8dcaf1dd62005f4e8bbd064d9593d13fc474341536408415b3aa5b4f79e02f\", \"stored_tokens\": 497, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Transformer models achieve 77% accuracy on definitions, hypernyms, hyponyms, and synonyms without fine-tuning, outperforming LSTMs at 51%. Performance drops 8–15% in two-hop links and 14–44% in cluster-based analysis, revealing limits in complex reasoning. Models can be retrained on as few as 100 probe examples with minimal loss on original tasks.  \n\nKnowledge is encoded as (relation, source, target) triples. Probes use $\\textsc{gen}(\\tau)$ for gold QA pairs and $\\textsc{distr}(\\tau')$ for distractors from siblings, sister families, or alternative definitions. WordNetQA includes hypernymy, hyponymy, synonymy, definition, and ISA probes. DictionaryQA focuses on word-sense disambiguation with alternative or random distractors.  \n\nEvaluation uses 5-way multiple-choice questions. Answers are scored via BERT-large or RoBERTa-large using the CLS token’s hidden state $\\textbf{c}_i$, with probabilities $p_i \\propto e^{\\textbf{v} \\cdot \\textbf{c}_i}$. Baseline models (Choice-Only, Choice-to-Choice, Question-to-Choice) detect biases in distractor generation or answer choices.  \n\nRoBERTa achieves 77% on definitions and 61% on synonymy, outperforming task-specific LSTMs. Performance degrades with more hops: hyponymy drops from 47% to 15% over four hops. RoBERTa performs best with random distractors, worst with close WordNet neighbors.  \n\nInoculation with 100–3k examples improves performance. RoBERTa gains 18% on 2-hop hyponymy with 100 examples, reaches 87% after 3k. Inoculation cost: RoBERTa loses <1% accuracy, ESIM loses 7%. Add-some inoculation improves probe scores and minimizes science task loss.  \n\nCluster-level accuracy requires answering all questions in a semantic cluster. RoBERTa achieves 75% on definitions, showing robustness with errors in only 25% of concepts. Hyponymy drops to 36%, indicating widespread errors. Synonymy and hypernymy show moderate robustness.",
+          "stored_tokens": 498,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "e3df3e1f6a8fb45206ccfaa4fd5095c913644506c910a3b0cfeec8c24b13d105",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 203, \"reason\": \"over_budget:715>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"ef58f4ab65fe959b863dc7633a5bff602cb59cc77700eaa347d495178b09bebd\", \"stored_tokens\": 715, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:715>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 14, \"rendered_sha256\": \"e3df3e1f6a8fb45206ccfaa4fd5095c913644506c910a3b0cfeec8c24b13d105\", \"stored_tokens\": 498, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "Transformer models achieve 77% accuracy on definitions, hypernyms, hyponyms, synonyms without fine-tuning, outperforming LSTMs at 51%. Hyponymy drops to 15% over four hops; cluster analysis shows widespread errors. RoBERTa reaches 77% on definitions, 61% on synonymy, performs best with random distractors. Inoculation with 100 examples boosts 2-hop hyponymy by 18%, reaches 87% after 3k; RoBERTa loses <1% accuracy, ESIM loses 7%.  \n\nKnowledge encoded as (relation, source, target) triples. Probes use $\\textsc{gen}(\\tau)$ for gold, $\\textsc{distr}(\\tau')$ for distractors. WordNetQA includes ISA, hypernymy, hyponymy, synonymy, definition. DictionaryQA focuses on word-sense disambiguation. Evaluation uses 5-way MCQs, scored via CLS token hidden state $\\textbf{c}_i$, with $p_i \\propto e^{\\textbf{v} \\cdot \\textbf{c}_i}$.  \n\nIn a cluster on oppose.v.06 with 24 questions, ESIM answers 5, RoBERTa answers 21. RoBERTa gets all clusters correct; BERT and ESIM get none. Hyponymy has more questions per cluster, making it harder. Errors are widespread, indicating poor consistency.  \n\nSynthetic datasets enable controlled, scalable evaluation but lack full validation. Human validation shows high agreement with model trends. Future work needs better cluster-based metrics and robustness evaluation. Inoculation unlocks latent relational knowledge with minimal performance loss.",
+          "stored_tokens": 369,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "d1f35adbc0250931aba35e47138cfefb65065e7120d38e245387603af1871e21",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 12, \"reason\": \"over_budget:524>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"9ee1f0d0d278f770dcfafb873baa949eb1f8c91fccec51ff8abc679dc61cae84\", \"stored_tokens\": 524, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:524>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 143, \"rendered_sha256\": \"d1f35adbc0250931aba35e47138cfefb65065e7120d38e245387603af1871e21\", \"stored_tokens\": 369, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"datasets\":[\"WordNetQA\",\"DictionaryQA\"],\"evaluation_focus\":[\"definitions\",\"taxonomic hierarchies\",\"hypernymy\",\"hyponymy\",\"synonymy\",\"word sense disambiguation\"],\"key_facts\":\"State-of-the-art transformer QA models show strong ability to recognize definitions and taxonomic knowledge without fine-tuning. Models achieve 77% accuracy on definition probes vs. 51% for task-specific LSTM models. Performance degrades significantly on hyponym probes (8–15% drop from 1-hop to 2-hop) and WordNetQA cluster-based analysis (14–44% drop), indicating gaps in understanding broader concept relationships. Probes are generated automatically from structured knowledge sources like WordNet and GCIDE using directed, edge-labeled graphs with concepts, words, sentences, and definitions. Probes test hypernymy, hyponymy, synonymy, and word sense disambiguation. Models can be effectively re-trained on small probe samples (e.g., 100 examples) with minimal loss on original tasks. Methodology enables systematic, controlled evaluation of model competence in open-domain MCQA, revealing both strengths and critical weaknesses in foundational knowledge and reasoning.\",\"knowledge_sources\":[\"WordNet\",\"GCIDE\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_analysis_drop\":\"14-44%\",\"hyponym_drop\":\"8-15%\",\"lstm_model_accuracy\":\"51%\"},\"retraining_effect\":\"Effective with as few as 100 probe examples; high probe performance correlates with low drop on original tasks\"}",
+          "stored_tokens": 325,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ca1126930426cc4c4775bd3f0174c233f135ca44851110783df065e56e117e0a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 187, \"rendered_sha256\": \"ca1126930426cc4c4775bd3f0174c233f135ca44851110783df065e56e117e0a\", \"stored_tokens\": 325, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"dataset_details\":{\"DictionaryQA\":{\"bias_note\":\"Initial random splits introduced biases; entries without examples correlated with model overfitting\",\"construction\":\"Each entry is a distinct sense; distractors from alternative definitions or random choices\",\"features\":[\"word\",\"POS\",\"definition\",\"example sentence\"],\"held_out\":\"9k total; 3k training, 3k dev, 3k test\",\"probe_type\":\"word sense disambiguation\",\"size\":\"33k entries (out of 155k)\"},\"WordNetQA\":{\"construction\":\"Based on triples in a directed edge-labeled graph; 3k training, rest for dev/test\",\"features\":[\"glosses\",\"example sentences\",\"ISA links\"],\"held_out\":\"Large held-out sets for detailed analysis\",\"probe_types\":[\"hypernymy\",\"hyponymy\",\"synonymy\",\"definitions\"],\"size\":\"117k synsets\"}},\"datasets\":[\"WordNetQA\",\"DictionaryQA\"],\"evaluation_focus\":[\"definitions\",\"taxonomic hierarchies\",\"hypernymy\",\"hyponymy\",\"synonymy\",\"word sense disambiguation\"],\"knowledge_sources\":[\"WordNet\",\"GCIDE\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_analysis_drop\":\"14-44%\",\"hyponym_drop\":\"8-15%\",\"lstm_model_accuracy\":\"51%\"},\"probe_construction\":{\"definition_generation\":\"Introduces concept and example sentence, asks for WordNet gloss as gold answer\",\"distractor_generation\":\"Draws from sister families (siblings and descendants), opposite direction hops, or alternative definitions; ensures semantic diversity\",\"hypernymy_hyponym_generation\":\"Introduces context, asks for related concept via ISA links; covers direct and derived hops\",\"semantic_clusters\":\"Groups questions by concept and probe type, varying hop depth and distractor types to test comprehensive concept understanding\",\"template_based\":\"Uses rule templates to generate questions and answers from (relation, source, target) triples\"},\"retraining_effect\":\"Effective with as few as 100 probe examples; high probe performance correlates with low drop on original tasks\"}",
+          "stored_tokens": 422,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "78442136ef9b19127bef85c0fb41f1914f66ee7e9cb19d42370c503905de6932",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 90, \"rendered_sha256\": \"78442136ef9b19127bef85c0fb41f1914f66ee7e9cb19d42370c503905de6932\", \"stored_tokens\": 422, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"dataset_details\":{\"MCQA\":{\"construction\":\"5-way multiple-choice with synthetic questions and 5 answers; built for science domain\",\"features\":[\"question\",\"answer choices\",\"correct answer\"],\"held_out\":\"4k science dev set; up to 3k probe examples\",\"probe_type\":\"MCQA\",\"size\":\"varies\",\"task_definition\":\"select correct answer from 5 options\"},\"evaluation_focus\":[\"model competence\",\"bias detection\",\"task difficulty\",\"prior knowledge retention\"],\"knowledge_sources\":[\"science benchmarks\",\"naturalistic questions\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_accuracy\":\"metric for semantic cluster performance\",\"inoculation_cost\":\"drop on original task after fine-tuning\",\"retraining_effect\":\"effective with 100+ probe examples; low drop = prior competence\"},\"probe_construction\":{\"add_some\":\"balances probe with science questions (x1/x2 matching)\",\"baselines\":[\"Choice-Only\",\"Choice-to-choice\",\"Question-to-choice\",\"VecSimilarity\",\"ESIM\"],\"encoder\":\"BERT-large and RoBERTa-large with CLS token; probability via softmax\",\"inoculation\":\"lossless: fine-tune on small probe sets to test adaptability\",\"sanity_checks\":\"detects answer choice biases and question-answer artifacts\"}},\"datasets\":[\"MCQA\"],\"evaluation_focus\":[\"definitions\",\"taxonomic hierarchies\",\"hypernymy\",\"hyponymy\",\"synonymy\",\"word sense disambiguation\",\"multiple-choice reasoning\"],\"knowledge_sources\":[\"WordNet\",\"GCIDE\",\"science benchmarks\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_analysis_drop\":\"14-44%\",\"hyponym_drop\":\"8-15%\",\"lstm_model_accuracy\":\"51%\"},\"probe_construction\":{\"definition_generation\":\"introduces concept and example, asks for gloss\",\"distractor_generation\":\"from sister families, opposite hops, alternative definitions\",\"hypernymy_hyponym_generation\":\"context + ISA links; direct and derived hops\",\"semantic_clusters\":\"groups by concept and probe type\",\"template_based\":\"uses (relation, source, target) triples\"},\"retraining_effect\":\"effective with 100+ probe examples; low drop indicates prior competence\"}",
+          "stored_tokens": 435,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "00b7694fc5d9090717eb77448dbdcadcd9971eee93207a98bba5afbaa1ae4c60",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 61, \"reason\": \"over_budget:573>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"41ed6aa3c3d984b3c49d86af474f2aeb4d2265ccb402e15f98aec83c1ca918f2\", \"stored_tokens\": 573, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:573>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 77, \"rendered_sha256\": \"00b7694fc5d9090717eb77448dbdcadcd9971eee93207a98bba5afbaa1ae4c60\", \"stored_tokens\": 435, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"dataset_details\":{\"MCQA\":{\"construction\":\"5-way multiple-choice with synthetic questions and 5 answers; built for science domain\",\"features\":[\"question\",\"answer choices\",\"correct answer\"],\"held_out\":\"4k science dev set; up to 3k probe examples\",\"probe_type\":\"MCQA\",\"size\":\"varies\",\"task_definition\":\"select correct answer from 5 options\"},\"evaluation_focus\":[\"model competence\",\"bias detection\",\"task difficulty\",\"prior knowledge retention\"],\"knowledge_sources\":[\"science benchmarks\",\"naturalistic questions\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_accuracy\":\"metric for semantic cluster performance\",\"inoculation_cost\":\"drop on original task after fine-tuning\",\"retraining_effect\":\"effective with 100+ probe examples; low drop = prior competence\"},\"probe_construction\":{\"add_some\":\"balances probe with science questions (x1/x2 matching)\",\"baselines\":[\"Choice-Only\",\"Choice-to-choice\",\"Question-to-choice\",\"VecSimilarity\",\"ESIM\"],\"encoder\":\"BERT-large and RoBERTa-large with CLS token; probability via softmax\",\"inoculation\":\"lossless: fine-tune on small probe sets to test adaptability\",\"sanity_checks\":\"detects answer choice biases and question-answer artifacts\"}},\"datasets\":[\"MCQA\"],\"evaluation_focus\":[\"definitions\",\"taxonomic hierarchies\",\"hypernymy\",\"hyponymy\",\"synonymy\",\"word sense disambiguation\",\"multiple-choice reasoning\"],\"knowledge_sources\":[\"WordNet\",\"GCIDE\",\"science benchmarks\"],\"model_performance\":{\"baseline_accuracy\":\"77%\",\"cluster_analysis_drop\":\"14-44%\",\"hyponym_drop\":\"8-15%\",\"lstm_model_accuracy\":\"51%\"},\"probe_construction\":{\"definition_generation\":\"introduces concept and example, asks for gloss\",\"distractor_generation\":\"from sister families, opposite hops, alternative definitions\",\"hypernymy_hyponym_generation\":\"context + ISA links; direct and derived hops\",\"semantic_clusters\":\"groups by concept and probe type\",\"template_based\":\"uses (relation, source, target) triples\"},\"retraining_effect\":\"effective with 100+ probe examples; low drop indicates prior competence\"}",
+          "stored_tokens": 435,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "00b7694fc5d9090717eb77448dbdcadcd9971eee93207a98bba5afbaa1ae4c60",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 39, \"reason\": \"over_budget:551>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"2645ff61a981583a519eb0973621213bed789033e2494d08972cf3a6436a089a\", \"stored_tokens\": 551, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:551>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "{\"dataset_details\":{\"MCQA\":{\"construction\":\"5-way multiple-choice with synthetic questions and 5 answers; built for science domain\",\"features\":[\"question\",\"answer choices\",\"correct answer\"],\"held_out\":\"4k science dev set; up to 3k probe examples\",\"probe_type\":\"MCQA\",\"size\":\"varies\",\"task_definition\":\"select correct answer from 5 options\"},\"evaluation_focus\":[\"model competence\",\"bias detection\",\"task difficulty\",\"prior knowledge retention\",\"consistency\",\"robustness\",\"complex reasoning\",\"distractor handling\"],\"knowledge_sources\":[\"science benchmarks\",\"naturalistic questions\",\"WordNet\",\"GCIDE\"],\"limitations\":[\"synthetic data may have biases\",\"errors widespread across clusters\",\"hyponymy more difficult due to larger cluster size\",\"limited validation of synthetic data quality\",\"no account for internal cluster errors\",\"strict evaluation misses nuanced model behavior\"],\"model_performance\":{\"BERT_accuracy\":\"0/24\",\"ESIM_accuracy\":\"5/24\",\"RoBERTa_accuracy\":\"21/24\",\"RoBERTa_full_clusters\":\"all correct\",\"baseline_accuracy\":\"77%\",\"cluster_analysis_drop\":\"14-44%\",\"hyponym_drop\":\"8-15%\",\"inoculation_effect\":\"minimal performance loss on original task; enables mastery of probe tasks\",\"lstm_model_accuracy\":\"51%\",\"retraining_effect\":\"effective with 100+ probe examples; low drop = prior competence\"},\"probe_construction\":{\"add_some\":\"balances probe with science questions (x1/x2 matching)\",\"baselines\":[\"Choice-Only\",\"Choice-to-choice\",\"Question-to-choice\",\"VecSimilarity\",\"ESIM\"],\"definition_generation\":\"introduces concept and example, asks for gloss\",\"distractor_generation\":\"from sister families, opposite hops, alternative definitions\",\"encoder\":\"BERT-large and RoBERTa-large with CLS token; probability via softmax\",\"hypernymy_hyponym_generation\":\"context + ISA links; direct and derived hops\",\"inoculation\":\"lossless: fine-tune on small probe sets to test adaptability\",\"sanity_checks\":\"detects answer choice biases and question-answer artifacts\",\"semantic_clusters\":\"groups by concept and probe type\",\"template_based\":\"uses (relation, source, target) triples\"},\"retraining_effect\":\"effective with 100+ probe examples; low drop indicates prior competence\"}}",
+          "stored_tokens": 468,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3e50ff7d13810add1c8cd6500078688c9e41bdd697885f55580b2d4159947fe7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 44, \"rendered_sha256\": \"3e50ff7d13810add1c8cd6500078688c9e41bdd697885f55580b2d4159947fe7\", \"stored_tokens\": 468, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "State-of-the-art multiple-choice QA models demonstrate strong foundational knowledge, particularly in recognizing definitions and taxonomic relationships, even without fine-tuning. These abilities emerge from their exposure to benchmark tasks and are validated through synthetic probes derived from structured expert knowledge sources like WordNet and GCIDE. The probes are designed to test core linguistic and conceptual skills, including hypernymy, hyponymy, synonymy, and word sense disambiguation, across a range of semantic perturbations. Models trained on standard QA benchmarks achieve up to 77% accuracy on definition-based probes—outperforming task-specific models like LSTM-based systems, which reach only 51%. This suggests that general-purpose transformer models inherently grasp key scientific and lexical concepts.\n\nHowever, performance varies significantly across probe types and structural complexities. On hyponym probes, even the best models show a sharp drop in accuracy—8 to 15 percentage points—when moving from one-hop to two-hop relationships, indicating a limitation in deeper hierarchical reasoning. Similarly, under cluster-based analysis, which evaluates whether a model knows multiple facts about a concept rather than just answering isolated questions, accuracy drops by 14 to 44%, revealing a gap in comprehensive conceptual understanding. These results suggest that while models excel at surface-level knowledge retrieval, they struggle with deeper, more systemic knowledge structures.\n\nThe study introduces a systematic methodology for generating synthetic MCQA datasets from structured knowledge graphs, enabling controlled, scalable evaluation of model competence. Unlike prior work that relies on crowd-sourced or hand-engineered data, this approach automates probe construction, allowing for large-scale, semantically diverse testing. It also enables post-hoc fine-tuning: models can be retrained on as few as 100 probe examples with minimal performance loss on original benchmark tasks. This shows that targeted training on fundamental knowledge can enhance model robustness without sacrificing task-specific performance.\n\nThe findings highlight that while current models possess notable reasoning capabilities, they still lack mastery in key foundational areas such as definitions and taxonomic hierarchies. These gaps point to the need for more targeted training and richer knowledge integration in future model development. The work underscores the value of structured knowledge in probing and improving open-domain QA systems, especially in science domains where such knowledge is essential for complex reasoning.",
+          "stored_tokens": 462,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4c00de27c5cd7a755b5fef176f394f693e3ebae83b40eb138c80da1865eca186",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 562, \"rendered_sha256\": \"4c00de27c5cd7a755b5fef176f394f693e3ebae83b40eb138c80da1865eca186\", \"stored_tokens\": 462, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "State-of-the-art multiple-choice QA models demonstrate strong foundational knowledge, especially in recognizing definitions and taxonomic relationships, even without fine-tuning. This ability stems from exposure to structured knowledge sources like WordNet and GCIDE, where concepts are organized into semantic networks with clear relationships. These models achieve up to 77% accuracy on definition-based probes—outperforming task-specific systems like LSTMs, which reach only 51%. The performance is rooted in the models’ capacity to retrieve and interpret lexical and conceptual information from expert-curated data.\n\nHowever, accuracy drops significantly when probing deeper reasoning. On hyponymy probes, models lose 8 to 15 percentage points when moving from one-hop to two-hop taxonomic relationships, indicating a clear limitation in hierarchical inference. In cluster-based evaluations—where a model must answer multiple questions about a single concept—accuracy drops by 14 to 44%, revealing a gap in comprehensive conceptual understanding. These results show that while models excel at surface-level knowledge retrieval, they struggle with systemic, multi-faceted reasoning.\n\nThe study introduces a systematic method for generating synthetic MCQA datasets from structured knowledge graphs. Each dataset is built from (relation, source, target) triples that preserve semantic consistency. For instance, a \"def\" relation maps a concept to its definition, enabling natural language questions grounded in real-world context. Two key functions drive dataset construction: $\\textsc{gen}(\\tau)$ generates gold question-answer pairs using templates and triples, while $\\textsc{distr}(\\tau')$ creates distractor options based on related concepts. These functions allow for scalable, semantically diverse testing.\n\nWordNetQA leverages WordNet’s 117k synsets, each with a gloss (definition), lemmas, and example sentences. Probes are built around hypernymy, hyponymy, synonymy, and definitions using rule templates that mimic natural language questions. For example, a definition probe introduces a concept and its example sentence before asking for the gloss. To test deeper reasoning, the system evaluates all reachable ISA relations through multiple hops, enabling evaluation of multi-step inference. Distractors are generated from related concepts, including siblings and descendants, ensuring semantic plausibility.\n\nDictionaryQA draws from GCIDE, a dictionary with 33k entries containing example sentences. Unlike WordNet, GCIDE lacks taxonomic links, so each entry represents a distinct word sense. Probes focus on word-sense disambiguation, with distractors drawn from alternative definitions or randomly selected ones. Initial attempts at random splitting introduced biases—particularly when using definitions without examples—highlighting risks in automated dataset generation. After filtering, the dataset is split with 3k examples for training and 3k each for development and testing.\n\nThese synthetic datasets enable controlled, large-scale evaluation of model competence. They support post-hoc fine-tuning: models trained on just 100 probe examples maintain strong performance on original benchmarks, showing that targeted knowledge training enhances robustness without sacrificing task-specific abilities. The work underscores the value of structured knowledge in probing and improving open-domain QA systems, especially in science domains where precise conceptual understanding is essential.",
+          "stored_tokens": 647,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e57cdf5a8d783a88a7adfe39d7224858d54b46438c282196490697fa2ad8dcc0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 377, \"rendered_sha256\": \"e57cdf5a8d783a88a7adfe39d7224858d54b46438c282196490697fa2ad8dcc0\", \"stored_tokens\": 647, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "State-of-the-art multiple-choice QA models show strong foundational knowledge, especially in recognizing definitions and taxonomic relationships, thanks to exposure to structured knowledge sources like WordNet and GCIDE. These models achieve up to 77% accuracy on definition-based probes—outperforming task-specific systems like LSTMs, which reach only 51%. Their performance stems from the ability to retrieve and interpret lexical and conceptual information from expert-curated data. However, accuracy drops significantly when probing deeper reasoning: models lose 8 to 15 percentage points when moving from one-hop to two-hop taxonomic relationships, and cluster-based evaluations show a 14 to 44% drop in accuracy, revealing a gap in comprehensive conceptual understanding. This indicates that while models excel at surface-level knowledge retrieval, they struggle with systemic, multi-faceted reasoning.\n\nTo address this, a systematic method is used to generate synthetic MCQA datasets from structured knowledge graphs using (relation, source, target) triples. Functions $\\textsc{gen}(\\tau)$ and $\\textsc{distr}(\\tau')$ create gold question-answer pairs and plausible distractors, respectively, ensuring semantic consistency and diversity. WordNetQA leverages WordNet’s 117k synsets, each with a gloss, lemmas, and example sentences, building probes on hypernymy, hyponymy, synonymy, and definitions. Probes test multi-hop inference by evaluating all reachable ISA relations. DictionaryQA draws from GCIDE’s 33k entries, focusing on word-sense disambiguation, with distractors from alternative definitions or random selections. Initial splits introduced biases, especially without examples, which were mitigated through filtering. The dataset is split into 3k training and 3k each for development and testing.\n\nThe evaluation focuses on transformer-based models trained in science domains, using 5-way multiple-choice problems. The BERT-large and RoBERTa-large models are fine-tuned using AllenNLP and Hugging Face implementations. Baselines include LSTM-based models, Choice-Only, Choice-to-choice, and Question-to-choice models, which help detect biases in probe construction and assess task difficulty. The Question-to-choice models use attention or similarity measures between questions and answers, offering a more nuanced test of model competence. A key method is lossless inoculation: models are fine-tuned on small probe sets (up to 3k examples) to test their ability to learn new tasks without losing original performance. Inoculation cost is defined as the drop in original task accuracy after fine-tuning, serving as a proxy for prior knowledge. Models are pre-trained on aggregated science benchmarks and evaluated using a 4k development set, with all datasets made 5-way by adding empty answers. Variants like add-some inoculation balance probe examples with naturalistic science questions to assess robustness. These methods enable controlled, large-scale evaluation and reveal how prior knowledge and structured data enhance model reasoning.",
+          "stored_tokens": 603,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f0769d693bf541c32270db5998aeb559a50fe0fde312378a9a97b7cc3f29ebb5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 421, \"rendered_sha256\": \"f0769d693bf541c32270db5998aeb559a50fe0fde312378a9a97b7cc3f29ebb5\", \"stored_tokens\": 603, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "State-of-the-art QA models excel at surface-level knowledge, achieving up to 77% accuracy on definition probes, outperforming LSTMs at 51%. They struggle with deeper reasoning: accuracy drops 8–15 percentage points from one-hop to two-hop taxonomic relations and 14–44% in cluster-based evaluations, revealing gaps in systemic understanding.  \n\nSynthetic MCQA datasets are built from knowledge graphs using (relation, source, target) triples. $\\textsc{gen}(\\tau)$ creates gold QA pairs; $\\textsc{distr}(\\tau')$ generates plausible distractors. WordNetQA uses 117k synsets with glosses, lemmas, and examples, testing hypernymy, hyponymy, synonymy, and definitions. DictionaryQA draws from GCIDE’s 33k entries, focusing on word-sense disambiguation, with distractors from alternative definitions or random choices. Initial splits had biases from entries without examples, fixed by filtering. Data splits: 3k training, 3k dev, 3k test.  \n\nEvaluation uses 5-way multiple-choice problems on science-trained transformer models. BERT-large and RoBERTa-large are fine-tuned via AllenNLP and Hugging Face. Baselines include LSTM, Choice-Only, Choice-to-choice, and Question-to-choice models. Question-to-choice models use attention or similarity, offering nuanced competence tests. Lossless inoculation trains models on small probe sets (up to 3k examples) to test new-task learning without losing original performance. Inoculation cost—drop in original task accuracy—is a proxy for prior knowledge. Models are pre-trained on science benchmarks, evaluated on 4k dev set, with all datasets 5-way by adding empty answers. Add-some inoculation blends probe examples with natural science questions to test robustness.  \n\nCluster-level accuracy requires answering all questions in a semantic cluster correctly. For example, a cluster on \"trouser.n.01\" includes six ISA$^\\uparrow$ questions about its classification. A model must answer all to earn full credit. This reveals whether errors are concentrated or widespread. RoBERTa achieves 75% cluster accuracy on definitions, showing robustness and error concentration. On synonymy and hypernymy, BERT and RoBERTa are robust, with errors on few concepts. Best hyponymy model reaches only 36%, indicating widespread errors.  \n\nChoice-Only and Choice-to-Choice baselines fail on most probes, showing probes resist distractor biases. Early DictionaryQA and hypernymy probes had biases from entries without examples, fixed by filtering. Even after filtering, some biases remain, showing how expert knowledge can introduce artifacts. LSTM-based models perform poorly, confirming probe difficulty. VecSimilarity fails, proving lexical matching is insufficient. RoBERTa outperforms on definitions (77%) and synonymy (61%). It excels with random distractors, performs worst with close WordNet neighbors (e.g., sister, up/down at $k'=1$).  \n\nAfter inoculation, RoBERTa improves hyponymy from 59% to 77% with 100 examples. After 3k examples, performance reaches 87% across most categories, though it still degrades with more hops and complex distractors. Inoculation cost is under 1% for RoBERTa and BERT, showing strong task absorption. ESIM has high cost (~7%) and fails to maintain original performance. Add-some inoculation improves probe scores and minimizes science task loss. Despite strong results, average probe accuracy remains ~80%, with synonymy and word sense still underperforming.",
+          "stored_tokens": 769,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "c2141f95178495af617bab25c11f413f6437399bfa27ddbce3f2973fb9bf4b0f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 51, \"reason\": \"over_budget:1075>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"1c1b352c0ab13446b2e22d0a047b16d538fb7e454ec3b7274d710a227f8a5d0d\", \"stored_tokens\": 1075, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1075>1024",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 255, \"rendered_sha256\": \"c2141f95178495af617bab25c11f413f6437399bfa27ddbce3f2973fb9bf4b0f\", \"stored_tokens\": 769, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "State-of-the-art QA models excel at surface-level knowledge, achieving up to 77% accuracy on definition probes, outperforming LSTMs at 51%. They struggle with deeper reasoning: accuracy drops 8–15 percentage points from one-hop to two-hop taxonomic relations and 14–44% in cluster-based evaluations, revealing gaps in systemic understanding. RoBERTa achieves 75% cluster accuracy on definitions, showing robustness and error concentration, while BERT and RoBERTa perform well on synonymy and hypernymy, though hyponymy remains weak—best model reaches only 36%.  \n\nSynthetic MCQA datasets are built from knowledge graphs using (relation, source, target) triples. $\\textsc{gen}(\\tau)$ creates gold QA pairs; $\\textsc{distr}(\\tau')$ generates plausible distractors. WordNetQA uses 117k synsets with glosses, lemmas, and examples, testing hypernymy, hyponymy, synonymy, and definitions. DictionaryQA draws from GCIDE’s 33k entries, focusing on word-sense disambiguation, with distractors from alternative definitions or random choices. Initial splits had biases from entries without examples, fixed by filtering. Data splits: 3k training, 3k dev, 3k test.  \n\nEvaluation uses 5-way multiple-choice problems on science-trained transformer models. BERT-large and RoBERTa-large are fine-tuned via AllenNLP and Hugging Face. Baselines include LSTM, Choice-Only, Choice-to-choice, and Question-to-choice models. Question-to-choice models use attention or similarity, offering nuanced competence tests. Lossless inoculation trains models on small probe sets (up to 3k examples) to test new-task learning without losing original performance. Inoculation cost—drop in original task accuracy—is a proxy for prior knowledge. Models are pre-trained on science benchmarks, evaluated on 4k dev set, with all datasets 5-way by adding empty answers. Add-some inoculation blends probe examples with natural science questions to test robustness.  \n\nCluster-level accuracy requires answering all questions in a semantic cluster correctly. For example, a cluster on \"trouser.n.01\" includes six ISA$^\\uparrow$ questions about its classification. A model must answer all to earn full credit. This reveals whether errors are concentrated or widespread. RoBERTa achieves 21 out of 24 correct answers in a cluster centered on oppose.v.06, while ESIM answers only 5. In other clusters, RoBERTa gets all correct, while BERT and ESIM get none. This shows inconsistency and poor robustness in some models.  \n\nEven after filtering, some biases remain in synthetic datasets, showing expert knowledge can introduce artifacts. LSTM-based models perform poorly, confirming probe difficulty. VecSimilarity fails, proving lexical matching is insufficient. RoBERTa outperforms on definitions (77%) and synonymy (61%), excelling with random distractors but performing worst with close WordNet neighbors (e.g., sister, up/down at $k'=1$). After inoculation, RoBERTa improves hyponymy from 59% to 77% with 100 examples, reaching 87% with 3k examples across most categories—though performance degrades with complex distractors and multi-hop inferences. Inoculation cost is under 1% for RoBERTa and BERT, showing strong task absorption. ESIM has a cost of ~7% and fails to maintain original performance. Add-some inoculation improves probe scores and minimizes science task loss.  \n\nDespite strong results, average probe accuracy remains ~80%, with synonymy and word sense still underperforming. The main appeal of synthetic datasets is systematic control over question complexity, enabling rigorous evaluation. However, they are vulnerable to biases and lack validation at scale. Human validation shows high agreement across probes and strong correlation with model trends. Still, errors are widespread in some clusters, suggesting models lack consistency and robustness. Future work should develop better cluster-based metrics and more nuanced evaluation methods.",
+          "stored_tokens": 862,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1103086601bda13ddde515c8d6398202a5214190fb1df2a7003a5580b3783f82",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 162, \"rendered_sha256\": \"1103086601bda13ddde515c8d6398202a5214190fb1df2a7003a5580b3783f82\", \"stored_tokens\": 862, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"core_methodology\":\"Generate synthetic MCQA probes from structured knowledge sources (WordNet, GCIDE) via automated construction of questions with defined relations (hypernymy, hyponymy, synonymy) and answer choices\",\"evaluation_focus\":\"Measure model competence in definitions and taxonomic reasoning through controlled, systematic question variations\",\"key_facts\":[\"State-of-the-art transformer QA models show strong ability to recognize basic knowledge like definitions and taxonomic relationships without fine-tuning.\",\"Models achieve 77% accuracy on definition probes without specialized training, outperforming task-specific LSTM models (51%)\",\"Performance drops significantly on hyponym probes (8-15% degradation from 1-hop to 2-hop) and WordNetQA cluster analysis (14-44%)\",\"Probing datasets are generated automatically from structured knowledge sources like WordNet and GCIDE using directed, edge-labeled graphs with concepts, words, sentences, and definitions\",\"Probes test hypernymy, hyponymy, synonymy, and word sense disambiguation in science MCQA\",\"Models can be effectively re-trained on small probe samples (as few as 100 examples) with minimal loss on original QA tasks\",\"High probe performance correlates with smaller drop in original task performance\",\"Existing MCQA datasets rely on crowd-sourcing or hand-engineering, limiting control over semantic structure\",\"The science domain is particularly challenging for QA due to heavy reliance on definitions and taxonomic knowledge\",\"Synthetic probe datasets allow systematic testing of model competence across concept perturbations and reasoning types\"],\"key_limitations\":[\"Degradation in performance on multi-hop reasoning (hyponymy) and cluster-based concept knowledge\",\"Limited generalization to broader concept understanding beyond isolated facts\"],\"knowledge_sources\":[\"WordNet (lexical ontology)\",\"GNU Collaborative International Dictionary of English (GCIDE)\"],\"main_conclusion\":\"QA models have foundational knowledge in definitions and taxonomic hierarchies but still lack robustness in multi-hop reasoning and holistic concept understanding, indicating room for improvement in fundamental reasoning skills\",\"probing_tasks\":[\"Definition recognition\",\"Hypernymy/hyponymy detection\",\"Synonymy detection\",\"Word sense disambiguation\"],\"target_models\":[\"Transformer-based QA models (e.g., BERT variants) trained on benchmark tasks\"]}",
+          "stored_tokens": 462,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ee4fa90348ebf5b06eb5b48a3f7dfa69e9aa5d290ed0b5af1c69f124646c4e93",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 562, \"rendered_sha256\": \"ee4fa90348ebf5b06eb5b48a3f7dfa69e9aa5d290ed0b5af1c69f124646c4e93\", \"stored_tokens\": 462, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"core_methodology\":\"Generate synthetic MCQA probes from structured knowledge sources (WordNet, GCIDE) using (relation, source, target) triples derived from expert-compiled data\",\"distractor_generation\":\"Based on semantic proximity: sister families (siblings and descendants), reverse ISA links, alternative definitions, or random definitions; depth-limited to avoid overreach\",\"evaluation_focus\":\"Assess model competence in definitions, taxonomic reasoning, and word sense disambiguation through controlled variations in reasoning depth and distractor types\",\"example_generation\":\"Uses templates that introduce concepts via example sentences and ask for definitions, hypernyms, hyponyms, or synonyms; contextually grounded to mimic real-world questions\",\"key_facts\":[\"WordNet provides 117k concepts with glosses, lemmas, example sentences, and ISA links enabling natural language question construction\",\"GCIDE offers 155k dictionary entries (33k with examples) used to probe word-sense disambiguation via sense-specific definitions\",\"Probes are built using rule-based templates that introduce concepts in context and ask for definitions, hypernyms, hyponyms, or synonyms\",\"Each probe type (definition, hypernymy, hyponymy, synonymy) includes multiple semantic clusters that vary reasoning depth (hops) and distractor types\",\"Distractors are generated from semantically close concepts: sister families (siblings and descendants), reverse ISA links, or alternative definitions\",\"Semantic clusters allow evaluation of model consistency across multiple questions on a single concept\",\"Models trained on 3k examples achieve strong performance; held-out sets enable detailed analysis of reasoning and generalization\",\"Automatic generation avoids crowd-sourcing bias, but initial attempts revealed systematic biases from entries without example sentences\",\"Performance degrades on multi-hop reasoning (hyponymy) and cluster-based concept understanding (8–44% drop)\",\"High probe accuracy correlates with stable performance on original tasks\",\"Science domain remains challenging due to heavy reliance on definitions and taxonomic knowledge\"],\"key_limitations\":[\"Degradation in multi-hop reasoning (hyponymy) and cluster-based concept understanding\",\"Systematic biases in automatically generated datasets from entries without example sentences\",\"Limited generalization beyond isolated facts or direct relations\"],\"knowledge_sources\":[\"WordNet (lexical ontology with synsets, glosses, lemmas, example sentences, ISA links)\",\"GNU Collaborative International Dictionary of English (GCIDE) (word entries with definitions, POS, example sentences)\"],\"main_conclusion\":\"QA models grasp basic definitions and taxonomic hierarchies but struggle with multi-hop reasoning, holistic concept understanding, and robustness to distractor variations; synthetic probes reveal gaps in reasoning depth and consistency\",\"probing_tasks\":[\"Definition recognition\",\"Hypernymy/hyponymy detection\",\"Synonymy detection\",\"Word sense disambiguation\"],\"semantic_clusters\":\"Groups of questions per concept and probe type, varying reasoning hops and distractor types to test consistency and robustness\",\"target_models\":[\"Transformer-based QA models (e.g., BERT variants) trained on benchmark tasks\"]}",
+          "stored_tokens": 617,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "71539bcc5651bf3c568db78d245adba053d7c6ee347f9671e13dfdbee0e3b4d8",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 407, \"rendered_sha256\": \"71539bcc5651bf3c568db78d245adba053d7c6ee347f9671e13dfdbee0e3b4d8\", \"stored_tokens\": 617, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"baseline_models\":[\"Choice-Only (hypothesis-only baseline)\",\"Choice-to-choice (attention-based choice pair scoring)\",\"Question-to-choice (attention between question and answer)\",\"ESIM and VecSimilarity (for contextual representations)\"],\"core_methodology\":\"Generate synthetic MCQA probes from structured knowledge sources (WordNet, GCIDE) using (relation, source, target) triples; evaluate transformer models on definition, hypernymy, hyponymy, synonymy, and word sense disambiguation tasks\",\"dataset_preparation\":\"Aggregate science benchmark questions (4k development set); standardize to 5-way MCQA by adding empty answers; use MCQL dataset for balancing probe examples via x1 or x2 matching\",\"distractor_generation\":\"Based on semantic proximity: sister families (siblings and descendants), reverse ISA links, alternative definitions, or random definitions; depth-limited to avoid overreach\",\"evaluation_focus\":\"Assess model competence in definitions, taxonomic reasoning, and word sense disambiguation via controlled variations in reasoning depth and distractor types; use instance-level accuracy and cluster-level accuracy to measure performance\",\"evaluation_metrics\":[\"Instance-level accuracy (overall correct answer prediction)\",\"Cluster-level accuracy (performance across semantic clusters)\"],\"example_generation\":\"Uses templates with contextually grounded example sentences to introduce concepts and ask for definitions, hypernyms, hyponyms, or synonyms\",\"inoculation_method\":\"Fine-tune models on small probe datasets (up to 3k examples) using lossless inoculation to test prior competence; measure inoculation cost as performance drop on original science task\",\"key_facts\":[\"WordNet provides 117k concepts with glosses, lemmas, example sentences, and ISA links for natural language question construction\",\"GCIDE offers 155k dictionary entries (33k with examples) to probe word-sense disambiguation via sense-specific definitions\",\"Probes use rule-based templates introducing concepts in context and asking for definitions, hypernyms, hyponyms, or synonyms\",\"Each probe type includes multiple semantic clusters varying reasoning depth (hops) and distractor types to test consistency and robustness\",\"Distractors drawn from semantically close concepts: sister families, reverse ISA links, or alternative definitions\",\"Models trained on 3k examples achieve strong performance; held-out sets enable detailed analysis of reasoning and generalization\",\"Automatic generation avoids crowd-sourcing bias but reveals systematic biases from entries without example sentences\",\"Performance degrades on multi-hop reasoning (hyponymy) and cluster-based concept understanding (8–44% drop)\",\"High probe accuracy correlates with stable performance on original tasks\",\"Science domain remains challenging due to heavy reliance on definitions and taxonomic knowledge\"],\"key_limitations\":[\"Degradation in multi-hop reasoning (hyponymy) and cluster-based concept understanding\",\"Systematic biases in automatically generated datasets from entries without example sentences\",\"Limited generalization beyond isolated facts or direct relations\"],\"knowledge_sources\":[\"WordNet (lexical ontology with synsets, glosses, lemmas, example sentences, ISA links)\",\"GNU Collaborative International Dictionary of English (GCIDE) (word entries with definitions, POS, example sentences)\"],\"main_conclusion\":\"QA models grasp basic definitions and taxonomic hierarchies but struggle with multi-hop reasoning, holistic concept understanding, and robustness to distractor variations; synthetic probes reveal gaps in reasoning depth and consistency\",\"model_training\":\"Pre-train on science benchmarks; fine-tune with BERT-large uncased and RoBERTa-large using AllenNLP and Huggingface implementations; perform hyperparameter search over learning rates, iterations, and random seeds\",\"probing_tasks\":[\"Definition recognition\",\"Hypernymy/hyponymy detection\",\"Synonymy detection\",\"Word sense disambiguation\"],\"semantic_clusters\":\"Groups of questions per concept and probe type, varying reasoning hops and distractor types to test consistency and robustness\",\"target_models\":[\"Transformer-based QA models (e.g., BERT variants) trained on benchmark tasks\"]}",
+          "stored_tokens": 808,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "66e7ca9470bf81f1678eb2c1facc38e8d4e87b44fd9d77e636d7cf938b3e7d31",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 216, \"rendered_sha256\": \"66e7ca9470bf81f1678eb2c1facc38e8d4e87b44fd9d77e636d7cf938b3e7d31\", \"stored_tokens\": 808, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"baseline_models\":[\"Choice-Only\",\"Choice-to-Choice\",\"Question-to-Choice\",\"ESIM\",\"VecSimilarity\"],\"cluster_accuracy_insight\":\"RoBERTa achieves 75% on definitions, 36% on hyponymy; errors concentrated on few concepts\",\"core_methodology\":\"Generate MCQA probes from WordNet and GCIDE using (relation, source, target) triples; evaluate on definition, hypernymy, hyponymy, synonymy, and word sense disambiguation\",\"dataset_preparation\":\"Aggregate 4k science questions; standardize to 5-way MCQA; balance with MCQL via x1/x2 matching\",\"distractor_generation\":\"Sister families, reverse ISA, alternative definitions, random; depth-limited\",\"evaluation_metrics\":[\"Instance-level accuracy\",\"Cluster-level accuracy\"],\"example_generation\":\"Contextual templates for definitions, hypernyms, hyponyms, synonyms\",\"inoculation_cost\":\"RoBERTa and BERT: <1% cost; ESIM: ~7% cost; transformers absorb new tasks efficiently\",\"inoculation_method\":\"Fine-tune on up to 3k probe examples; measure performance drop on original science task\",\"key_facts\":[\"WordNet: 117k concepts with glosses, lemmas, examples, ISA links\",\"GCIDE: 155k entries (33k with examples) for word-sense probing\",\"Probes use templates with context and ask for definitions, hypernyms, hyponyms, synonyms\",\"Each probe has semantic clusters with varying hops and distractor types\",\"Distractors from semantically close concepts: sister families, reverse ISA, alternatives\",\"Models on 3k examples show strong performance; held-out sets enable reasoning analysis\",\"Automatic generation avoids crowd-sourcing bias but reveals biases from entries without examples\",\"Performance drops 8–44% on multi-hop reasoning and cluster understanding\",\"High probe accuracy correlates with stable science task performance\",\"RoBERTa achieves 77% on definitions, 61% on synonymy without training\",\"RoBERTa performs best with random distractors, worst with close semantic distractors\",\"Performance degrades with increasing hops: hyponymy drops from 47% to 15% at k=4\",\"After inoculation, transformers show low cost (<1% for BERT/RoBERTa vs. ~7% for ESIM)\",\"RoBERTa improves hyponymy by 18% after 100 examples, reaches 87% after 3k\",\"Cluster accuracy: RoBERTa 75% on definitions, 36% on hyponymy, >70% on synonymy/hypernymy\",\"Errors concentrated on small concept set in most cases\"],\"key_limitations\":[\"Poor multi-hop reasoning (hyponymy)\",\"Systematic biases from entries without examples\",\"Limited generalization beyond direct relations\"],\"knowledge_sources\":[\"WordNet (synsets, glosses, lemmas, examples, ISA)\",\"GCIDE (definitions, POS, examples)\"],\"main_conclusion\":\"Models grasp definitions and taxonomic hierarchies but fail at multi-hop reasoning, holistic concept understanding, and distractor robustness\",\"model_training\":\"Pre-train on science benchmarks; fine-tune with BERT-large and RoBERTa-large; hyperparameter search over learning rates, iterations, seeds\",\"performance_trend\":\"Degrades with hop count; random distractors easiest, close semantic hardest\",\"probing_tasks\":[\"Definition\",\"Hypernymy/hyponymy\",\"Synonymy\",\"Word sense disambiguation\"],\"semantic_clusters\":\"Groups of questions per concept with varying hops and distractor types\",\"target_models\":[\"Transformer-based QA models (e.g., BERT, RoBERTa)\"]}",
+          "stored_tokens": 769,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "55f95eb4c1a74b3bf6b5eea08b541cd2b2d331b7c285b5ec6f281c76f5927430",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 213, \"reason\": \"over_budget:1237>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"4a3a3a2df7930f9e3f10215ea5871fffaddb966207bc09e7687d71e77ec5dffe\", \"stored_tokens\": 1237, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1237>1024",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 255, \"rendered_sha256\": \"55f95eb4c1a74b3bf6b5eea08b541cd2b2d331b7c285b5ec6f281c76f5927430\", \"stored_tokens\": 769, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "{\"baseline_models\":[\"Choice-Only\",\"Choice-to-Choice\",\"Question-to-Choice\",\"ESIM\",\"VecSimilarity\"],\"cluster_accuracy_insight\":\"RoBERTa: 75% definitions, 36% hyponymy; ESIM fails on clusters (5/24 correct); RoBERTa gets all clusters correct; errors widespread, suggesting inconsistency\",\"core_methodology\":\"Generate MCQA probes from WordNet and GCIDE using (relation, source, target) triples; evaluate on definition, hypernymy, hyponymy, synonymy, word sense disambiguation\",\"dataset_preparation\":\"Aggregate 4k science questions; standardize to 5-way MCQA; balance with MCQL via x1/x2 matching\",\"distractor_generation\":\"Sister families, reverse ISA, alternative definitions, random; depth-limited\",\"evaluation_metrics\":[\"Instance-level accuracy\",\"Cluster-level accuracy\"],\"example_generation\":\"Contextual templates for definitions, hypernyms, hyponyms, synonyms\",\"inoculation_cost\":\"RoBERTa/BERT: <1%; ESIM: ~7%; transformers absorb new tasks efficiently\",\"inoculation_method\":\"Fine-tune on up to 3k probe examples; measure performance drop on original science task\",\"key_facts\":[\"WordNet: 117k concepts with glosses, lemmas, examples, ISA\",\"GCIDE: 155k entries (33k with examples)\",\"Probes use templates with context and ask for definitions, hypernyms, hyponyms, synonyms\",\"Each probe has semantic clusters with varying hops and distractor types\",\"Distractors from semantically close concepts: sister families, reverse ISA, alternatives\",\"Models on 3k examples show strong performance; held-out sets enable reasoning analysis\",\"Automatic generation avoids crowd-sourcing bias but reveals biases from entries without examples\",\"Performance drops 8–44% on multi-hop reasoning and cluster understanding\",\"RoBERTa achieves 77% on definitions, 61% on synonymy without training\",\"RoBERTa performs best with random distractors, worst with close semantic distractors\",\"Performance degrades with hops: hyponymy drops from 47% to 15% at k=4\",\"After inoculation, transformers show low cost (<1% for BERT/RoBERTa vs. ~7% for ESIM)\",\"RoBERTa improves hyponymy by 18% after 100 examples, reaches 87% after 3k\",\"Cluster accuracy: RoBERTa 75% on definitions, 36% on hyponymy, >70% on synonymy/hypernymy\"],\"key_limitations\":[\"Poor multi-hop reasoning\",\"Systematic biases from entries without examples\",\"Limited generalization beyond direct relations\",\"Inconsistency and lack of robustness across clusters\",\"Vulnerability to hard distractors\"],\"knowledge_sources\":[\"WordNet (synsets, glosses, lemmas, examples, ISA)\",\"GCIDE (definitions, POS, examples)\"],\"main_conclusion\":\"Models grasp definitions and taxonomic hierarchies but fail at multi-hop reasoning, holistic concept understanding, and distractor robustness; cluster analysis reveals inconsistency and vulnerability\",\"model_training\":\"Pre-train on science benchmarks; fine-tune with BERT-large and RoBERTa-large; hyperparameter search over learning rates, iterations, seeds\",\"performance_trend\":\"Degrades with hop count; random distractors easiest, close semantic hardest\",\"probing_tasks\":[\"Definition\",\"Hypernymy/hyponymy\",\"Synonymy\",\"Word sense disambiguation\"],\"semantic_clusters\":\"Groups of questions per concept with varying hops and distractor types; hyponymy clusters larger and harder; errors spread across clusters\",\"synthetic_data_tradeoffs\":\"Large-scale, controlled, low-cost generation; harder to validate quality; vulnerable to biases; limited in capturing naturalistic complexity\",\"target_models\":[\"Transformer-based QA models (e.g., BERT, RoBERTa)\"]}",
+          "stored_tokens": 819,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "d4f6e14feedd3b18580c82b7cf3413b18153f582e2de135365f9ae799beb2a3f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 205, \"rendered_sha256\": \"d4f6e14feedd3b18580c82b7cf3413b18153f582e2de135365f9ae799beb2a3f\", \"stored_tokens\": 819, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "State-of-the-art multiple-choice QA models demonstrate strong foundational knowledge, particularly in recognizing definitions and taxonomic relationships, even without fine-tuning. These abilities emerge from their exposure to benchmark tasks and are validated through synthetic probes derived from structured expert knowledge sources like WordNet and GCIDE. The probes are designed to test core reasoning skills—such as hypernymy, hyponymy, synonymy, and word sense disambiguation—across a wide range of semantic perturbations, ensuring systematic coverage of concepts and their relationships. Models achieve up to 77% accuracy on definition tasks without specialized training, outperforming task-specific models like LSTM-based systems that reach only 51%. This suggests that general-purpose transformer models inherently grasp key scientific knowledge patterns.\n\nHowever, performance drops significantly under more complex or extended reasoning demands. On hyponym probes, accuracy declines by 8–15% when moving from one-hop to two-hop relationships, indicating limitations in deeper hierarchical understanding. Similarly, cluster-based analysis of WordNetQA reveals a 14–44% drop in accuracy when assessing whether a model knows multiple facts about a concept, rather than just answering isolated questions. This shows that while models excel at isolated inference, they lack robustness in handling broader conceptual knowledge. These gaps suggest that even the best models have substantial room to improve in fundamental reasoning blocks like definitions and taxonomic hierarchies.\n\nThe methodology relies on automatically generating synthetic MCQA datasets from structured knowledge graphs, avoiding costly human annotation and enabling scalable, semantically controlled testing. Unlike prior work focused on adversarial NLI or cloze-style probing, this approach uses complex QA templates and evaluates both pre- and post-fine-tuning performance. Fine-tuning on just 100 probe examples leads to high gains in probe accuracy with minimal loss on original QA tasks, indicating that models can be efficiently adapted to new challenges. This flexibility supports the idea that foundational knowledge can be strengthened with minimal data. The results highlight both the strengths and critical weaknesses of current QA models in handling structured, real-world knowledge.",
+          "stored_tokens": 421,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e9bb783936a3b3f2a3a1f0b9d1521cfafd827cb77b4357c0687128ed6bcfcf92",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1627, \"rendered_sha256\": \"e9bb783936a3b3f2a3a1f0b9d1521cfafd827cb77b4357c0687128ed6bcfcf92\", \"stored_tokens\": 421, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "State-of-the-art multiple-choice QA models demonstrate strong foundational knowledge, especially in recognizing definitions and taxonomic relationships, even without fine-tuning. These abilities stem from exposure to structured expert knowledge sources like WordNet and GCIDE, where data is represented as sets of (relation, source, target) triples. For instance, a definition relation maps a concept to its gloss, preserving semantic consistency. Models achieve up to 77% accuracy on definition tasks, outperforming LSTM-based systems that reach only 51%, showing that general-purpose transformers inherently grasp key scientific patterns.\n\nThe probing methodology uses synthetic MCQA datasets generated from these structured knowledge graphs. Two key functions drive dataset construction: $\\textsc{gen}(\\tau)$ generates gold question-answer pairs from triples $\\tau$ using natural language templates, while $\\textsc{distr}(\\tau')$ creates distractor options based on related triples, often drawing from semantically close concepts. These templates mimic real-world questions observed in science benchmarks, introducing concepts with context—such as example sentences—to ground queries. For definitions, a question introduces a word and its example sentence, then asks for the corresponding gloss. For hypernymy and hyponymy, questions involve direct or derived ISA relations, with tests covering multiple hops to assess deeper reasoning.\n\nWordNet, with its 117k synsets and rich glosses and example sentences, is used to build probes for hypernymy, hyponymy, synonymy, and definitions. Each concept forms a semantic cluster, where questions vary in reasoning complexity and distractor type. For example, hypernymy tests may use distractors from hyponymy links or sister families—related concepts at the same or lower levels of the taxonomy. This allows evaluation of a model’s ability to handle complex, multi-hop inferences and consistent knowledge across related concepts. Similarly, DictionaryQA leverages GCIDE’s 33k entries with definitions and example sentences to probe word-sense disambiguation, using alternative definitions as distractors.\n\nPerformance drops significantly under extended reasoning. Accuracy declines by 8–15% when moving from one-hop to two-hop taxonomic relations, and by 14–44% when assessing whether a model knows multiple facts about a concept. This reveals a critical gap: models excel at isolated inference but lack robustness in handling broader, interconnected knowledge. Distractor generation is carefully designed to reflect semantic proximity, avoiding biases introduced by using definitions without examples. After filtering, the datasets are split with up to 3k examples for training, and the rest reserved for development and testing, enabling detailed, cluster-based analysis. Fine-tuning on just 100 probe examples leads to substantial gains in probe accuracy with minimal loss on original tasks, showing that foundational knowledge can be efficiently strengthened with minimal data.",
+          "stored_tokens": 575,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "08c81a307bc94caae033488c969f52b7f584bdea7b8884c7ce66f0ba1a966c10",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1473, \"rendered_sha256\": \"08c81a307bc94caae033488c969f52b7f584bdea7b8884c7ce66f0ba1a966c10\", \"stored_tokens\": 575, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "State-of-the-art transformer-based multiple-choice QA models demonstrate strong foundational knowledge, particularly in recognizing definitions, taxonomic relationships, and semantic patterns, even without fine-tuning. This ability stems from exposure to structured knowledge sources like WordNet and GCIDE, where data is represented as (relation, source, target) triples. For instance, definition relations map a concept to its gloss, preserving semantic consistency. Models achieve up to 77% accuracy on definition tasks, significantly outperforming LSTM-based systems (51%), indicating that general-purpose transformers inherently grasp key scientific patterns.\n\nProbing methodologies use synthetic MCQA datasets generated from these knowledge graphs. Two core functions drive dataset construction: $\\textsc{gen}(\\tau)$ creates gold question-answer pairs from triples using natural language templates, while $\\textsc{distr}(\\tau')$ generates distractors based on semantically close concepts. These templates include context—such as example sentences—to ground queries. For definitions, a question presents a word and its example, then asks for the gloss. For hypernymy and hyponymy, questions involve direct or derived ISA relations, testing one- and multi-hop reasoning. WordNet’s 117k synsets and GCIDE’s 33k entries provide rich glosses and examples, enabling probes for hypernymy, hyponymy, synonymy, and word-sense disambiguation. Distractors are carefully designed to reflect semantic proximity, avoiding biases from definition-only data.\n\nPerformance drops sharply under extended reasoning: accuracy declines by 8–15% from one-hop to two-hop taxonomic relations and by 14–44% when assessing multiple facts about a concept. This reveals a critical gap—models excel at isolated inferences but lack robustness in handling interconnected knowledge. Datasets are filtered and split, with up to 3k examples for training and the rest reserved for development and testing, enabling detailed, cluster-based analysis. Fine-tuning on just 100 probe examples yields substantial gains in probe accuracy with minimal loss on original tasks, showing that foundational knowledge can be efficiently strengthened with minimal data.\n\nThe evaluation focuses on 5-way multiple-choice problems, where each question has five answer options. Models are assessed using BERT-large and RoBERTa-large encoders, fine-tuned via a classification head that computes answer probabilities using CLS token representations. Baseline models include Choice-Only, Choice-to-Choice, and Question-to-Choice variants, which test for biases in answer choices or question-answer relationships. These baselines help verify that synthetic datasets are challenging and free from annotation artifacts.\n\nA key method is lossless inoculation: models are fine-tuned on small probe datasets (up to 3k examples) while maintaining performance on original science benchmarks. The inoculation cost—difference in original task performance before and after fine-tuning—measures prior competence. Models are sensitive to learning rates, iterations, and random seeds. Add-some inoculation balances probe examples with naturalistic science questions, improving generalization. Instance-level accuracy is the primary metric, while cluster-level accuracy evaluates performance across semantic clusters. This approach reveals how well models retain and generalize foundational knowledge under new challenges.",
+          "stored_tokens": 654,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fbfc4ee21b4af5700b2f93820dd13bdc52740521c0c19d575986b1e8bbb435d2",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1394, \"rendered_sha256\": \"fbfc4ee21b4af5700b2f93820dd13bdc52740521c0c19d575986b1e8bbb435d2\", \"stored_tokens\": 654, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "State-of-the-art transformer models demonstrate strong foundational knowledge in recognizing definitions, taxonomic relationships, and semantic patterns, even without fine-tuning, thanks to exposure to structured knowledge sources like WordNet and GCIDE. These models achieve up to 77% accuracy on definition tasks, significantly outperforming LSTM-based systems (51%), highlighting their inherent grasp of scientific semantics. Probing uses synthetic multiple-choice datasets generated from knowledge graph triples via $\\textsc{gen}(\\tau)$ and $\\textsc{distr}(\\tau')$, which create questions with context and distractors based on semantically close concepts. Definitions, hypernymy, hyponymy, and word-sense disambiguation are tested using rich glosses and examples from WordNet’s 117k synsets and GCIDE’s 33k entries.\n\nPerformance drops sharply with extended reasoning: accuracy declines by 8–15% from one-hop to two-hop taxonomic relations and by 14–44% when assessing multiple facts about a concept, revealing a critical gap in handling interconnected knowledge. Models are evaluated on 5-way multiple-choice tasks using BERT-large and RoBERTa-large encoders, fine-tuned with a classification head on CLS token representations. Baseline models—Choice-Only, Choice-to-Choice, and Question-to-Choice—help detect biases in distractor generation or question-answer links. Initial versions of datasets contained biases, such as high Choice-Only-GloVe scores due to distractors without examples, which were mitigated by filtering. Despite these efforts, some biases persist, underscoring the fragility of expert knowledge in synthetic data.\n\nNon-transformer models like ESIM perform near random on all probes, showing limited generalization from pre-trained embeddings. In contrast, RoBERTa achieves 77% on definitions and 61% on synonymy, outperforming task-specific LSTM models. RoBERTa excels with random distractors but struggles with semantically close distractors (e.g., sister or ISA at distance $k'=1$), suggesting it only captures the easiest cases. Performance degrades with increasing hops: hyponymy drops from 47% to 15% over four hops, even after fine-tuning. This degradation persists, indicating limits in multi-hop reasoning.\n\nFine-tuning—called inoculation—improves probe accuracy with minimal loss on original tasks. Transformer models show low inoculation costs: RoBERTa sees less than 1% drop, while ESIM drops by 7%. RoBERTa improves hyponymy from 59% to 77% with just 100 examples and reaches 87% after 3k. Add-some inoculation balances probe data with natural science questions, improving generalization. Transformer models learn quickly and maintain original task performance, while ESIM degrades when exposed to new data.\n\nCluster-level accuracy measures consistency across semantic clusters. RoBERTa achieves 75% cluster accuracy on definitions, meaning errors are concentrated in 25% of concepts. On synonymy and hypernymy, BERT and RoBERTa show robustness, with errors confined to a minority. Hyponymy, however, reaches only 36% cluster accuracy, indicating widespread errors. Despite strong performance, average probe accuracy remains around 80%, with room for improvement in synonymy and word-sense tasks. This suggests that while models grasp core patterns, deeper semantic consistency and robustness across complex, interconnected knowledge remain challenges.",
+          "stored_tokens": 726,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1464862d45fe2fb15bb164bd7aa3607d47c1686ab6ac84d5fd832b9076def52b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1322, \"rendered_sha256\": \"1464862d45fe2fb15bb164bd7aa3607d47c1686ab6ac84d5fd832b9076def52b\", \"stored_tokens\": 726, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "State-of-the-art transformer models, particularly RoBERTa, demonstrate strong foundational knowledge in recognizing definitions, taxonomic relationships, and semantic patterns—often without fine-tuning—thanks to exposure to structured knowledge sources like WordNet and GCIDE. These models achieve up to 77% accuracy on definition tasks, significantly outperforming LSTM-based systems (51%), and show robustness in synonymy and hypernymy, with errors concentrated in only a minority of concepts. RoBERTa reaches 77% on hyponymy after fine-tuning with just 100 examples and hits 87% after 3k, while maintaining minimal performance loss on original tasks. In contrast, ESIM performs near-randomly, struggling with even basic relational inferences.\n\nCluster-level analysis reveals inconsistencies in model robustness. In a cluster centered on *oppose.v.06*, RoBERTa answers 21 out of 24 questions correctly, while ESIM gets only 5 right. In other clusters, RoBERTa achieves full correctness, whereas BERT and ESIM fail entirely. Hyponymy, with more questions per cluster, is inherently more difficult, suggesting that probe complexity affects performance. Despite strong average probe accuracy (around 80%), errors are widespread in hyponymy, with only 36% cluster accuracy, indicating poor consistency and reliability across semantic groups. This suggests that while models grasp core semantic patterns, deeper relational consistency remains a challenge.\n\nPerformance degrades significantly with extended reasoning: accuracy drops 8–15% from one-hop to two-hop taxonomic relations and by 14–44% when assessing multiple facts about a concept. RoBERTa struggles with semantically close distractors (e.g., sister or ISA at distance $k'=1$), indicating it captures only the most obvious cases. Hyponymy accuracy falls from 47% to 15% over four hops, even after fine-tuning. This degradation highlights a fundamental limitation in multi-hop reasoning, regardless of model size or training data.\n\nFine-tuning—called inoculation—improves probe accuracy with minimal cost. RoBERTa sees less than 1% drop in original task performance, while ESIM degrades by 7%. Add-some inoculation, which blends probe data with natural science questions, enhances generalization. Transformer models learn quickly and retain original performance, whereas ESIM deteriorates when exposed to new data. These results suggest that transformer models already contain substantial relational knowledge, which can be activated through simple, low-cost fine-tuning.\n\nSynthetic datasets, while scalable and controllable, are vulnerable to biases. Early versions had high Choice-Only-GloVe scores due to distractors lacking examples, which were mitigated by filtering. However, some biases persist, underscoring the fragility of expert knowledge in synthetic data. The cluster-based evaluation, though revealing, offers only a crude view of robustness and does not account for internal errors within clusters. Future work should develop more nuanced metrics to assess consistency and reliability across semantic spaces.",
+          "stored_tokens": 629,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "31fa62360f768141df894fe73c1e04599b215b50312f1b43bd78373a8ccd2ee3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1419, \"rendered_sha256\": \"31fa62360f768141df894fe73c1e04599b215b50312f1b43bd78373a8ccd2ee3\", \"stored_tokens\": 629, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"key_facts\":[\"State-of-the-art transformer QA models show strong ability to recognize definitions and taxonomic knowledge without fine-tuning.\",\"Models achieve 77% accuracy on definition probes (no training) vs. 51% for task-specific LSTM models.\",\"Performance drops 8-15% on hyponym probes when moving from 1-hop to 2-hop links.\",\"Accuracy drops 14-44% on WordNetQA under cluster-based analysis (multi-fact per concept).\",\"Probes are generated automatically from structured knowledge sources like WordNet and GCIDE.\",\"Probing methodology uses synthetic MCQA datasets to test knowledge and reasoning in science QA.\",\"Models can be effectively re-trained on small probe samples (as few as 100 examples) with minimal loss on original tasks.\",\"Hyponymy and cluster-based analysis reveal gaps in models' grasp of taxonomic hierarchies.\",\"Science QA is particularly challenging due to reliance on definitions and taxonomic relations.\",\"Probing reveals that even top models lack full competence in fundamental knowledge building blocks.\"]}",
+          "stored_tokens": 216,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "23dc9fd5eb69689d2179f868b286c041120a8c54f0fd77187b1dda01e241c323",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1832, \"rendered_sha256\": \"23dc9fd5eb69689d2179f868b286c041120a8c54f0fd77187b1dda01e241c323\", \"stored_tokens\": 216, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"key_facts\":[\"State-of-the-art transformer QA models recognize definitions and taxonomic knowledge without fine-tuning, achieving 77% accuracy on definition probes vs. 51% for LSTM models.\",\"Models struggle with hyponym probes when moving from 1-hop to 2-hop links, accuracy drops 8-15%.\",\"Performance drops 14-44% on WordNetQA under cluster-based analysis, revealing gaps in taxonomic reasoning.\",\"Probes are generated from structured knowledge sources like WordNet and GCIDE using (relation, source, target) triples.\",\"WordNet has 117k concepts, synsets with glosses, lemmas, example sentences, and ISA links for taxonomic relations.\",\"Probes use natural language templates to generate questions with context, testing definitions and reasoning.\",\"For definitions, questions introduce a concept and example sentence, then ask for the gloss as answer.\",\"Hyponymy and hypernymy probes cover direct and derived ISA links via HOPS(c,r), enabling multi-hop reasoning evaluation.\",\"Distractors are generated from related concepts: hypernymy uses hyponymy and sister families; definitions use alternative definitions.\",\"Semantic clusters group questions by concept and reasoning complexity, testing consistent, comprehensive knowledge.\",\"DictionaryQA uses GCIDE with 33k entries having example sentences; each entry is a distinct word sense.\",\"Distractors include alternative definitions or random ones to create 5-way MCQs.\",\"Automatic probe generation can introduce biases, especially with definitions lacking example sentences.\",\"Top models still lack full competence in fundamental knowledge like definitions and taxonomic hierarchies.\"]}",
+          "stored_tokens": 328,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "0284c8d322e2dc643b54534bc75cda7443dd287be0547e8d00a6fe7fa5eaa7ff",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1720, \"rendered_sha256\": \"0284c8d322e2dc643b54534bc75cda7443dd287be0547e8d00a6fe7fa5eaa7ff\", \"stored_tokens\": 328, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"key_facts\":[\"Transformer models use 5-way MCQs generated from (relation, source, target) triples to test knowledge in definitions, hyponymy, and hypernymy.\",\"Probes use natural language templates with context and example sentences to test definitions and taxonomic reasoning.\",\"Models are evaluated via instance-level and cluster-level accuracy, with cluster-level metrics assessing performance across semantic groups.\",\"Baseline models include LSTM-based variants (Choice-Only, Choice-to-choice, Question-to-choice) to detect biases in probe creation.\",\"BERT-large and RoBERTa-large are used as encoders, scoring answers via CLS token representations and learned vectors.\",\"Answer probabilities are computed using softmax over dot product with classification vector $\\\\mathbf{v}$.\",\"Inoculation trains models on small probe sets (up to 3k examples) to test prior knowledge without full retraining.\",\"Inoculation cost measures performance drop on original science tasks after probe exposure, indicating prior competence.\",\"Models are pre-trained on 4k science questions, standardized to 5-way by adding empty answers.\",\"Add-some inoculation balances probe examples with naturalistic science questions (x1 or x2 matching) for better generalization.\",\"Performance drops in definitions and taxonomic reasoning, especially under multi-hop or cluster analysis.\",\"Distractors are derived from related concepts to create balanced MCQs with alternative or random definitions.\",\"Probe generation may introduce biases, especially when definitions lack example sentences.\",\"Top models still lack full competence in definitions and taxonomic hierarchies, even after fine-tuning.\"]}",
+          "stored_tokens": 315,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "1e170a55dbedbea9e0c73624b73c1125fb0204ecb4c3953a4e48fcb401117427",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1733, \"rendered_sha256\": \"1e170a55dbedbea9e0c73624b73c1125fb0204ecb4c3953a4e48fcb401117427\", \"stored_tokens\": 315, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"key_facts\":[\"Transformer models use 5-way MCQs from (relation, source, target) triples to test knowledge in definitions, hyponymy, and hypernymy.\",\"Probes use natural language templates with context and examples to test definitions and taxonomic reasoning.\",\"Cluster-level accuracy requires correct answers on all questions in a semantic cluster; e.g., 6 ISA↑ questions about 'trouser.n.01' must be answered correctly for full credit.\",\"Models are evaluated via instance-level and cluster-level accuracy, with cluster-level metrics assessing consistency and robustness across semantic groups.\",\"Baseline models include LSTM-based variants (Choice-Only, Choice-to-Choice, Question-to-choice) to detect biases in probe creation.\",\"BERT-large and RoBERTa-large are used as encoders, scoring answers via CLS token representations and learned vectors.\",\"Answer probabilities use softmax over dot product with classification vector v.\",\"Inoculation trains models on small probe sets (up to 3k examples) to test prior knowledge without full retraining.\",\"Inoculation cost measures performance drop on original science tasks after probe exposure, indicating prior competence.\",\"Models are pre-trained on 4k science questions, standardized to 5-way by adding empty answers.\",\"Add-some inoculation balances probe examples with naturalistic science questions (x1 or x2 matching) for better generalization.\",\"Performance drops in definitions and taxonomic reasoning, especially under multi-hop or cluster analysis.\",\"Distractors are derived from related concepts to create balanced MCQs with alternative or random definitions.\",\"Probe generation may introduce biases, especially when definitions lack example sentences.\",\"Top models still lack full competence in definitions and taxonomic hierarchies, even after fine-tuning.\",\"RoBERTa achieves 77% on definitions and 61% on synonymy, outperforming task-specific LSTM models.\",\"RoBERTa performs best with random distractors and worst with WordNet-close distractors (e.g., sister, ISA, up/down at k'=1); performance degrades with increasing hop count (e.g., hyponymy from 47% to 15% at k=4).\",\"After inoculation, RoBERTa improves hyponymy (2-hop, random distractors) from 59% to 77% with 100 examples, reaching 87% with 3k examples.\",\"Transformer models show high consistency across clusters: RoBERTa has 75% cluster accuracy on definitions, 36% on hyponymy (errors spread widely), and 70%+ on synonymy/hypernymy.\",\"ESIM models perform near random on all probes, showing poor generalization from science to probing tasks.\",\"Inoculation improves probe performance and minimizes science task loss; RoBERTa has <1% inoculation cost, BERT ~1%, ESIM ~7%.\",\"Transformer models learn probes quickly with minimal science task degradation, while ESIM degrades on original task when adding probe data.\",\"Model performance averages ~80% on probes, with room for improvement in synonymy and word sense.\",\"Cluster analysis shows errors are concentrated on small sets of concepts for definitions and synonymy, but spread across concepts for hyponymy.\",\"Probes are sufficiently challenging, as even strong baselines (e.g., Choice-Only, VecSimilarity) perform poorly, indicating immunity to lexical or distractor biases.\"]}",
+          "stored_tokens": 696,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "26b862db8c4f20234d20fa65cc7b49472fcf6fbee5c9733ac2530b1b447241fd",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1352, \"rendered_sha256\": \"26b862db8c4f20234d20fa65cc7b49472fcf6fbee5c9733ac2530b1b447241fd\", \"stored_tokens\": 696, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 5,
+          "state": "{\"key_facts\":[\"Transformer models excel at complex relational knowledge, especially with minimal probe exposure; RoBERTa outperforms task-specific LSTMs even without fine-tuning on probes.\",\"RoBERTa achieves 21/24 correct answers on a cluster centered on 'oppose.v.06' with 24 questions, while ESIM gets only 5 correct; BERT and ESIM get zero correct on other clusters.\",\"Cluster-based evaluation reveals model inconsistency: RoBERTa consistently scores high (all clusters correct), while BERT and ESIM fail on all clusters.\",\"Hyponymy clusters are larger and more complex, making them harder than definitions or synonymy, suggesting inherent difficulty in multi-hop reasoning.\",\"ESIM performs near-random on probes, showing poor generalization from science to probing tasks.\",\"RoBERTa improves significantly with inoculation: 100 probe examples boost hyponymy (2-hop) from 59% to 77%, reaching 87% with 3k examples.\",\"Inoculation strategy enables RoBERTa to master probe tasks with <1% performance drop on original science tasks, outperforming BERT (~1%) and ESIM (~7%).\",\"Models show limited robustness to hard distractors and multi-hop inferences, even after fine-tuning; performance degrades with increasing hop count (e.g., hyponymy from 47% to 15% at k=4).\",\"Cluster analysis shows errors are widespread across concepts in hyponymy, indicating poor consistency and robustness, unlike definitions and synonymy where errors are concentrated.\",\"Synthetic probe datasets offer controlled, scalable evaluation but are vulnerable to biases and lack full human validation; naturalistic data is harder to manipulate but more reliable.\",\"Probes are challenging: even strong baselines perform poorly, indicating immunity to lexical or distractor biases.\",\"Automatic probe generation enables systematic control over question complexity and distractor types, enabling deeper analysis of model reasoning.\",\"Model performance averages ~80% on probes, with persistent gaps in hyponymy and multi-hop reasoning.\",\"Future work should improve cluster-based metrics, address error spread, and develop more robust evaluation methods.\",\"Inoculation is a cost-effective way to unlock latent relational knowledge without full retraining or architectural changes.\"]}",
+          "stored_tokens": 468,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "eb2ccf939a94e17ed37080257dcb2cf2161fd1f36e97b00cdec830dd41deeea6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1580, \"rendered_sha256\": \"eb2ccf939a94e17ed37080257dcb2cf2161fd1f36e97b00cdec830dd41deeea6\", \"stored_tokens\": 468, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1912.13337"
+}

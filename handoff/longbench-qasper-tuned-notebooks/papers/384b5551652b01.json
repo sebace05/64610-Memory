@@ -1,0 +1,319 @@
+{
+  "paper_id": "384b5551652b01b9551aeb63c345874b04ee88a359d8d00df2d057d87b373d3c",
+  "block": 2,
+  "source_chunks": [
+    "Introduction\nQuestion answering (QA) has been a blooming research field for the last decade. Selection-based QA implies a family of tasks that find answer contexts from large data given questions in natural language. Three tasks have been proposed for selection-based QA. Given a document, answer extraction BIBREF0 , BIBREF1 finds answer phrases whereas answer selection BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 and answer triggering BIBREF6 , BIBREF7 find answer sentences instead, although the presence of the answer context is not assumed within the provided document for answer triggering but it is for the other two tasks. Recently, various QA tasks that are not selection-based have been proposed BIBREF8 , BIBREF9 , BIBREF10 , BIBREF11 ; however, selection-based QA remains still important because of its practical value to real applications (e.g., IBM Watson, MIT Start).\nSeveral datasets have been released for selection-based QA. wang:07a created the QASent dataset consisting of 277 questions, which has been widely used for benchmarking the answer selection task. feng:15a presented InsuranceQA comprising 16K+ questions on insurance contexts. yang:15a introduced WikiQA for answer selection and triggering. jurczyk:16 created SelQA for large real-scale answer triggering. rajpurkar2016squad presented SQuAD for answer extraction and selection as well as for reading comprehension. Finally, morales-EtAl:2016:EMNLP2016 provided InfoboxQA for answer selection.\nThese corpora make it possible to evaluate the robustness of statistical question answering learning. Although all of these corpora target on selection-based QA, they are designed for different purposes such that it is important to understand the nature of these corpora so a better use of them can be made. In this paper, we make both intrinsic and extrinsic analyses of four latest corpora based on Wikipedia, WikiQA, SelQA, SQuAD, and InfoboxQA. We first give a thorough intrinsic analysis regarding contextual similarities, question types, and answer categories (Section SECREF2 ). We then map questions in all corpora to the current version of English Wikipedia and benchmark another selection-based QA task, answer retrieval (Section SECREF3 ). Finally, we present an extrinsic analysis through a set of experiments cross-testing these corpora using a convolutional neural network architecture (Section SECREF4 ).\nIntrinsic Analysis\nFour publicly available corpora are selected for our analysis. These corpora are based on Wikipedia, so more comparable than the others, and have already been used for the evaluation of several QA systems.\nWikiQA BIBREF6 comprises questions selected from the Bing search queries, where user click data give the questions and their corresponding Wikipedia articles. The abstracts of these articles are then extracted to create answer candidates. The assumption is made that if many queries lead to the same article, it must contain the answer context; however, this assumption fails for some occasions, which makes this dataset more challenging. Since the existence of answer contexts is not guaranteed in this task, it is called answer triggering instead of answer selection.\nSelQA BIBREF7 is a product of five annotation tasks through crowdsourcing. It consists of about 8K questions where a half of the questions are paraphrased from the other half, aiming to reduce contextual similarities between questions and answers. Each question is associated with a section in Wikipedia where the answer context is guaranteed, and also with five sections selected from the entire Wikipedia where the selection is made by the Lucene search engine. This second dataset does not assume the existence of the answer context, so can be used for the evaluation of answer triggering.\nSQuAD BIBREF12 presents 107K+ crowdsourced questions on 536 Wikipedia articles, where the answer contexts are guaranteed to exist within the provided paragraph. It contains annotation of answer phrases as well as the pointers to the sentences including the answer phrases; thus, it can be used for both answer extraction and selection. This corpus also provides human accuracy on those questions, setting up a reasonable upper bound for machines. To avoid overfitting, the evaluation set is not publicly available although system outputs can be evaluated by their provided script.\nInfoboxQA BIBREF13 gives 15K+ questions based on the infoboxes from 150 articles in Wikipedia. Each question is crowdsourced and associated with an infobox, where each line of the infobox is considered an answer candidate. This corpus emphasizes the gravity of infoboxes, which summary arguably the most commonly asked information about those articles. Although the nature of this corpus is different from the others, it can also be used to evaluate answer selection.\nAnalysis\nAll corpora provide datasets/splits for answer selection, whereas only (WikiQA, SQuAD) and (WikiQA, SelQA) provide datasets for answer extraction and answer triggering, respectively. SQuAD is much larger in size although questions in this corpus are often paraphrased multiple times. On the contrary, SQuAD's average candidates per question ( INLINEFORM0 ) is the smallest because SQuAD extracts answer candidates from paragraphs whereas the others extract them from sections or infoboxes that consist of bigger contexts. Although InfoboxQA is larger than WikiQA or SelQA, the number of token types ( INLINEFORM1 ) in InfoboxQA is smaller than those two, due to the repetitive nature of infoboxes.\nAll corpora show similar average answer candidate lengths ( INLINEFORM0 ), except for InfoboxQA where each line in the infobox is considered a candidate. SelQA and SQuAD show similar average question lengths ( INLINEFORM1 ) because of the similarity between their annotation schemes. It is not surprising that WikiQA's average question length is the smallest, considering their questions are taken from search queries. InfoboxQA's average question length is relatively small, due to the restricted information that can be asked from the infoboxes. InfoboxQA and WikiQA show the least question-answer word overlaps over questions and answers ( INLINEFORM2 and INLINEFORM3 in Table TABREF2 ), respectively. In terms of the F1-score for overlapping words ( INLINEFORM4 ), SQuAD gives the least portion of overlaps between question-answer pairs although WikiQA comes very close.\nFig. FIGREF4 shows the distributions of seven question types grouped deterministically from the lexicons. Although these corpora have been independently developed, a general trend is found, where the what question type dominates, followed by how and who, followed by when and where, and so on.\nFig. FIGREF6 shows the distributions of answer categories automatically classified by our Convolutional Neural Network model trained on the data distributed by li:02a. Interestingly, each corpus focuses on different categories, Numeric for WikiQA and SelQA, Entity for SQuAD, and Person for InfoboxQA, which gives enough diversities for statistical learning to build robust models.\nAnswer Retrieval\nThis section describes another selection-based QA task, called answer retrieval, that finds the answer context from a larger dataset, the entire Wikipedia. SQuAD provides no mapping of the answer contexts to Wikipedia, whereas WikiQA and SelQA provide mappings; however, their data do not come from the same version of Wikipedia. We propose an automatic way of mapping the answer contexts from all corpora to the same version of Wikipeda so they can be coherently used for answer retrieval.\nEach paragraph in Wikipedia is first indexed by Lucene using {1,2,3}-grams, where the paragraphs are separated by WikiExtractor and segmented by NLP4J (28.7M+ paragraphs are indexed). Each answer sentence from the corpora in Table TABREF3 is then queried to Lucene, and the top-5 ranked paragraphs are retrieved. The cosine similarity between each sentence in these paragraphs and the answer sentence is measured for INLINEFORM0 -grams, say INLINEFORM1 . A weight is assigned to each INLINEFORM2 -gram score, say INLINEFORM3 , and the weighted sum is measured: INLINEFORM4 . The fixed weights of INLINEFORM5 are used for our experiments, which can be improved.\nIf there exists a sentence whose INLINEFORM0 , the paragraph consisting of that sentence is considered the silver-standard answer passage. Table TABREF3 shows how robust these silver-standard passages are based on human judgement ( INLINEFORM1 ) and how many passages are collected ( INLINEFORM2 ) for INLINEFORM3 , where the human judgement is performed on 50 random samples for each case. For answer retrieval, a dataset is created by INLINEFORM4 , which gives INLINEFORM5 accuracy and INLINEFORM6 coverage, respectively. Finally, each question is queried to Lucene and the top- INLINEFORM7 paragraphs are retrieved from the entire Wikipedia. If the answer sentence exists within those retrieved paragraphs according to the silver-standard, it is considered correct.\nFinding a paragraph that includes the answer context out of the entire Wikipedia is an extremely difficult task (128.7M). The last row of Table TABREF3 shows results from answer retrieval. Given INLINEFORM0 , SelQA and SQuAD show about 34% and 35% accuracy, which are reasonable. However, WikiQA shows a significantly lower accuracy of 12.47%; this is because the questions in WikiQA is about twice shorter than the questions in the other corpora such that not enough lexicons can be extracted from these questions for the Lucene search.\nAnswer Selection\nAnswer selection is evaluated by two metrics, mean average precision (MAP) and mean reciprocal rank (MRR). The bigram CNN introduced by yu:14a is used to generate all the results in Table TABREF11 , where models are trained on either single or combined datasets. Clearly, the questions in WikiQA are the most challenging, and adding more training ",
+    "data from the other corpora hurts accuracy due to the uniqueness of query-based questions in this corpus. The best model is achieved by training on W+S+Q for SelQA; adding InfoboxQA hurts accuracy for SelQA although it gives a marginal gain for SQuAD. Just like WikiQA, InfoboxQA performs the best when it is trained on only itself. From our analysis, we suggest that to use models trained on WikiQA and InfoboxQA for short query-like questions, whereas to use ones trained on SelQA and SQuAD for long natural questions.\nAnswer Triggering\nThe results of INLINEFORM0 from the answer retrieval task in Section SECREF13 are used to create the datasets for answer triggering, where about 65% of the questions are not expected to find their answer contexts from the provided paragraphs for SelQA and SQuAD and 87.5% are not expected for WikiQA. Answer triggering is evaluated by the F1 scores as presented in Table TABREF11 , where three corpora are cross validated. The results on WikiQA are pretty low as expected from the poor accuracy on the answer retrieval task. Training on SelQA gives the best models for both WikiQA and SelQA. Training on SQuAD gives the best model for SQuAD although the model trained on SelQA is comparable. Since the answer triggering datasets are about 5 times larger than the answer selection datasets, it is computationally too expensive to combine all data for training. We plan to find a strong machine to perform this experiment in near future.\nRelated work\nLately, several deep learning approaches have been proposed for question answering. yu:14a presented a CNN model that recognizes the semantic similarity between two sentences. wang-nyberg:2015:ACL-IJCNLP presented a stacked bidirectional LSTM approach to read words in sequence, then outputs their similarity scores. feng:15a applied a general deep learning framework to non-factoid question answering. santos:16a introduced an attentive pooling mechanism that led to further improvements in selection-based QA.\nConclusion\nWe present a comprehensive comparison study of the existing corpora for selection-based question answering. Our intrinsic analysis provides a better understanding of the uniqueness or similarity between these corpora. Our extrinsic analysis shows the strength or weakness of combining these corpora together for statistical learning. Additionally, we create a silver-standard dataset for answer retrieval and triggering, which will be publicly available. In the future, we will explore different ways of improving the quality of our silver-standard datasets by fine-tuning the hyper-parameters."
+  ],
+  "questions": [
+    {
+      "id": "be6e56c9310a931e883d529da75b125058563bcf4d8d16d0",
+      "question": "Do they employ their indexing-based method to create a sample of a QA Wikipedia dataset?",
+      "references": [
+        "Yes",
+        "No"
+      ],
+      "native_question": "a9337636b52de375c852682a2561af2c1db5ec63",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8254,
+                  9022
+                ]
+              ],
+              "text": "If there exists a sentence whose INLINEFORM0 , the paragraph consisting of that sentence is considered the silver-standard answer passage. Table TABREF3 shows how robust these silver-standard passages are based on human judgement ( INLINEFORM1 ) and how many passages are collected ( INLINEFORM2 ) for INLINEFORM3 , where the human judgement is performed on 50 random samples for each case. For answer retrieval, a dataset is created by INLINEFORM4 , which gives INLINEFORM5 accuracy and INLINEFORM6 coverage, respectively. Finally, each question is queried to Lucene and the top- INLINEFORM7 paragraphs are retrieved from the entire Wikipedia. If the answer sentence exists within those retrieved paragraphs according to the silver-standard, it is considered correct."
+            }
+          ],
+          "id": "f5d16c5224a95f60d086edba603b9157e4bce349",
+          "kind": "text",
+          "reference": "Yes"
+        },
+        {
+          "citations": [],
+          "id": "ff7252a6d375d16d0464a0e5e12b37b6c1c41cb5",
+          "kind": "unmarked",
+          "reference": "No"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "yes"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "yes"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Question answering has evolved significantly, with selection-based QA remaining central due to its practical value in real-world applications like IBM Watson and MIT Start. This approach identifies answer contexts from large documents, with three main tasks: answer extraction (finding phrases), answer selection (finding sentences), and answer triggering (finding sentences without assuming answer context exists). Answer triggering does not require guaranteed answer presence, unlike extraction and selection.\n\nKey datasets include QASent (277 questions), InsuranceQA (16K+ insurance questions), WikiQA (search-query derived, answer triggering), SelQA (8K questions, crowdsourced, answer triggering), SQuAD (107K+ questions, answer extraction and selection with guaranteed context), and InfoboxQA (15K+ questions from Wikipedia infoboxes). SQuAD is largest and includes human-annotated accuracy, setting a performance benchmark. InfoboxQA focuses on structured summaries, while WikiQA uses click data from Bing, making it challenging due to uncertain answer presence.\n\nAll datasets support answer selection; only WikiQA and SQuAD support extraction, and only SelQA supports triggering. SQuAD has the most questions but smallest average answer candidates due to paragraph-level extraction. InfoboxQA has fewer token types due to repetitive infobox structures. Average question lengths are shortest in WikiQA and InfoboxQA, with the least question-answer word overlap in these two. SQuAD shows the least F1-score overlap, though WikiQA is close.\n\nQuestion types follow a pattern: \"what\" dominates, followed by \"how,\" \"who,\" \"when,\" and \"where.\" Answer categories differ: WikiQA and SelQA focus on numeric answers, SQuAD on entities, and InfoboxQA on persons. These differences support diverse model training.\n\nAnswer retrieval maps questions to Wikipedia using Lucene with {1,2,3}-grams. Top-5 paragraphs are retrieved, and cosine similarity scores are weighted and summed. Silver-standard passages are identified when an answer sentence appears in a retrieved paragraph. SelQA and SQuAD achieve ~34–35% accuracy, while WikiQA drops to 12.47% due to shorter questions limiting Lucene query effectiveness. This highlights the importance of question length and context in retrieval performance.",
+          "stored_tokens": 461,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ab53368acfd858bd713613b64f641eec7e470e0e21c6aac43faf5b72ab9161d9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 51, \"rendered_sha256\": \"ab53368acfd858bd713613b64f641eec7e470e0e21c6aac43faf5b72ab9161d9\", \"stored_tokens\": 461, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Question answering has evolved with selection-based methods remaining central, supporting real-world applications like IBM Watson and MIT Start. This approach includes answer extraction, selection, and triggering—where triggering does not assume answer contexts exist. Key datasets include QASent (277 questions), InsuranceQA (16K+), WikiQA (search-query derived, triggering), SelQA (8K, crowdsourced, triggering), SQuAD (107K+, extraction and selection with guaranteed context), and InfoboxQA (15K+, structured summaries). SQuAD is largest and includes human-annotated accuracy, setting a performance benchmark. InfoboxQA has fewer token types due to repetitive structures; WikiQA and InfoboxQA have the shortest average question lengths and least question-answer word overlap. SQuAD shows the lowest F1-score overlap, though WikiQA is close. \"What\" dominates question types, followed by \"how,\" \"who,\" \"when,\" and \"where.\" Answer categories vary: WikiQA and SelQA focus on numeric answers, SQuAD on entities, and InfoboxQA on persons.  \n\nAnswer retrieval uses Lucene with {1,2,3}-grams to map questions to Wikipedia, retrieving top-5 paragraphs and weighting cosine similarity. Silver-standard passages are identified when answer sentences appear in retrieved paragraphs. SelQA and SQuAD achieve ~34–35% accuracy; WikiQA drops to 12.47% due to short questions limiting Lucene effectiveness. For answer triggering, 65% of SelQA and SQuAD questions lack expected answer contexts, while 87.5% of WikiQA questions do. F1 scores show poor performance on WikiQA, with training on SelQA yielding the best models for both WikiQA and SelQA, and SQuAD training yielding the best SQuAD-specific model. Answer triggering datasets are five times larger than selection datasets, making full combination computationally expensive.  \n\nTraining on W+S+Q yields the best SelQA model; adding InfoboxQA hurts SelQA accuracy but slightly helps SQuAD. InfoboxQA performs best when trained alone. Models trained on SelQA and SQuAD are best for long, natural questions; those on WikiQA and InfoboxQA suit short, query-like questions. A silver-standard dataset for retrieval and triggering is created and will be publicly available. Future work includes refining hyperparameters to improve dataset quality.",
+          "stored_tokens": 495,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "73c516cf600916369708cf785b8e5fa56163641e63db5c93b9fe76a0ea29dd10",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 17, \"rendered_sha256\": \"73c516cf600916369708cf785b8e5fa56163641e63db5c93b9fe76a0ea29dd10\", \"stored_tokens\": 495, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"answer_categories\":\"WikiQA/SelQA: Numeric; SQuAD: Entity; InfoboxQA: Person\",\"answer_retrieval\":\"Maps questions to Wikipedia via Lucene using {1,2,3}-grams; top-5 paragraphs retrieved; cosine similarity with weights; silver-standard passages validated by humans; accuracy: SelQA/SQuAD ~34-35%, WikiQA 12.47% (due to short questions)\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from Wikipedia infoboxes, each line is an answer candidate, focuses on common info\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions, used for answer selection\",\"SQuAD\":\"107K+ questions, answer context guaranteed, supports extraction and selection, human accuracy provided\",\"SelQA\":\"8K questions, half paraphrased, answer context guaranteed in section, used for triggering\",\"WikiQA\":\"from Bing queries, answer context not guaranteed (answer triggering)\"},\"evaluation_metrics\":\"MAP and MRR used for answer selection; WikiQA questions are most challenging\",\"key_limitations\":\"WikiQA has low retrieval accuracy due to short questions; no public evaluation set for SQuAD\",\"qa_tasks\":\"Selection-based QA includes answer extraction (phrases), answer selection (sentences), and answer triggering (no assumed context). Answer triggering does not assume answer context exists.\",\"question_types\":\"What dominates, followed by how, who, when, where\",\"size_and_quality\":\"SQuAD is largest; InfoboxQA has fewer token types due to repetition; SQuAD has smallest average candidates per question (from paragraphs); WikiQA has shortest questions (search queries); InfoboxQA has least question-answer word overlap\"}",
+          "stored_tokens": 356,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cb0e2861984078644802b8797e2b51f546451d0d6cda273b49de6ac6fed396a2",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 156, \"rendered_sha256\": \"cb0e2861984078644802b8797e2b51f546451d0d6cda273b49de6ac6fed396a2\", \"stored_tokens\": 356, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"answer_categories\":\"WikiQA/SelQA: Numeric; SQuAD: Entity; InfoboxQA: Person\",\"answer_retrieval\":\"Maps questions to Wikipedia via Lucene using {1,2,3}-grams; top-5 paragraphs retrieved; cosine similarity with weights; silver-standard passages validated by humans; accuracy: SelQA/SQuAD ~34-35%, WikiQA 12.47% (short questions)\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from Wikipedia infoboxes, answer candidates, focuses on common info\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions, for answer selection\",\"SQuAD\":\"107K+ questions, answer context guaranteed, human accuracy provided, largest dataset\",\"SelQA\":\"8K questions, half paraphrased, context guaranteed, used for triggering\",\"WikiQA\":\"from Bing queries, no context guarantee, short queries\"},\"evaluation_metrics\":\"MAP and MRR for selection; F1 for triggering; WikiQA hardest\",\"key_limitations\":\"WikiQA low accuracy due to short queries; no public SQuAD evaluation; combining corpora hurts SelQA accuracy\",\"qa_tasks\":\"Selection-based: extraction (phrases), selection (sentences), triggering (no context assumed)\",\"question_types\":\"What dominates, followed by how, who, when, where\",\"size_and_quality\":\"SQuAD largest; InfoboxQA low token diversity; SQuAD smallest avg candidates; WikiQA shortest questions; InfoboxQA least question-answer overlap\",\"training_recommendations\":\"Train on W+S+Q for SelQA; avoid InfoboxQA for SelQA (hurts accuracy); use InfoboxQA alone for best performance; use SelQA/SQuAD for long natural questions; use WikiQA/InfoboxQA for short query-like questions\",\"triggering_notes\":\"65% of SelQA/SQuAD questions lack answer context; 87.5% of WikiQA lack context; F1 scores used; datasets 5x larger than selection data; too expensive to train on all data together; future plan: use high-performance machine\"}",
+          "stored_tokens": 436,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "15f2c97cfcf6055e6e9b4d47d26c07a73240a3346eb5127548a34091661cff8b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 76, \"rendered_sha256\": \"15f2c97cfcf6055e6e9b4d47d26c07a73240a3346eb5127548a34091661cff8b\", \"stored_tokens\": 436, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Question answering has evolved significantly over the past decade, with selection-based QA emerging as a key area focusing on retrieving answer contexts from large documents. This approach includes three main tasks: answer extraction, which identifies answer phrases; answer selection, which finds answer sentences; and answer triggering, which locates answer sentences without assuming their presence in the document. While answer triggering does not require the answer context to exist, the other two tasks do. Despite newer non-selection-based tasks being proposed, selection-based QA remains vital for real-world applications like IBM Watson and MIT Start.\n\nSeveral datasets support this research. QASent (277 questions) is used for answer selection. InsuranceQA (16K+ questions) covers insurance-related queries. WikiQA, based on Bing search queries and user click data, extracts Wikipedia article abstracts as answer candidates, making it challenging due to uncertain answer presence. SelQA, built via crowdsourcing, includes 8K questions with half paraphrased, aiming to reduce contextual overlap. Each question links to a guaranteed Wikipedia section and five Lucene-searched sections. SQuAD contains over 107K questions across 536 Wikipedia articles, with guaranteed answer contexts and human-annotated answers, providing a strong performance benchmark. InfoboxQA features 15K+ questions derived from Wikipedia infoboxes, where each infobox line is treated as a candidate, emphasizing commonly asked factual information.\n\nThese datasets vary in size, structure, and purpose. SQuAD is the largest, but its average answer candidates per question are the fewest due to paragraph-level extraction. InfoboxQA has fewer token types than WikiQA or SelQA due to repetitive infobox content. All corpora support answer selection, with only SQuAD and WikiQA offering answer extraction and triggering, respectively. Average question and answer lengths are similar across most datasets, though WikiQA and InfoboxQA have shorter questions due to search query and infobox constraints. Question-answer word overlap is lowest in InfoboxQA and WikiQA, respectively. SQuAD shows the least F1-score overlap, despite close performance in WikiQA.\n\nQuestion types follow a consistent pattern: \"what\" dominates, followed by \"how\" and \"who,\" then \"when\" and \"where.\" Answer categories differ by corpus: WikiQA and SelQA focus on numeric answers, SQuAD on entities, and InfoboxQA on persons. This diversity supports robust model training. A new task, answer retrieval, maps questions to the full Wikipedia to find answer contexts. Using Lucene with {1,2,3}-grams, queries retrieve top-5 paragraphs, with cosine similarity and weighted scoring determining relevance. Silver-standard passages—those containing the correct answer—are validated by human judgment on 50 samples. Answer retrieval accuracy ranges from 12.47% (WikiQA) to 35% (SQuAD and SelQA), with WikiQA underperforming due to shorter questions yielding insufficient search terms. The final evaluation uses top-5 retrieved paragraphs, with correctness determined by silver-standard alignment.",
+          "stored_tokens": 624,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b768602874cd77b10babac4a94aec58f69fefa47bc03d0eb60e2ba2d73533da8",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 400, \"rendered_sha256\": \"b768602874cd77b10babac4a94aec58f69fefa47bc03d0eb60e2ba2d73533da8\", \"stored_tokens\": 624, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Question answering has evolved with selection-based methods remaining central to real-world systems like IBM Watson and MIT Start. These methods focus on retrieving answer contexts from large documents and include three core tasks: answer extraction (identifying answer phrases), answer selection (finding answer sentences), and answer triggering (locating sentences without assuming answer presence). While answer triggering does not require answer contexts to exist, the other two tasks do. Despite newer non-selection-based approaches, selection-based QA remains essential due to its practical relevance.\n\nKey datasets include QASent (277 questions) for answer selection, InsuranceQA (16K+ questions) for insurance queries, and WikiQA, which uses Bing search queries and click data to extract Wikipedia abstracts—making answer presence uncertain. SelQA, built via crowdsourcing, contains 8K questions with half paraphrased, each linked to a guaranteed Wikipedia section and five Lucene-searched sections. SQuAD features over 107K questions across 536 Wikipedia articles with guaranteed answer contexts and human-annotated answers, serving as a strong benchmark. InfoboxQA includes 15K+ questions derived from Wikipedia infoboxes, treating each line as a candidate, emphasizing common factual queries.\n\nDatasets vary in size and structure. SQuAD is largest but has fewest average answer candidates due to paragraph-level extraction. InfoboxQA has fewer token types than WikiQA or SelQA due to repetitive content. All support answer selection; only SQuAD and WikiQA support answer extraction, and only WikiQA supports answer triggering. Question lengths are similar overall, though WikiQA and InfoboxQA have shorter queries due to search and infobox constraints. Question-answer word overlap is lowest in InfoboxQA and WikiQA, respectively. SQuAD shows the least F1-score overlap despite strong performance in other metrics.\n\nQuestion types follow a consistent pattern: \"what\" dominates, followed by \"how\" and \"who,\" then \"when\" and \"where.\" Answer categories differ by corpus: WikiQA and SelQA favor numeric answers, SQuAD focuses on entities, and InfoboxQA on persons. This diversity supports robust model training. Answer retrieval maps questions to full Wikipedia using Lucene with {1,2,3}-grams, retrieving top-5 paragraphs via cosine similarity and weighted scoring. Silver-standard passages—containing correct answers—are validated by human judgment on 50 samples. Accuracy ranges from 12.47% (WikiQA) to 35% (SQuAD and SelQA), with WikiQA underperforming due to short queries yielding insufficient search terms. Final evaluation uses top-5 retrieved paragraphs, correctness verified by silver-standard alignment.\n\nTraining performance varies by corpus: the best model for SelQA is trained on W+S+Q; adding InfoboxQA hurts SelQA performance despite a marginal gain for SQuAD. InfoboxQA and WikiQA perform best when trained on their own data. Models trained on WikiQA and InfoboxQA suit short, query-like questions; those on SelQA and SQuAD work better for long, natural questions. Answer triggering datasets are about 5 times larger than answer selection ones, making full data combination computationally expensive. Results show low F1 scores on WikiQA, especially due to poor retrieval accuracy. Training on SelQA yields the best models for both WikiQA and SelQA; SQuAD benefits from training on SQuAD, though SelQA performs comparably. A silver-standard dataset for answer retrieval and triggering has been created and will be publicly available. Future work includes refining silver-standard quality through hyperparameter tuning.",
+          "stored_tokens": 735,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "95cec06e2858666cd49bc29313f46cb3eaa46cd44eeb252d7613df1404f8ea35",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 289, \"rendered_sha256\": \"95cec06e2858666cd49bc29313f46cb3eaa46cd44eeb252d7613df1404f8ea35\", \"stored_tokens\": 735, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"answer_categories\":\"WikiQA and SelQA: Numeric; SQuAD: Entity; InfoboxQA: Person\",\"answer_retrieval\":\"Mapped to same Wikipedia version using Lucene with {1,2,3}-grams; top-5 paragraphs retrieved; cosine similarity measured for n-grams with weighted sum; silver-standard passages validated by human judgment; accuracy: SelQA (34%), SQuAD (35%), WikiQA (12.47%) — lower due to shorter questions\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from 150 Wikipedia infoboxes; each infobox line is an answer candidate; focuses on commonly asked info\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions, used for answer selection\",\"SQuAD\":\"107K+ questions on 536 Wikipedia articles; answer context guaranteed; supports extraction and selection; human accuracy provided; no public evaluation set\",\"SelQA\":\"8K questions; half paraphrased; answer context guaranteed in one section; five sections via Lucene; used for answer triggering\",\"WikiQA\":\"Questions from Bing queries; answer context not guaranteed; used for answer triggering\"},\"evaluation_metrics\":\"Answer selection evaluated via MAP and MRR; WikiQA questions are most challenging; performance improves with combined datasets\",\"key_limitations\":\"WikiQA's short questions reduce Lucene query effectiveness; answer context not guaranteed in triggering tasks; datasets differ in purpose and structure\",\"qa_tasks\":\"Selection-based QA includes answer extraction (phrases), answer selection (sentences), and answer triggering (sentences without guaranteed context). Answer triggering does not assume answer context exists in the document.\",\"question_analysis\":\"WikiQA has shortest average question length (search query origin); InfoboxQA and WikiQA have least question-answer word overlap; SQuAD has least F1-score for word overlap; what questions dominate, followed by how, who, when, where.\",\"size_and_quality\":\"SQuAD is largest in size but has smallest average candidates per question due to paragraph-based extraction. InfoboxQA has fewer token types than WikiQA or SelQA due to repetitive infobox content.\"}",
+          "stored_tokens": 442,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e0c60e21052d3bce5320be98dae0744019ea1df2143f3f113d765f2a202e0aaa",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 582, \"rendered_sha256\": \"e0c60e21052d3bce5320be98dae0744019ea1df2143f3f113d765f2a202e0aaa\", \"stored_tokens\": 442, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"answer_categories\":\"WikiQA and SelQA: Numeric; SQuAD: Entity; InfoboxQA: Person\",\"answer_retrieval\":\"Mapped using Lucene with {1,2,3}-grams; top-5 paragraphs retrieved; cosine similarity with weighted n-grams; silver-standard passages validated by humans; accuracy: SelQA (34%), SQuAD (35%), WikiQA (12.47%) — lower due to short, query-based questions\",\"answer_triggering\":\"65% of SelQA/SQuAD questions lack answer context; 87.5% of WikiQA questions lack context; evaluated via F1; training on SelQA gives best models for WikiQA and SelQA; SQuAD model performs best on SQuAD (comparable to SelQA); datasets 5x larger than selection data, too costly to combine; future plan to use high-performance machine\",\"conclusion\":\"Comprehensive comparison of corpora reveals unique characteristics; combining corpora has mixed benefits; silver-standard datasets for retrieval and triggering created and publicly available; future work includes hyper-parameter tuning to improve dataset quality\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from 150 infoboxes; each line is an answer candidate; repetitive content reduces diversity\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions for answer selection\",\"SQuAD\":\"107K+ questions on 536 articles; context guaranteed; supports extraction and selection; human accuracy provided; no public eval set\",\"SelQA\":\"8K questions; half paraphrased; context guaranteed in one section; five sections via Lucene; used for triggering\",\"WikiQA\":\"Bing query-derived questions; no guaranteed context; used for triggering\"},\"evaluation_metrics\":\"Selection evaluated via MAP and MRR; WikiQA is most challenging; performance improves with combined datasets\",\"key_limitations\":\"WikiQA's short questions reduce Lucene effectiveness; no guaranteed context in triggering; corpora differ in structure and purpose\",\"qa_tasks\":\"Selection-based QA includes extraction (phrases), selection (sentences), triggering (sentences without guaranteed context); triggering lacks context assumptions\",\"question_analysis\":\"WikiQA has shortest average question length (query origin); InfoboxQA and WikiQA have least question-answer word overlap; SQuAD has lowest F1 for overlap; what, how, who, when, where dominate\",\"size_and_quality\":\"SQuAD largest but fewest candidates per question (paragraph-based); InfoboxQA has fewer token types than WikiQA or SelQA due to repetition\",\"training_recommendations\":\"Train on W+S+Q for SelQA; adding InfoboxQA hurts SelQA accuracy but helps SQuAD slightly; best performance for short query-like questions with WikiQA or InfoboxQA alone; for long natural questions, use SelQA or SQuAD models\"}",
+          "stored_tokens": 586,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "72700061fd51a605f9cd5afcebe29a94c17844e8e69f7f2042238c839608298a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 438, \"rendered_sha256\": \"72700061fd51a605f9cd5afcebe29a94c17844e8e69f7f2042238c839608298a\", \"stored_tokens\": 586, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Question answering has evolved significantly over the past decade, with selection-based QA emerging as a key area focused on retrieving answer contexts from large documents. This approach includes three main tasks: answer extraction, which identifies answer phrases; answer selection, which finds answer sentences; and answer triggering, which locates answer sentences without assuming their presence in the document. While answer triggering does not require the answer context to exist, the other two tasks do. Despite newer non-selection-based tasks being proposed, selection-based QA remains vital due to its practical applications, such as in IBM Watson and MIT Start.\n\nSeveral datasets support this research. QASent (277 questions) is used for answer selection. InsuranceQA (16K+ questions) focuses on insurance topics. WikiQA, created from Bing search queries and user click data, extracts article abstracts as answer candidates and is used for answer triggering. SelQA, built via crowdsourcing, contains 8K questions with half paraphrased to reduce contextual overlap, and guarantees answer context within specific Wikipedia sections. SQuAD, with over 107K questions, provides both answer extraction and selection, with guaranteed answer contexts in paragraphs and human-annotated accuracy. InfoboxQA, based on Wikipedia infoboxes, includes 15K+ questions and treats each infobox line as a candidate, emphasizing commonly asked factual information.\n\nThese datasets vary in design and purpose. SQuAD is the largest, but has fewer answer candidates per question due to its paragraph-based extraction. InfoboxQA has fewer token types than WikiQA or SelQA due to repetitive infobox structures. All corpora support answer selection, with only SQuAD and WikiQA offering answer extraction, and only SelQA providing answer triggering. Average answer and question lengths are similar across datasets, except InfoboxQA and WikiQA, which have shorter questions due to their constrained sources. Question-answer word overlap is lowest in InfoboxQA and WikiQA, respectively, and SQuAD shows the least F1-score overlap, though close to WikiQA.\n\nQuestion types follow a consistent pattern: \"what\" dominates, followed by \"how,\" \"who,\" \"when,\" and \"where.\" Answer categories differ by corpus: WikiQA and SelQA focus on numeric answers, SQuAD on entities, and InfoboxQA on persons. This diversity supports robust model training. A new task, answer retrieval, maps questions to the full Wikipedia to find answer contexts. Using Lucene with {1,2,3}-grams, queries retrieve top-ranked paragraphs, with cosine similarity and weighted scoring determining relevance. Silver-standard passages—those containing the correct answer—are validated by human judgment. SelQA and SQuAD achieve about 34–35% accuracy in retrieval, while WikiQA performs poorly at 12.47%, due to shorter questions yielding insufficient search terms. The task remains challenging, especially given the vast scale of Wikipedia (128.7M paragraphs).",
+          "stored_tokens": 600,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b53a1383c821044b641e218c463156cd1617a7f80f77f0285541ee35e1489acd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1448, \"rendered_sha256\": \"b53a1383c821044b641e218c463156cd1617a7f80f77f0285541ee35e1489acd\", \"stored_tokens\": 600, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Question answering has advanced through selection-based methods, focusing on retrieving answer contexts from large documents. Key tasks include answer extraction—identifying answer phrases; answer selection—finding answer sentences; and answer triggering—locating sentences without assuming their presence. While triggering does not require answer contexts to exist, extraction and selection do. Despite newer non-selection tasks, selection-based QA remains essential, powering systems like IBM Watson and MIT Start.\n\nMajor datasets include QASent (277 questions) for selection, InsuranceQA (16K+ questions) for insurance topics, WikiQA (from Bing queries and clicks) for triggering, SelQA (crowdsourced, 8K questions, half paraphrased) with guaranteed answer contexts in Wikipedia sections, SQuAD (over 107K questions) for both extraction and selection with human-annotated accuracy, and InfoboxQA (15K+ questions) using Wikipedia infoboxes as answer candidates. SQuAD is the largest, but has fewer answer candidates per question due to paragraph-based design. InfoboxQA has fewer token types than WikiQA or SelQA due to repetitive structures. All support selection; only SQuAD and WikiQA support extraction; only SelQA supports triggering. Question and answer lengths are similar across datasets, except InfoboxQA and WikiQA, which have shorter questions due to constrained sources. Word overlap is lowest in InfoboxQA and WikiQA, and SQuAD shows the least F1-score overlap.\n\nQuestion types follow a consistent pattern: \"what\" dominates, followed by \"how,\" \"who,\" \"when,\" and \"where.\" Answer categories vary: WikiQA and SelQA favor numeric answers, SQuAD focuses on entities, and InfoboxQA on persons. This diversity strengthens model training. Answer retrieval maps questions to full Wikipedia using Lucene with {1,2,3}-grams, ranking paragraphs via cosine similarity and weighted scoring. Silver-standard passages—containing correct answers—are validated by human judgment. SelQA and SQuAD achieve 34–35% retrieval accuracy; WikiQA performs poorly at 12.47%, due to short queries yielding insufficient search terms. The task remains challenging given Wikipedia’s 128.7M paragraphs.\n\nFor model training, combining corpora has mixed results. Training on W+S+Q yields the best performance for SelQA; adding InfoboxQA hurts SelQA accuracy, though it slightly benefits SQuAD. InfoboxQA and WikiQA perform best when trained on their own data. Models trained on WikiQA and InfoboxQA suit short, query-like questions; those on SelQA and SQuAD work better for long, natural questions. Answer triggering datasets are larger than selection datasets—about five times—making full combination computationally expensive. Training on SelQA produces the best models for both WikiQA and SelQA; SQuAD’s model is strong but comparable. Results show low F1 scores on WikiQA, as expected from poor retrieval performance. A silver-standard dataset for retrieval and triggering is created and will be publicly available. Future work includes refining hyperparameters to improve silver-standard quality.",
+          "stored_tokens": 638,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9631e809e4a25b6d5f416f31e516385925fd12988133abc23f806142922b1554",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1410, \"rendered_sha256\": \"9631e809e4a25b6d5f416f31e516385925fd12988133abc23f806142922b1554\", \"stored_tokens\": 638, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy_notes\":\"WikiQA has low retrieval accuracy due to shorter questions, limiting n-gram extraction; SelQA and SQuAD perform better\",\"answer_categories\":{\"InfoboxQA\":\"Person\",\"SQuAD\":\"Entity\",\"SelQA\":\"Numeric\",\"WikiQA\":\"Numeric\"},\"answer_retrieval\":\"Maps questions to current Wikipedia version via Lucene indexing using 1-3-grams; retrieves top-5 paragraphs; uses cosine similarity and weighted sum of n-gram scores; silver-standard passages validated by human judgment; accuracy: SelQA (34%), SQuAD (35%), WikiQA (12.47%)\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from Wikipedia infoboxes; each infobox line is an answer candidate; focuses on commonly asked facts\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions, used for answer selection\",\"SQuAD\":\"107K+ questions on 536 Wikipedia articles; answer context guaranteed; supports extraction and selection; human accuracy provided\",\"SelQA\":\"8K questions, half paraphrased; answer context guaranteed in one section, five sections via Lucene; used for answer triggering\",\"WikiQA\":\"questions from Bing queries, answer candidates from article abstracts; used for answer triggering\"},\"evaluation_metrics\":[\"MAP\",\"MRR\"],\"model_used\":\"Bigram CNN (yu:14a)\",\"qa_tasks\":\"Selection-based QA includes answer extraction (phrases), answer selection (sentences), and answer triggering (sentences without guaranteed context). Answer triggering does not assume answer context exists in the document.\",\"question_types\":\"What dominates, followed by how, who, when, where, and others\",\"size_and_quality\":{\"InfoboxQA\":\"larger than WikiQA/SelQA; fewer token types due to repetitive infobox structure\",\"SQuAD\":\"largest dataset; questions often paraphrased; smallest average candidates per question due to paragraph-based extraction\",\"WikiQA\":\"smallest average question length (search query origin); low question-answer word overlap; high challenge due to uncertain answer context\"}}",
+          "stored_tokens": 426,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e8eb42b97f38f20767cf0d22f93aef4a0a584591e6c337204c46477dad4afae1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1622, \"rendered_sha256\": \"e8eb42b97f38f20767cf0d22f93aef4a0a584591e6c337204c46477dad4afae1\", \"stored_tokens\": 426, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy_notes\":\"WikiQA has low retrieval accuracy due to short, query-based questions; InfoboxQA and SelQA perform better; combining corpora hurts accuracy for SelQA; best results from training on W+S+Q for SelQA; models trained on WikiQA/InfoboxQA suit short queries; models on SelQA/SQuAD suit long natural questions\",\"answer_categories\":{\"InfoboxQA\":\"Person\",\"SQuAD\":\"Entity\",\"SelQA\":\"Numeric\",\"WikiQA\":\"Numeric\"},\"answer_retrieval\":\"Uses Lucene indexing with 1-3-grams; retrieves top-5 paragraphs; cosine similarity and weighted n-gram scores; silver-standard passages validated by humans; accuracy: SelQA (34%), SQuAD (35%), WikiQA (12.47%)\",\"answer_triggering\":\"Evaluated via F1 scores; 65% of SelQA/SQuAD questions lack answer context; 87.5% of WikiQA questions lack context; training on SelQA gives best results for WikiQA and SelQA; training on SQuAD best for SQuAD; datasets 5x larger than selection datasets; training on all data too expensive; future plan to use high-performance machine\",\"datasets\":{\"InfoboxQA\":\"15K+ questions from Wikipedia infoboxes; repetitive structure; fewer token types; best when trained alone\",\"InsuranceQA\":\"16K+ insurance questions\",\"QASent\":\"277 questions, for answer selection\",\"SQuAD\":\"107K+ questions on 536 articles; answer context guaranteed; supports extraction/selection; human accuracy provided\",\"SelQA\":\"8K questions; half paraphrased; answer context guaranteed in one or five sections; used for triggering\",\"WikiQA\":\"questions from Bing queries; answer candidates from abstracts; used for triggering\"},\"evaluation_metrics\":[\"MAP\",\"MRR\",\"F1\"],\"model_used\":\"Bigram CNN (yu:14a)\",\"qa_tasks\":\"Selection-based QA: extraction (phrases), selection (sentences), triggering (sentences without guaranteed context); triggering assumes no prior context\",\"question_types\":\"What dominates, followed by how, who, when, where\",\"size_and_quality\":{\"InfoboxQA\":\"larger than WikiQA/SelQA; repetitive structure reduces diversity\",\"SQuAD\":\"largest dataset; questions often paraphrased; smallest average candidates per question\",\"SelQA\":\"balanced question types; better for long natural questions\",\"WikiQA\":\"smallest question length; low word overlap; high challenge due to uncertain context\"},\"training_recommendations\":\"Train on W+S+Q for SelQA; avoid adding InfoboxQA for SelQA; use WikiQA/InfoboxQA for short query questions; use SelQA/SQuAD for long natural questions\"}",
+          "stored_tokens": 567,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0bb042cf7f71ca9092240d33b1d120f0bc090d86b0abbde6028278183749208f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1481, \"rendered_sha256\": \"0bb042cf7f71ca9092240d33b1d120f0bc090d86b0abbde6028278183749208f\", \"stored_tokens\": 567, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1801.02073"
+}

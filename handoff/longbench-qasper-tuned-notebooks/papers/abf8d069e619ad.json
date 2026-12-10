@@ -1,0 +1,474 @@
+{
+  "paper_id": "abf8d069e619adf6f6b10447978eada81004b5fbfb8e4ff170496c4ac5f156ec",
+  "block": 2,
+  "source_chunks": [
+    "Introduction\nIn the field of natural language processing (NLP), the most prevalent neural approach to obtaining sentence representations is to use recurrent neural networks (RNNs), where words in a sentence are processed in a sequential and recurrent manner. Along with their intuitive design, RNNs have shown outstanding performance across various NLP tasks e.g. language modeling BIBREF0 , BIBREF1 , machine translation BIBREF2 , BIBREF3 , BIBREF4 , text classification BIBREF5 , BIBREF6 , and parsing BIBREF7 , BIBREF8 .\nAmong several variants of the original RNN BIBREF9 , gated recurrent architectures such as long short-term memory (LSTM) BIBREF10 and gated recurrent unit (GRU) BIBREF2 have been accepted as de-facto standard choices for RNNs due to their capability of addressing the vanishing and exploding gradient problem and considering long-term dependencies. Gated RNNs achieve these properties by introducing additional gating units that learn to control the amount of information to be transferred or forgotten BIBREF11 , and are proven to work well without relying on complex optimization algorithms or careful initialization BIBREF12 .\nMeanwhile, the common practice for further enhancing the expressiveness of RNNs is to stack multiple RNN layers, each of which has distinct parameter sets (stacked RNN) BIBREF13 , BIBREF14 . In stacked RNNs, the hidden states of a layer are fed as input to the subsequent layer, and they are shown to work well due to increased depth BIBREF15 or their ability to capture hierarchical time series BIBREF16 which are inherent to the nature of the problem being modeled.\nHowever this setting of stacking RNNs might hinder the possibility of more sophisticated recurrence-based structures since the information from lower layers is simply treated as input to the next layer, rather than as another class of state that participates in core RNN computations. Especially for gated RNNs such as LSTMs and GRUs, this means that layer-to-layer connections cannot fully benefit from the carefully constructed gating mechanism used in temporal transitions. Some recent work on stacking RNNs suggests alternative methods that encourage direct and effective interaction between RNN layers by adding residual connections BIBREF17 , BIBREF18 , by shortcut connections BIBREF18 , BIBREF19 , or by using cell states of LSTMs BIBREF20 , BIBREF21 .\nIn this paper, we propose a method of constructing multi-layer LSTMs where cell states are used in controlling the vertical information flow. This system utilizes states from the left and the lower context equally in computation of the new state, thus the information from lower layers is elaborately filtered and reflected through a soft gating mechanism. Our method is easy-to-implement, effective, and can replace conventional stacked LSTMs without much modification of the overall architecture.\nWe call the proposed architecture Cell-aware Stacked LSTM, or CAS-LSTM, and evaluate our method on multiple benchmark datasets: SNLI BIBREF22 , MultiNLI BIBREF23 , Quora Question Pairs BIBREF24 , and SST BIBREF25 . From experiments we show that the CAS-LSTMs consistently outperform typical stacked LSTMs, opening the possibility of performance improvement of architectures that use stacked LSTMs.\nOur contribution is summarized as follows.\nThis paper is organized as follows. We give a detailed description about the proposed method in § SECREF2 . Experimental results are given in § SECREF3 . We study prior work related to our objective in § SECREF4 and conclude in § SECREF5 .\nModel Description\nIn this section, we give a detailed formulation of the architectures used in experiments.\nNotation\nThroughout this paper, we denote matrices as boldface capital letters ( INLINEFORM0 ), vectors as boldface lowercase letters ( INLINEFORM1 ), and scalars as normal italic letters ( INLINEFORM2 ). For LSTM states, we denote a hidden state as INLINEFORM3 and a cell state as INLINEFORM4 . Also, a layer index of INLINEFORM5 or INLINEFORM6 is denoted by superscript and a time index is denoted by a subscript, i.e. INLINEFORM7 indicates the hidden state at time INLINEFORM8 and layer INLINEFORM9 . INLINEFORM10 means the element-wise multiplication between two vectors. We write INLINEFORM11 -th component of vector INLINEFORM12 as INLINEFORM13 . All vectors are assumed to be column vectors.\nStacked LSTMs\nWhile there exist various versions of LSTM formulation, in this work we use the following, one of the most common versions: DISPLAYFORM0 DISPLAYFORM1\nwhere INLINEFORM0 , INLINEFORM1 , and INLINEFORM2 , INLINEFORM3 , INLINEFORM4 are trainable parameters. INLINEFORM5 and INLINEFORM6 are the sigmoid activation and the hyperbolic tangent activation function respectively. Also we assume that INLINEFORM7 where INLINEFORM8 is the INLINEFORM9 -th input to the network.\nThe input gate INLINEFORM0 and the forget gate INLINEFORM1 control the amount of information transmitted from INLINEFORM2 and INLINEFORM3 , the candidate cell state and the previous cell state, to the new cell state INLINEFORM4 . Similarly the output gate INLINEFORM5 soft-selects which portion of the cell state INLINEFORM6 is to be used in the final hidden state.\nWe can clearly see that cell states ( INLINEFORM0 , INLINEFORM1 , INLINEFORM2 ) play a crucial role in forming horizontal recurrence. However the current formulation does not consider INLINEFORM3 , the cell state from INLINEFORM4 -th layer, in computation and thus the lower context is reflected only through the rudimentary way, hindering the possibility of controlling vertical information flow.\nCell-aware Stacked LSTMs\nNow we extend the stacked LSTM formulation defined above to address the problem noted in the previous subsection. To enhance the interaction between layers in a way similar to how LSTMs keep and forget the information from the previous time step, we introduce the additional forget gate INLINEFORM0 that determines whether to accept or ignore the signals coming from the previous layer. Therefore the proposed Cell-aware Stacked LSTM is formulated as follows: DISPLAYFORM0 DISPLAYFORM1\nwhere INLINEFORM0 and INLINEFORM1 . INLINEFORM2 can either be a vector of constants or parameters. When INLINEFORM3 , the equations defined in the previous subsection are used. Therefore, it can be said that each non-bottom layer of CAS-LSTM accepts two sets of hidden and cell states—one from the left context and the other from the below context. The left and the below context participate in computation with the equivalent procedure so that the information from lower layers can be efficiently propagated. Fig. FIGREF1 compares CAS-LSTM to the conventional stacked LSTM architecture, and Fig. FIGREF8 depicts the computation flow of the CAS-LSTM.\nWe argue that considering INLINEFORM0 in computation is beneficial for the following reasons. First, INLINEFORM1 contains additional information compared to INLINEFORM2 since it is not filtered by INLINEFORM3 . Thus a model that directly uses INLINEFORM4 does not rely solely on INLINEFORM5 for extracting information, due to the fact that it has access to the raw information INLINEFORM6 , as in temporal connections. In other words, INLINEFORM7 no longer has to take all responsibility for selecting useful features for both horizontal and vertical transitions, and the burden of selecting information is shared with INLINEFORM8 .\nAnother advantage of using the INLINEFORM0 lies in the fact that it directly connects INLINEFORM1 and INLINEFORM2 . This direct connection helps and stabilizes training, since the terminal error signals can be easily backpropagated to model parameters. Fig. FIGREF23 illustrates paths between the two cell states.\nWe find experimentally that there is little difference between letting INLINEFORM0 be constant and letting it be trainable parameters, thus we set INLINEFORM1 in all experiments. We also experimented with the architecture without INLINEFORM2 i.e. two cell states are combined by unweighted summation similar to multidimensional RNNs BIBREF27 , and found that it leads to performance degradation and unstable convergence, likely due to mismatch in the range of cell state values between layers ( INLINEFORM3 for the first layer and INLINEFORM4 for the others). Experimental results on various INLINEFORM5 are presented in § SECREF3 .\nThe idea of having multiple states is also related to tree-structured RNNs BIBREF29 , BIBREF30 . Among them, tree-structured LSTMs (Tree-LSTMs) BIBREF31 , BIBREF32 , BIBREF33 are similar to ours in that they use both hidden and cell states from children nodes. In Tree-LSTMs, states for all children nodes are regarded as input, and they participate in the computation equally through weight-shared (in Child-Sum Tree-LSTMs) or weight-unshared (in INLINEFORM0 -ary Tree-LSTMs) projection. From this perspective, each CAS-LSTM layer (where INLINEFORM1 ) can be seen as a binary Tree-LSTM where the structures it operates on are fixed to right-branching trees. The use of cell state in computation could be one reason that Tree-LSTMs perform better than sequential LSTMs even when trivial trees (strictly left- or right-branching) are given BIBREF34 .\nMultidimensional RNNs (MDRNN) are an extension of 1D sequential RNNs that can accept multidimensional input e.g. images, and have been successfully applied to image segmentation BIBREF26 and handwriting recognition BIBREF27 . Notably multidimensional LSTMs (MDLSTM) BIBREF27 have an analogous formulation to ours except the INLINEFORM0 term and the fact that we use distinct weights per column (or ",
+    "`layer' in our case). From this view, CAS-LSTM can be seen as a certain kind of MDLSTM that accepts a 2D input INLINEFORM1 . Grid LSTMs BIBREF21 also take INLINEFORM2 inputs but emit INLINEFORM3 outputs, which is different from our case where a single set of hidden and cell states is produced.\nSentence Encoders\nThe sentence encoder network we use in our experiments takes INLINEFORM0 words (assumed to be one-hot vectors) as input. The words are projected to corresponding word representations: INLINEFORM1 where INLINEFORM2 . Then INLINEFORM3 is fed to a INLINEFORM4 -layer CAS-LSTM model, resulting in the representations INLINEFORM5 . The sentence representation, INLINEFORM6 , is computed by max-pooling INLINEFORM7 over time as in the work of BIBREF35 . Similar to their results, from preliminary experiments we found that the max-pooling performs consistently better than mean- and last-pooling.\nTo make models more expressive, a bidirectional CAS-LSTM network may also be used. In the bidirectional case, the forward representations INLINEFORM0 and the backward representations INLINEFORM1 are concatenated and max-pooled to yield the sentence representation INLINEFORM2 . We call this bidirectional architecture Bi-CAS-LSTM in experiments.\nTop-layer Classifiers\nFor the natural language inference experiments, we use the following heuristic function proposed by BIBREF36 in feature extraction: DISPLAYFORM0\nwhere INLINEFORM0 means vector concatenation, and INLINEFORM1 and INLINEFORM2 are applied element-wise.\nAnd we use the following function in paraphrase identification experiments: DISPLAYFORM0\nas in the work of BIBREF37 .\nFor sentiment classification, we use the sentence representation itself. DISPLAYFORM0\nWe feed the feature extracted from INLINEFORM0 as input to the MLP classifier with ReLU activation followed by the fully-connected softmax layer to predict the label distribution: DISPLAYFORM0\nwhere INLINEFORM0 , INLINEFORM1 is the number of label classes, and INLINEFORM2 the dimension of the MLP output,\nExperiments\nWe evaluate our method on natural language inference (NLI), paraphrase identification (PI), and sentiment classification. We also conduct analysis on gate values and experiments on model variants. For detailed experimental settings, we refer readers to the supplemental material.\nFor the NLI and PI tasks, there exists recent work specializing in sentence pair classification. However in this work we confine our model to the architecture that encodes each sentence using a shared encoder without any inter-sentence interaction, in order to focus on the effectiveness of the models in extracting semantics. But note that the applicability of CAS-LSTM is not limited to sentence encoding based approaches.\nNatural Language Inference\nFor the evaluation of performance of the proposed method on the NLI task, SNLI BIBREF22 and MultiNLI BIBREF23 datasets are used. The objective of both datasets is to predict the relationship between a premise and a hypothesis sentence: entailment, contradiction, and neutral. SNLI and MultiNLI datasets are composed of about 570k and 430k premise-hypothesis pairs respectively.\nGloVe pretrained word embeddings BIBREF49 are used and remain fixed during training. The dimension of encoder states ( INLINEFORM0 ) is set to 300 and a 1024D MLP with one or two hidden layers is used. We apply dropout BIBREF50 to the word embeddings and the MLP layers. The features used as input to the MLP classifier are extracted following Eq. EQREF28 .\nTable TABREF32 and TABREF33 contain results of the models on SNLI and MultiNLI datasets. In SNLI, our best model achieves the new state-of-the-art accuracy of 87.0% with relatively fewer parameters. Similarly in MultiNLI, our models match the accuracy of state-of-the-art models in both in-domain (matched) and cross-domain (mismatched) test sets. Note that only the GloVe word vectors are used as word representations, as opposed to some models that introduce character-level features. It is also notable that our proposed architecture does not restrict the selection of pooling method; the performance could further be improved by replacing max-pooling with other advanced algorithms e.g. intra-sentence attention BIBREF39 and generalized pooling BIBREF19 .\nParaphrase Identification\nWe use Quora Question Pairs dataset BIBREF24 in evaluating the performance of our method on the PI task. The dataset consists of over 400k question pairs, and each pair is annotated with whether the two sentences are paraphrase of each other or not.\nSimilar to the NLI experiments, GloVe pretrained vectors, 300D encoders, and 1024D MLP are used. The number of CAS-LSTM layers is fixed to 2 in PI experiments. Two sentence vectors are aggregated using Eq. EQREF29 and fed as input to the MLP. The results on the Quora Question Pairs dataset are summarized in Table TABREF34 . Again we can see that our models outperform other models by large margin, achieving the new state of the art.\nSentiment Classification\nIn evaluating sentiment classification performance, the Stanford Sentiment Treebank (SST) BIBREF25 is used. It consists of about 12,000 binary-parsed sentences where constituents (phrases) of each parse tree are annotated with a sentiment label (very positive, positive, neutral, negative, very negative). Following the convention of prior work, all phrases and their labels are used in training but only the sentence-level data are used in evaluation.\nIn evaluation we consider two settings, namely SST-2 and SST-5, the two differing only in their level of granularity with regard to labels. In SST-2, data samples annotated with `neutral' are ignored from training and evaluation. The two positive labels (very positive, positive) are considered as the same label, and similarly for the two negative labels. As a result 98,794/872/1,821 data samples are used in training/validation/test, and the task is considered as a binary classification problem. In SST-5, data are used as-is and thus the task is a 5-class classification problem. All 318,582/1,101/2,210 data samples for training/validation/test are used in the SST-5 setting.\nWe use 300D GloVe vectors, 2-layer 150D or 300D encoders, and a 300D MLP classifier for the models, however unlike previous experiments we tune the word embeddings during training. The results on SST are listed in Table TABREF35 . Our models achieve the new state-of-the-art accuracy on SST-2 and competitive accuracy on SST-5, without utilizing parse tree information.\nForget Gate Analysis\nTo inspect the effect of the additional forget gate, we investigate how the values of vertical forget gates are distributed. We sample 1,000 random sentences from the development set of the SNLI dataset, and use the 3-layer CAS-LSTM model trained on the SNLI dataset to compute gate values.\nIf all values from a vertical forget gate INLINEFORM0 were to be 0, this would mean that the introduction of the additional forget gate is meaningless and the model would reduce to a plain stacked LSTM. On the contrary if all values were 1, meaning that the vertical forget gates were always open, it would be impossible to say that the information is modulated effectively.\nFig. FIGREF40 and FIGREF40 represent histograms of the vertical forget gate values from the second and the third layer. From the figures we can validate that the trained model does not fall into the degenerate case where vertical forget gates are ignored. Also the figures show that the values are right-skewed, which we conjecture to be a result of focusing more on a strong interaction between adjacent layers.\nTo further verify that the gate values are diverse enough within each time step, we compute the distribution of the range of values per time step, INLINEFORM0 , where INLINEFORM1 . We plot the histograms in Fig. FIGREF40 and FIGREF40 . From the figure we see that a vertical forget gate controls the amount of information flow effectively, making the decision of retaining or discarding signals.\nFinally, to investigate the argument presented in § SECREF2 that the additional forget gate helps the previous output gate with reducing the burden of extracting all needed information, we inspect the distribution of the values from INLINEFORM0 . This distribution indicates how differently the vertical forget gate and the previous output gate select information from INLINEFORM1 . From Fig. FIGREF40 and FIGREF40 we can see that the two gates make fairly different decisions, from which we demonstrate that the direct path between INLINEFORM2 and INLINEFORM3 enables a model to utilize signals overlooked by INLINEFORM4 .\nModel Variations\nIn this subsection, we see the influence of each component of a model on performance by removing or replacing its components. the SNLI dataset is used for experiments, and the best performing configuration is used as a baseline for modifications. We consider the following variants: (i) models that use plain stacked LSTMs, (ii) models with different INLINEFORM0 , (iii) models without INLINEFORM1 , and (iv) models that integrate lower contexts via peephole connections.\nVariant (iv) integrates lower contexts via the following equations: DISPLAYFORM0 DISPLAYFORM1\nwhere INLINEFORM0 represent peephole weights that take cell states into account. Among the above equations, those that use the lower cell state INLINEFORM1 are Eq. EQREF52 and EQREF55 . We can see that INLINEFORM2 affects the value ",
+    "of INLINEFORM3 only via peephole connections, which makes INLINEFORM4 independent of INLINEFORM5 .\nTable TABREF36 summarizes the results of model variants. We can again see that the use of cell states clearly improves sentence modeling performance (baseline vs. (i) and (iv) vs. (i)). Also from the results of baseline and (ii), we validate that the selection of INLINEFORM0 does not significantly affect performance but introducing INLINEFORM1 is beneficial (baseline vs. (iii)) possibly due to its effect on normalizing information from multiple sources, as mentioned in § SECREF2 . Finally, from the comparison between baseline and (iv), we show that the proposed way of combining the left and the lower contexts leads to better modeling of sentence representations than that of BIBREF20 in encoding sentences.\nConclusion\nIn this paper, we proposed a method of stacking multiple LSTM layers for modeling sentences, dubbed CAS-LSTM. It uses not only hidden states but also cell states from the previous layer, for the purpose of controlling the vertical information flow in a more elaborate way. We evaluated the proposed method on various benchmark tasks: natural language inference, paraphrase identification, and sentiment classification. Our models achieve the new state-of-the-art accuracy on SNLI and Quora Question Pairs datasets and obtain comparable results on MultiNLI and SST datasets. The proposed architecture can replace any stacked LSTM under one weak restriction—the size of states should be identical across all layers.\nFor future work we plan to apply the CAS-LSTM architecture beyond sentence modeling tasks. Various problems e.g. sequence labeling, sequence generation, and language modeling might benefit from sophisticated modulation on context integration. Aggregating diverse contexts from sequential data, e.g. those from forward and backward reading of text, could also be an intriguing research direction.\nAcknowledgments\nWe thank Dan Edmiston for the review of the manuscript."
+  ],
+  "questions": [
+    {
+      "id": "1b96562949f4722fed7766bb0be032ca10cb98c89192068f",
+      "question": "Which models did they experiment with?",
+      "references": [
+        "Stacked LSTMs, Cell-aware Stacked LSTMs, Sentence Encoders, Top-layer Classifiers"
+      ],
+      "native_question": "c2eb743c9d0baf1781c3c0df9533fab588250af3",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4370,
+                  4383
+                ],
+                [
+                  5624,
+                  5637
+                ]
+              ],
+              "text": "Stacked LSTMs"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5613,
+                  5637
+                ]
+              ],
+              "text": "Cell-aware Stacked LSTMs"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  5638,
+                  6123
+                ]
+              ],
+              "text": "Now we extend the stacked LSTM formulation defined above to address the problem noted in the previous subsection. To enhance the interaction between layers in a way similar to how LSTMs keep and forget the information from the previous time step, we introduce the additional forget gate INLINEFORM0 that determines whether to accept or ignore the signals coming from the previous layer. Therefore the proposed Cell-aware Stacked LSTM is formulated as follows: DISPLAYFORM0 DISPLAYFORM1"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9898,
+                  9915
+                ]
+              ],
+              "text": "Sentence Encoders"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9916,
+                  10506
+                ]
+              ],
+              "text": "The sentence encoder network we use in our experiments takes INLINEFORM0 words (assumed to be one-hot vectors) as input. The words are projected to corresponding word representations: INLINEFORM1 where INLINEFORM2 . Then INLINEFORM3 is fed to a INLINEFORM4 -layer CAS-LSTM model, resulting in the representations INLINEFORM5 . The sentence representation, INLINEFORM6 , is computed by max-pooling INLINEFORM7 over time as in the work of BIBREF35 . Similar to their results, from preliminary experiments we found that the max-pooling performs consistently better than mean- and last-pooling."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10853,
+                  10874
+                ]
+              ],
+              "text": "Top-layer Classifiers"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10875,
+                  11019
+                ]
+              ],
+              "text": "For the natural language inference experiments, we use the following heuristic function proposed by BIBREF36 in feature extraction: DISPLAYFORM0"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11020,
+                  11123
+                ]
+              ],
+              "text": "where INLINEFORM0 means vector concatenation, and INLINEFORM1 and INLINEFORM2 are applied element-wise."
+            }
+          ],
+          "id": "2e6e2dbcc7213786deeca7226f50f8b197c67936",
+          "kind": "text",
+          "reference": "Stacked LSTMs, Cell-aware Stacked LSTMs, Sentence Encoders, Top-layer Classifiers"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "standard stacked LSTMs, Tree-LSTMs, and BIBREF20",
+            "f1": 0.26666666666666666,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "CAS-LSTM",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "standard stacked LSTMs, CAS-LSTM, Bi-CAS-LSTM",
+            "f1": 0.2857142857142857,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "plain stacked LSTMs, different gate configurations, no vertical gate, peephole connections",
+            "f1": 0.19999999999999998,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "SNLI, MultiNLI, Quora Question Pairs, and SST",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "CAS-LSTM, plain stacked LSTM, different forget gate configurations, no vertical gate, peephole connections",
+            "f1": 0.09090909090909093,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.3333333333333333,
+            "prediction": "standard stacked LSTMs"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.19999999999999998,
+            "prediction": "plain stacked LSTMs, different gate configurations, no vertical gate, peephole connections"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "Cell-aware Stacked LSTM"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "Cell-aware Stacked LSTM"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "Cell-aware Stacked LSTM"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "Cell-aware Stacked LSTM"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5263157894736842,
+          "prediction": "Stacked LSTMs, Cell-aware Stacked LSTMs (CAS-LSTM), and bidirectional CAS-LSTM (Bi-CAS-LSTM)."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5263157894736842,
+          "prediction": "Stacked LSTMs, Cell-aware Stacked LSTMs (CAS-LSTM), and bidirectional CAS-LSTM (Bi-CAS-LSTM)."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.07142857142857142,
+          "prediction": "Plain stacked LSTM (baseline), With peephole connections using lower cell states, With cell state-based vertical gating, No vertical gating."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.32,
+          "prediction": "Stacked LSTMs, CAS-LSTM, Bi-CAS-LSTM, plain stacked LSTMs, and variants with different cell state dimensions or gates."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.17391304347826086,
+          "prediction": "Models with plain stacked LSTMs, different layer sizes, no inline-form1, and with peephole connections."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "In natural language processing, recurrent neural networks (RNNs) are widely used to generate sentence representations by processing words sequentially. Gated variants like LSTMs and GRUs have become standard due to their ability to handle long-term dependencies by controlling information flow through gating mechanisms. Stacking multiple RNN layers increases model depth and helps capture hierarchical patterns in sequential data. However, in stacked LSTMs, lower-layer outputs are simply passed as input to upper layers without being integrated into the core gating processes, limiting the effectiveness of the gating mechanisms. To address this, researchers have introduced residual or shortcut connections, or used LSTM cell states to enable better layer interaction.  \n\nThe proposed Cell-aware Stacked LSTM (CAS-LSTM) improves vertical information flow by incorporating cell states from lower layers into the computation of new states. Each non-bottom layer receives both left and below context, with both inputs processed equally through a soft gating mechanism. This allows lower-layer cell states to influence the current layer’s state, enabling more refined control over information propagation. The method introduces an additional forget gate that determines whether to retain or discard signals from the previous layer, similar to how LSTMs manage temporal memory. This design shares the feature selection burden between horizontal and vertical transitions, improving stability and performance.  \n\nExperiments on SNLI, MultiNLI, Quora Question Pairs, and SST datasets show that CAS-LSTMs consistently outperform standard stacked LSTMs. The model performs well even when the forget gate is fixed, and training remains stable due to direct connections between cell states, allowing efficient backpropagation of error signals. While using unweighted summation of cell states degrades performance, the CAS-LSTM design avoids this issue by maintaining consistent state ranges across layers. Structurally, each CAS-LSTM layer resembles a binary Tree-LSTM operating on fixed right-branching trees, where cell states from children nodes are combined in a way that supports richer information integration. This architecture offers a simple yet effective enhancement to stacked LSTMs, enabling better performance without major architectural changes.",
+          "stored_tokens": 414,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d0a31b372b5128a21c8be0704d376306b66a126b8529e31eaba69ec41787d755",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 98, \"rendered_sha256\": \"d0a31b372b5128a21c8be0704d376306b66a126b8529e31eaba69ec41787d755\", \"stored_tokens\": 414, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Recurrent neural networks, especially gated variants like LSTMs and GRUs, are widely used for sequential data processing. Stacked LSTMs improve performance by capturing hierarchical patterns, but standard stacking limits information flow by passing lower-layer outputs without integrating them into gating mechanisms. The Cell-aware Stacked LSTM (CAS-LSTM) addresses this by incorporating lower-layer cell states into current layer computations via a soft gating mechanism, enabling better vertical information flow. Each non-bottom layer receives both left and below context, processed equally, with an additional forget gate that controls whether to retain or discard signals from the previous layer. This design balances feature selection between horizontal and vertical transitions, improving stability and performance.\n\nCAS-LSTM operates similarly to a binary Tree-LSTM on fixed right-branching trees, where child cell states are combined to support richer integration. In experiments on SNLI, MultiNLI, Quora Question Pairs, and SST, CAS-LSTMs consistently outperform standard stacked LSTMs. The model achieves state-of-the-art results on SNLI (87.0% accuracy) and MultiNLI, matching top-performing models in both in-domain and cross-domain settings. On Quora Question Pairs, it sets a new benchmark in paraphrase identification. For sentiment classification on SST-2 and SST-5, it achieves new state-of-the-art accuracy without using parse tree information.\n\nThe sentence encoder takes one-hot word inputs, projects them to 300D representations, and feeds them into a CAS-LSTM with 1–4 layers. Sentence representations are derived via max-pooling over time, which outperforms mean- and last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling. For classification, features are concatenated and passed through an MLP with ReLU activation and softmax output. The forget gate analysis shows that gate values are right-skewed and diverse, indicating effective modulation of information flow. The vertical forget gate and output gate make distinct decisions, demonstrating that the direct path enables the model to capture signals overlooked by the output gate. Model variants confirm that CAS-LSTM’s performance relies on its gated integration of lower-layer states.",
+          "stored_tokens": 450,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a3539fb1df8799fa4feca2fbb8bf3d4b1dd144ef38a9a05c3a9341ca5bfc73db",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 62, \"rendered_sha256\": \"a3539fb1df8799fa4feca2fbb8bf3d4b1dd144ef38a9a05c3a9341ca5bfc73db\", \"stored_tokens\": 450, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Recurrent neural networks, particularly gated variants like LSTMs and GRUs, are widely used for sequential data processing. The Cell-aware Stacked LSTM (CAS-LSTM) improves upon standard stacked LSTMs by integrating lower-layer cell states into current layer computations via a soft gating mechanism, enabling better vertical information flow. Each non-bottom layer receives both left and below context, processed equally, with an additional forget gate that controls whether to retain or discard signals from the previous layer. This design balances horizontal and vertical feature selection, enhancing stability and performance.\n\nCAS-LSTM operates similarly to a binary Tree-LSTM on fixed right-branching trees, combining child cell states to support richer integration. It outperforms standard stacked LSTMs across multiple benchmarks: achieving state-of-the-art accuracy on SNLI (87.0%) and MultiNLI, matching top models in both in-domain and cross-domain settings. On Quora Question Pairs, it sets a new benchmark for paraphrase identification. For sentiment classification on SST-2 and SST-5, it achieves new state-of-the-art results without relying on parse tree information.\n\nThe sentence encoder uses one-hot word inputs, projects them to 300D vectors, and feeds them into a CAS-LSTM with 1–4 layers. Sentence representations are derived via max-pooling, which outperforms mean- and last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling. Classification is performed by concatenating features and passing them through an MLP with ReLU activation and softmax output. Forget gate analysis shows right-skewed, diverse gate values, indicating effective modulation of information flow. The vertical forget gate and output gate make distinct decisions, showing that the direct path captures signals overlooked by the output gate.\n\nModel variants confirm that CAS-LSTM’s performance depends on its gated integration of lower-layer states. The method enables better modeling of sentence representations than existing approaches like BIBREF20, especially when combining left and lower contexts. The architecture can replace any stacked LSTM as long as all layers have identical state sizes. Future work includes applying CAS-LSTM to sequence labeling, generation, and language modeling, as well as exploring aggregation of forward and backward context for richer representation.",
+          "stored_tokens": 464,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "aa293888bf36717fd532a194e8481519d72b3b027891019585e74afdde3149e3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 48, \"rendered_sha256\": \"aa293888bf36717fd532a194e8481519d72b3b027891019585e74afdde3149e3\", \"stored_tokens\": 464, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":[\"improves vertical information flow\",\"reduces reliance on hidden states for both horizontal and vertical transitions\",\"stabilizes training via direct error backpropagation\",\"shares information selection burden between gates\"],\"architecture\":\"CAS-LSTM uses cell states from both left and lower layers in hidden state computation, enabling bidirectional interaction and refined filtering through a soft gate.\",\"core_idea\":\"CAS-LSTM treats lower-layer cell states as a second source of state, allowing them to participate in gating and computation like temporal states in standard LSTMs.\",\"design_choice\":\"The forget gate for vertical flow is set to trainable parameters; unweighted summation of cell states degrades performance due to range mismatch.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\"],\"main_approach\":\"Cell-aware Stacked LSTM (CAS-LSTM) enhances stacked LSTMs by incorporating cell states from lower layers into vertical information flow via a soft gating mechanism.\",\"performance\":\"CAS-LSTM consistently outperforms conventional stacked LSTMs on all benchmark datasets.\",\"related_work\":[\"Tree-LSTMs\",\"Multidimensional RNNs (MDRNN)\",\"MDLSTM\"]}",
+          "stored_tokens": 269,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a557b9b69fa2d88b22c9edbfdb6cc467814812f9e74bf53b1d7c87f119d4659b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 243, \"rendered_sha256\": \"a557b9b69fa2d88b22c9edbfdb6cc467814812f9e74bf53b1d7c87f119d4659b\", \"stored_tokens\": 269, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":[\"improves vertical information flow\",\"reduces reliance on hidden states for both horizontal and vertical transitions\",\"stabilizes training via direct error backpropagation\",\"shares information selection burden between gates\"],\"architecture\":\"CAS-LSTM uses cell states from both left and lower layers in hidden state computation, enabling bidirectional interaction and refined filtering through a soft gate.\",\"core_idea\":\"CAS-LSTM treats lower-layer cell states as a second source of state, allowing them to participate in gating and computation like temporal states in standard LSTMs.\",\"design_choice\":\"The forget gate for vertical flow is set to trainable parameters; unweighted summation of cell states degrades performance due to range mismatch.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\"],\"main_approach\":\"Cell-aware Stacked LSTM (CAS-LSTM) enhances stacked LSTMs by incorporating cell states from lower layers into vertical information flow via a soft gating mechanism.\",\"performance\":\"CAS-LSTM consistently outperforms conventional stacked LSTMs on all benchmark datasets.\",\"related_work\":[\"Tree-LSTMs\",\"Multidimensional RNNs (MDRNN)\",\"MDLSTM\"]}",
+          "stored_tokens": 269,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "a557b9b69fa2d88b22c9edbfdb6cc467814812f9e74bf53b1d7c87f119d4659b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 90, \"reason\": \"over_budget:602>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"09d45e20f5b5deb9f82be7b3e7e479deea3f0e3ef7d2851cd7802e8ecf58ccbb\", \"stored_tokens\": 602, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:602>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"advantages\":[\"improves vertical information flow\",\"reduces reliance on hidden states\",\"stabilizes training via direct error backpropagation\",\"shares information selection burden between gates\",\"enhances sentence modeling through context aggregation\"],\"architecture\":\"CAS-LSTM integrates cell states from lower layers into vertical flow via soft gating, enabling bidirectional interaction and refined filtering.\",\"core_idea\":\"Leverages both hidden and cell states from previous layers to control vertical information flow more precisely.\",\"design_choice\":\"Forget gate is trainable; unweighted summation degrades performance due to range mismatch; cell states improve modeling significantly.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"future_directions\":[\"sequence labeling\",\"sequence generation\",\"language modeling\",\"aggregation of forward-backward text contexts\"],\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\"],\"main_approach\":\"CAS-LSTM stacks LSTMs by incorporating lower-layer cell states into vertical flow via soft gating for refined context integration.\",\"note\":\"CAS-LSTM can replace any stacked LSTM if layer state sizes are identical; combining left and lower contexts outperforms BIBREF20 in sentence representation modeling\",\"performance\":\"Achieves state-of-the-art on SNLI and Quora Question Pairs; comparable results on MultiNLI and SST; outperforms conventional stacked LSTMs.\",\"related_work\":[\"Tree-LSTMs\",\"Multidimensional RNNs (MDRNN)\",\"MDLSTM\"]}",
+          "stored_tokens": 315,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8b6c4dca1dba0c354247799db66d1fa412c3a36b6875322344ca6a0418049cd6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 197, \"rendered_sha256\": \"8b6c4dca1dba0c354247799db66d1fa412c3a36b6875322344ca6a0418049cd6\", \"stored_tokens\": 315, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "In natural language processing, recurrent neural networks (RNNs) are widely used to generate sentence representations by processing words sequentially. Among RNN variants, long short-term memory (LSTM) and gated recurrent unit (GRU) architectures have become standard due to their ability to manage long-term dependencies and avoid vanishing or exploding gradients through gating mechanisms that control information flow. These gates dynamically decide what to retain, forget, or output during processing.\n\nStacking multiple RNN layers—where each layer’s hidden state feeds into the next—has been a common practice to improve model expressiveness, enabling the capture of hierarchical temporal patterns. However, in standard stacked LSTMs, information from lower layers is simply passed as input without being integrated into the core gating computations, limiting the effectiveness of the learned gating mechanisms. This restricts the model’s ability to meaningfully process vertical information flow between layers.\n\nTo address this, the Cell-aware Stacked LSTM (CAS-LSTM) introduces a new gating mechanism that incorporates the cell state from the layer below into the computation of the new state. This allows the model to filter and propagate information from lower layers using a soft gating mechanism, similar to how LSTMs manage temporal memory. Each non-bottom layer receives both left (horizontal) and below (vertical) context, with both contributing equally to the state update, enabling richer interaction between layers.\n\nThe proposed architecture enhances training stability by providing direct connections between cell states, allowing error signals to propagate efficiently back through the network. Experimental results on benchmark datasets—SNLI, MultiNLI, Quora Question Pairs, and SST—show that CAS-LSTMs consistently outperform traditional stacked LSTMs. The method is easy to implement and requires minimal architectural changes, making it a practical upgrade for existing models.\n\nCAS-LSTM shares conceptual similarities with tree-structured LSTMs, which combine child node states in computation. In both cases, multiple states are used to enrich information flow. However, CAS-LSTM operates on fixed right-branching trees, simplifying the structure while maintaining the benefits of multi-state interaction. Unlike multidimensional RNNs, which handle non-sequential inputs like images, CAS-LSTM focuses on sequential text with enhanced vertical dynamics. Experiments show that using trainable or constant weights for the vertical gate yields similar performance, with trainable weights offering flexibility. Removing the vertical cell state leads to degraded performance and instability, likely due to mismatched value ranges across layers.",
+          "stored_tokens": 494,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f8dc8eced3cf879e3c62d72d51eb6a3ace868cdf3bf9f173618c084a9a642f74",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 530, \"rendered_sha256\": \"f8dc8eced3cf879e3c62d72d51eb6a3ace868cdf3bf9f173618c084a9a642f74\", \"stored_tokens\": 494, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "In natural language processing, recurrent neural networks (RNNs) process sequences sequentially, with long short-term memory (LSTM) and gated recurrent unit (GRU) architectures widely adopted for managing long-term dependencies and avoiding gradient vanishing or explosion through gating mechanisms. Stacked LSTMs improve expressiveness by layering hidden states, but standard stacking passes lower-layer outputs without integrating them into gating computations, limiting vertical information flow. The Cell-aware Stacked LSTM (CAS-LSTM) addresses this by incorporating the cell state from the layer below into the new state computation via a soft gating mechanism, enabling richer interaction between layers. Each non-bottom layer receives both horizontal and vertical context, with both contributing equally to state updates, enhancing information propagation.\n\nCAS-LSTM introduces direct connections between cell states, improving training stability by allowing efficient backpropagation of error signals. It operates on fixed right-branching trees, similar in spirit to tree-structured LSTMs but simpler in structure. Unlike multidimensional RNNs that handle non-sequential data like images, CAS-LSTM focuses on sequential text with enhanced vertical dynamics. Experiments on SNLI, MultiNLI, Quora Question Pairs, and SST show consistent outperformance over traditional stacked LSTMs. Trainable or constant vertical gates yield similar performance, with trainable weights offering flexibility. Removing the vertical cell state degrades performance and causes instability due to mismatched value ranges across layers.\n\nThe sentence encoder takes one-hot word inputs, projects them to 300D representations using GloVe embeddings, and feeds them into a CAS-LSTM model. The final sentence representation is derived via max-pooling over time, which consistently outperforms mean- and last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling for improved semantic capture. For classification, features are extracted using element-wise operations and vector concatenation, then passed to an MLP with ReLU activation and softmax output. The model uses 300D GloVe embeddings, 1024D MLPs, and dropout for regularization.\n\nOn NLI tasks using SNLI and MultiNLI datasets—containing 570k and 430k premise-hypothesis pairs respectively—the model achieves 87.0% accuracy on SNLI, a new state-of-the-art, and matches top-performing models on both in-domain and cross-domain sets of MultiNLI. For paraphrase identification on Quora Question Pairs (over 400k pairs), the model achieves a new state-of-the-art with a 2-layer CAS-LSTM. In sentiment classification on SST, the model reaches state-of-the-art accuracy on SST-2 and competitive results on SST-5, without using parse tree information.\n\nAnalysis of vertical forget gates shows they are not degenerate—values are not all 0 or 1, and are right-skewed, indicating selective, strong interactions between adjacent layers. The gate values vary per time step, demonstrating effective modulation of information flow. The vertical forget gate and output gate make distinct decisions, showing that the direct path between layers enables the model to capture signals overlooked by the output gate. Model variants confirm that removing vertical cell states or using peephole connections reduces performance, while the core architecture remains robust and effective.",
+          "stored_tokens": 679,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0a89ae4303fe62a77c5ad35b3b066825366b350c91a449cd518ca3353835bc33",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 345, \"rendered_sha256\": \"0a89ae4303fe62a77c5ad35b3b066825366b350c91a449cd518ca3353835bc33\", \"stored_tokens\": 679, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "In natural language processing, recurrent neural networks (RNNs) process sequences sequentially, with long short-term memory (LSTM) and gated recurrent unit (GRU) architectures widely used to manage long-term dependencies and avoid gradient vanishing or explosion through gating mechanisms. Stacked LSTMs enhance expressiveness by layering hidden states, but standard stacking passes lower-layer outputs without integrating them into gating, limiting vertical information flow. The Cell-aware Stacked LSTM (CAS-LSTM) addresses this by incorporating the cell state from the layer below into the new state computation via a soft gating mechanism, enabling richer interaction between layers. Each non-bottom layer receives both horizontal and vertical context, with both contributing equally to state updates, improving information propagation.\n\nCAS-LSTM introduces direct connections between cell states, enhancing training stability by allowing efficient backpropagation of error signals. It operates on fixed right-branching trees, simpler than tree-structured LSTMs. Unlike multidimensional RNNs for non-sequential data like images, CAS-LSTM is designed for sequential text with improved vertical dynamics. Experiments on SNLI, MultiNLI, Quora Question Pairs, and SST show consistent outperformance over traditional stacked LSTMs. Trainable or constant vertical gates yield similar performance, with trainable weights offering flexibility. Removing the vertical cell state degrades performance and causes instability due to mismatched value ranges across layers.\n\nThe sentence encoder uses one-hot word inputs, projects them to 300D via GloVe embeddings, and feeds them into a CAS-LSTM. The final sentence representation is derived via max-pooling, which consistently outperforms mean- and last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling for better semantic capture. For classification, features are extracted using element-wise operations and vector concatenation, then passed to an MLP with ReLU activation and softmax output. The model uses 300D GloVe embeddings, 1024D MLPs, and dropout for regularization.\n\nOn NLI tasks, CAS-LSTM achieves 87.0% accuracy on SNLI, a new state-of-the-art, and matches top models on both in-domain and cross-domain MultiNLI sets. On Quora Question Pairs (over 400k pairs), it achieves a new state-of-the-art with a 2-layer CAS-LSTM. On SST, it reaches state-of-the-art accuracy on SST-2 and competitive results on SST-5, without using parse trees. Analysis shows vertical forget gates are not degenerate—values are right-skewed and vary per time step, indicating selective, strong interactions between adjacent layers. The vertical forget and output gates make distinct decisions, showing the direct path enables capturing signals missed by output gates. Model variants confirm that removing vertical cell states or using peephole connections reduces performance, while the core architecture remains robust.\n\nTable TABREF36 shows that cell states significantly improve performance (baseline vs. (i) and (iv) vs. (i)). The choice of INLINEFORM0 has minimal impact, but introducing INLINEFORM1 is beneficial, possibly due to normalization of multi-source information. The proposed combination of left and lower contexts outperforms BIBREF20 in sentence encoding. CAS-LSTM can replace any stacked LSTM as long as layer state sizes are identical. Future work includes applying the architecture to sequence labeling, generation, and language modeling, as well as aggregating forward and backward context for richer representation.",
+          "stored_tokens": 718,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5cf7b2e9c62062ed1546aee0e3f79899cb18d06d6b399b52478a18d132532a43",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 306, \"rendered_sha256\": \"5cf7b2e9c62062ed1546aee0e3f79899cb18d06d6b399b52478a18d132532a43\", \"stored_tokens\": 718, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"architecture\":\"CAS-LSTM uses cell states from both left and lower layers in computing new states, enabling controlled vertical information flow through a forget gate that determines signal propagation.\",\"benefits\":[\"improves training stability via direct error backpropagation\",\"reduces reliance on hidden states for vertical information\",\"enables efficient propagation of lower-layer features\",\"shares feature selection between horizontal and vertical transitions\"],\"comparison\":\"CAS-LSTM is easier to implement than prior methods and replaces stacked LSTMs with minimal architectural changes.\",\"core_idea\":\"Each non-bottom layer in CAS-LSTM receives and processes both left and below context equally, using cell states to filter and propagate vertical information.\",\"design_choice\":\"The vertical forget gate is set to trainable parameters in experiments; constant values show little difference, but unweighted summation of cell states degrades performance due to range mismatch.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"gating_mechanism\":\"Introduces a vertical forget gate that allows selective integration of lower-layer cell states, sharing information selection burden between horizontal and vertical transitions.\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\"],\"main_approach\":\"Cell-aware Stacked LSTM (CAS-LSTM) enhances stacked LSTMs by incorporating cell states from lower layers into vertical information flow via a soft gating mechanism.\",\"performance\":\"CAS-LSTM consistently outperforms conventional stacked LSTMs across all benchmark datasets.\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\"],\"training_stability\":\"Direct connection between cell states enables stable backpropagation of error signals.\"}",
+          "stored_tokens": 369,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1d149e3bb02f73c5b350a63f3d922a05218a4366a2b0627b93b6e7fd871239c6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 655, \"rendered_sha256\": \"1d149e3bb02f73c5b350a63f3d922a05218a4366a2b0627b93b6e7fd871239c6\", \"stored_tokens\": 369, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"architecture\":\"CAS-LSTM integrates cell states from left and lower layers via a vertical forget gate, enabling controlled vertical information flow; viewed as a 2D-input MDLSTM variant with shared hidden and cell states.\",\"benefits\":[\"improves training stability via direct error backpropagation\",\"reduces reliance on hidden states for vertical flow\",\"enables efficient propagation of lower-layer features\",\"shares feature selection between horizontal and vertical transitions\",\"supports bidirectional encoding via Bi-CAS-LSTM\",\"max-pooling outperforms mean/last-pooling in sentence representation\"],\"classifier\":\"MLP with ReLU activation and softmax layer; input features extracted via Eq. EQREF28, EQREF29, or directly from sentence representation; uses GloVe embeddings (fixed or tuned during training)\",\"comparison\":\"easier to implement than prior methods; replaces stacked LSTMs with minimal changes; outperforms plain stacked LSTMs and rivals state-of-the-art models on NLI, PI, and sentiment tasks.\",\"core_idea\":\"Each non-bottom layer receives and processes both left and below context equally, using cell states to filter vertical information through a trainable forget gate.\",\"design_choice\":\"vertical forget gate is trainable; constant values show little difference; unweighted summation degrades performance due to range mismatch; peephole connections are less effective than gated integration.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"gate_analysis\":\"vertical forget gate values are not degenerate (not all 0 or 1); right-skewed distribution suggests strong inter-layer interactions; values per time step show effective control over signal retention; gate and output gate make distinct decisions, reducing burden on output gate.\",\"gating_mechanism\":\"vertical forget gate enables selective integration of lower-layer cell states, sharing information selection with horizontal transitions.\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\",\"bidirectional CAS-LSTM (Bi-CAS-LSTM)\",\"max-pooling\",\"MLP classifier with ReLU and softmax\"],\"main_approach\":\"CAS-LSTM enhances stacked LSTMs by incorporating lower-layer cell states into vertical flow via a soft gating mechanism; sentence encoder projects words to 300D vectors, feeds to CAS-LSTM, and outputs sentence representations via max-pooling; bidirectional version concatenates forward and backward representations and max-pools them.\",\"model_variations\":\"variants tested: plain stacked LSTMs, different gate configurations, no vertical gate, peephole connections; peephole connections (e.g., Eq. EQREF52, EQREF55) are less effective than gated integration; best performance achieved with trainable forget gate and max-pooling.\",\"performance\":\"achieves new state-of-the-art accuracy on SNLI (87.0%), MultiNLI (in-domain and cross-domain), Quora Question Pairs, and SST-2; competitive on SST-5; outperforms models without pooling or with character-level features; no parse tree needed.\",\"pooling_method\":\"max-pooling consistently outperforms mean and last-pooling; advanced methods like intra-sentence attention or generalized pooling could further improve performance.\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\",\"Grid LSTMs\"],\"training_stability\":\"direct cell state connections enable stable backpropagation; forget gate values are right-skewed and diverse, indicating effective modulation of information flow; gate values differ from output gate, showing shared but distinct information selection.\"}",
+          "stored_tokens": 755,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2e7354c568414afff9d47ab70f12025c91d6a32feb9dc52b2b228bd2dee3ede0",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 269, \"rendered_sha256\": \"2e7354c568414afff9d47ab70f12025c91d6a32feb9dc52b2b228bd2dee3ede0\", \"stored_tokens\": 755, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"architecture\":\"CAS-LSTM integrates cell states from left and lower layers via a vertical forget gate, enabling controlled vertical information flow; viewed as a 2D-input MDLSTM variant with shared hidden and cell states; architecture replaces stacked LSTMs with identical state sizes across layers.\",\"benefits\":[\"improves training stability via direct error backpropagation\",\"reduces reliance on hidden states for vertical flow\",\"enables efficient propagation of lower-layer features\",\"shares feature selection between horizontal and vertical transitions\",\"supports bidirectional encoding via Bi-CAS-LSTM\",\"max-pooling outperforms mean/last-pooling in sentence representation\",\"introduces better context integration than BIBREF20\"],\"classifier\":\"MLP with ReLU activation and softmax layer; input features extracted via Eq. EQREF28, EQREF29, or directly from sentence representation; uses GloVe embeddings (fixed or tuned during training)\",\"comparison\":\"easier to implement than prior methods; replaces stacked LSTMs with minimal changes; outperforms plain stacked LSTMs and rivals state-of-the-art models on NLI, PI, and sentiment tasks; proposed method outperforms BIBREF20 in sentence representation modeling\",\"core_idea\":\"Each non-bottom layer receives and processes both left and below context equally, using cell states to filter vertical information through a trainable forget gate; vertical integration improves context modeling by combining left and lower-layer inputs.\",\"design_choice\":\"vertical forget gate is trainable; constant values show little difference; unweighted summation degrades performance due to range mismatch; peephole connections are less effective than gated integration; INLINEFORM4 is independent of INLINEFORM5 via peephole connections only\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"future_work\":\"apply CAS-LSTM to sequence labeling, sequence generation, and language modeling; explore aggregating diverse contexts from forward and backward reading of text\",\"gate_analysis\":\"vertical forget gate values are not degenerate (not all 0 or 1); right-skewed distribution suggests strong inter-layer interactions; values per time step show effective control over signal retention; gate and output gate make distinct decisions, reducing burden on output gate\",\"gating_mechanism\":\"vertical forget gate enables selective integration of lower-layer cell states, sharing information selection with horizontal transitions; improves context modeling over baseline and BIBREF20\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\",\"bidirectional CAS-LSTM (Bi-CAS-LSTM)\",\"max-pooling\",\"MLP classifier with ReLU and softmax\"],\"main_approach\":\"CAS-LSTM enhances stacked LSTMs by incorporating lower-layer cell states into vertical flow via a soft gating mechanism; sentence encoder projects words to 300D vectors, feeds to CAS-LSTM, and outputs sentence representations via max-pooling; bidirectional version concatenates forward and backward representations and max-pools them.\",\"model_variations\":\"variants tested: plain stacked LSTMs, different gate configurations, no vertical gate, peephole connections; peephole connections (e.g., Eq. EQREF52, EQREF55) are less effective than gated integration; best performance achieved with trainable forget gate and max-pooling; INLINEFORM0 selection has minimal impact; INLINEFORM1 improves performance via normalization of multi-source information\",\"performance\":\"achieves new state-of-the-art accuracy on SNLI (87.0%), MultiNLI (in-domain and cross-domain), Quora Question Pairs, and SST-2; competitive on SST-5; outperforms models without pooling or with character-level features; no parse tree needed; outperforms BIBREF20 in sentence representation modeling\",\"pooling_method\":\"max-pooling consistently outperforms mean and last-pooling; advanced methods like intra-sentence attention or generalized pooling could further improve performance\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\",\"Grid LSTMs\"],\"training_stability\":\"direct cell state connections enable stable backpropagation; forget gate values are right-skewed and diverse, indicating effective modulation of information flow; gate values differ from output gate, showing shared but distinct information selection\"}",
+          "stored_tokens": 900,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "88a3239e172d7083cc81df4df74b34a038733d4b89ccc2f7ca20cc29cfd0e51b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 124, \"rendered_sha256\": \"88a3239e172d7083cc81df4df74b34a038733d4b89ccc2f7ca20cc29cfd0e51b\", \"stored_tokens\": 900, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "In natural language processing, recurrent neural networks (RNNs) are widely used to generate sentence representations by processing words sequentially. Among RNN variants, long short-term memory (LSTM) and gated recurrent unit (GRU) architectures have become standard due to their ability to manage long-term dependencies and avoid vanishing or exploding gradients through gating mechanisms that control information flow. These gates dynamically decide what to retain, forget, or output during processing.\n\nStacking multiple RNN layers—where each layer’s hidden state feeds into the next—has been a common practice to improve model expressiveness by capturing hierarchical patterns in sequential data. However, in standard stacked LSTMs, information from lower layers is simply passed as input without being integrated into the core gating operations, limiting the effectiveness of the learned gating mechanisms. This restricts the model’s ability to meaningfully process vertical information flow between layers.\n\nTo address this, researchers propose Cell-aware Stacked LSTM (CAS-LSTM), a method that incorporates cell states from lower layers into the computation of new states. CAS-LSTM introduces a vertical forget gate that controls whether to accept or ignore signals from the layer below, enabling a soft, learned filtering of information. This allows both horizontal (within-time-step) and vertical (between-layers) information to be processed through the same gating framework, improving both stability and performance.\n\nEach non-bottom layer in CAS-LSTM receives inputs from both the left (sequential context) and below (layered context), with both sets of states treated equally in computation. This design enables more effective propagation of information from lower layers, reducing reliance on the primary gates for vertical transitions. Experimental results on datasets such as SNLI, MultiNLI, Quora Question Pairs, and SST show that CAS-LSTM consistently outperforms conventional stacked LSTMs.\n\nThe architecture benefits from direct connections between cell states, which stabilize training by allowing error signals to propagate efficiently back through layers. While both constant and trainable vertical gates perform similarly, experiments show that trainable parameters yield better results. Removing the vertical gate or combining cell states without weighting leads to degraded performance and unstable convergence, likely due to mismatched value ranges across layers.\n\nCAS-LSTM shares conceptual similarities with tree-structured LSTMs, which use child node states in computations. In both cases, multiple states are used to enrich context. CAS-LSTM can be viewed as a binary tree-LSTM operating on fixed right-branching trees, where the use of cell states enhances performance by preserving raw, unfiltered information. This design opens the door to improved performance in stacked RNN architectures by enabling richer, more dynamic interactions between layers.",
+          "stored_tokens": 530,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f85317ea29c09336bc0beaf3d55d1dc16c1f0fa9a40bc200a86baab95095690b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1518, \"rendered_sha256\": \"f85317ea29c09336bc0beaf3d55d1dc16c1f0fa9a40bc200a86baab95095690b\", \"stored_tokens\": 530, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "In natural language processing, recurrent neural networks (RNNs) process sequences step by step, with long short-term memory (LSTM) and gated recurrent unit (GRU) architectures widely adopted for managing long-term dependencies. These models use gating mechanisms—such as forget, input, and output gates—to control information flow, preventing gradient vanishing or explosion. Stacking multiple RNN layers improves expressiveness by capturing hierarchical patterns, but standard stacked LSTMs pass lower-layer states without integrating them into gating operations, limiting vertical information flow.\n\nTo address this, Cell-aware Stacked LSTM (CAS-LSTM) introduces a vertical forget gate that learns to selectively accept or discard signals from the layer below. This enables both horizontal (within-time-step) and vertical (between-layers) information to be processed through a unified gating framework, improving stability and performance. Each non-bottom layer receives inputs from both the left (sequential context) and below (layered context), with both treated equally in computation. Direct connections between cell states allow efficient error backpropagation and stabilize training. Trainable vertical gates outperform constant ones, while removing the gate or combining cell states without weighting degrades performance and causes instability.\n\nCAS-LSTM shares conceptual similarities with tree-structured LSTMs, where child node states enrich context. It can be viewed as a binary tree-LSTM on fixed right-branching trees, preserving raw, unfiltered information. In experiments on SNLI, MultiNLI, Quora Question Pairs, and SST, CAS-LSTM consistently outperforms conventional stacked LSTMs. For sentence encoding, words are projected to 300D representations using GloVe embeddings, then fed into a CAS-LSTM with 1–4 layers. Sentence representations are derived via max-pooling over time, which outperforms mean or last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling for richer context.\n\nFor classification, features are extracted using element-wise operations and vector concatenation. In NLI, models achieve 87.0% accuracy on SNLI, matching state-of-the-art results on MultiNLI in both in-domain and cross-domain settings. On Quora Question Pairs, CAS-LSTM achieves new state-of-the-art performance in paraphrase identification. In sentiment classification, models reach new state-of-the-art accuracy on SST-2 and competitive results on SST-5, without using parse tree information. All models use 300D GloVe embeddings, with word embeddings tuned during training in SST experiments.\n\nAnalysis of vertical forget gate values shows they are not uniformly 0 or 1, indicating effective modulation. The values are right-skewed, suggesting strong interactions between adjacent layers. The gate and output gate make distinct decisions, demonstrating that the vertical path helps capture information overlooked by the primary output gate. Model variants confirm that removing the vertical gate or replacing it with peephole connections reduces performance, while the full CAS-LSTM design enables robust, expressive, and stable learning across multiple NLP tasks.",
+          "stored_tokens": 625,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1848852b24c7d6340c72c03d4bf7637b2a29d01e8841f81ec3c3a55f6f9a7779",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1423, \"rendered_sha256\": \"1848852b24c7d6340c72c03d4bf7637b2a29d01e8841f81ec3c3a55f6f9a7779\", \"stored_tokens\": 625, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "In natural language processing, recurrent neural networks like LSTMs and GRUs manage long-term dependencies through gating mechanisms—such as forget, input, and output gates—that regulate information flow and prevent gradient issues. Standard stacked LSTMs, however, pass lower-layer states without integrating them into gating, limiting vertical information flow. To address this, Cell-aware Stacked LSTM (CAS-LSTM) introduces a vertical forget gate that selectively accepts or discards signals from the layer below, enabling both horizontal and vertical context processing within a unified gating framework. Each non-bottom layer receives inputs from both the left (sequential context) and below (layered context), with both treated equally in computation. Direct connections between cell states improve error backpropagation and stabilize training. Trainable vertical gates outperform constant ones, while removing the gate or combining cell states without weighting degrades performance and causes instability.\n\nCAS-LSTM shares conceptual similarities with tree-structured LSTMs, functioning as a binary tree-LSTM on fixed right-branching trees, preserving raw, unfiltered information. Experiments on SNLI, MultiNLI, Quora Question Pairs, and SST show consistent improvements over conventional stacked LSTMs. Words are projected to 300D using GloVe embeddings, then fed into a CAS-LSTM with 1–4 layers. Sentence representations are derived via max-pooling, which outperforms mean or last-pooling. A bidirectional version, Bi-CAS-LSTM, concatenates forward and backward representations and applies max-pooling for richer context. On NLI tasks, models achieve 87.0% accuracy on SNLI, matching state-of-the-art results on MultiNLI in both in-domain and cross-domain settings. On Quora Question Pairs, CAS-LSTM sets new state-of-the-art performance in paraphrase identification. In sentiment classification, it achieves new state-of-the-art accuracy on SST-2 and competitive results on SST-5, without relying on parse trees. All models use 300D GloVe embeddings, with embeddings tuned during training in SST experiments.\n\nAnalysis of vertical forget gate values reveals they are not uniformly 0 or 1, showing right-skewed distributions and strong interactions between adjacent layers. The vertical gate and output gate make distinct decisions, indicating that the vertical path captures information missed by the primary output gate. Model variants confirm that removing the vertical gate or replacing it with peephole connections reduces performance, while the full CAS-LSTM design ensures robust, expressive, and stable learning. The proposed method of combining left and lower contexts outperforms prior approaches like BIBREF20 in sentence encoding. The use of cell states consistently improves modeling performance, and introducing INLINEFORM1 is beneficial, possibly due to normalization across multiple sources. The architecture is generalizable, replacing any stacked LSTM under the constraint that all layers have identical state sizes. Future work includes applying CAS-LSTM to sequence labeling, generation, and language modeling, as well as exploring aggregation of forward and backward context for richer text understanding.",
+          "stored_tokens": 617,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "df4cf0e3f2b33eebbbdcb2d9d3099f946bf09234b3878c79088bcd838b69820a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1431, \"rendered_sha256\": \"df4cf0e3f2b33eebbbdcb2d9d3099f946bf09234b3878c79088bcd838b69820a\", \"stored_tokens\": 617, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"architecture\":\"CAS-LSTM uses cell states from both left and lower layers in state computation, enabling controlled vertical information transfer through a forget gate that determines signal propagation.\",\"benefits\":[\"improves training stability via direct error backpropagation\",\"enables efficient propagation of lower-layer information\",\"reduces reliance on hidden states for vertical context\",\"shares feature selection between horizontal and vertical transitions\"],\"comparison\":\"CAS-LSTM is easier to implement than prior methods and replaces stacked LSTMs with minimal architectural changes.\",\"core_idea\":\"Each non-bottom layer in CAS-LSTM receives and processes both left and below context equally, using cell states to filter and propagate vertical information.\",\"design_choice\":\"The vertical forget gate is set to trainable parameters in experiments; constant values show little difference, but unweighted summation of cell states degrades performance due to range mismatch.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"gating_mechanism\":\"Introduces a vertical forget gate that allows selective integration of lower-layer cell states, sharing information selection burden between horizontal and vertical transitions.\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\"],\"main_approach\":\"Cell-aware Stacked LSTM (CAS-LSTM) enhances stacked LSTMs by incorporating cell states from lower layers into vertical information flow via a soft gating mechanism.\",\"performance\":\"CAS-LSTM consistently outperforms conventional stacked LSTMs across all benchmark datasets.\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\"],\"training_stability\":\"Direct connection between cell states enables stable backpropagation of error signals.\"}",
+          "stored_tokens": 368,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8784079c318bd1cb17c16f40107dd4f4b685dac21a9887393c84c5fb3b25363d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1680, \"rendered_sha256\": \"8784079c318bd1cb17c16f40107dd4f4b685dac21a9887393c84c5fb3b25363d\", \"stored_tokens\": 368, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"architecture\":\"CAS-LSTM processes 2D inputs with shared hidden and cell states, acting as a specialized MDLSTM; grid LSTMs differ by producing separate outputs per dimension.\",\"bidirectional_architecture\":\"Bi-CAS-LSTM concatenates forward and backward representations, then applies max-pooling to form sentence representation.\",\"classifier_setup\":\"MLP with ReLU activation and softmax layer; input features extracted via Eq. EQREF28, EQREF29, or directly from sentence representation; word embeddings tuned during training for SST.\",\"core_idea\":\"Non-bottom layers integrate left and below context via cell states, filtered by a trainable vertical forget gate to enable selective vertical information flow.\",\"design_choice\":\"Vertical forget gate is trainable; values are right-skewed and diverse, indicating effective modulation of information flow; unweighted summation degrades performance due to range mismatch.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"forget_gate_analysis\":\"Gate values are right-skewed and diverse, showing effective modulation; values are not uniformly 0 or 1, confirming the gate's role in filtering information; vertical and output gates make distinct decisions, reducing burden on output gate.\",\"gating_mechanism\":\"Vertical forget gate selectively integrates lower-layer cell states, sharing information selection with horizontal transitions; gate values show non-degenerate, time-step-varying distributions.\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\",\"bidirectional CAS-LSTM (Bi-CAS-LSTM)\",\"max-pooling\",\"MLP classifier\",\"dropout\",\"GloVe embeddings\"],\"main_approach\":\"CAS-LSTM enhances stacked LSTMs by incorporating lower-layer cell states via a soft vertical forget gate, enabling controlled vertical context propagation.\",\"model_variants\":[\"plain stacked LSTM\",\"different forget gate configurations\",\"no vertical gate\",\"peephole connections\"],\"natural_language_inference\":\"SNLI and MultiNLI datasets used to predict entailment, contradiction, or neutral; GloVe embeddings fixed; 1024D MLP with dropout used; features extracted via Eq. EQREF28.\",\"parameter_efficiency\":\"Achieves state-of-the-art performance with relatively fewer parameters than prior models.\",\"paraphrase_identification\":\"Quora Question Pairs dataset (400k pairs) used; 2-layer CAS-LSTM; sentence vectors aggregated via Eq. EQREF29; models achieve new state-of-the-art accuracy.\",\"performance\":\"Outperforms stacked LSTMs on SNLI (87.0% accuracy), MultiNLI (state-of-the-art), Quora Question Pairs (new state-of-the-art), and SST-2/SST-5 (new state-of-the-art on SST-2, competitive on SST-5).\",\"pooling_method\":\"Max-pooling consistently outperforms mean- and last-pooling; advanced methods like intra-sentence attention or generalized pooling could further improve performance.\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\",\"Grid LSTMs\"],\"sentence_encoding\":\"Input words (one-hot) projected to 300D representations via INLINEFORM1; fed to 4-layer CAS-LSTM; sentence representation computed via max-pooling over time.\",\"sentiment_classification\":\"SST-2 (binary, 98k training samples) and SST-5 (5-class, 318k training samples); models achieve new state-of-the-art on SST-2 and competitive results on SST-5 without using parse tree information.\",\"training_stability\":\"Direct cell state connections enable stable backpropagation.\"}",
+          "stored_tokens": 772,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f00efe2fab6070623d74cb3d759a0c1e7f18fb435b8ccdf6dd0a5dcaa5c1a56f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1276, \"rendered_sha256\": \"f00efe2fab6070623d74cb3d759a0c1e7f18fb435b8ccdf6dd0a5dcaa5c1a56f\", \"stored_tokens\": 772, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"architecture\":\"CAS-LSTM processes 2D inputs with shared hidden and cell states, acting as a specialized MDLSTM; grid LSTMs differ by producing separate outputs per dimension; cell states from previous layer used to control vertical information flow via soft forget gate.\",\"bidirectional_architecture\":\"Bi-CAS-LSTM concatenates forward and backward representations, then applies max-pooling to form sentence representation.\",\"classifier_setup\":\"MLP with ReLU activation and softmax layer; input features extracted via Eq. EQREF28, EQREF29, or directly from sentence representation; word embeddings tuned during training for SST.\",\"conclusion\":\"CAS-LSTM improves sentence modeling by combining hidden and cell states across layers; achieves new state-of-the-art on SNLI and Quora Question Pairs; comparable results on MultiNLI and SST; can replace stacked LSTMs if state sizes are identical across layers.\",\"core_idea\":\"Non-bottom layers integrate left and below context via cell states, filtered by a trainable vertical forget gate to enable selective vertical information flow.\",\"design_choice\":\"Vertical forget gate is trainable; values are right-skewed and diverse, indicating effective modulation of information flow; unweighted summation degrades performance due to range mismatch; peephole connections used only for INLINEFORM3, making INLINEFORM4 independent of INLINEFORM5.\",\"experimental_datasets\":[\"SNLI\",\"MultiNLI\",\"Quora Question Pairs\",\"SST\"],\"forget_gate_analysis\":\"Gate values are right-skewed and diverse, showing effective modulation; values are not uniformly 0 or 1, confirming the gate's role in filtering information; vertical and output gates make distinct decisions, reducing burden on output gate.\",\"future_directions\":\"Apply CAS-LSTM to sequence labeling, sequence generation, and language modeling; explore aggregating contexts from forward and backward reading of text.\",\"gating_mechanism\":\"Vertical forget gate selectively integrates lower-layer cell states, sharing information selection with horizontal transitions; gate values show non-degenerate, time-step-varying distributions.\",\"key_components\":[\"gated recurrent units (GRUs)\",\"long short-term memory (LSTM)\",\"stacked RNN layers\",\"residual connections\",\"cell states\",\"hidden states\",\"bidirectional CAS-LSTM (Bi-CAS-LSTM)\",\"max-pooling\",\"MLP classifier\",\"dropout\",\"GloVe embeddings\"],\"main_approach\":\"CAS-LSTM enhances stacked LSTMs by incorporating lower-layer cell states via a soft vertical forget gate, enabling controlled vertical context propagation.\",\"model_variants\":[\"plain stacked LSTM\",\"different forget gate configurations\",\"no vertical gate\",\"peephole connections\"],\"natural_language_inference\":\"SNLI and MultiNLI datasets used to predict entailment, contradiction, or neutral; GloVe embeddings fixed; 1024D MLP with dropout used; features extracted via Eq. EQREF28.\",\"parameter_efficiency\":\"Achieves state-of-the-art performance with relatively fewer parameters than prior models.\",\"paraphrase_identification\":\"Quora Question Pairs dataset (400k pairs) used; 2-layer CAS-LSTM; sentence vectors aggregated via Eq. EQREF29; models achieve new state-of-the-art accuracy.\",\"performance\":\"Outperforms stacked LSTMs on SNLI (87.0% accuracy), MultiNLI (state-of-the-art), Quora Question Pairs (new state-of-the-art), and SST-2/SST-5 (new state-of-the-art on SST-2, competitive on SST-5).\",\"pooling_method\":\"Max-pooling consistently outperforms mean- and last-pooling; advanced methods like intra-sentence attention or generalized pooling could further improve performance.\",\"related_work\":[\"Tree-structured LSTMs (Tree-LSTMs)\",\"Multidimensional RNNs (MDRNN)\",\"Multidimensional LSTMs (MDLSTM)\",\"Grid LSTMs\"],\"sentence_encoding\":\"Input words (one-hot) projected to 300D representations via INLINEFORM1; fed to 4-layer CAS-LSTM; sentence representation computed via max-pooling over time.\",\"sentiment_classification\":\"SST-2 (binary, 98k training samples) and SST-5 (5-class, 318k training samples); models achieve new state-of-the-art on SST-2 and competitive results on SST-5 without using parse tree information.\",\"training_stability\":\"Direct cell state connections enable stable backpropagation.\"}",
+          "stored_tokens": 897,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d5c675910783ef61f1277c6415936cc32fd060fcdaf81ea9886473e62487f9ff",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1151, \"rendered_sha256\": \"d5c675910783ef61f1277c6415936cc32fd060fcdaf81ea9886473e62487f9ff\", \"stored_tokens\": 897, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1809.02279"
+}

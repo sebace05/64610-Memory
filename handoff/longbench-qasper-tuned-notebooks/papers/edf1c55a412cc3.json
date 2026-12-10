@@ -1,0 +1,188 @@
+{
+  "paper_id": "edf1c55a412cc30cbbde1c636bdac8679f0dc250adb12fe9153faeb4a5545f80",
+  "block": 6,
+  "source_chunks": [
+    "Data\nWe build and test our MMT models on the Multi30K dataset BIBREF21 . Each image in Multi30K contains one English (EN) description taken from Flickr30K BIBREF22 and human translations into German (DE), French (FR) and Czech BIBREF23 , BIBREF24 , BIBREF25 . The dataset contains 29,000 instances for training, 1,014 for development, and 1,000 for test. We only experiment with German and French, which are languages for which we have in-house expertise for the type of analysis we present. In addition to the official Multi30K test set (test 2016), we also use the test set from the latest WMT evaluation competition, test 2018 BIBREF25 .\nDegradation of source\nIn addition to using the Multi30K dataset as is (standard setup), we probe the ability of our models to address the three linguistic phenomena where additional context has been proved important (Section ): ambiguities, gender-neutral words and noisy input. In a controlled experiment where we aim to remove the influence of frequency biases, we degrade the source sentences by masking words through three strategies to replace words by a placeholder: random source words, ambiguous source words and gender unmarked source words. The procedure is applied to the train, validation and test sets. For the resulting dataset generated for each setting, we compare models having access to text-only context versus additional text and multimodal contexts. We seek to get insights into the contribution of each type of context to address each type of degradation.\nIn this setting (RND) we simulate erroneous source words by randomly dropping source content words. We first tag the entire source sentences using the spacy toolkit BIBREF26 and then drop nouns, verbs, adjectives and adverbs and replace these with a default BLANK token. By focusing on content words, we differ from previous work that suggests that neural machine translation is robust to non-content word noise in the source BIBREF27 .\nIn this setting (AMB), we rely on the MLT dataset BIBREF11 which provides a list of source words with multiple translations in the Multi30k training set. We replace ambiguous words with the BLANK token in the source language, which results in two language-specific datasets.\nIn this setting (PERS), we use the Flickr Entities dataset BIBREF28 to identify all the words that were annotated by humans as corresponding to the category person. We then replace such source words with the BLANK token.\nThe statistics of the resulting datasets for the three degradation strategies are shown in Table TABREF10 . We note that RND and PERS are the same for language pairs as the degradation only depends on the source side, while for AMB the words replaced depend on the target language.\nModels\nBased on the models described in Section we experiment with eight variants: (a) baseline transformer model (base); (b) base with AIC (base+sum); (c) base with AIF using spacial (base+att) or object based (base+obj) image features; (d) standard deliberation model (del); (e) deliberation models enriched with image information: del+sum, del+att and del+obj.\nTraining\nIn all cases, we optimise our models with cross entropy loss. For deliberation network models, we first train the standard transformer model until convergence, and use it to initialise the encoder and first-pass decoder. For each of the training samples, we follow BIBREF19 and obtain a set of 10-best samples from the first pass decoder, with a beam search of size 10. We use these as the first-pass decoder samples. We use Adam as optimiser BIBREF29 and train the model until convergence.\nResults\nIn this section we present results of our experiments, first in the original dataset without any source degradation (Section SECREF18 ) and then in the setup with various source degradation strategies (Section SECREF25 ).\nStandard setup\nTable TABREF14 shows the results of our main experiments on the 2016 and 2018 test sets for French and German. We use Meteor BIBREF31 as the main metric, as in the WMT tasks BIBREF25 . We compare our transformer baseline to transformer models enriched with image information, as well as to the deliberation models, with or without image information.\nWe first note that our multimodal models achieve the state of the art performance for transformer networks (constrained models) on the English-German dataset, as compared to BIBREF30 . Second, our deliberation models lead to significant improvements over this baseline across test sets (average INLINEFORM0 , INLINEFORM1 ).\nTransformer-based models enriched with image information (base+sum, base+att and base+obj), on the other hand, show no major improvements with respect to the base performance. This is also the case for deliberation models with image information (del+sum, del+att, del+obj), which do not show significant improvement over the vanilla deliberation performance (del).\nHowever, as it has been shown in the WMT shared tasks on MMT BIBREF23 , BIBREF24 , BIBREF25 , automatic metrics often fail to capture nuances in translation quality, such as, the ones we expect the visual modality to help with, which – according to human perception – lead to better translations. To test this assumption in our settings, we performed human evaluation involving professional translators and native speakers of both French and German (three annotators).\nThe annotators were asked to rank randomly selected test samples according to how well they convey the meaning of the source, given the image (50 samples per language pair per annotator). For each source segment, the annotator was shown the outputs of three systems: base+att, the current MMT state-of-the-art BIBREF30 , del and del+obj. A rank could be assigned from 1 to 3, allowing ties BIBREF32 . Annotators could assign zero rank to all translations if they were judged incomprehensible. Following the common practice in WMT BIBREF32 , each system was then assigned a score which reflects the proportion of times it was judged to be better or equal other systems.\nTable TABREF19 shows the human evaluation results. They are consistent with the automatic evaluation results when it comes to the preference of humans towards the deliberation-based setups, but show a more positive outlook regarding the addition of visual information (del+obj over del) for French.\nManual inspection of translations suggests that deliberation setups tend to improve both the grammaticality and adequacy of the first pass outputs. For German, the most common modifications performed by the second-pass decoder are substitutions of adjectives and verbs (for test 2016, 15% and 12% respectively, of all the edit distance operations). Changes to adjectives are mainly grammatical, changes to verbs are contextual (e.g., changing laufen to rennen, both verbs mean run, but the second refers to running very fast). For French, 15% of all the changes are substitutions of nouns (for test 2016). These are again very contextual. For example, the French word travailleur (worker) is replaced by ouvrier (manual worker) in the contexts where tools, machinery or buildings are mentioned. For our analysis we used again spacy.\nThe information on detected objects is particularly helpful for specific adequacy issues. Figure FIGREF15 demonstrates some such cases. In the first case, the base+att model misses the translation of race car: the German word Rennen translates only the word race. del introduces the word car (Auto) into the translation. Finally, del+obj correctly translates the expression race car (Rennwagen) by exploiting the object information. For French, del translates the source part in a body of water, missing from the base+att translation. del+obj additionally translated the word paddling according to the detected object Paddle.\nSource degradation setup\nResults of our source degradation experiments are shown in Table TABREF20 . A first observation is that – as with the standard setup – the performance of our deliberation models is overall better than that of the base models. The results of the multimodal models differ for German and French. For German, del+obj is the most successful configuration and shows statistically significant improvements over base for all setups. Moreover, for RND and AMB, it shows statistically significant improvements over del. However, especially for RND and AMB, del and del+sum are either the same or slightly worse than base.\nFor French, all the deliberation models show statistically significant improvements over base (average INLINEFORM0 , INLINEFORM1 ), but the image information added to del only improve scores significantly for test 2018 RND.\nThis difference in performances for French and German is potentially related to the need of more significant restructurings while translating from English into German. This is where a more complex del+obj architecture is more helpful. This is especially true for RND and AMB setups where blanked words could also be verbs, the part-of-speech most influenced by word order differences between English and German (see the decreasing complexity of translations for del and del+obj for the example (c) in Figure FIGREF21 ).\nTo get an insight into the contribution of different contexts to the resolution of blanks, we performed manual analysis of examples coming from the English-German base, del and del+obj setups (50 random examples per setup), where we count correctly translated blanks per system.\nThe results are shown in Table TABREF27 . As expected, they show that the RND and AMB blanks ",
+    "are more difficult to resolve (at most 40% resolved as compared to 61% for PERS). Translations of the majority of those blanks tend to be guessed by the textual context alone (especially for verbs). Image information is more helpful for PERS: we observe an increase of 10% in resolved blanks for del+obj as compared to del. However, for PERS the textual context is still enough in the majority of the cases: models tend to associate men with sports or women with cooking and are usually right (see Figure FIGREF21 example (c)).\nThe cases where image helps seem to be those with rather generic contexts: see Figure FIGREF21 (b) where enjoying a summer day is not associated with any particular gender and make other models choose homme (man) or femme (woman), and only base+obj chooses enfant (child) (the option closest to the reference).\nIn some cases detected objects are inaccurate or not precise enough to be helpful (e.g., when an object Person is detected) and can even harm correct translations.\nConclusions\nWe have proposed a novel approach to multimodal machine translation which makes better use of context, both textual and visual. Our results show that further exploring textual context through deliberation networks already leads to better results than the previous state of the art. Adding visual information, and in particular structural representations of this information, proved beneficial when input text contains noise and the language pair requires substantial restructuring from source to target. Our findings suggest that the combination of a deliberation approach and information from additional modalities is a promising direction for machine translation that is robust to noisy input. Our code and pre-processing scripts are available at https://github.com/ImperialNLP/MMT-Delib.\nAcknowledgments\nThe authors thank the anonymous reviewers for their useful feedback. This work was supported by the MultiMT (H2020 ERC Starting Grant No. 678017) and MMVC (Newton Fund Institutional Links Grant, ID 352343575) projects. We also thank the annotators for their valuable help."
+  ],
+  "questions": [
+    {
+      "id": "65e11f98300887fc3b0d3912db406f8d8825d3f61c7a12a2",
+      "question": "What dataset does this approach achieve state of the art results on?",
+      "references": [
+        "the English-German dataset"
+      ],
+      "native_question": "1ed49a8c07ef0ac15cfa6b7decbde6604decbd5b",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3843,
+                  4192
+                ]
+              ],
+              "text": "Table TABREF14 shows the results of our main experiments on the 2016 and 2018 test sets for French and German. We use Meteor BIBREF31 as the main metric, as in the WMT tasks BIBREF25 . We compare our transformer baseline to transformer models enriched with image information, as well as to the deliberation models, with or without image information."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4193,
+                  4516
+                ]
+              ],
+              "text": "We first note that our multimodal models achieve the state of the art performance for transformer networks (constrained models) on the English-German dataset, as compared to BIBREF30 . Second, our deliberation models lead to significant improvements over this baseline across test sets (average INLINEFORM0 , INLINEFORM1 )."
+            }
+          ],
+          "id": "045aae4280bbf780dd9bd2c5a466c5edbd4fed80",
+          "kind": "text",
+          "reference": "the English-German dataset"
+        }
+      ],
+      "notebook_answers": {
+        "1024": {
+          "prose": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Multi30K",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "Multi30K"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "Multi30K"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Multi30K"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Multi30K"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Multi30K"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Multi30K"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English-German dataset"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English-German dataset"
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "EN-German"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Multi30K (EN→DE/FR)"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "English-German dataset"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "We evaluate MMT models on the Multi30K dataset, which includes 29,000 training, 1,014 validation, and 1,000 test instances. Each image has an English description from Flickr30K and human translations in German, French, and Czech. We focus on German and French due to in-house expertise. In addition to the official 2016 test set, we use the 2018 WMT test set.  \n\nTo study how models handle linguistic challenges, we degrade source sentences using three strategies: random (RND), ambiguous (AMB), and person-related (PERS) word masking. In RND, content words—nouns, verbs, adjectives, adverbs—are replaced with a BLANK token using spaCy. AMB uses the MLT dataset to identify words with multiple translations, replacing them with BLANK. PERS leverages Flickr Entities to flag person-related words. These degrade the source uniformly across train, validation, and test sets.  \n\nWe compare models with text-only, image-sum, image-attention, and object-based features. Eight variants are tested: baseline transformer (base), base with AIC (base+sum), base with AIF (base+att, base+obj), standard deliberation (del), and deliberation with image inputs (del+sum, del+att, del+obj). All models use cross-entropy loss, Adam optimizer, and beam search (size 10) for decoding. Deliberation models are initialized with a trained transformer.  \n\nOn the standard setup, multimodal models achieve state-of-the-art results on English-German translation. Deliberation models outperform baselines significantly across both 2016 and 2018 test sets. However, adding image features to transformer models (base+sum, base+att, base+obj) or deliberation models (del+sum, del+att, del+obj) yields no major gains. Human evaluation—conducted by professional translators and native speakers—shows that deliberation models are preferred, and del+obj performs best in French, especially in 2018 RND.  \n\nManual inspection reveals that deliberation models improve grammaticality and adequacy. In German, edits mostly involve adjective and verb substitutions (15% and 12% respectively in 2016), with contextual changes like replacing *laufen* with *rennen*. In French, 15% of edits involve noun substitutions, such as *travailleur* to *ouvrier* when machinery is present. Object detection helps resolve specific gaps: base+att misses “race car,” del adds “car,” and del+obj correctly translates it as “Rennwagen.” In French, del captures “body of water” while del+obj adds “paddling” based on a paddle.  \n\nIn degraded settings, deliberation models consistently outperform baselines. For German, del+obj shows significant gains over base and del in RND and AMB. For French, all deliberation models beat base, but image features only help in 2018 RND. The performance gap may stem from German’s greater need for structural reorganization, especially when verbs—highly sensitive to word order—are masked. Manual analysis of 50 examples per setup shows del+obj correctly resolves more blanks in RND and AMB, particularly in German.",
+          "stored_tokens": 711,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "24b11bb8a86e01e9d7a8c6ed06954ed315e5071e360aabba1daa4f7af72f39b3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 313, \"rendered_sha256\": \"24b11bb8a86e01e9d7a8c6ed06954ed315e5071e360aabba1daa4f7af72f39b3\", \"stored_tokens\": 711, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "We evaluate multimodal machine translation (MMT) models on the Multi30K dataset, which includes 29,000 training, 1,014 validation, and 1,000 test instances. Each image comes with an English description from Flickr30K and human translations in German, French, and Czech. We focus on German and French due to in-house expertise, using both the official 2016 and 2018 WMT test sets. To study linguistic challenges, we degrade source sentences using three strategies: random (RND), ambiguous (AMB), and person-related (PERS) word masking. RND replaces content words with a BLANK token via spaCy. AMB uses the MLT dataset to identify words with multiple translations. PERS leverages Flickr Entities to flag person-related words. These degradations are applied uniformly across train, validation, and test sets.\n\nWe compare models with text-only, image-sum, image-attention, and object-based features. Eight variants are tested: baseline transformer (base), base with AIC (base+sum), base with AIF (base+att, base+obj), standard deliberation (del), and deliberation with image inputs (del+sum, del+att, del+obj). All models use cross-entropy loss, Adam optimizer, and beam search (size 10). Deliberation models are initialized with a trained transformer. On standard settings, multimodal models achieve state-of-the-art results, with deliberation models significantly outperforming baselines on both 2016 and 2018 test sets. Adding image features (base+sum, base+att, base+obj or del+sum, del+att, del+obj) yields no major gains. Human evaluation shows deliberation models are preferred, with del+obj performing best in French, especially in 2018 RND.\n\nManual inspection reveals improved grammaticality and adequacy. In German, edits involve 15% adjective and 12% verb substitutions, such as replacing *laufen* with *rennen*. In French, 15% of edits involve noun substitutions, like *travailleur* to *ouvrier* when machinery is present. Object detection helps resolve specific gaps: base+att misses “race car,” del adds “car,” and del+obj correctly translates it as “Rennwagen.” In French, del captures “body of water,” while del+obj adds “paddling” based on a paddle. For PERS, image information is more helpful—del+obj resolves 10% more blanks than del. However, textual context often suffices: models correctly associate men with sports or women with cooking, and are usually right. In generic contexts (e.g., “enjoying a summer day”), image input helps—base+obj correctly chooses “enfant” (child), while others default to “homme” or “femme.”  \n\nIn some cases, detected objects are inaccurate or imprecise, even harming translations. PERS blanks are harder to resolve (at most 40% resolved vs. 61% for RND), and most are guessed from context—especially verbs. Image features help only in generic or ambiguous cases. Our findings show that deliberation networks already surpass prior state-of-the-art by better leveraging textual context. Adding visual information, especially structured object representations, improves performance when input is noisy or requires substantial restructuring. This combination offers a promising path for robust, noise-tolerant machine translation. Code and scripts are available at https://github.com/ImperialNLP/MMT-Delib.",
+          "stored_tokens": 757,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b6e0cbedad3c99657acbe819249cba0e7a058dc6179318b8e28f05968d19762b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 267, \"rendered_sha256\": \"b6e0cbedad3c99657acbe819249cba0e7a058dc6179318b8e28f05968d19762b\", \"stored_tokens\": 757, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"blank_resolution\":\"manual analysis of 50 examples per setup shows del+obj best at filling blanks in RND and AMB; del+obj outperforms del in German and French\",\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN descriptions from Flickr30K and human translations to DE, FR, CZ; also uses WMT test 2018\",\"degradation_strategies\":{\"AMB\":\"replace ambiguous words (from MLT dataset) with BLANK; depends on target language\",\"PERS\":\"replace person-related words (from Flickr Entities) with BLANK; affects all language pairs equally\",\"RND\":\"mask content words (nouns, verbs, adjectives, adverbs) with BLANK; affects all language pairs equally\"},\"human_evaluation\":\"50 samples per language pair per annotator; rank 1–3 (ties allowed); score = proportion of times system ranked better or equal to others; shows stronger preference for deliberation models and del+obj over del in French\",\"languages\":\"German and French (in-house expertise)\",\"metrics\":[\"Meteor (primary)\",\"human evaluation (professional translators and native speakers)\"],\"model_variants\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"results_degradation\":\"German: del+obj significantly outperforms base and del (RND, AMB); del and del+sum often no better than base; French: all deliberation models beat base; image info only helps in French RND (test 2018); performance gap due to German's need for complex restructuring\",\"results_standard\":\"multimodal models (base+*) show no major gains over base; deliberation models (del) outperform baseline; del+obj performs best in German; human evaluation favors del+obj in French\",\"training\":\"cross-entropy loss; Adam optimizer; beam search (size 10) for 10-best first-pass samples; deliberation models initialized from trained transformer\",\"translation_analysis\":\"deliberation improves grammaticality and adequacy; German: 15% adjective, 12% verb edits (contextual); French: 15% noun edits (e.g., travailleur → ouvrier); object detection helps with specific terms (e.g., race car → Rennwagen, body of water → paddling)\"}",
+          "stored_tokens": 501,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "64ed38b6c4785fdaae995f783c901b0e0caecbc269c5d0df06af079c41526809",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 523, \"rendered_sha256\": \"64ed38b6c4785fdaae995f783c901b0e0caecbc269c5d0df06af079c41526809\", \"stored_tokens\": 501, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"blank_resolution\":\"del+obj best at resolving blanks in RND and AMB; PERS blanks are harder (40% resolved vs 61% for PERS); image helps in PERS (10% more resolved for del+obj vs del); textual context often suffices (e.g., men→sports, women→cooking); image helps only in generic contexts (e.g., summer day → child); inaccurate object detection can harm translations\",\"code\":\"available at https://github.com/ImperialNLP/MMT-Delib\",\"conclusion\":\"deliberation improves over prior state-of-the-art; combining deliberation with visual context (especially structural) boosts robustness to noisy input; del+obj + image is promising for noisy, restructuring-heavy cases\",\"dataset\":\"Multi30K (29k train, 1k dev, 1k test); includes EN descriptions from Flickr30K and human translations to DE, FR, CZ; also uses WMT test 2018\",\"degradation_strategies\":{\"AMB\":\"replace ambiguous words (from MLT dataset) with BLANK; depends on target language\",\"PERS\":\"replace person-related words (from Flickr Entities) with BLANK; affects all language pairs equally\",\"RND\":\"mask content words (nouns, verbs, adjectives, adverbs) with BLANK; affects all language pairs equally\"},\"human_evaluation\":\"50 samples per language pair per annotator; rank 1–3 (ties allowed); score = proportion of times system ranked better or equal to others; shows stronger preference for deliberation models and del+obj over del in French\",\"image_use\":\"helpful in generic contexts (e.g., summer day → child); increases resolved blanks by 10% in PERS for del+obj vs del; not helpful when objects are inaccurate or vague (e.g., Person detected); can harm translations when detection is wrong\",\"languages\":\"German and French (in-house expertise)\",\"metrics\":[\"Meteor (primary)\",\"human evaluation (professional translators and native speakers)\"],\"model_variants\":[\"base\",\"base+sum\",\"base+att\",\"base+obj\",\"del\",\"del+sum\",\"del+att\",\"del+obj\"],\"results_degradation\":\"German: del+obj significantly outperforms base and del (RND, AMB); del and del+sum often no better than base; French: all deliberation models beat base; image info only helps in French RND (test 2018); performance gap due to German's need for complex restructuring; PERS blanks harder (40% resolved vs 61%); image helps in generic contexts (e.g., summer day → child)\",\"results_standard\":\"multimodal models (base+*) show no major gains over base; deliberation models (del) outperform baseline; del+obj performs best in German; human evaluation favors del+obj in French; image + deliberation improves robustness to noisy input\",\"training\":\"cross-entropy loss; Adam optimizer; beam search (size 10) for 10-best first-pass samples; deliberation models initialized from trained transformer\",\"translation_analysis\":\"deliberation improves grammaticality and adequacy; German: 15% adjective, 12% verb edits (contextual); French: 15% noun edits (e.g., travailleur → ouvrier); object detection helps with specific terms (e.g., race car → Rennwagen, body of water → paddling); inaccurate object detection can mislead translations\"}",
+          "stored_tokens": 724,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fbbe1bcdd9eecbcf2e7912381c02f34c3ffdc0488b02f756b61d2ef7e3481d7f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 300, \"rendered_sha256\": \"fbbe1bcdd9eecbcf2e7912381c02f34c3ffdc0488b02f756b61d2ef7e3481d7f\", \"stored_tokens\": 724, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1906.07701"
+}

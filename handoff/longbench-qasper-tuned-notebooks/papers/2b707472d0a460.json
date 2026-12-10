@@ -1,0 +1,338 @@
+{
+  "paper_id": "2b707472d0a460c8ecf4263c41fa2fc3e534825b12dd58e3b61504cf6fb8fda5",
+  "block": 5,
+  "source_chunks": [
+    "Introduction\nThe automatic processing of medical texts and documents plays an increasingly important role in the recent development of the digital health area. To enable dedicated Natural Language Processing (NLP) that is highly accurate with respect to medically relevant categories, manually annotated data from this domain is needed. One category of high interest and relevance are medical entities. Only very few annotated corpora in the medical domain exist. Many of them focus on the relation between chemicals and diseases or proteins and diseases, such as the BC5CDR corpus BIBREF0, the Comparative Toxicogenomics Database BIBREF1, the FSU PRotein GEne corpus BIBREF2 or the ADE (adverse drug effect) corpus BIBREF3. The NCBI Disease Corpus BIBREF4 contains condition mention annotations along with annotations of symptoms. Several new corpora of annotated case reports were made available recently. grouin-etal-2019-clinical presented a corpus with medical entity annotations of clinical cases written in French, copdPhenotype presented a corpus focusing on phenotypic information for chronic obstructive pulmonary disease while 10.1093/database/bay143 presented a corpus focusing on identifying main finding sentences in case reports.\nThe corpus most comparable to ours is the French corpus of clinical case reports by grouin-etal-2019-clinical. Their annotations are based on UMLS semantic types. Even though there is an overlap in annotated entities, semantic classes are not the same. Lab results are subsumed under findings in our corpus and are not annotated as their own class. Factors extend beyond gender and age and describe any kind of risk factor that contributes to a higher probability of having a certain disease. Our corpus includes additional entity types. We annotate conditions, findings (including medical findings such as blood values), factors, and also modifiers which indicate the negation of other entities as well as case entities, i. e., entities specific to one case report. An overview is available in Table TABREF3.\nA Corpus of Medical Case Reports with Medical Entity Annotation ::: Annotation tasks\nCase reports are standardized in the CARE guidelines BIBREF5. They represent a detailed description of the symptoms, signs, diagnosis, treatment, and follow-up of an individual patient. We focus on documents freely available through PubMed Central (PMC). The presentation of the patient's case can usually be found in a dedicated section or the abstract. We perform a manual annotation of all mentions of case entities, conditions, findings, factors and modifiers. The scope of our manual annotation is limited to the presentation of a patient's signs and symptoms. In addition, we annotate the title of the case report.\nA Corpus of Medical Case Reports with Medical Entity Annotation ::: Annotation Guidelines\nWe annotate the following entities:\ncase entity marks the mention of a patient. A case report can contain more than one case description. Therefore, all the findings, factors and conditions related to one patient are linked to the respective case entity. Within the text, this entity is often represented by the first mention of the patient and overlaps with the factor annotations which can, e. g., mark sex and age (cf. Figure FIGREF12).\ncondition marks a medical disease such as pneumothorax or dislocation of the shoulder.\nfactor marks a feature of a patient which might influence the probability for a specific diagnosis. It can be immutable (e. g., sex and age), describe a specific medical history (e. g., diabetes mellitus) or a behaviour (e. g., smoking).\nfinding marks a sign or symptom a patient shows. This can be visible (e. g., rash), described by a patient (e. g., headache) or measurable (e. g., decreased blood glucose level).\nnegation modifier explicitly negate the presence of a certain finding usually setting the case apart from common cases.\nWe also annotate relations between these entities, where applicable. Since we work on case descriptions, the anchor point of these relations is the case that is described. The following relations are annotated:\nhas relations exist between a case entity and factor, finding or condition entities.\nmodifies relations exist between negation modifiers and findings.\ncauses relations exist between conditions and findings.\nExample annotations are shown in Figure FIGREF16.\nA Corpus of Medical Case Reports with Medical Entity Annotation ::: Annotators\nWe asked medical doctors experienced in extracting knowledge related to medical entities from texts to annotate the entities described above. Initially, we asked four annotators to test our guidelines on two texts. Subsequently, identified issues were discussed and resolved. Following this pilot annotation phase, we asked two different annotators to annotate two case reports according to our guidelines. The same annotators annotated an overall collection of 53 case reports.\nInter-annotator agreement is calculated based on two case reports. We reach a Cohen's kappa BIBREF6 of 0.68. Disagreements mainly appear for findings that are rather unspecific such as She no longer eats out with friends which can be seen as a finding referring to “avoidance behaviour”.\nA Corpus of Medical Case Reports with Medical Entity Annotation ::: Annotation Tools and Format\nThe annotation was performed using WebAnno BIBREF7, a web-based tool for linguistic annotation. The annotators could choose between a pre-annotated version or a blank version of each text. The pre-annotated versions contained suggested entity spans based on string matches from lists of conditions and findings synonym lists. Their quality varied widely throughout the corpus. The blank version was preferred by the annotators. We distribute the corpus in BioC JSON format. BioC was chosen as it allows us to capture the complexities of the annotations in the biomedical domain. It represented each documents properties ranging from full text, individual passages/sentences along with captured annotations and relationships in an organized manner. BioC is based on character offsets of annotations and allows the stacking of different layers.\nA Corpus of Medical Case Reports with Medical Entity Annotation ::: Corpus Overview\nThe corpus consists of 53 documents, which contain an average number of 156.1 sentences per document, each with 19.55 tokens on average. The corpus comprises 8,275 sentences and 167,739 words in total. However, as mentioned above, only case presentation sections, headings and abstracts are annotated. The numbers of annotated entities are summarized in Table TABREF24.\nFindings are the most frequently annotated type of entity. This makes sense given that findings paint a clinical picture of the patient's condition. The number of tokens per entity ranges from one token for all types to 5 tokens for cases (average length 3.1), nine tokens for conditions (average length 2.0), 16 tokens for factors (average length 2.5), 25 tokens for findings (average length 2.6) and 18 tokens for modifiers (average length 1.4) (cf. Table TABREF24). Examples of rather long entities are given in Table TABREF25.\nEntities can appear in a discontinuous way. We model this as a relation between two spans which we call “discontinuous” (cf. Figure FIGREF26). Especially findings often appear as discontinuous entities, we found 543 discontinuous finding relations. The numbers for conditions and factors are lower with seven and two, respectively. Entities can also be nested within one another. This happens either when the span of one annotation is completely embedded in the span of another annotation (fully-nested; cf. Figure FIGREF12), or when there is a partial overlapping between the spans of two different entities (partially-nested; cf. Figure FIGREF12). There is a high number of inter-sentential relations in the corpus (cf. Table TABREF27). This can be explained by the fact that the case entity occurs early in each document; furthermore, it is related to finding and factor annotations that are distributed across different sentences.\nThe most frequently annotated relation in our corpus is the has-relation between a case entity and the findings related to that case. This correlates with the high number of finding entities. The relations contained in our corpus are summarized in Table TABREF27.\nBaseline systems for Named Entity Recognition in medical case reports\nWe evaluate the corpus using Named Entity Recognition (NER), i. e., the task of finding mentions of concepts of interest in unstructured text. We focus on detecting cases, conditions, factors, findings and modifiers in case reports (cf. Section SECREF6). We approach this as a sequence labeling problem. Four systems were developed to offer comparable robust baselines.\nThe original documents are pre-processed (sentence splitting and tokenization with ScispaCy). We do not perform stop word removal or lower-casing of the tokens. The BIO labeling scheme is used to capture the order of tokens belonging to the same entity type and enable span-level detection of entities. Detection of nested and/or discontinuous entities is not supported. The annotated corpus is randomized and split in five folds using scikit-learn BIBREF9. Each fold has a train, test and dev split with the test split defined as .15% of the train split. This ensures comparability between the presented systems.\nBaseline systems for Named Entity Recognition in medical case reports ::: Conditional Random Fields\nConditional Random Fields (CRF) BIBREF10 are a standard approach when dealing with sequential data in the context of sequence labeling. We use a combination of linguistic and semantic features, with a context window of size five, to describe each of the tokens and the dependencies between them. Hyper-parameter optimization is performed using randomized search and cross validation. Span-based F1 score is used as the optimization metric.\nBaseline systems for Named Entity Recognition in medical case reports ::: BiLSTM-CRF\nPrior to the emergence of deep neural language models, BiLSTM-CRF models BIBREF11 had achieved state-of-the-art results for the task of sequence labeling. We use a ",
+    "BiLSTM-CRF model with both word-level and character-level input. BioWordVec BIBREF12 pre-trained word embeddings are used in the embedding layer for the input representation. A bidirectional LSTM layer is applied to a multiplication of the two input representations. Finally, a CRF layer is applied to predict the sequence of labels. Dropout and L1/L2 regularization is used where applicable. He (uniform) initialization BIBREF13 is used to initialize the kernels of the individual layers. As the loss metric, CRF-based loss is used, while optimizing the model based on the CRF Viterbi accuracy. Additionally, span-based F1 score is used to serialize the best performing model. We train for a maximum of 100 epochs, or until an early stopping criterion is reached (no change in validation loss value grater than 0.01 for ten consecutive epochs). Furthermore, Adam BIBREF14 is used as the optimizer. The learning rate is reduced by a factor of 0.3 in case no significant increase of the optimization metric is achieved in three consecutive epochs.\nBaseline systems for Named Entity Recognition in medical case reports ::: Multi-Task Learning\nMulti-Task Learning (MTL) BIBREF15 has become popular with the progress in deep learning. This model family is characterized by simultaneous optimization of multiple loss functions and transfer of knowledge achieved this way. The knowledge is transferred through the use of one or multiple shared layers. Through finding supporting patterns in related tasks, MTL provides better generalization on unseen cases and the main tasks we are trying to solve.\nWe rely on the model presented by bekoulis2018joint and reuse the implementation provided by the authors. The model jointly trains two objectives supported by the dataset: the main task of NER and a supporting task of Relation Extraction (RE). Two separate models are developed for each of the tasks. The NER task is solved with the help of a BiLSTM-CRF model, similar to the one presented in Section SECREF32 The RE task is solved by using a multi-head selection approach, where each token can have none or more relationships to in-sentence tokens. Additionally, this model also leverages the output of the NER branch model (the CRF prediction) to learn label embeddings. Shared layers consist of a concatenation of word and character embeddings followed by two bidirectional LSTM layers. We keep most of the parameters suggested by the authors and change (1) the number of training epochs to 100 to allow the comparison to other deep learning approaches in this work, (2) use label embeddings of size 64, (3) allow gradient clipping and (4) use $d=0.8$ as the pre-trained word embedding dropout and $d=0.5$ for all other dropouts. $\\eta =1^{-3}$ is used as the learning rate with the Adam optimizer and tanh activation functions across layers. Although it is possible to use adversarial training BIBREF16, we omit from using it. We also omit the publication of results for the task of RE as we consider it to be a supporting task and no other competing approaches have been developed.\nBaseline systems for Named Entity Recognition in medical case reports ::: BioBERT\nDeep neural language models have recently evolved to a successful method for representing text. In particular, Bidirectional Encoder Representations from Transformers (BERT) outperformed previous state-of-the-art methods by a large margin on various NLP tasks BIBREF17. For our experiments, we use BioBERT, an adaptation of BERT for the biomedical domain, pre-trained on PubMed abstracts and PMC full-text articles BIBREF18. The BERT architecture for deriving text representations uses 12 hidden layers, consisting of 768 units each. For NER, token level BIO-tag probabilities are computed with a single output layer based on the representations from the last layer of BERT. We fine-tune the model on the entity recognition task during four training epochs with batch size $b=32$, dropout probability $d=0.1$ and learning rate $\\eta =2^{-5}$. These hyper-parameters are proposed by Devlin2018 for BERT fine-tuning.\nBaseline systems for Named Entity Recognition in medical case reports ::: Evaluation\nTo evaluate the performance of the four systems, we calculate the span-level precision (P), recall (R) and F1 scores, along with corresponding micro and macro scores. The reported values are shown in Table TABREF29 and are averaged over five folds, utilising the seqeval framework.\nWith a macro avg. F1-score of 0.59, MTL achieves the best result with a significant margin compared to CRF, BiLSTM-CRF and BERT. This confirms the usefulness of jointly training multiple objectives (minimizing multiple loss functions), and enabling knowledge transfer, especially in a setting with limited data (which is usually the case in the biomedical NLP domain). This result also suggest the usefulness of BioBERT for other biomedical datasets as reported by Lee2019. Despite being a rather standard approach, CRF outperforms the more elaborated BiLSTM-CRF, presumably due to data scarcity and class imbalance. We hypothesize that an increase in training data would yield better results for BiLSTM-CRF but not outperform transfer learning approach of MTL (or even BioBERT). In contrast to other common NER corpora, like CoNLL 2003, even the best baseline system only achieves relatively low scores. This outcome is due to the inherent difficulty of the task (annotators are experienced medical doctors) and the small number of training samples.\nConclusion\nWe present a new corpus, developed to facilitate the processing of case reports. The corpus focuses on five distinct entity types: cases, conditions, factors, findings and modifiers. Where applicable, relationships between entities are also annotated. Additionally, we annotate discontinuous entities with a special relationship type (discontinuous). The corpus presented in this paper is the very first of its kind and a valuable addition to the scarce number of corpora available in the field of biomedical NLP. Its complexity, given the discontinuous nature of entities and a high number of nested and multi-label entities, poses new challenges for NLP methods applied for NER and can, hence, be a valuable source for insights into what entities “look like in the wild”. Moreover, it can serve as a playground for new modelling techniques such as the resolution of discontinuous entities as well as multi-task learning given the combination of entities and their relations. We provide an evaluation of four distinct NER systems that will serve as robust baselines for future work but which are, as of yet, unable to solve all the complex challenges this dataset holds. A functional service based on the presented corpus is currently being integrated, as a NER service, in the QURATOR platform BIBREF20.\nAcknowledgments\nThe research presented in this article is funded by the German Federal Ministry of Education and Research (BMBF) through the project QURATOR (Unternehmen Region, Wachstumskern, grant no. 03WKDA1A), see http://qurator.ai. We want to thank our medical experts for their help annotating the data set, especially Ashlee Finckh and Sophie Klopfenstein."
+  ],
+  "questions": [
+    {
+      "id": "3b3fcd0ee773501a21c5eb6159746fa29bdc3498329525e5",
+      "question": "How large is the corpus?",
+      "references": [
+        "8,275 sentences and 167,739 words in total",
+        "The corpus comprises 8,275 sentences and 167,739 words in total."
+      ],
+      "native_question": "2916bbdb95ef31ab26527ba67961cf5ec94d6afe",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6252,
+                  6621
+                ]
+              ],
+              "text": "The corpus consists of 53 documents, which contain an average number of 156.1 sentences per document, each with 19.55 tokens on average. The corpus comprises 8,275 sentences and 167,739 words in total. However, as mentioned above, only case presentation sections, headings and abstracts are annotated. The numbers of annotated entities are summarized in Table TABREF24."
+            }
+          ],
+          "id": "319e45ac4c43bdbed4c383cdda97e717ba9d8ed4",
+          "kind": "text",
+          "reference": "8,275 sentences and 167,739 words in total"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  6252,
+                  6621
+                ]
+              ],
+              "text": "The corpus consists of 53 documents, which contain an average number of 156.1 sentences per document, each with 19.55 tokens on average. The corpus comprises 8,275 sentences and 167,739 words in total. However, as mentioned above, only case presentation sections, headings and abstracts are annotated. The numbers of annotated entities are summarized in Table TABREF24."
+            }
+          ],
+          "id": "d03ae00def8a016d766a8c8547b30cf1be7f57da",
+          "kind": "text",
+          "reference": "The corpus comprises 8,275 sentences and 167,739 words in total."
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "53 documents, 8,275 sentences, 167,739 words",
+            "f1": 0.6153846153846153,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "53 documents",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "53 case reports",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "53 documents",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "8,275 sentences and 167,739 words",
+            "f1": 0.8333333333333333,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "53 documents",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "53 case reports"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "53 documents"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "53 documents"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "53 documents"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "53 documents"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "53 documents"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.631578947368421,
+          "prediction": "The corpus consists of 53 documents, 8,275 sentences, and 167,739 words."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.631578947368421,
+          "prediction": "The corpus consists of 53 documents, 8,275 sentences, and 167,739 words."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "53 documents"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.7058823529411765,
+          "prediction": "The corpus consists of 8,275 sentences and 167,739 words."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "A new medical case report corpus with entity annotations includes 53 documents, averaging 156.1 sentences and 19.55 tokens per sentence. The total spans 8,275 sentences and 167,739 words, focusing on patient presentations, abstracts, and headings. Entities annotated include case entities (patient-specific), conditions (e.g., pneumothorax), factors (e.g., age, diabetes, smoking), findings (e.g., rash, headache), and modifiers (negating findings). Findings are the most frequent entity type, reflecting their central role in clinical descriptions. Entity spans vary in length: cases average 3.1 tokens, conditions 2.0, factors 2.5, findings 2.6, and modifiers 1.4. Some entities appear discontinuously or are nested—either fully or partially—within others, with 543 discontinuous finding relations and notable nesting patterns. Relations are annotated between case entities and findings/factors, and between modifiers and findings, with “has” being the most common relation. Inter-annotator agreement reaches Cohen’s kappa of 0.68, with disagreements often involving vague findings like “She no longer eats out with friends,” interpreted as avoidance behavior. Annotations follow CARE guidelines and are performed manually by medical doctors using WebAnno, with pre-annotated versions used sparingly due to inconsistent quality. The corpus is distributed in BioC JSON format, enabling structured capture of entities, spans, and inter-sentential relations. Baseline NER systems include CRF and BiLSTM-CRF models using a BIO labeling scheme and five-fold cross-validation. These models use ScispaCy for preprocessing and a five-token context window, with F1 score as the evaluation metric. The corpus differs from others like BC5CDR or ADE by focusing on case reports, including case-specific entities and negation modifiers, and by annotating findings as distinct from lab results. It is most comparable to the French clinical case report corpus by grouin-etal-2019-clinical, though semantic types differ, with lab results grouped under findings.",
+          "stored_tokens": 445,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ca481bd4826a723e0c9ec4ff7426c267f9c919c44145e48638f727d84f854959",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 67, \"rendered_sha256\": \"ca481bd4826a723e0c9ec4ff7426c267f9c919c44145e48638f727d84f854959\", \"stored_tokens\": 445, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "A medical case report corpus includes 53 documents, 8,275 sentences, 167,739 words. Entities: cases, conditions, factors, findings (most frequent), modifiers. Findings average 2.6 tokens; cases 3.1, conditions 2.0, factors 2.5, modifiers 1.4. 543 discontinuous finding relations; nesting occurs. Relations: “has” is most common. Inter-annotator agreement: kappa 0.68. Annotations by medical doctors using WebAnno; CARE guidelines. Corpus in BioC JSON format.  \n\nBaseline NER models: CRF, BiLSTM-CRF, MTL, BioBERT. BiLSTM-CRF uses word and character inputs, BioWordVec embeddings, bidirectional LSTM, CRF layer. Dropout, L1/L2, He initialization. Adam optimizer; learning rate reduced by 0.3 every 3 epochs without gain. Train up to 100 epochs or until validation loss stabilizes for 10 epochs. MTL jointly trains NER and relation extraction with shared layers. Uses label embeddings (size 64), gradient clipping, dropout 0.8 (word), 0.5 (others). Adam, learning rate 1e-3, tanh activation. BioBERT fine-tuned on PubMed/PMC with 4 epochs, batch 32, dropout 0.1, learning rate 2e-5.  \n\nEvaluation: span-level P, R, F1 (micro/macro), averaged over five folds. MTL achieves macro F1 of 0.59—best result. CRF outperforms BiLSTM-CRF due to data scarcity. All baselines underperform due to expert annotations and small data. Corpus is first of its kind, with complex discontinuous and nested entities. Serves as benchmark for NER and multi-task learning. Integrated into QURATOR platform.",
+          "stored_tokens": 409,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "029ae1ff4357ad6ff5cfd9206fe568847b65b4071d903855dd938c208901788f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 167, \"reason\": \"over_budget:679>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"8a0526b031a14d058c8e6ff32c5c28db1fc799a701232dfb95458b6db1939fb2\", \"stored_tokens\": 679, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:679>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 103, \"rendered_sha256\": \"029ae1ff4357ad6ff5cfd9206fe568847b65b4071d903855dd938c208901788f\", \"stored_tokens\": 409, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"annotated_entities\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"annotation_guidelines\":\"based on UMLS, but with custom types; case entity links all related entities\",\"annotation_tool\":\"WebAnno\",\"annotators\":\"medical doctors, 2 annotators for full corpus, kappa=0.68\",\"avg_sentences\":\"156.1\",\"avg_tokens\":\"19.55\",\"baseline_methods\":[\"CRF\",\"BiLSTM-CRF\"],\"corpus_size\":\"53 documents\",\"discontinuous_entities\":\"543 finding relations\",\"domain\":\"medical case reports\",\"entity_avg_length\":{\"case\":\"3.1\",\"condition\":\"2.0\",\"factor\":\"2.5\",\"finding\":\"2.6\",\"modifier\":\"1.4\"},\"evaluation_metric\":\"span-based F1 score\",\"format\":\"BioC JSON\",\"inter_sentential_relations\":\"high frequency due to early case entity mention\",\"labeling_scheme\":\"BIO\",\"most_frequent_entity\":\"finding\",\"most_frequent_relation\":\"has (case → finding)\",\"negation_modifier\":\"negates findings\",\"nested_entities\":\"fully and partially nested spans\",\"preprocessing\":\"sentence splitting, tokenization (ScispaCy), no stopword removal or lowercasing\",\"split\":\"5-fold random split, test=15% of train\",\"total_sentences\":\"8275\",\"total_words\":\"167739\"}",
+          "stored_tokens": 280,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c69bb32c6a05881a81b9f8c5597b3f0e79ee3d02b0b1828ef075de24663b33e1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 232, \"rendered_sha256\": \"c69bb32c6a05881a81b9f8c5597b3f0e79ee3d02b0b1828ef075de24663b33e1\", \"stored_tokens\": 280, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"annotated_entities\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"annotation_guidelines\":\"based on UMLS, but with custom types; case entity links all related entities\",\"annotation_tool\":\"WebAnno\",\"annotators\":\"medical doctors, 2 annotators for full corpus, kappa=0.68\",\"avg_sentences\":\"156.1\",\"avg_tokens\":\"19.55\",\"baseline_methods\":[\"CRF\",\"BiLSTM-CRF\"],\"corpus_size\":\"53 documents\",\"discontinuous_entities\":\"543 finding relations\",\"domain\":\"medical case reports\",\"entity_avg_length\":{\"case\":\"3.1\",\"condition\":\"2.0\",\"factor\":\"2.5\",\"finding\":\"2.6\",\"modifier\":\"1.4\"},\"evaluation_metric\":\"span-based F1 score\",\"format\":\"BioC JSON\",\"inter_sentential_relations\":\"high frequency due to early case entity mention\",\"labeling_scheme\":\"BIO\",\"most_frequent_entity\":\"finding\",\"most_frequent_relation\":\"has (case → finding)\",\"negation_modifier\":\"negates findings\",\"nested_entities\":\"fully and partially nested spans\",\"preprocessing\":\"sentence splitting, tokenization (ScispaCy), no stopword removal or lowercasing\",\"split\":\"5-fold random split, test=15% of train\",\"total_sentences\":\"8275\",\"total_words\":\"167739\"}",
+          "stored_tokens": 280,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "c69bb32c6a05881a81b9f8c5597b3f0e79ee3d02b0b1828ef075de24663b33e1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 215, \"reason\": \"over_budget:727>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"403816cb9feafcd1f1851bdaa87afe4c634975f90613a3e8b5162371948c10fd\", \"stored_tokens\": 727, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:727>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 111, \"reason\": \"over_budget:623>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"1b6f63827c0f8d5214c4f610fde8ae17b1aaf5b662743008afb111a30054e983\", \"stored_tokens\": 623, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:623>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 94, \"reason\": \"over_budget:606>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e1be1755fba0d9832a829e0060e71982b3a4b71d1a9c170097b222bc31bea07f\", \"stored_tokens\": 606, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:606>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "A new medical case report corpus with detailed entity annotations has been developed to support natural language processing in clinical texts. The corpus includes 53 case reports from PubMed Central, focusing on patient presentations in abstracts and dedicated sections. Only case descriptions, titles, and related content are annotated, resulting in 8,275 sentences and 167,739 words. The average document contains 156.1 sentences and 19.55 tokens per sentence.  \n\nThe corpus annotates five entity types: case entities (patient-specific), conditions (e.g., pneumothorax), factors (e.g., age, diabetes, smoking), findings (e.g., rash, headache), and modifiers (negating findings). Findings are the most frequently annotated, reflecting their central role in clinical descriptions. Case entities are typically introduced early in the text and link to all other entities. Factors include immutable traits, medical histories, and behaviors. Modifiers explicitly negate findings, helping distinguish rare or atypical cases.  \n\nEntities often appear discontinuously or are nested within one another. Discontinuous entities—where a finding spans multiple sentence segments—are common, with 543 such instances in findings alone. Fully and partially nested entities occur when one annotation is embedded or overlaps with another. Relations are annotated between entities: “has” links case entities to findings and factors, “modifies” connects negation modifiers to findings, and “causes” links conditions to findings. The most frequent relation is “has,” due to the high volume of findings.  \n\nInter-annotator agreement reaches Cohen’s kappa of 0.68, with disagreements primarily in unspecific findings like “She no longer eats out with friends,” interpreted as avoidance behavior. Annotators were medical professionals trained on guidelines tested on two texts before full annotation. The annotation tool used was WebAnno, with annotators preferring blank versions over pre-annotated ones. Pre-annotations based on synonym lists varied in quality.  \n\nThe corpus is distributed in BioC JSON format, which supports character-level offsets and layered annotations, enabling detailed representation of entity spans, relations, and nesting. It is evaluated using Named Entity Recognition (NER) baselines, including Conditional Random Fields (CRF) and BiLSTM-CRF models. These systems use a BIO labeling scheme with a five-token context window and are trained on pre-processed text with no stop-word removal or lowercasing. The dataset is split into five folds with 15% of the training data reserved for testing.  \n\nCompared to existing medical corpora like BC5CDR or the NCBI Disease Corpus, this corpus is unique in its focus on clinical case reports and its inclusion of modifiers and discontinuous entities. It also differs from the French clinical corpus by grouin-etal-2019-clinical, which uses UMLS semantic types, while this corpus uses a more granular, clinically grounded classification. The corpus supports deeper NLP analysis of real-world clinical narratives, offering a rich resource for training and evaluating medical entity recognition systems.",
+          "stored_tokens": 626,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9c2852a970a0365b5ddab49057ad2b625a6afad8e38cf7f5c3f6a98bd306990d",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 398, \"rendered_sha256\": \"9c2852a970a0365b5ddab49057ad2b625a6afad8e38cf7f5c3f6a98bd306990d\", \"stored_tokens\": 626, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "A new medical case report corpus has been developed to advance natural language processing in clinical texts, featuring 53 case reports from PubMed Central. The corpus includes detailed annotations of five entity types: case entities (patient-specific), conditions (e.g., pneumothorax), factors (e.g., age, diabetes, smoking), findings (e.g., rash, headache), and modifiers (negating findings). Findings are the most frequently annotated, reflecting their central role in clinical descriptions. Case entities are introduced early and link to all other entities, while factors represent immutable traits, medical histories, or behaviors. Modifiers explicitly negate findings, helping identify rare or atypical cases. Entities often appear discontinuously or are nested within one another—543 discontinuous finding instances exist alone—adding complexity to entity recognition. Relations are annotated using “has” (between cases and findings/factors), “modifies” (between modifiers and findings), and “causes” (between conditions and findings), with “has” being the most common due to high finding volume. Discontinuous entities are marked with a special relationship type, enhancing the realism of clinical narratives.\n\nThe corpus is distributed in BioC JSON format, supporting character-level offsets and layered annotations for detailed entity spans, relations, and nesting. It is evaluated using NER baselines: a standard CRF model, a BiLSTM-CRF model with both word and character-level inputs, a Multi-Task Learning (MTL) model, and BioBERT. The BiLSTM-CRF model uses pre-trained BioWordVec embeddings, a bidirectional LSTM layer combining word and character inputs, and a CRF layer for sequence labeling. Dropout and L1/L2 regularization are applied, with He uniform initialization and Adam optimizer. Learning rate is reduced by 0.3 if no improvement occurs over three consecutive epochs. The MTL model jointly trains NER and Relation Extraction, using shared layers of concatenated embeddings and bidirectional LSTMs, with label embeddings of size 64 and gradient clipping. It trains for 100 epochs with a learning rate of 1e-3 and tanh activation. BioBERT, a BERT-based model pre-trained on PubMed and PMC texts, is fine-tuned for four epochs with batch size 32, dropout 0.1, and learning rate 2e-5.\n\nEvaluation uses span-level precision, recall, and F1 scores across five folds, averaged with seqeval. MTL achieves the highest macro F1 score of 0.59, outperforming CRF, BiLSTM-CRF, and BioBERT, demonstrating the benefit of multi-task learning and knowledge transfer—especially valuable in data-scarce biomedical settings. CRF performs better than BiLSTM-CRF despite its simplicity, likely due to limited data and class imbalance. The results suggest that more training data could improve BiLSTM-CRF, but MTL or transfer learning would still outperform it. Even the best baseline achieves low scores, reflecting the difficulty of recognizing entities from expert-written, real-world clinical texts. This corpus is unique in its focus on case reports, inclusion of modifiers and discontinuous entities, and granular, clinically grounded annotations. It serves as a benchmark for evaluating NER systems and a testing ground for new methods like discontinuity resolution and multi-task learning. The corpus is available as a resource for training and evaluating medical NLP models and is integrated into the QURATOR platform. The work is funded by the German Federal Ministry of Education and Research (BMBF) under project QURATOR (grant no. 03WKDA1A).",
+          "stored_tokens": 739,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fe6f5e369f0bd60be7565fe263865f7b36fa39eb91213c1d2d8a3fef96010c6c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 285, \"rendered_sha256\": \"fe6f5e369f0bd60be7565fe263865f7b36fa39eb91213c1d2d8a3fef96010c6c\", \"stored_tokens\": 739, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"annotated_sections\":[\"case presentation\",\"headings\",\"abstracts\"],\"annotation_format\":\"BioC JSON\",\"annotation_tool\":\"WebAnno\",\"avg_sentences_per_doc\":156.1,\"baseline_models\":[\"Conditional Random Fields (CRF)\",\"BiLSTM-CRF\"],\"comparison_to_others\":\"most similar to grouin-etal-2019-clinical French corpus; differs in semantic types (e.g., lab results under findings), includes modifiers and case entities, broader entity coverage\",\"corpus_size\":\"53 documents\",\"disagreement_notes\":\"unspecific findings like 'She no longer eats out with friends' (interpreted as avoidance behavior)\",\"domain\":\"medical case reports\",\"entity_details\":{\"case_entity\":{\"avg_tokens\":3.1,\"description\":\"marks patient mention, often first appearance, linked to all related findings/factors\"},\"condition\":{\"avg_tokens\":2.0,\"example\":\"pneumothorax\"},\"factor\":{\"avg_tokens\":2.5,\"examples\":[\"sex\",\"age\",\"diabetes mellitus\",\"smoking\"]},\"finding\":{\"avg_tokens\":2.6,\"discontinuous_count\":543,\"examples\":[\"rash\",\"headache\",\"decreased blood glucose\"]},\"modifier\":{\"avg_tokens\":1.4,\"description\":\"negates presence of a finding\",\"negation_examples\":[\"no rash\",\"no headache\"]}},\"entity_types\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"evaluation_method\":\"5-fold cross-validation\",\"evaluation_metric\":\"span-based F1 score\",\"inter_annotator_agreement\":\"Cohen's kappa 0.68\",\"labeling_scheme\":\"BIO\",\"most_frequent_relation\":\"has\",\"pre_annotation\":\"used with synonym lists, variable quality\",\"preferred_version\":\"blank\",\"preprocessing\":\"sentence splitting, tokenization with ScispaCy, no stop word removal or lower-casing\",\"relations\":{\"causes\":\"condition → finding\",\"has\":\"case → factor/finding/condition\",\"modifies\":\"modifier → finding\"},\"total_sentences\":8275,\"total_words\":167739,\"unique_features\":[\"discontinuous entities\",\"nested entities (fully and partially)\",\"inter-sentential relations\",\"case entity as anchor\"]}",
+          "stored_tokens": 444,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "496faabafbd65f03d24bef4c95a02ce30bba13dca7af2366eac387a45a281938",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 580, \"rendered_sha256\": \"496faabafbd65f03d24bef4c95a02ce30bba13dca7af2366eac387a45a281938\", \"stored_tokens\": 444, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"annotated_sections\":[\"case presentation\",\"headings\",\"abstracts\"],\"annotation_format\":\"BioC JSON\",\"annotation_tool\":\"WebAnno\",\"avg_sentences_per_doc\":156.1,\"baseline_models\":[\"Conditional Random Fields (CRF)\",\"BiLSTM-CRF\",\"Multi-Task Learning (MTL)\",\"BioBERT\"],\"best_model\":\"Multi-Task Learning (MTL)\",\"comparison_to_others\":\"most similar to grouin-etal-2019-clinical French corpus; differs in semantic types (e.g., lab results under findings), includes modifiers and case entities, broader entity coverage; MTL outperforms others with macro F1 0.59; CRF performs better than BiLSTM-CRF despite complexity, likely due to data scarcity\",\"conclusion\":\"first corpus of its kind with complex entities and relations; valuable for testing NER and multi-task models; MTL achieves best F1 (0.59) due to knowledge transfer and data efficiency; CRF outperforms BiLSTM-CRF under data scarcity; low baseline scores reflect task difficulty and small dataset size\",\"corpus_size\":\"53 documents\",\"disagreement_notes\":\"unspecific findings like 'She no longer eats out with friends' (interpreted as avoidance behavior)\",\"domain\":\"medical case reports\",\"entity_details\":{\"case_entity\":{\"avg_tokens\":3.1,\"description\":\"marks patient mention, often first appearance, linked to all related findings/factors\"},\"condition\":{\"avg_tokens\":2.0,\"example\":\"pneumothorax\"},\"factor\":{\"avg_tokens\":2.5,\"examples\":[\"sex\",\"age\",\"diabetes mellitus\",\"smoking\"]},\"finding\":{\"avg_tokens\":2.6,\"discontinuous_count\":543,\"examples\":[\"rash\",\"headache\",\"decreased blood glucose\"]},\"modifier\":{\"avg_tokens\":1.4,\"description\":\"negates presence of a finding\",\"negation_examples\":[\"no rash\",\"no headache\"]}},\"entity_types\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"evaluation_method\":\"5-fold cross-validation\",\"evaluation_metric\":\"span-based F1 score (micro/macro)\",\"funding\":\"German Federal Ministry of Education and Research (BMBF), project QURATOR (03WKDA1A)\",\"inter_annotator_agreement\":\"Cohen's kappa 0.68\",\"labeling_scheme\":\"BIO\",\"model_details\":{\"BiLSTM-CRF\":{\"architecture\":\"bidirectional LSTM + CRF\",\"early_stopping\":\"100 epochs or no change in validation loss >0.01 for 10 epochs\",\"embeddings\":\"BioWordVec\",\"initialization\":\"He (uniform)\",\"input\":\"word and character-level\",\"learning_rate\":\"reduced by 0.3 every 3 epochs without improvement\",\"optimizer\":\"Adam\",\"regularization\":\"dropout, L1/L2\"},\"BioBERT\":{\"architecture\":\"12 layers, 768 units\",\"fine_tuning\":{\"batch_size\":32,\"dropout\":0.1,\"epochs\":4,\"learning_rate\":2e-05},\"pretraining\":\"PubMed and PMC\",\"use_case\":\"NER via token-level BIO-tagging\"},\"MTL\":{\"NER_model\":\"BiLSTM-CRF\",\"RE_model\":\"multi-head selection\",\"adversarial_training\":\"omitted\",\"gradient_clipping\":\"enabled\",\"hyperparams\":{\"activation\":\"tanh\",\"dropout\":{\"others\":0.5,\"word\":0.8},\"epochs\":100,\"learning_rate\":0.001},\"label_embeddings\":\"size 64\",\"shared_layers\":\"concatenated word+character embeddings, 2 bidirectional LSTMs\",\"tasks\":\"NER and Relation Extraction\"}},\"most_frequent_relation\":\"has\",\"pre_annotation\":\"used with synonym lists, variable quality\",\"preferred_version\":\"blank\",\"preprocessing\":\"sentence splitting, tokenization with ScispaCy, no stop word removal or lower-casing\",\"relations\":{\"causes\":\"condition → finding\",\"has\":\"case → factor/finding/condition\",\"modifies\":\"modifier → finding\"},\"total_sentences\":8275,\"total_words\":167739,\"unique_features\":[\"discontinuous entities\",\"nested entities (fully and partially)\",\"inter-sentential relations\",\"case entity as anchor\"]}",
+          "stored_tokens": 863,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "effaf451a50c70ac0ee158030b0e397dca8df9a490656b401f908dca5ea84a93",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 161, \"rendered_sha256\": \"effaf451a50c70ac0ee158030b0e397dca8df9a490656b401f908dca5ea84a93\", \"stored_tokens\": 863, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "A new medical case report corpus has been developed to support accurate natural language processing in clinical texts. It contains 53 case reports from PubMed Central, with an average of 156.1 sentences and 19.55 tokens per sentence. Only patient presentation sections, abstracts, and titles are annotated, totaling 8,275 sentences and 167,739 words. The corpus includes five entity types: case entities (patient-specific), conditions (e.g., pneumothorax), factors (e.g., age, diabetes, smoking), findings (e.g., rash, headache), and modifiers (negating findings). Findings are the most frequently annotated, reflecting their central role in clinical descriptions. Entity spans vary in length, with case entities averaging 3.1 tokens, conditions 2.0, factors 2.5, findings 2.6, and modifiers 1.4.  \n\nEntities often appear discontinuously or are nested within one another. Discontinuous entities—where a finding spans multiple sentence segments—are common, with 543 such finding relations identified. Fully and partially nested entities also occur, particularly in complex clinical descriptions. Relations are annotated between entities, with the most frequent being the \"has\" relation linking a case entity to its findings. Other relations include \"modifies\" (between negation modifiers and findings) and \"causes\" (between conditions and findings). These relations are distributed across sentences, with the case entity typically appearing early, enabling inter-sentential connections.  \n\nThe annotation process involved medical doctors trained on guidelines based on UMLS semantic types, though the corpus diverges by not treating lab results as separate entities. Instead, they are included under findings. Negation modifiers explicitly negate findings, helping to distinguish rare or atypical cases. Inter-annotator agreement reached a Cohen’s kappa of 0.68, with disagreements primarily in unspecific findings like “She no longer eats out with friends,” interpreted as avoidance behavior. Annotation was conducted using WebAnno, with annotators preferring blank versions over pre-annotated ones due to inconsistent synonym suggestions. The final output is in BioC JSON format, which supports character-level offsets and layered annotations.  \n\nFour baseline Named Entity Recognition (NER) systems were evaluated: Conditional Random Fields (CRF), BiLSTM-CRF, and two others. These use a BIO labeling scheme and are trained on pre-processed text with ScispaCy. The models are evaluated using span-based F1 scores on five-fold cross-validation splits, with test sets at 15% of the training data. The corpus serves as a valuable resource for training and benchmarking NLP systems in medical case reports, especially for detecting nuanced clinical entities and their interrelations.",
+          "stored_tokens": 564,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e22a5b29f4bb6dd81a0e141f6348876826fae5d0f565aa28fb68e952b3060374",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1484, \"rendered_sha256\": \"e22a5b29f4bb6dd81a0e141f6348876826fae5d0f565aa28fb68e952b3060374\", \"stored_tokens\": 564, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "A new medical case report corpus has been developed to support accurate natural language processing in clinical texts, containing 53 case reports from PubMed Central. It includes only patient presentation sections, abstracts, and titles, totaling 8,275 sentences and 167,739 words. The corpus annotates five entity types: case entities (patient-specific), conditions (e.g., pneumothorax), factors (e.g., age, diabetes, smoking), findings (e.g., rash, headache), and modifiers (negating findings). Findings are the most frequently annotated, reflecting their central role in clinical descriptions. Entity spans vary in length, with case entities averaging 3.1 tokens, conditions 2.0, factors 2.5, findings 2.6, and modifiers 1.4. Discontinuous entities—where a finding spans multiple sentence segments—are common, with 543 such relations identified. Fully and partially nested entities also occur, especially in complex clinical descriptions. Relations are annotated between entities, with the most frequent being \"has\" (linking a case entity to its findings), followed by \"modifies\" (between negation modifiers and findings) and \"causes\" (between conditions and findings). These relations span sentences, with the case entity typically appearing early, enabling inter-sentential connections. Negation modifiers explicitly negate findings, helping to identify rare or atypical cases. Inter-annotator agreement reached a Cohen’s kappa of 0.68, with disagreements mainly in unspecific findings like “She no longer eats out with friends,” interpreted as avoidance behavior. Annotation was conducted using WebAnno, with annotators preferring blank versions over pre-annotated ones due to inconsistent synonym suggestions. The final output is in BioC JSON format, supporting character-level offsets and layered annotations.\n\nFour baseline NER systems were evaluated: Conditional Random Fields (CRF), BiLSTM-CRF, Multi-Task Learning (MTL), and BioBERT. The BiLSTM-CRF model uses both word-level and character-level inputs, with BioWordVec pre-trained embeddings. It applies a bidirectional LSTM to a combined input and a CRF layer for label prediction. Dropout and L1/L2 regularization are used, with He uniform initialization. Training stops after 100 epochs or when validation loss stabilizes for ten consecutive epochs. The Adam optimizer is used, with a learning rate reduced by 0.3 every three epochs without improvement. The MTL model jointly trains NER and Relation Extraction (RE), using shared layers of concatenated word and character embeddings followed by two bidirectional LSTMs. It leverages NER outputs to learn label embeddings, with label embeddings of size 64, gradient clipping, and dropouts set at 0.8 (word) and 0.5 (others). The learning rate is $1^{-3}$, with tanh activation. BioBERT, an adaptation of BERT for biomedical text, uses 12 layers of 768 units, fine-tuned for four epochs with batch size 32, dropout 0.1, and learning rate $2^{-5}$. All models are evaluated using span-level precision, recall, and F1 scores across five folds via seqeval. MTL achieves the highest macro F1 score of 0.59, significantly outperforming CRF, BiLSTM-CRF, and BioBERT. This confirms the benefit of multi-task learning and knowledge transfer, especially in data-scarce biomedical settings. CRF outperforms BiLSTM-CRF despite its simplicity, likely due to data scarcity and class imbalance. The low performance of all models reflects the inherent difficulty of the task—annotated by experienced medical doctors—and the small size of the dataset. This corpus is the first of its kind, offering a complex, real-world representation of clinical entities and their interrelations, posing new challenges for NER and serving as a valuable resource for testing advanced modeling techniques like discontinuity resolution and multi-task learning. The corpus is now integrated into the QURATOR platform as a NER service.",
+          "stored_tokens": 842,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "36c58dbdf12ff5bb7ad3b89f13257cb98b3423c6e443ad35bc0e6053a17a9beb",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1206, \"rendered_sha256\": \"36c58dbdf12ff5bb7ad3b89f13257cb98b3423c6e443ad35bc0e6053a17a9beb\", \"stored_tokens\": 842, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"annotated_sections\":[\"case presentation\",\"abstract\",\"title\"],\"annotation_format\":\"BioC JSON\",\"annotation_guidelines\":\"based on CARE guidelines; entities defined with clear semantic boundaries\",\"annotation_tool\":\"WebAnno\",\"avg_sentences_per_doc\":156.1,\"baseline_models\":[\"Conditional Random Fields (CRF)\",\"BiLSTM-CRF\"],\"comparison_to_other_corpora\":\"similar to grouin-etal-2019-clinical (French clinical cases) but differs in semantic types: lab results under findings, no separate lab annotation; includes modifiers and case-specific entities; broader entity coverage\",\"corpus_size\":\"53 documents\",\"disagreement_notes\":\"unspecific findings like 'She no longer eats out with friends' (interpreted as avoidance behavior)\",\"discontinuous_entities\":\"yes (especially findings)\",\"domain\":\"medical case reports\",\"entity_details\":{\"case_entity\":\"avg token length 3.1\",\"condition\":\"avg token length 2.0\",\"factor\":\"avg token length 2.5\",\"finding\":\"most frequent; avg token length 2.6; often discontinuous; 543 discontinuous relations\",\"modifier\":\"avg token length 1.4\"},\"entity_types\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"evaluation_method\":\"5-fold cross-validation; test split = 15% of train\",\"evaluation_metric\":\"span-based F1 score\",\"inter_annotator_agreement\":\"Cohen's kappa 0.68\",\"labeling_scheme\":\"BIO\",\"most_common_relation\":\"has\",\"nested_entities\":\"yes (fully or partially nested)\",\"preprocessing\":\"sentence splitting, tokenization with ScispaCy; no stop word removal or lower-casing\",\"relations\":[\"has (case → factor/finding/condition)\",\"modifies (modifier → finding)\",\"causes (condition → finding)\"],\"total_sentences\":8275,\"total_words\":167739}",
+          "stored_tokens": 386,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ac7614acd4456b1d5b879356af8f9023232d353f5e853da04ce3c176be7f06e5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1662, \"rendered_sha256\": \"ac7614acd4456b1d5b879356af8f9023232d353f5e853da04ce3c176be7f06e5\", \"stored_tokens\": 386, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"annotated_sections\":[\"case presentation\",\"abstract\",\"title\"],\"annotation_format\":\"BioC JSON\",\"annotation_guidelines\":\"based on CARE guidelines; entities defined with clear semantic boundaries\",\"annotation_tool\":\"WebAnno\",\"avg_sentences_per_doc\":156.1,\"baseline_models\":[\"Conditional Random Fields (CRF)\",\"BiLSTM-CRF\",\"Multi-Task Learning (MTL)\",\"BioBERT\"],\"comparison_to_other_corpora\":\"similar to grouin-etal-2019-clinical (French clinical cases) but differs in semantic types: lab results under findings, no separate lab annotation; includes modifiers and case-specific entities; broader entity coverage\",\"corpus_size\":\"53 documents\",\"disagreement_notes\":\"unspecific findings like 'She no longer eats out with friends' (interpreted as avoidance behavior)\",\"discontinuous_entities\":\"yes (especially findings)\",\"domain\":\"medical case reports\",\"entity_details\":{\"case_entity\":\"avg token length 3.1\",\"condition\":\"avg token length 2.0\",\"factor\":\"avg token length 2.5\",\"finding\":\"most frequent; avg token length 2.6; often discontinuous; 543 discontinuous relations\",\"modifier\":\"avg token length 1.4\"},\"entity_types\":[\"case entity\",\"condition\",\"factor\",\"finding\",\"modifier\"],\"evaluation_method\":\"5-fold cross-validation; test split = 15% of train\",\"evaluation_metric\":\"span-based F1 score (micro and macro avg.)\",\"inter_annotator_agreement\":\"Cohen's kappa 0.68\",\"labeling_scheme\":\"BIO\",\"model_details\":{\"BiLSTM-CRF\":{\"architecture\":\"bidirectional LSTM + CRF\",\"early_stopping\":\"100 epochs or no improvement >0.01 in validation loss for 10 epochs\",\"embeddings\":\"BioWordVec BIBREF12\",\"initialization\":\"He (uniform) BIBREF13\",\"input\":\"word and character-level\",\"learning_rate\":\"reduced by 0.3 every 3 epochs without improvement\",\"loss\":\"CRF-based loss with Viterbi accuracy optimization\",\"optimizer\":\"Adam BIBREF14\",\"regularization\":\"dropout, L1/L2\",\"span_f1\":\"used to serialize best model\"},\"BioBERT\":{\"architecture\":\"12 layers, 768 units\",\"fine_tuning\":{\"batch_size\":32,\"dropout\":0.1,\"epochs\":4,\"learning_rate\":2e-05},\"pretraining\":\"PubMed and PMC articles BIBREF18\",\"task\":\"NER via token-level BIO-tag probabilities\"},\"MTL\":{\"NER_model\":\"BiLSTM-CRF\",\"RE_model\":\"multi-head selection\",\"adversarial_training\":\"omitted\",\"gradient_clipping\":\"enabled\",\"hyperparams\":{\"activation\":\"tanh\",\"dropout\":{\"others\":0.5,\"word\":0.8},\"epochs\":100,\"learning_rate\":0.001},\"label_embeddings\":\"size 64\",\"shared_layers\":\"concatenation of word and character embeddings + 2 bidirectional LSTMs\",\"tasks\":\"NER and Relation Extraction (RE)\"},\"evaluation\":{\"best_model\":\"MTL (macro F1: 0.59)\",\"conclusion\":\"corpus is first of its kind, complex due to discontinuous and nested entities; valuable for testing NER and multi-task learning methods; serves as baseline for future work\",\"framework\":\"seqeval\",\"metric\":\"span-level P, R, F1 (micro/macro avg.)\",\"performance_notes\":\"MTL outperforms CRF, BiLSTM-CRF, and BERT; CRF performs better than BiLSTM-CRF due to data scarcity; low scores reflect task difficulty and small dataset size\",\"service\":\"integrated into QURATOR platform BIBREF20\"},\"funding\":\"German Federal Ministry of Education and Research (BMBF), project QURATOR (grant no. 03WKDA1A)\"},\"most_common_relation\":\"has\",\"nested_entities\":\"yes (fully or partially nested)\",\"preprocessing\":\"sentence splitting, tokenization with ScispaCy; no stop word removal or lower-casing\",\"relations\":[\"has (case → factor/finding/condition)\",\"modifies (modifier → finding)\",\"causes (condition → finding)\",\"discontinuous (for discontinuous entities)\"],\"total_sentences\":8275,\"total_words\":167739}",
+          "stored_tokens": 891,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0f0803f9004028c7764fd89b0f889ceb1e44f11b367d2351b82835d9cc7f6dc5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1157, \"rendered_sha256\": \"0f0803f9004028c7764fd89b0f889ceb1e44f11b367d2351b82835d9cc7f6dc5\", \"stored_tokens\": 891, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "2003.13032"
+}

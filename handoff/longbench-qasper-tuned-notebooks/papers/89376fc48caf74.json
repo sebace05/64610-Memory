@@ -1,0 +1,622 @@
+{
+  "paper_id": "89376fc48caf741a72bd103e4bc51d59ebe200284b743475e0c5c9c0a39b52b5",
+  "block": 0,
+  "source_chunks": [
+    "Introduction\nBidirectional Encoder Representations from Transformers (BERT) is a novel Transformer BIBREF0 model, which recently achieved state-of-the-art performance in several language understanding tasks, such as question answering, natural language inference, semantic similarity, sentiment analysis, and others BIBREF1. While well-suited to dealing with relatively short sequences, Transformers suffer from a major issue that hinders their applicability in classification of long sequences, i.e. they are able to consume only a limited context of symbols as their input BIBREF2.\nThere are several natural language (NLP) processing tasks that involve such long sequences. Of particular interest are topic identification of spoken conversations BIBREF3, BIBREF4, BIBREF5 and call center customer satisfaction prediction BIBREF6, BIBREF7, BIBREF8, BIBREF9. Call center conversations, while usually quite short and to the point, often involve agents trying to solve very complex issues that the customers experience, resulting in some calls taking even an hour or more. For speech analytics purposes, these calls are typically transcribed using an automatic speech recognition (ASR) system, and processed in textual representations further down the NLP pipeline. These transcripts sometimes exceed the length of 5000 words. Furthermore, temporal information might play an important role in tasks like CSAT. For example, a customer may be angry at the beginning of the call, but after her issue is resolved, she would be very satisfied with the way it was handled. Therefore, simple bag of words models, or any model that does not include temporal dependencies between the inputs, may not be well-suited to handle this category of tasks. This motivates us to employ model such as BERT in this task.\nIn this paper, we propose a method that builds upon BERT's architecture. We split the input text sequence into shorter segments in order to obtain a representation for each of them using BERT. Then, we use either a recurrent LSTM BIBREF10 network, or another Transformer, to perform the actual classification. We call these techniques Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT). Given that these models introduce a hierarchy of representations (segment-wise and document-wise), we refer to them as Hierarchical Transformers. To the best of our knowledge, no attempt has been done before to use the Transformer architecture for classification of such long sequences.\nOur novel contributions are:\nTwo extensions - RoBERT and ToBERT - to the BERT model, which enable its application in classification of long texts by performing segmentation and using another layer on top of the segment representations.\nState-of-the-art results on the Fisher topic classification task.\nSignificant improvement on the CSAT prediction task over the MS-CNN model.\nRelated work\nSeveral dimensionality reduction algorithms such as RBM, autoencoders, subspace multinomial models (SMM) are used to obtain a low dimensional representation of documents from a simple BOW representation and then classify it using a simple linear classifiers BIBREF11, BIBREF12, BIBREF13, BIBREF4. In BIBREF14 hierarchical attention networks are used for document classification. They evaluate their model on several datasets with average number of words around 150. Character-level CNN are explored in BIBREF15 but it is prohibitive for very long documents. In BIBREF16, dataset collected from arXiv papers is used for classification. For classification, they sample random blocks of words and use them together for classification instead of using full document which may work well as arXiv papers are usually coherent and well written on a well defined topic. Their method may not work well on spoken conversations as random block of words usually do not represent topic of full conversation.\nSeveral researchers addressed the problem of predicting customer satisfaction BIBREF6, BIBREF7, BIBREF8, BIBREF9. In most of these works, logistic regression, SVM, CNN are applied on different kinds of representations.\nIn BIBREF17, authors use BERT for document classification but the average document length is less than BERT maximum length 512. TransformerXL BIBREF2 is an extension to the Transformer architecture that allows it to better deal with long inputs for the language modelling task. It relies on the auto-regressive property of the model, which is not the case in our tasks.\nMethod ::: BERT\nBecause our work builds heavily upon BERT, we provide a brief summary of its features. BERT is built upon the Transformer architecture BIBREF0, which uses self-attention, feed-forward layers, residual connections and layer normalization as the main building blocks. It has two pre-training objectives:\nMasked language modelling - some of the words in a sentence are being masked and the model has to predict them based on the context (note the difference from the typical autoregressive language model training objective);\nNext sentence prediction - given two input sequences, decide whether the second one is the next sentence or not.\nBERT has been shown to beat the state-of-the-art performance on 11 tasks with no modifications to the model architecture, besides adding a task-specific output layer BIBREF1. We follow same procedure suggested in BIBREF1 for our tasks. Fig. FIGREF8 shows the BERT model for classification. We obtain two kinds of representation from BERT: pooled output from last transformer block, denoted by H, and posterior probabilities, denoted by P. There are two variants of BERT - BERT-Base and BERT-Large. In this work we are using BERT-Base for faster training and experimentation, however, our methods are applicable to BERT-Large as well. BERT-Base and BERT-Large are different in model parameters such as number of transformer blocks, number of self-attention heads. Total number of parameters in BERT-Base are 110M and 340M in BERT-Large.\nBERT suffers from major limitations in terms of handling long sequences. Firstly, the self-attention layer has a quadratic complexity $O(n^2)$ in terms of the sequence length $n$ BIBREF0. Secondly, BERT uses a learned positional embeddings scheme BIBREF1, which means that it won't likely be able to generalize to positions beyond those seen in the training data.\nTo investigate the effect of fine-tuning BERT on task performance, we use either the pre-trained BERT weights, or the weights from a BERT fine-tuned on the task-specific dataset on a segment-level (i.e. we preserve the original label but fine-tune on each segment separately instead of on the whole text sequence). We compare these results to using the fine-tuned segment-level BERT predictions directly as inputs to the next layer.\nMethod ::: Recurrence over BERT\nGiven that BERT is limited to a particular input length, we split the input sequence into segments of a fixed size with overlap. For each of these segments, we obtain H or P from BERT model. We then stack these segment-level representations into a sequence, which serves as input to a small (100-dimensional) LSTM layer. Its output serves as a document embedding. Finally, we use two fully connected layers with ReLU (30-dimensional) and softmax (the same dimensionality as the number of classes) activations to obtain the final predictions.\nWith this approach, we overcome BERT's computational complexity, reducing it to $O(n/k * k^2) = O(nk)$ for RoBERT, with $k$ denoting the segment size (the LSTM component has negligible linear complexity $O(k)$). The positional embeddings are also no longer an issue.\nMethod ::: Transformer over BERT\nGiven that Transformers' edge over recurrent networks is their ability to effectively capture long distance relationships between words in a sequence BIBREF0, we experiment with replacing the LSTM recurrent layer in favor of a small Transformer model (2 layers of transformer building block containing self-attention, fully connected, etc.). To investigate if preserving the information about the input sequence order is important, we also build a variant of ToBERT which learns positional embeddings at the segment-level representations (but is limited to sequences of length seen during the training).\nToBERT's computational complexity $O(\\frac{n^2}{k^2})$ is asymptotically inferior to RoBERT, as the top-level Transformer model again suffers from quadratic complexity in the number of segments. However, in practice this number is much smaller than the input sequence length (${\\frac{n}{k}} << n$), so we haven't observed performance or memory issues with our datasets.\nExperiments\nWe evaluated our models on 3 different datasets:\nCSAT dataset for CSAT prediction, consisting of spoken transcripts (automatic via ASR).\n20 newsgroups for topic identification task, consisting of written text;\nFisher Phase 1 corpus for topic identification task, consisting of spoken transcripts (manual);\nExperiments ::: CSAT\nCSAT dataset consists of US English telephone speech from call centers. For each call in this dataset, customers participated in that call gave a rating on his experience with agent. Originally, this dataset has labels rated on a scale 1-9 with 9 being extremely satisfied and 1 being extremely dissatisfied. Fig. FIGREF16 shows the histogram of ratings for our dataset. As the distribution is skewed towards extremes, we choose to do binary classification with ratings above 4.5 as satisfied and below 4.5 as dissatisfied. Quantization of ratings also helped us to create a balanced dataset. This dataset contains 4331 calls and we split them into 3 sets for our experiments: 2866 calls for training, 362 calls for validation and, finally, 1103 calls for testing.\nWe obtained the transcripts by employing an ASR system. The ASR system uses TDNN-LSTM acoustic model trained on Fisher and ",
+    "Switchboard datasets with lattice-free maximum mutual information criterion BIBREF18. The word error rates using four-gram language models were 9.2% and 17.3% respectively on Switchboard and CallHome portions of Eval2000 dataset.\nExperiments ::: 20 newsgroups\n20 newsgroups data set is one of the frequently used datasets in the text processing community for text classification and text clustering. This data set contains approximately 20,000 English documents from 20 topics to be identified, with 11314 documents for training and 7532 for testing. In this work, we used only 90% of documents for training and the remaining 10% for validation. For fair comparison with other publications, we used 53160 words vocabulary set available in the datasets website.\nExperiments ::: Fisher\nFisher Phase 1 US English corpus is often used for automatic speech recognition in speech community. In this work, we used it for topic identification as in BIBREF3. The documents are 10-minute long telephone conversations between two people discussing a given topic. We used same training and test splits as BIBREF3 in which 1374 and 1372 documents are used for training and testing respectively. For validation of our model, we used 10% of training dataset and the remaining 90% was used for actual model training. The number of topics in this data set is 40.\nExperiments ::: Dataset Statistics\nTable TABREF22 shows statistics of our datasets. It can be observed that average length of Fisher is much higher than 20 newsgroups and CSAT. Cumulative distribution of document lengths for each dataset is shown in Fig. FIGREF21. It can be observed that almost all of the documents in Fisher dataset have length more than 1000 words. For CSAT, more than 50% of the documents have length greater than 500 and for 20newsgroups only 10% of the documents have length greater than 500. Note that, for CSAT and 20newsgroups, there are few documents with length more than 5000.\nExperiments ::: Architecture and Training Details\nIn this work, we split document into segments of 200 tokens with a shift of 50 tokens to extract features from BERT model. For RoBERT, LSTM model is trained to minimize cross-entropy loss with Adam optimizer BIBREF19. The initial learning rate is set to $0.001$ and is reduced by a factor of $0.95$ if validation loss does not decrease for 3-epochs. For ToBERT, the Transformer is trained with the default BERT version of Adam optimizer BIBREF1 with an initial learning rate of $5e$-5. We report accuracy in all of our experiments. We chose a model with the best validation accuracy to calculate accuracy on the test set. To accomodate for non-determinism of some TensorFlow GPU operations, we report accuracy averaged over 5 runs.\nResults\nTable TABREF25 presents results using pre-trained BERT features. We extracted features from the pooled output of final transformer block as these were shown to be working well for most of the tasks BIBREF1. The features extracted from a pre-trained BERT model without any fine-tuning lead to a sub-par performance. However, We also notice that ToBERT model exploited the pre-trained BERT features better than RoBERT. It also converged faster than RoBERT. Table TABREF26 shows results using features extracted after fine-tuning BERT model with our datasets. Significant improvements can be observed compared to using pre-trained BERT features. Also, it can be noticed that ToBERT outperforms RoBERT on Fisher and 20newsgroups dataset by 13.63% and 0.81% respectively. On CSAT, ToBERT performs slightly worse than RoBERT but it is not statistically significant as this dataset is small.\nTable TABREF27 presents results using fine-tuned BERT predictions instead of the pooled output from final transformer block. For each document, having obtained segment-wise predictions we can obtain final prediction for the whole document in three ways:\nCompute the average of all segment-wise predictions and find the most probable class;\nFind the most frequently predicted class;\nTrain a classification model.\nIt can be observed from Table TABREF27 that a simple averaging operation or taking most frequent predicted class works competitively for CSAT and 20newsgroups but not for the Fisher dataset. We believe the improvements from using RoBERT or ToBERT, compared to simple averaging or most frequent operations, are proportional to the fraction of long documents in the dataset. CSAT and 20newsgroups have (on average) significantly shorter documents than Fisher, as seen in Fig. FIGREF21. Also, significant improvements for Fisher could be because of less confident predictions from BERT model as this dataset has 40 classes. Fig. FIGREF31 presents the comparison of average voting and ToBERT for various document length ranges for Fisher dataset. We used fine-tuned BERT segment-level predictions (P) for this analysis. It can be observed that ToBERT outperforms average voting in every interval. To the best of our knowledge, this is a state-of-the-art result reported on the Fisher dataset.\nTable TABREF32 presents the effect of position embeddings on the model performance. It can be observed that position embeddings did not significantly affect the model performance for Fisher and 20newsgroups, but they helped slightly in CSAT prediction (an absolute improvement of 0.64% F1-score). We think that this is explained by the fact that Fisher and 20newsgroups are topic identification tasks, and the topic does not change much throughout these documents. However, CSAT may vary during the call, and in some cases a naive assumption that the sequential nature of the transcripts is irrelevant may lead to wrong conclusions.\nTable TABREF33 compares our results with previous works. It can be seen that our model ToBERT outperforms CNN based experiments by significant margin on CSAT and Fisher datasets. For CSAT dataset, we used multi-scale CNN (MS-CNN) as the baseline, given its strong results on Fisher and 20newsgroups. The setup was replicated from BIBREF5 for comparison. We also see that our result on 20 newsgroups is 0.6% worse than the state-of-the-art.\nConclusions\nIn this paper, we presented two methods for long documents using BERT model: RoBERT and ToBERT. We evaluated our experiments on two classification tasks - customer satisfaction prediction and topic identification - using 3 datasets: CSAT, 20newsgroups and Fisher. We observed that ToBERT outperforms RoBERT on pre-trained BERT features and fine-tuned BERT features for all our tasks. Also, we noticed that fine-tuned BERT performs better than pre-trained BERT. We have shown that both RoBERT and ToBERT improved the simple baselines of taking an average (or the most frequent) of segment-wise predictions for long documents to obtain final prediction. Position embeddings did not significantly affect our models performance, but slightly improved the accuracy on the CSAT task. We obtained the best results on Fisher dataset and good improvements for CSAT task compared to the CNN baseline. It is interesting to note that the longer the average input in a given task, the bigger improvement we observe w.r.t. the baseline for that task. Our results confirm that both RoBERT and ToBERT can be used for long sequences with competitive performance and quick fine-tuning procedure. For future work, we shall focus on training models on long documents directly (i.e. in an end-to-end manner)."
+  ],
+  "questions": [
+    {
+      "id": "d696cd0b146419d53d72071d8b8949fc562ea4addb87eb96",
+      "question": "On top of BERT does the RNN layer work better or the transformer layer?",
+      "references": [
+        "Transformer over BERT (ToBERT)",
+        "The transformer layer"
+      ],
+      "native_question": "0810b43404686ddfe4ca84783477ae300fdd2ea4",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  1799,
+                  2486
+                ]
+              ],
+              "text": "In this paper, we propose a method that builds upon BERT's architecture. We split the input text sequence into shorter segments in order to obtain a representation for each of them using BERT. Then, we use either a recurrent LSTM BIBREF10 network, or another Transformer, to perform the actual classification. We call these techniques Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT). Given that these models introduce a hierarchy of representations (segment-wise and document-wise), we refer to them as Hierarchical Transformers. To the best of our knowledge, no attempt has been done before to use the Transformer architecture for classification of such long sequences."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  15933,
+                  17220
+                ]
+              ],
+              "text": "In this paper, we presented two methods for long documents using BERT model: RoBERT and ToBERT. We evaluated our experiments on two classification tasks - customer satisfaction prediction and topic identification - using 3 datasets: CSAT, 20newsgroups and Fisher. We observed that ToBERT outperforms RoBERT on pre-trained BERT features and fine-tuned BERT features for all our tasks. Also, we noticed that fine-tuned BERT performs better than pre-trained BERT. We have shown that both RoBERT and ToBERT improved the simple baselines of taking an average (or the most frequent) of segment-wise predictions for long documents to obtain final prediction. Position embeddings did not significantly affect our models performance, but slightly improved the accuracy on the CSAT task. We obtained the best results on Fisher dataset and good improvements for CSAT task compared to the CNN baseline. It is interesting to note that the longer the average input in a given task, the bigger improvement we observe w.r.t. the baseline for that task. Our results confirm that both RoBERT and ToBERT can be used for long sequences with competitive performance and quick fine-tuning procedure. For future work, we shall focus on training models on long documents directly (i.e. in an end-to-end manner)."
+            }
+          ],
+          "id": "8d6cde4b85d1f225fcc85f18a5c2b7784486dae1",
+          "kind": "text",
+          "reference": "Transformer over BERT (ToBERT)"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  1799,
+                  2486
+                ]
+              ],
+              "text": "In this paper, we propose a method that builds upon BERT's architecture. We split the input text sequence into shorter segments in order to obtain a representation for each of them using BERT. Then, we use either a recurrent LSTM BIBREF10 network, or another Transformer, to perform the actual classification. We call these techniques Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT). Given that these models introduce a hierarchy of representations (segment-wise and document-wise), we refer to them as Hierarchical Transformers. To the best of our knowledge, no attempt has been done before to use the Transformer architecture for classification of such long sequences."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12562,
+                  13446
+                ]
+              ],
+              "text": "Table TABREF25 presents results using pre-trained BERT features. We extracted features from the pooled output of final transformer block as these were shown to be working well for most of the tasks BIBREF1. The features extracted from a pre-trained BERT model without any fine-tuning lead to a sub-par performance. However, We also notice that ToBERT model exploited the pre-trained BERT features better than RoBERT. It also converged faster than RoBERT. Table TABREF26 shows results using features extracted after fine-tuning BERT model with our datasets. Significant improvements can be observed compared to using pre-trained BERT features. Also, it can be noticed that ToBERT outperforms RoBERT on Fisher and 20newsgroups dataset by 13.63% and 0.81% respectively. On CSAT, ToBERT performs slightly worse than RoBERT but it is not statistically significant as this dataset is small."
+            }
+          ],
+          "id": "975b8c01abdb1f1fbb5a1843cf35515493fc3a81",
+          "kind": "text",
+          "reference": "The transformer layer"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "small Transformer",
+            "f1": 0.5,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "ToBERT",
+            "f1": 0.4,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Transformer",
+            "f1": 0.6666666666666666,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.28571428571428575,
+            "prediction": "ToBERT surpasses RoBERT on both pre-trained and fine-tuned BERT features"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.4,
+            "prediction": "ToBERT"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "ToBERT"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "ToBERT"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.27272727272727276,
+          "prediction": "The Transformer layer (ToBERT) works better than the RNN layer (RoBERT) on pre-trained and fine-tuned BERT features for all tasks."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.27272727272727276,
+          "prediction": "The Transformer layer (ToBERT) works better than the RNN layer (RoBERT) on pre-trained and fine-tuned BERT features for all tasks."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.6666666666666666,
+          "prediction": "Transformer layer works better."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.6666666666666666,
+          "prediction": "Transformer layer works better."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.4444444444444445,
+          "prediction": "The transformer layer works better than the RNN layer."
+        }
+      }
+    },
+    {
+      "id": "466bd29bcab1cdfdef327777808236bd2677e2a54414a32a",
+      "question": "What datasets did they use for evaluation?",
+      "references": [
+        "CSAT dataset, 20 newsgroups, Fisher Phase 1 corpus",
+        "CSAT dataset , 20 newsgroups, Fisher Phase 1 corpus"
+      ],
+      "native_question": "12c50dea84f9a8845795fa8b8c1679328bd66246",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8605,
+                  8653
+                ]
+              ],
+              "text": "We evaluated our models on 3 different datasets:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8654,
+                  8741
+                ]
+              ],
+              "text": "CSAT dataset for CSAT prediction, consisting of spoken transcripts (automatic via ASR)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8742,
+                  8814
+                ]
+              ],
+              "text": "20 newsgroups for topic identification task, consisting of written text;"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8815,
+                  8910
+                ]
+              ],
+              "text": "Fisher Phase 1 corpus for topic identification task, consisting of spoken transcripts (manual);"
+            }
+          ],
+          "id": "31512f80f4e90081e2398c721eba931ddb60f904",
+          "kind": "text",
+          "reference": "CSAT dataset, 20 newsgroups, Fisher Phase 1 corpus"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8605,
+                  8653
+                ]
+              ],
+              "text": "We evaluated our models on 3 different datasets:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8654,
+                  8741
+                ]
+              ],
+              "text": "CSAT dataset for CSAT prediction, consisting of spoken transcripts (automatic via ASR)."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8742,
+                  8814
+                ]
+              ],
+              "text": "20 newsgroups for topic identification task, consisting of written text;"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8815,
+                  8910
+                ]
+              ],
+              "text": "Fisher Phase 1 corpus for topic identification task, consisting of spoken transcripts (manual);"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  8932,
+                  9696
+                ]
+              ],
+              "text": "CSAT dataset consists of US English telephone speech from call centers. For each call in this dataset, customers participated in that call gave a rating on his experience with agent. Originally, this dataset has labels rated on a scale 1-9 with 9 being extremely satisfied and 1 being extremely dissatisfied. Fig. FIGREF16 shows the histogram of ratings for our dataset. As the distribution is skewed towards extremes, we choose to do binary classification with ratings above 4.5 as satisfied and below 4.5 as dissatisfied. Quantization of ratings also helped us to create a balanced dataset. This dataset contains 4331 calls and we split them into 3 sets for our experiments: 2866 calls for training, 362 calls for validation and, finally, 1103 calls for testing."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10080,
+                  10580
+                ]
+              ],
+              "text": "20 newsgroups data set is one of the frequently used datasets in the text processing community for text classification and text clustering. This data set contains approximately 20,000 English documents from 20 topics to be identified, with 11314 documents for training and 7532 for testing. In this work, we used only 90% of documents for training and the remaining 10% for validation. For fair comparison with other publications, we used 53160 words vocabulary set available in the datasets website."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10604,
+                  11165
+                ]
+              ],
+              "text": "Fisher Phase 1 US English corpus is often used for automatic speech recognition in speech community. In this work, we used it for topic identification as in BIBREF3. The documents are 10-minute long telephone conversations between two people discussing a given topic. We used same training and test splits as BIBREF3 in which 1374 and 1372 documents are used for training and testing respectively. For validation of our model, we used 10% of training dataset and the remaining 90% was used for actual model training. The number of topics in this data set is 40."
+            }
+          ],
+          "id": "e58a9356a548f4cbc2e5dfa508e89689a651b301",
+          "kind": "text",
+          "reference": "CSAT dataset , 20 newsgroups, Fisher Phase 1 corpus"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "CSAT, 20 newsgroups, and Fisher",
+            "f1": 0.6153846153846154,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "CSAT, Fisher",
+            "f1": 0.4,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "Fisher, 20 newsgroups, and CSAT",
+            "f1": 0.6153846153846154,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "20newsgroups, CSAT, and Fisher",
+            "f1": 0.3333333333333333,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "CSAT, 20 newsgroups, and Fisher Phase 1",
+            "f1": 0.7999999999999999,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "20 newsgroups, CSAT, Fisher Phase 1",
+            "f1": 0.8571428571428571,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.6153846153846154,
+            "prediction": "Fisher dataset and 20 newsgroups"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.36363636363636365,
+            "prediction": "20newsgroups, csat, fisher"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.6153846153846154,
+          "prediction": "CSAT, 20 newsgroups, and Fisher"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.9411764705882353,
+          "prediction": "CSAT dataset, 20 newsgroups, and Fisher Phase 1 corpus"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.6153846153846154,
+          "prediction": "CSAT, 20 newsgroups, and Fisher."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "CSAT, 20newsgroups and Fisher"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5714285714285715,
+          "prediction": "CSAT, 20 newsgroups, and Fisher datasets."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5714285714285715,
+          "prediction": "CSAT, 20 newsgroups, and Fisher datasets."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.3333333333333333,
+          "prediction": "20newsgroups, CSAT, Fisher, Switchboard"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.7999999999999999,
+          "prediction": "CSAT, 20 Newsgroups, and Fisher Phase 1."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.5714285714285715,
+          "prediction": "CSAT, 20 newsgroups, and Fisher datasets."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Bidirectional Encoder Representations from Transformers (BERT) is a state-of-the-art language model that excels in tasks like question answering, sentiment analysis, and natural language inference. However, BERT is limited by its inability to process long sequences due to quadratic computational complexity in self-attention and reliance on fixed positional embeddings. To address this, researchers propose two extensions: Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT), which split long texts into segments, extract segment-level representations using BERT, and then apply either an LSTM or a small Transformer to classify the full document. These methods introduce a hierarchical structure, enabling effective handling of long sequences such as call center transcripts exceeding 5000 words. RoBERT reduces complexity to O(nk), while ToBERT, though asymptotically slower, performs well in practice due to the smaller number of segments. The models are evaluated on three datasets: CSAT (call center transcripts with satisfaction ratings), 20 newsgroups (written text for topic classification), and Fisher Phase 1 (spoken transcripts for topic identification). For CSAT, ratings are binary-categorized above or below 4.5 to balance the dataset, with 2866 training, 362 validation, and 1103 test calls. RoBERT and ToBERT outperform existing methods, achieving state-of-the-art results on Fisher topic classification and significant improvements over MS-CNN in CSAT prediction. These approaches enable effective modeling of temporal dynamics in conversations, such as shifts in customer sentiment over time.",
+          "stored_tokens": 318,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "bdda9378afb4a2ec8ed94984d244db9eadfdf196c8d9107e8f8e471e7525f5dc",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 194, \"rendered_sha256\": \"bdda9378afb4a2ec8ed94984d244db9eadfdf196c8d9107e8f8e471e7525f5dc\", \"stored_tokens\": 318, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "BERT excels in NLP tasks but struggles with long sequences due to quadratic attention and fixed position embeddings. RoBERT and ToBERT split texts into 200-token segments with 50-token shifts, extract segment features via BERT, then use LSTM (RoBERT) or small Transformer (ToBERT) for classification. This enables handling long conversations, like call center transcripts over 5000 words. RoBERT reduces complexity to O(nk); ToBERT converges faster and performs better in practice.  \n\nDatasets: CSAT (2866 train, 362 val, 1103 test) with binary satisfaction ratings above/below 4.5; 20 newsgroups (11,314 train, 90% training, 10% validation) with 40 topics; Fisher (1374 train, 1372 test) with 10-minute calls and 40 topics. Fisher documents average >1000 words—much longer than CSAT or 20 newsgroups. Only 10% of 20 newsgroups and CSAT documents exceed 500 words.  \n\nToBERT outperforms RoBERT on all datasets using fine-tuned BERT features: +13.63% on Fisher, +0.81% on 20 newsgroups. On CSAT, difference is not significant. Fine-tuned BERT beats pre-trained features. Simple averaging or mode of segment predictions work for CSAT and 20 newsgroups but fail on Fisher, where ToBERT consistently outperforms them.  \n\nPosition embeddings help CSAT (F1 +0.64%) due to shifting sentiment; minimal impact on topic-based tasks. ToBERT surpasses MS-CNN on CSAT and Fisher. Results are best on Fisher, with gains scaling with document length. Both methods enable effective, fast fine-tuning for long sequences.",
+          "stored_tokens": 408,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "17be3b8ea5b5c1ee091cc80c834ef961b6815736a3316164daf221eb3a1c8554",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 79, \"reason\": \"over_budget:591>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"b7c76071dcdd5a182b4d0cb6ef0f98de5bd5516867f38c0b585c4260b62f4dbe\", \"stored_tokens\": 591, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:591>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 104, \"rendered_sha256\": \"17be3b8ea5b5c1ee091cc80c834ef961b6815736a3316164daf221eb3a1c8554\", \"stored_tokens\": 408, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"contributions\":[\"RoBERT, ToBERT for long texts\",\"SOTA on Fisher\",\"better than MS-CNN on CSAT\"],\"datasets\":{\"20newsgroups\":\"written text\",\"CSAT\":{\"calls\":4331,\"label\":\"binary >4.5 or <4.5\",\"length\":\"up to 5000 words\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362}},\"Fisher\":\"spoken transcripts\"},\"features\":[\"self-attention\",\"feed-forward\",\"residual\",\"layer norm\"],\"limits\":[\"O(n²) complexity\",\"short context\",\"positional embeddings\"],\"long_tasks\":[\"conversation topic\",\"CSAT prediction\"],\"max_input\":512,\"model\":\"BERT\",\"pretrain\":[\"masked LM\",\"next sentence\"],\"related\":[\"RBM, autoencoders, hierarchical attention\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL for language modeling\"],\"robert\":{\"complexity\":\"O(nk)\",\"method\":\"LSTM on segments\",\"output\":\"document embedding\"},\"tasks\":[\"QA\",\"NLI\",\"sentiment\",\"topic\",\"CSAT\"],\"temporal\":\"sentiment changes over time\",\"tobert\":{\"complexity\":\"O(n²/k²)\",\"method\":\"Transformer on segments\",\"positional\":\"segment-level\"},\"variants\":{\"Base\":{\"params\":\"110M\"},\"Large\":{\"params\":\"340M\"}}}",
+          "stored_tokens": 282,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "2bdf9da8b47c5c36310d5207b6cf345920fa1b7ad537da9cde67b3634e67dc8a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 230, \"rendered_sha256\": \"2bdf9da8b47c5c36310d5207b6cf345920fa1b7ad537da9cde67b3634e67dc8a\", \"stored_tokens\": 282, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":[\"RoBERT, ToBERT for long texts\",\"SOTA on Fisher\",\"better than MS-CNN on CSAT\"],\"datasets\":{\"20newsgroups\":\"written text\",\"CSAT\":{\"calls\":4331,\"label\":\"binary >4.5 or <4.5\",\"length\":\"up to 5000 words\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362}},\"Fisher\":\"spoken transcripts\"},\"features\":[\"self-attention\",\"feed-forward\",\"residual\",\"layer norm\"],\"limits\":[\"O(n²) complexity\",\"short context\",\"positional embeddings\"],\"long_tasks\":[\"conversation topic\",\"CSAT prediction\"],\"max_input\":512,\"model\":\"BERT\",\"pretrain\":[\"masked LM\",\"next sentence\"],\"related\":[\"RBM, autoencoders, hierarchical attention\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL for language modeling\"],\"robert\":{\"complexity\":\"O(nk)\",\"method\":\"LSTM on segments\",\"output\":\"document embedding\"},\"tasks\":[\"QA\",\"NLI\",\"sentiment\",\"topic\",\"CSAT\"],\"temporal\":\"sentiment changes over time\",\"tobert\":{\"complexity\":\"O(n²/k²)\",\"method\":\"Transformer on segments\",\"positional\":\"segment-level\"},\"variants\":{\"Base\":{\"params\":\"110M\"},\"Large\":{\"params\":\"340M\"}}}",
+          "stored_tokens": 282,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "2bdf9da8b47c5c36310d5207b6cf345920fa1b7ad537da9cde67b3634e67dc8a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Bidirectional Encoder Representations from Transformers (BERT) is a state-of-the-art language model that excels in tasks like question answering, sentiment analysis, and natural language inference. Built on the Transformer architecture, BERT uses self-attention, feed-forward layers, and residual connections to process text bidirectionally. It is trained with two objectives: masked language modeling and next sentence prediction. BERT-Base has 110 million parameters, while BERT-Large has 340 million. Despite its strengths, BERT struggles with long sequences due to quadratic computational complexity $O(n^2)$ and a limited context window, constrained by its fixed input length of 512 tokens and learned positional embeddings that fail to generalize beyond training data.\n\nTo address these limitations, researchers propose two hierarchical methods: Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT). RoBERT splits long input sequences into overlapping segments, processes each with BERT to generate segment-level representations, and then feeds these into a small LSTM layer to capture temporal dynamics. This reduces computational complexity to $O(nk)$, where $k$ is the segment size, while preserving sequence order. ToBERT replaces the LSTM with a small Transformer model to better capture long-range dependencies across segments, though it has a higher asymptotic complexity of $O(n^2/k^2)$, which remains manageable in practice due to the reduced segment count.\n\nThese methods are particularly effective for long-form spoken conversations, such as call center transcripts, which can exceed 5000 words. Such data often contains temporal shifts—like a customer starting angry but ending satisfied—making it unsuitable for models that ignore sequence order. RoBERT and ToBERT outperform traditional models like MS-CNN on customer satisfaction (CSAT) prediction, achieving significant gains over baseline methods. They also achieve state-of-the-art results on topic identification tasks, including the Fisher topic classification and 20 newsgroups datasets. While prior work has used random word blocks or simple models like logistic regression or CNNs, these approaches fail to capture the full context of spoken conversations.\n\nThe proposed methods are applicable to both BERT-Base and BERT-Large, with BERT-Base used here for faster experimentation. Fine-tuning strategies include using pre-trained weights or fine-tuning BERT on segment-level data, with segment-level outputs directly passed to the next layer. These approaches enable effective classification of long sequences where temporal dynamics and context matter, offering a scalable and robust solution for real-world NLP tasks involving lengthy, complex dialogues.",
+          "stored_tokens": 524,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a6b7faf3c96f4e8f09373c4cbbc7e25a4e97cfa51ccae0247f5c17b35fa84604",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 500, \"rendered_sha256\": \"a6b7faf3c96f4e8f09373c4cbbc7e25a4e97cfa51ccae0247f5c17b35fa84604\", \"stored_tokens\": 524, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Bidirectional Encoder Representations from Transformers (BERT) is a state-of-the-art language model that excels in tasks like question answering, sentiment analysis, and natural language inference. It uses self-attention, feed-forward layers, and residual connections to process text bidirectionally, trained on masked language modeling and next sentence prediction. BERT-Base has 110 million parameters, while BERT-Large has 340 million. However, BERT struggles with long sequences due to quadratic computational complexity $O(n^2)$ and a fixed context window of 512 tokens, limited by learned positional embeddings that fail to generalize beyond training data.\n\nTo address these issues, RoBERT and ToBERT are proposed. RoBERT splits long sequences into overlapping segments of 200 tokens with a 50-token shift, processes each with BERT, and uses a small LSTM to capture temporal dynamics, reducing complexity to $O(nk)$. ToBERT replaces the LSTM with a small Transformer, better capturing long-range dependencies, though its asymptotic complexity is $O(n^2/k^2)$, which remains practical due to fewer segments. Both methods are effective for long-form spoken conversations, such as call center transcripts exceeding 5000 words, where temporal shifts—like a customer starting angry but ending satisfied—are critical.\n\nThese methods outperform traditional models like MS-CNN on customer satisfaction (CSAT) prediction and achieve state-of-the-art results on topic identification tasks, including the Fisher dataset and 20 newsgroups. The Fisher dataset contains 10-minute telephone conversations with 40 topics, using 1374 training and 1372 test documents, while 20 newsgroups includes 20,000 English documents from 20 topics, with 11,314 for training and 7,532 for testing. In this work, 90% of documents were used for training, 10% for validation, and a 53,160-word vocabulary was adopted. Document lengths vary significantly: Fisher documents average far longer than others, with nearly all exceeding 1000 words, while CSAT and 20 newsgroups have fewer long documents—over 50% of CSAT documents exceed 500 words, and only 10% of 20 newsgroups documents do.\n\nExperiments show that ToBERT outperforms RoBERT on both pre-trained and fine-tuned BERT features, especially on Fisher and 20 newsgroups, with gains of 13.63% and 0.81% respectively. On CSAT, ToBERT performs slightly worse but the difference is not statistically significant due to the dataset’s small size. Fine-tuning BERT significantly improves performance over using pre-trained features. For final predictions, segment-level outputs are combined via averaging, mode, or a classification model. Averaging or mode works well for CSAT and 20 newsgroups but fails on Fisher, where ToBERT consistently outperforms them across all document length ranges. This improvement correlates with the fraction of long documents in the dataset.\n\nPosition embeddings have minimal impact on topic identification tasks (Fisher and 20 newsgroups), where topics remain stable, but they slightly improve CSAT performance by 0.64% in F1-score, likely because satisfaction can shift during a call. ToBERT surpasses CNN baselines on both CSAT and Fisher, with MS-CNN used as a reference. On 20 newsgroups, results are 0.6% below the state-of-the-art. The best performance is achieved on Fisher, confirming that longer sequences benefit more from modeling temporal dynamics. Both RoBERT and ToBERT enable scalable, robust classification of long, complex dialogues with fast fine-tuning. Future work will focus on end-to-end training on long documents directly.",
+          "stored_tokens": 808,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d69de226a4d41d32ea8e3d1b66625384ce3862f952a5282e7e3d724f47e4780d",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 216, \"rendered_sha256\": \"d69de226a4d41d32ea8e3d1b66625384ce3862f952a5282e7e3d724f47e4780d\", \"stored_tokens\": 808, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"applications\":[\"topic identification in spoken conversations\",\"call center CSAT prediction\"],\"architecture\":\"Transformer with self-attention, feed-forward layers, residual connections, layer normalization\",\"complexity\":{\"note\":\"tobert's complexity is worse asymptotically but practical due to small segment count\",\"robert\":\"O(nk)\",\"tobert\":\"O(n²/k²)\"},\"contributions\":[\"introduce RoBERT and ToBERT for long-sequence classification\",\"state-of-the-art on Fisher topic classification\",\"significant improvement over MS-CNN in CSAT prediction\"],\"datasets\":{\"20newsgroups\":\"written text, topic identification\",\"csat\":{\"label\":\"rating 1-9, binary at 4.5\",\"size\":4331,\"source\":\"US English telephone speech\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362},\"transcription\":\"via ASR\"},\"fisher\":\"spoken transcripts, manual, topic identification\"},\"key_insight\":\"long conversations require segment-level BERT + document-level aggregation via recurrence or transformer\",\"limitations\":[\"quadratic O(n²) complexity in sequence length\",\"limited context via positional embeddings\"],\"long_sequence_issue\":\"cannot process sequences longer than 512 tokens\",\"methods\":{\"robert\":\"split into segments with overlap, use BERT on each, stack outputs, feed to LSTM, classify\",\"tobert\":\"replace LSTM with small Transformer on segment outputs, optional segment-level positional embeddings\"},\"model\":\"BERT\",\"pretraining\":[\"masked language modeling\",\"next sentence prediction\"],\"related_work\":[\"RBM, autoencoders, SMM for dimensionality reduction\",\"hierarchical attention networks (avg. 150 words)\",\"character-level CNN (not scalable)\",\"random word blocks (incoherent for spoken conversations)\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL (autoregressive, not applicable)\"],\"tasks\":[\"question answering\",\"natural language inference\",\"semantic similarity\",\"sentiment analysis\"],\"variants\":{\"base\":{\"params\":\"110M\",\"use\":\"faster training\"},\"large\":{\"params\":\"340M\",\"use\":\"higher performance\"}}}",
+          "stored_tokens": 428,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "96d0bfbfe4a971742ec848d6ea78eff0137df6adf4745679131e30bace5b41a5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 596, \"rendered_sha256\": \"96d0bfbfe4a971742ec848d6ea78eff0137df6adf4745679131e30bace5b41a5\", \"stored_tokens\": 428, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"applications\":[\"topic identification in spoken conversations\",\"call center CSAT prediction\"],\"architecture\":\"Transformer with self-attention, feed-forward layers, residual connections, layer normalization\",\"complexity\":{\"note\":\"ToBERT's complexity is worse asymptotically but practical due to small segment count\",\"robert\":\"O(nk)\",\"tobert\":\"O(n²/k²)\"},\"contributions\":[\"introduce RoBERT and ToBERT for long-sequence classification\",\"state-of-the-art on Fisher topic classification\",\"significant improvement over MS-CNN in CSAT prediction\",\"ToBERT outperforms RoBERT on pre-trained and fine-tuned BERT features\",\"ToBERT converges faster than RoBERT\",\"ToBERT improves long-document baselines by leveraging segment-level predictions\"],\"datasets\":{\"20newsgroups\":{\"length\":\"avg < 500 words, 10% > 5000\",\"size\":20000,\"split\":{\"train\":0.9,\"val\":0.1},\"task\":\"topic identification\",\"test\":7532,\"train\":11314,\"vocabulary\":\"53160 words\"},\"csat\":{\"label\":\"rating 1-9, binary at 4.5\",\"length\":\">50% > 500 words\",\"size\":4331,\"source\":\"US English telephone speech\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362},\"transcription\":\"via ASR\"},\"fisher\":{\"length\":\"avg > 1000 words, >90% > 1000\",\"source\":\"10-minute US English phone calls\",\"split\":{\"train\":0.9,\"val\":0.1},\"task\":\"topic identification\",\"test\":1372,\"topics\":40,\"train\":1374},\"statistics\":{\"20newsgroups\":\"10% > 500 words\",\"csat\":\"50% > 500 words\",\"fisher\":\"longest documents, >1000 words\"},\"switchboard\":{\"criterion\":\"lattice-free maximum mutual information\",\"use\":\"ASR evaluation\",\"wer\":\"9.2% (Switchboard), 17.3% (CallHome)\"}},\"key_insight\":\"long conversations require segment-level BERT + document-level aggregation via recurrence or transformer\",\"limitations\":[\"quadratic O(n²) complexity in sequence length\",\"limited context via positional embeddings\"],\"long_sequence_issue\":\"cannot process sequences longer than 512 tokens\",\"methods\":{\"aggregation\":\"average segment predictions, most frequent class, or train classifier\",\"position_embeddings\":\"helpful only in CSAT (0.64% F1 gain), negligible in topic tasks\",\"robert\":\"split into segments of 200 tokens (50-token shift), use BERT on each, stack outputs, feed to LSTM, classify\",\"segmentation\":\"200 tokens, 50-token shift\",\"tobert\":\"replace LSTM with small Transformer on segment outputs, optional segment-level positional embeddings\"},\"model\":\"BERT\",\"pretraining\":[\"masked language modeling\",\"next sentence prediction\"],\"related_work\":[\"RBM, autoencoders, SMM for dimensionality reduction\",\"hierarchical attention networks (avg. 150 words)\",\"character-level CNN (not scalable)\",\"random word blocks (incoherent for spoken conversations)\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL (autoregressive, not applicable)\"],\"results\":{\"aggregation\":{\"20newsgroups\":\"simple methods work\",\"csat\":\"simple averaging or most frequent class works\",\"fisher\":\"requires ToBERT for improvement\"},\"baseline_comparison\":{\"20newsgroups\":\"0.6% below state-of-the-art\",\"conclusion\":\"longer average input → greater improvement over baselines\",\"csat\":\"outperforms MS-CNN by significant margin\",\"fisher\":\"state-of-the-art result\"},\"fine_tuned_vs_pretrained\":{\"all_tasks\":\"significant improvement\",\"csat\":\"+0.64% F1 with position embeddings\"},\"position_embeddings\":{\"20newsgroups\":\"no significant effect\",\"csat\":\"+0.64% F1-score\",\"fisher\":\"no significant effect\",\"reason\":\"CSAT varies during call, topic tasks have stable content\"},\"tobert_vs_robert\":{\"20newsgroups\":\"+0.81% accuracy\",\"csat\":\"slightly worse, not statistically significant\",\"fisher\":\"+13.63% accuracy\"}},\"tasks\":[\"question answering\",\"natural language inference\",\"semantic similarity\",\"sentiment analysis\"],\"variants\":{\"base\":{\"params\":\"110M\",\"use\":\"faster training\"},\"large\":{\"params\":\"340M\",\"use\":\"higher performance\"}}}",
+          "stored_tokens": 963,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a66c436573446b1e37d37055c0f0b8cab674e6bfe23eca91810cd77cbdcd7801",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 61, \"rendered_sha256\": \"a66c436573446b1e37d37055c0f0b8cab674e6bfe23eca91810cd77cbdcd7801\", \"stored_tokens\": 963, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Bidirectional Encoder Representations from Transformers (BERT) is a state-of-the-art language model that excels in tasks like question answering, sentiment analysis, and natural language inference. Built on the Transformer architecture, BERT uses self-attention, feed-forward layers, and residual connections to process text bidirectionally. It is trained with two objectives: masked language modeling and next sentence prediction. BERT-Base has 110 million parameters, while BERT-Large has 340 million. Despite its strengths, BERT struggles with long sequences due to quadratic computational complexity $O(n^2)$ and limited positional embeddings that restrict generalization beyond training data.\n\nTo address these limitations, researchers propose two hierarchical methods: Recurrence over BERT (RoBERT) and Transformer over BERT (ToBERT). RoBERT splits long input texts into overlapping segments, processes each with BERT to generate segment-level representations, and feeds these into a small LSTM layer to capture temporal dynamics. This reduces computational complexity to $O(nk)$, where $k$ is the segment size, and eliminates positional embedding constraints. ToBERT replaces the LSTM with a small Transformer model to better capture long-range dependencies across segments, though it has higher complexity $O(n^2/k^2)$, which remains manageable in practice due to the reduced segment count.\n\nThese methods are applied to three datasets: the CSAT dataset of call center transcripts, the 20 newsgroups for topic classification, and the Fisher Phase 1 corpus. The CSAT dataset includes 4,331 calls, transcribed via automatic speech recognition (ASR), with ratings from 1 to 9. To balance the dataset, calls are split into satisfied (rating >4.5) and dissatisfied (rating <4.5) classes. The dataset is split into 2,866 training, 362 validation, and 1,103 test calls. Results show significant improvements over MS-CNN, especially in CSAT prediction. On topic identification tasks, the models achieve state-of-the-art performance, outperforming prior methods like hierarchical attention networks and random block sampling.\n\nThe approach is particularly effective for spoken conversations, where context and temporal dynamics matter. For instance, customer sentiment may shift from anger to satisfaction during a call, making temporal modeling essential. Unlike bag-of-words models or random block sampling, RoBERT and ToBERT preserve sequence order and context, enabling better understanding of evolving topics and customer emotions. These models represent a novel application of Transformers to long-form text classification, extending BERT’s capabilities beyond its original input length limits.",
+          "stored_tokens": 532,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "dd8f21913f5b598c64cad3c86a2a45a12ed45f46e5df407131efafcca8eada47",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1516, \"rendered_sha256\": \"dd8f21913f5b598c64cad3c86a2a45a12ed45f46e5df407131efafcca8eada47\", \"stored_tokens\": 532, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Bidirectional Encoder Representations from Transformers (BERT) is a state-of-the-art language model that excels in tasks like question answering, sentiment analysis, and natural language inference. It uses self-attention, feed-forward layers, and residual connections to process text bidirectionally, trained on masked language modeling and next sentence prediction. BERT-Base has 110 million parameters, while BERT-Large has 340 million. However, it struggles with long sequences due to quadratic computational complexity $O(n^2)$ and limited positional embeddings.\n\nTo address these issues, RoBERT and ToBERT are proposed. RoBERT splits long texts into overlapping segments of 200 tokens with a 50-token shift, processes each with BERT, and uses an LSTM to capture temporal dynamics, reducing complexity to $O(nk)$. ToBERT replaces the LSTM with a small Transformer, improving long-range dependency capture at a slightly higher complexity of $O(n^2/k^2)$, which remains practical due to reduced segment count.\n\nThese methods are evaluated on three datasets: CSAT (4,331 call center transcripts, split into satisfied and dissatisfied classes), 20 newsgroups (20,000 documents, 11314 training, 7532 testing; 90% training, 10% validation), and Fisher Phase 1 (10-minute phone calls, 40 topics, 1374 training, 1372 testing). Fisher documents are significantly longer—most exceed 1000 words—compared to CSAT and 20 newsgroups, where only 10% exceed 500 words. CSAT has a small number of very long calls, but most are under 5000 words.\n\nPre-trained BERT features yield subpar performance, while fine-tuned BERT features significantly improve results. ToBERT outperforms RoBERT on both pre-trained and fine-tuned features, especially on Fisher (13.63% gain) and 20 newsgroups (0.81% gain), though it performs slightly worse on CSAT—non-significant due to dataset size. For final predictions, averaging segment-level outputs or selecting the most frequent class works well on CSAT and 20 newsgroups but fails on Fisher. ToBERT consistently outperforms these baselines across all document length ranges in Fisher, confirming its advantage in handling long, complex sequences.\n\nPosition embeddings have minimal impact on 20 newsgroups and Fisher, where topics remain stable, but slightly improve CSAT performance (0.64% F1-score gain), likely because sentiment evolves during calls. ToBERT outperforms CNN baselines like MS-CNN by a large margin on CSAT and Fisher, though it is 0.6% behind the state-of-the-art on 20 newsgroups. The performance gains are proportional to the average document length, with longer documents yielding greater improvements. Results confirm that RoBERT and ToBERT effectively handle long sequences with competitive accuracy and fast fine-tuning. Future work will focus on end-to-end training of models on long documents.",
+          "stored_tokens": 657,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3db5af92f1f91f0a2bee71caa6cc092c8031b90df2788b2092586405faafd956",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1391, \"rendered_sha256\": \"3db5af92f1f91f0a2bee71caa6cc092c8031b90df2788b2092586405faafd956\", \"stored_tokens\": 657, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"RoBERT\":{\"complexity\":\"O(nk)\",\"method\":\"segment input, apply BERT per segment, stack outputs, use LSTM\",\"output\":\"document embedding\"},\"ToBERT\":{\"complexity\":\"O(n²/k²)\",\"method\":\"use small Transformer on segment outputs\",\"note\":\"efficient in practice\",\"positional\":\"segment-level embeddings\"},\"architecture\":\"Transformer with self-attention, feed-forward layers, residual connections, layer normalization\",\"contributions\":[\"new methods for long sequences\",\"best results on Fisher topic classification\",\"better CSAT prediction than MS-CNN\"],\"datasets\":{\"20 newsgroups\":{\"task\":\"topic identification\",\"type\":\"text\"},\"CSAT\":{\"rating\":\"1-9, binary at 4.5\",\"size\":4331,\"source\":\"call centers\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362},\"task\":\"CSAT\",\"type\":\"transcripts\"},\"Fisher Phase 1\":{\"source\":\"manual\",\"task\":\"topic identification\",\"type\":\"transcripts\"}},\"limitations\":[\"quadratic O(n²) complexity\",\"positional embeddings limit length\"],\"long_sequence_solutions\":[\"RoBERT\",\"ToBERT\"],\"model\":\"BERT\",\"pretraining\":[\"masked language modeling\",\"next sentence prediction\"],\"related_work\":[\"RBM, autoencoders, SMM\",\"hierarchical attention (150 words)\",\"character-level CNN\",\"random blocks (fails for conversations)\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL (autoregressive)\",\"BERT only on short texts\"],\"tasks\":[\"question answering\",\"natural language inference\",\"semantic similarity\",\"sentiment analysis\"],\"variants\":{\"base\":{\"params\":110000000,\"use\":\"faster training\"},\"large\":{\"params\":340000000,\"use\":\"higher performance\"}}}",
+          "stored_tokens": 365,
+          "attempts": 3,
+          "fallback": false,
+          "state_sha256": "24507beedd23fb229609baaf69b740ae4606059a5af5196c08d0a211a9613c25",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1683, \"rendered_sha256\": \"24507beedd23fb229609baaf69b740ae4606059a5af5196c08d0a211a9613c25\", \"stored_tokens\": 365, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"RoBERT\":{\"complexity\":\"O(nk)\",\"method\":\"segment input, apply BERT per segment, stack outputs, use LSTM\",\"output\":\"document embedding\"},\"ToBERT\":{\"complexity\":\"O(n²/k²)\",\"method\":\"use small Transformer on segment outputs\",\"note\":\"efficient in practice\",\"positional\":\"segment-level embeddings\"},\"architecture\":\"Transformer with self-attention, feed-forward layers, residual connections, layer normalization\",\"contributions\":[\"new methods for long sequences\",\"best results on Fisher topic classification\",\"better CSAT prediction than MS-CNN\"],\"datasets\":{\"20 newsgroups\":{\"task\":\"topic identification\",\"type\":\"text\"},\"CSAT\":{\"rating\":\"1-9, binary at 4.5\",\"size\":4331,\"source\":\"call centers\",\"split\":{\"test\":1103,\"train\":2866,\"val\":362},\"task\":\"CSAT\",\"type\":\"transcripts\"},\"Fisher Phase 1\":{\"source\":\"manual\",\"task\":\"topic identification\",\"type\":\"transcripts\"}},\"limitations\":[\"quadratic O(n²) complexity\",\"positional embeddings limit length\"],\"long_sequence_solutions\":[\"RoBERT\",\"ToBERT\"],\"model\":\"BERT\",\"pretraining\":[\"masked language modeling\",\"next sentence prediction\"],\"related_work\":[\"RBM, autoencoders, SMM\",\"hierarchical attention (150 words)\",\"character-level CNN\",\"random blocks (fails for conversations)\",\"logistic regression, SVM, CNN for CSAT\",\"TransformerXL (autoregressive)\",\"BERT only on short texts\"],\"tasks\":[\"question answering\",\"natural language inference\",\"semantic similarity\",\"sentiment analysis\"],\"variants\":{\"base\":{\"params\":110000000,\"use\":\"faster training\"},\"large\":{\"params\":340000000,\"use\":\"higher performance\"}}}",
+          "stored_tokens": 365,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "24507beedd23fb229609baaf69b740ae4606059a5af5196c08d0a211a9613c25",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1910.10781"
+}

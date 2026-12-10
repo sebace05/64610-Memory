@@ -1,0 +1,541 @@
+{
+  "paper_id": "973d0855c09618996a634868d50f417ccffec9552598415ff1e7f74cd14a8135",
+  "block": 4,
+  "source_chunks": [
+    "Introduction\nNowadays deep learning techniques outperform the other conventional methods in most of the speech-related tasks. Training robust deep neural networks for each task depends on the availability of powerful processing GPUs, as well as standard and large scale datasets. In text-independent speaker verification, large-scale datasets are available, thanks to the NIST SRE evaluations and other data collection projects such as VoxCeleb BIBREF0.\nIn text-dependent speaker recognition, experiments with end-to-end architectures conducted on large proprietary databases have demonstrated their superiority over traditional approaches BIBREF1. Yet, contrary to text-independent speaker recognition, text-dependent speaker recognition lacks large-scale publicly available databases. The two most well-known datasets are probably RSR2015 BIBREF2 and RedDots BIBREF3. The former contains speech data collected from 300 individuals in a controlled manner, while the latter is used primarily for evaluation rather than training, due to its small number of speakers (only 64). Motivated by this lack of large-scale dataset for text-dependent speaker verification, we chose to proceed with the collection of the DeepMine dataset, which we expect to become a standard benchmark for the task.\nApart from speaker recognition, large amounts of training data are required also for training automatic speech recognition (ASR) systems. Such datasets should not only be large in size, they should also be characterized by high variability with respect to speakers, age and dialects. While several datasets with these properties are available for languages like English, Mandarin, French, this is not the case for several other languages, such as Persian. To this end, we proceeded with collecting a large-scale dataset, suitable for building robust ASR models in Persian.\nThe main goal of the DeepMine project was to collect speech from at least a few thousand speakers, enabling research and development of deep learning methods. The project started at the beginning of 2017, and after designing the database and the developing Android and server applications, the data collection began in the middle of 2017. The project finished at the end of 2018 and the cleaned-up and final version of the database was released at the beginning of 2019. In BIBREF4, the running project and its data collection scenarios were described, alongside with some preliminary results and statistics. In this paper, we announce the final and cleaned-up version of the database, describe its different parts and provide various evaluation setups for each part. Finally, since the database was designed mainly for text-dependent speaker verification purposes, some baseline results are reported for this task on the official evaluation setups. Additional baseline results are also reported for Persian speech recognition. However, due to the space limitation in this paper, the baseline results are not reported for all the database parts and conditions. They will be defined and reported in the database technical documentation and in a future journal paper.\nData Collection\nDeepMine is publicly available for everybody with a variety of licenses for different users. It was collected using crowdsourcing BIBREF4. The data collection was done using an Android application. Each respondent installed the application on his/her personal device and recorded several phrases in different sessions. The Android application did various checks on each utterance and if it passed all of them, the respondent was directed to the next phrase. For more information about data collection scenario, please refer to BIBREF4.\nData Collection ::: Post-Processing\nIn order to clean-up the database, the main post-processing step was to filter out problematic utterances. Possible problems include speaker word insertions (e.g. repeating some part of a phrase), deletions, substitutions, and involuntary disfluencies. To detect these, we implemented an alignment stage, similar to the second alignment stage in the LibriSpeech project BIBREF5. In this method, a custom decoding graph was generated for each phrase. The decoding graph allows for word skipping and word insertion in the phrase.\nFor text-dependent and text-prompted parts of the database, such errors are not allowed. Hence, any utterances with errors were removed from the enrollment and test lists. For the speech recognition part, a sub-part of the utterance which is correctly aligned to the corresponding transcription is kept. After the cleaning step, around 190 thousand utterances with full transcription and 10 thousand with sub-part alignment have remained in the database.\nData Collection ::: Statistics\nAfter processing the database and removing problematic respondents and utterances, 1969 respondents remained in the database, with 1149 of them being male and 820 female. 297 of the respondents could not read English and have therefore read only the Persian prompts. About 13200 sessions were recorded by females and similarly, about 9500 sessions by males, i.e. women are over-represented in terms of sessions, even though their number is 17% smaller than that of males. Other useful statistics related to the database are shown in Table TABREF4.\nThe last status of the database, as well as other related and useful information about its availability can be found on its website, together with a limited number of samples.\nDeepMine Database Parts\nThe DeepMine database consists of three parts. The first one contains fixed common phrases to perform text-dependent speaker verification. The second part consists of random sequences of words useful for text-prompted speaker verification, and the last part includes phrases with word- and phoneme-level transcription, useful for text-independent speaker verification using a random phrase (similar to Part4 of RedDots). This part can also serve for Persian ASR training. Each part is described in more details below. Table TABREF11 shows the number of unique phrases in each part of the database. For the English text-dependent part, the following phrases were selected from part1 of the RedDots database, hence the RedDots can be used as an additional training set for this part:\n“My voice is my password.”\n“OK Google.”\n“Artificial intelligence is for real.”\n“Actions speak louder than words.”\n“There is no such thing as a free lunch.”\nDeepMine Database Parts ::: Part1 - Text-dependent (TD)\nThis part contains a set of fixed phrases which are used to verify speakers in text-dependent mode. Each speaker utters 5 Persian phrases, and if the speaker can read English, 5 phrases selected from Part1 of the RedDots database are also recorded.\nWe have created three experimental setups with different numbers of speakers in the evaluation set. For each setup, speakers with more recording sessions are included in the evaluation set and the rest of the speakers are used for training in the background set (in the database, all background sets are basically training data). The rows in Table TABREF13 corresponds to the different experimental setups and shows the numbers of speakers in each set. Note that, for English, we have filtered the (Persian native) speakers by the ability to read English. Therefore, there are fewer speakers in each set for English than for Persian. There is a small “dev” set in each setup which can be used for parameter tuning to prevent over-tuning on the evaluation set.\nFor each experimental setup, we have defined several official trial lists with different numbers of enrollment utterances per trial in order to investigate the effects of having different amounts of enrollment data. All trials in one trial list have the same number of enrollment utterances (3 to 6) and only one test utterance. All enrollment utterances in a trial are taken from different consecutive sessions and the test utterance is taken from yet another session. From all the setups and conditions, the 100-spk with 3-session enrollment (3-sess) is considered as the main evaluation condition. In Table TABREF14, the number of trials for Persian 3-sess are shown for the different types of trial in the text-dependent speaker verification (SV). Note that for Imposter-Wrong (IW) trials (i.e. imposter speaker pronouncing wrong phrase), we merely create one wrong trial for each Imposter-Correct (IC) trial to limit the huge number of possible trials for this case. So, the number of trials for IC and IW cases are the same.\nDeepMine Database Parts ::: Part2 - Text-prompted (TP)\nFor this part, in each session, 3 random sequences of Persian month names are shown to the respondent in two modes: In the first mode, the sequence consists of all 12 months, which will be used for speaker enrollment. The second mode contains a sequence of 3 month names that will be used as a test utterance. In each 8 sessions received by a respondent from the server, there are 3 enrollment phrases of all 12 months (all in just one session), and $7 \\times 3$ other test phrases, containing fewer words. For a respondent who can read English, 3 random sequences of English digits are also recorded in each session. In one of the sessions, these sequences contain all digits and the remaining ones contain only 4 digits.\nSimilar to the text-dependent case, three experimental setups with different number of speaker in the evaluation set are defined (corresponding to the rows in Table TABREF16). However, different strategy is used for defining trials: Depending on the enrollment condition (1- to 3-sess), trials are enrolled on utterances of all words from 1 to 3 different sessions (i.e. 3 to 9 utterances). Further, we consider two conditions for test utterances: seq test utterance with only 3 or 4 words and full test utterances with all words (i.e. same words as in enrollment but in different order). From all setups an all conditions, the 100-spk with 1-session enrolment (1-sess) is considered as the main evaluation condition for the text-prompted case. In Table TABREF16, the numbers of trials (sum for both seq and ",
+    "full conditions) for Persian 1-sess are shown for the different types of trials in the text-prompted SV. Again, we just create one IW trial for each IC trial.\nDeepMine Database Parts ::: Part3 - Text-independent (TI)\nIn this part, 8 Persian phrases that have already been transcribed on the phone level are displayed to the respondent. These phrases are chosen mostly from news and Persian Wikipedia. If the respondent is unable to read English, instead of 5 fixed phrases and 3 random digit strings, 8 other Persian phrases are also prompted to the respondent to have exactly 24 phrases in each recording session.\nThis part can be useful at least for three potential applications. First, it can be used for text-independent speaker verification. The second application of this part (same as Part4 of RedDots) is text-prompted speaker verification using random text (instead of a random sequence of words). Finally, the third application is large vocabulary speech recognition in Persian (explained in the next sub-section).\nBased on the recording sessions, we created two experimental setups for speaker verification. In the first one, respondents with at least 17 recording sessions are included to the evaluation set, respondents with 16 sessions to the development and the rest of respondents to the background set (can be used as training data). In the second setup, respondents with at least 8 sessions are included to the evaluation set, respondents with 6 or 7 sessions to the development and the rest of respondents to the background set. Table TABREF18 shows numbers of speakers in each set of the database for text-independent SV case.\nFor text-independent SV, we have considered 4 scenarios for enrollment and 4 scenarios for test. The speaker can be enrolled using utterances from 1, 2 or 3 consecutive sessions (1sess to 3sess) or using 8 utterances from 8 different sessions. The test speech can be one utterance (1utt) for short duration scenario or all utterances in one session (1sess) for long duration case. In addition, test speech can be selected from 5 English phrases for cross-language testing (enrollment using Persian utterances and test using English utterances). From all setups, 1sess-1utt and 1sess-1sess for 438-spk set are considered as the main evaluation setups for text-independent case. Table TABREF19 shows number of trials for these setups.\nFor text-prompted SV with random text, the same setup as text-independent case together with corresponding utterance transcriptions can be used.\nDeepMine Database Parts ::: Part3 - Speech Recognition\nAs explained before, Part3 of the DeepMine database can be used for Persian read speech recognition. There are only a few databases for speech recognition in Persian BIBREF6, BIBREF7. Hence, this part can at least partly address this problem and enable robust speech recognition applications in Persian. Additionally, it can be used for speaker recognition applications, such as training deep neural networks (DNNs) for extracting bottleneck features BIBREF8, or for collecting sufficient statistics using DNNs for i-vector training.\nWe have randomly selected 50 speakers (25 for each gender) from the all speakers in the database which have net speech (without silence parts) between 25 minutes to 50 minutes as test speakers. For each speaker, the utterances in the first 5 sessions are included to (small) test-set and the other utterances of test speakers are considered as a large-test-set. The remaining utterances of the other speakers are included in the training set. The test-set, large-test-set and train-set contain 5.9, 28.5 and 450 hours of speech respectively.\nThere are about 8300 utterances in Part3 which contain only Persian full names (i.e. first and family name pairs). Each phrase consists of several full names and their phoneme transcriptions were extracted automatically using a trained Grapheme-to-Phoneme (G2P). These utterances can be used to evaluate the performance of a systems for name recognition, which is usually more difficult than the normal speech recognition because of the lack of a reliable language model.\nExperiments and Results\nDue to the space limitation, we present results only for the Persian text-dependent speaker verification and speech recognition.\nExperiments and Results ::: Speaker Verification Experiments\nWe conducted an experiment on text-dependent speaker verification part of the database, using the i-vector based method proposed in BIBREF9, BIBREF10 and applied it to the Persian portion of Part1. In this experiment, 20-dimensional MFCC features along with first and second derivatives are extracted from 16 kHz signals using HTK BIBREF11 with 25 ms Hamming windowed frames with 15 ms overlap.\nThe reported results are obtained with a 400-dimensional gender independent i-vector based system. The i-vectors are first length-normalized and are further normalized using phrase- and gender-dependent Regularized Within-Class Covariance Normalization (RWCCN) BIBREF10. Cosine distance is used to obtain speaker verification scores and phrase- and gender-dependent s-norm is used for normalizing the scores. For aligning speech frames to Gaussian components, monophone HMMs with 3 states and 8 Gaussian components in each state are used BIBREF10. We only model the phonemes which appear in the 5 Persian text-dependent phrases.\nFor speaker verification experiments, the results were reported in terms of Equal Error Rate (EER) and Normalized Detection Cost Function as defined for NIST SRE08 ($\\mathrm {NDCF_{0.01}^{min}}$) and NIST SRE10 ($\\mathrm {NDCF_{0.001}^{min}}$). As shown in Table TABREF22, in text-dependent SV there are 4 types of trials: Target-Correct and Imposter-Correct refer to trials when the pass-phrase is uttered correctly by target and imposter speakers respectively, and in same manner, Target-Wrong and Imposter-Wrong refer to trials when speakers uttered a wrong pass-phrase. In this paper, only the correct trials (i.e. Target-Correct as target trials vs Imposter-Correct as non-target trials) are considered for evaluating systems as it has been proved that these are the most challenging trials in text-dependent SV BIBREF8, BIBREF12.\nTable TABREF23 shows the results of text-dependent experiments using Persian 100-spk and 3-sess setup. For filtering trials, the respondents' mobile brand and model were used in this experiment. In the table, the first two letters in the filter notation relate to the target trials and the second two letters (i.e. right side of the colon) relate for non-target trials. For target trials, the first Y means the enrolment and test utterances were recorded using a device with the same brand by the target speaker. The second Y letter means both recordings were done using exactly the same device model. Similarly, the first Y for non-target trials means that the devices of target and imposter speakers are from the same brand (i.e. manufacturer). The second Y means that, in addition to the same brand, both devices have the same model. So, the most difficult target trials are “NN”, where the speaker has used different a device at the test time. In the same manner, the most difficult non-target trials which should be rejected by the system are “YY” where the imposter speaker has used the same device model as the target speaker (note that it does not mean physically the same device because each speaker participated in the project using a personal mobile device). Hence, the similarity in the recording channel makes rejection more difficult.\nThe first row in Table TABREF23 shows the results for all trials. By comparing the results with the best published results on RSR2015 and RedDots BIBREF10, BIBREF8, BIBREF12, it is clear that the DeepMine database is more challenging than both RSR2015 and RedDots databases. For RSR2015, the same i-vector/HMM-based method with both RWCCN and s-norm has achieved EER less than 0.3% for both genders (Table VI in BIBREF10). The conventional Relevance MAP adaptation with HMM alignment without applying any channel-compensation techniques (i.e. without applying RWCCN and s-norm due to the lack of suitable training data) on RedDots Part1 for the male has achieved EER around 1.5% (Table XI in BIBREF10). It is worth noting that EERs for DeepMine database without any channel-compensation techniques are 2.1 and 3.7% for males and females respectively.\nOne interesting advantage of the DeepMine database compared to both RSR2015 and RedDots is having several target speakers with more than one mobile device. This is allows us to analyse the effects of channel compensation methods. The second row in Table TABREF23 corresponds to the most difficult trials where the target trials come from mobile devices with different models while imposter trials come from the same device models. It is clear that severe degradation was caused by this kind of channel effects (i.e. decreasing within-speaker similarities while increasing between-speaker similarities), especially for females.\nThe results in the third row show the condition when target speakers at the test time use exactly the same device that was used for enrollment. Comparing this row with the results in the first row proves how much improvement can be achieved when exactly the same device is used by the target speaker.\nThe results in the fourth row show the condition when imposter speakers also use the same device model at ",
+    "test time to fool the system. So, in this case, there is no device mismatch in all trials. By comparing the results with the third row, we can see how much degradation is caused if we only consider the non-target trials with the same device.\nThe fifth row shows similar results when the imposter speakers use device of the same brand as the target speaker but with a different model. Surprisingly, in this case, the degradation is negligible and it means that mobiles from a specific brand (manufacturer) have different recording channel properties.\nThe degraded female results in the sixth row as compared to the third row show the effect of using a different device model from the same brand for target trials. For males, the filters brings almost the same subsets of trials, which explains the very similar results in this case.\nLooking at the first two and the last row of Table TABREF23, one can notice the significantly worse performance obtained for the female trials as compared to males. Note that these three rows include target trials where the devices used for enrollment do not necessarily match the devices used for recording test utterances. On the other hand, in rows 3 to 6, which exclude such mismatched trials, the performance for males and females is comparable. This suggest that the degraded results for females are caused by some problematic trials with device mismatch. The exact reason for this degradation is so far unclear and needs a further investigation.\nIn the last row of the table, the condition of the second row is relaxed: the target device should have different model possibly from the same brand and imposter device only needs to be from the same brand. In this case, as was expected, the performance degradation is smaller than in the second row.\nExperiments and Results ::: Speech Recognition Experiments\nIn addition to speaker verification, we present several speech recognition experiments on Part3. The experiments were performed with the Kaldi toolkit BIBREF13. For training HMM-based MonoPhone model, only 20 thousands of shortest utterances are used and for other models the whole training data is used. The DNN based acoustic model is a time-delay DNN with low-rank factorized layers and skip connections without i-vector adaptation (a modified network from one of the best performing LibriSpeech recipes). The network is shown in Table TABREF25: there are 16 F-TDNN layers, with dimension 1536 and linear bottleneck layers of dimension 256. The acoustic model is trained for 10 epochs using lattice-free maximum mutual information (LF-MMI) with cross-entropy regularization BIBREF14. Re-scoring is done using a pruned trigram language model and the size of the dictionary is around 90,000 words.\nTable TABREF26 shows the results in terms of word error rate (WER) for different evaluated methods. As can be seen, the created database can be used to train well performing and practically usable Persian ASR models.\nConclusions\nIn this paper, we have described the final version of a large speech corpus, the DeepMine database. It has been collected using crowdsourcing and, according to the best of our knowledge, it is the largest public text-dependent and text-prompted speaker verification database in two languages: Persian and English. In addition, it is the largest text-independent speaker verification evaluation database, making it suitable to robustly evaluate state-of-the-art methods on different conditions. Alongside these appealing properties, it comes with phone-level transcription, making it suitable to train deep neural network models for Persian speech recognition.\nWe provided several evaluation protocols for each part of the database. The protocols allow researchers to investigate the performance of different methods in various scenarios and study the effects of channels, duration and phrase text on the performance. We also provide two test sets for speech recognition: One normal test set with a few minutes of speech for each speaker and one large test set with more (30 minutes on average) speech that can be used for any speaker adaptation method.\nAs baseline results, we reported the performance of an i-vector/HMM based method on Persian text-dependent part. Moreover, we conducted speech recognition experiments using conventional HMM-based methods, as well as state-of-the-art deep neural network based method using Kaldi toolkit with promising performance. Text-dependent results have shown that the DeepMine database is more challenging than RSR2015 and RedDots databases.\nAcknowledgments\nThe data collection project was mainly supported by Sharif DeepMine company. The work on the paper was supported by Czech National Science Foundation (GACR) project \"NEUREM3\" No. 19-26934X and the National Programme of Sustainability (NPU II) project \"IT4Innovations excellence in science - LQ1602\"."
+  ],
+  "questions": [
+    {
+      "id": "d230ce079b2e4ecf5d9a987fb750dcbc319a537bdcfcc3d4",
+      "question": "what is the source of the data?",
+      "references": [
+        "Android application"
+      ],
+      "native_question": "30af1926559079f59b0df055da76a3a34df8336f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3144,
+                  3679
+                ]
+              ],
+              "text": "DeepMine is publicly available for everybody with a variety of licenses for different users. It was collected using crowdsourcing BIBREF4. The data collection was done using an Android application. Each respondent installed the application on his/her personal device and recorded several phrases in different sessions. The Android application did various checks on each utterance and if it passed all of them, the respondent was directed to the next phrase. For more information about data collection scenario, please refer to BIBREF4."
+            }
+          ],
+          "id": "74f50dd7f7ea66d80ae8f3b3a3d1682181f0a1f0",
+          "kind": "text",
+          "reference": "Android application"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "Android app crowdsourcing",
+            "f1": 0.4,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Crowdsourced via Android app",
+            "f1": 0.3333333333333333,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "DeepMine",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "DeepMine",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.4,
+            "prediction": "crowdsourced Android app"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.3333333333333333,
+            "prediction": "crowdsourcing via Android app"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "DeepMine"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "crowdsourcing"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "DeepMine"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "The data was collected using crowdsourcing via an Android application."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "The data was collected using crowdsourcing via an Android application."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.13333333333333336,
+          "prediction": "The source of the data is crowdsourced via an Android app and post-processed with an alignment graph."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.16666666666666669,
+          "prediction": "The data was collected via Android app crowdsourcing from ~1969 speakers."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "The data was collected using crowdsourcing."
+        }
+      }
+    },
+    {
+      "id": "06feabc1e5ca23dbfd79cbb2ea42b436c85bf6ac6a8d4b14",
+      "question": "what accents are present in the corpus?",
+      "references": [
+        "Unanswerable",
+        "Unanswerable"
+      ],
+      "native_question": "b1a068c1050e2bed12d5c9550c73e59cd5b1f78d",
+      "source_annotations": [
+        {
+          "citations": [],
+          "id": "46fb8d1765fe85e6c534c49f3ad8bbf1c33a482d",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        },
+        {
+          "citations": [],
+          "id": "b55bb00383be46c2db9d5d758c096e65de7c7628",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "unanswerable"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "2048": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_json": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "DeepMine is a large-scale speech dataset designed to support deep learning research in speaker verification and automatic speech recognition, particularly for Persian. Collected between mid-2017 and end-2018, it features over 190,000 fully transcribed utterances and 10,000 with partial alignment, derived from 1,969 respondents—1,149 male and 820 female. About 297 respondents could not read English and used only Persian prompts, contributing to a gender imbalance in session counts (females: ~13,200 sessions; males: ~9,500), despite being 17% fewer in number. The dataset was gathered via an Android app using crowdsourcing, with each utterance validated through automated checks before inclusion.\n\nDeepMine consists of three parts. Part 1 contains fixed English and Persian phrases for text-dependent speaker verification, including phrases like “My voice is my password” and “OK Google.” Each speaker records five Persian phrases, with English speakers also recording five from the RedDots database. Three experimental setups vary the number of speakers in evaluation sets, with the 100-speaker, 3-session enrollment (3-sess) condition serving as the primary benchmark. For each setup, trial lists vary enrollment size (3–6 utterances) and include one test utterance, with a small dev set for parameter tuning. Imposter-Wrong trials are limited to one per Imposter-Correct trial to manage scale.\n\nPart 2 supports text-prompted verification using random sequences of Persian or English month/digit names. In each session, users record three enrollment sequences (all 12 months) and seven test sequences (3 or 4 words). English speakers also record sequences of digits, including one with all digits. Three evaluation setups define enrollment sessions from 1 to 3, with test utterances either short (3–4 words) or full (all words in different order). The 100-speaker, 1-session enrollment (1-sess) setup is the main condition. The dataset enables baseline evaluations for text-dependent speaker verification and Persian ASR, with full technical details and additional results to be published in future documentation.",
+          "stored_tokens": 466,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "5e8d1cc86b5bb49adabf9a3bc88b91948bb5b8c2ed8e3bd749808c57823fd33c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 46, \"rendered_sha256\": \"5e8d1cc86b5bb49adabf9a3bc88b91948bb5b8c2ed8e3bd749808c57823fd33c\", \"stored_tokens\": 466, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "DeepMine is a large-scale speech dataset designed to support deep learning research in speaker verification and automatic speech recognition, particularly for Persian. Collected between mid-2017 and end-2018, it features over 190,000 fully transcribed utterances and 10,000 with partial alignment, derived from 1,969 respondents—1,149 male and 820 female. About 297 respondents could not read English and used only Persian prompts, contributing to a gender imbalance in session counts (females: ~13,200 sessions; males: ~9,500), despite being 17% fewer in number. The dataset was gathered via an Android app using crowdsourcing, with each utterance validated through automated checks before inclusion.\n\nDeepMine consists of three parts. Part 1 contains fixed English and Persian phrases for text-dependent speaker verification, including phrases like “My voice is my password” and “OK Google.” Each speaker records five Persian phrases, with English speakers also recording five from the RedDots database. Three experimental setups vary the number of speakers in evaluation sets, with the 100-speaker, 3-session enrollment (3-sess) condition serving as the primary benchmark. For each setup, trial lists vary enrollment size (3–6 utterances) and include one test utterance, with a small dev set for parameter tuning. Imposter-Wrong trials are limited to one per Imposter-Correct trial to manage scale.\n\nPart 2 supports text-prompted verification using random sequences of Persian or English month/digit names. In each session, users record three enrollment sequences (all 12 months) and seven test sequences (3 or 4 words). English speakers also record sequences of digits, including one with all digits. Three evaluation setups define enrollment sessions from 1 to 3, with test utterances either short (3–4 words) or full (all words in different order). The 100-speaker, 1-session enrollment (1-sess) setup is the main condition. The dataset enables baseline evaluations for text-dependent speaker verification and Persian ASR, with full technical details and additional results to be published in future documentation.",
+          "stored_tokens": 466,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "5e8d1cc86b5bb49adabf9a3bc88b91948bb5b8c2ed8e3bd749808c57823fd33c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 224, \"reason\": \"over_budget:736>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"6d7ab29bb8c4d757e31d05cbd8733593ed95a5a2b523ebfb8762ec1a84077a9a\", \"stored_tokens\": 736, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:736>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 6, \"reason\": \"over_budget:518>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"bbbe9bf5047e2ec36d0c4b4cd875a3e199f8c71586ab2c201f5a23f054a365b3\", \"stored_tokens\": 518, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:518>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 6, \"reason\": \"over_budget:518>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"bbbe9bf5047e2ec36d0c4b4cd875a3e199f8c71586ab2c201f5a23f054a365b3\", \"stored_tokens\": 518, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:518>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "DeepMine is a large-scale speech dataset collected 2017–2018 via Android app crowdsourcing, with 190,000+ fully transcribed utterances and 10,000 with partial alignment from 1,969 respondents (1,149 male, 820 female). About 297 non-English speakers used only Persian prompts, causing gender imbalance (females: ~13,200 sessions; males: ~9,500). All utterances are validated through automated checks.\n\nPart 1 supports text-dependent speaker verification with fixed phrases like “My voice is my password” and “OK Google.” Each speaker records five Persian phrases; English speakers add five from RedDots. Three evaluation setups vary enrollment size (3–6 utterances) and test conditions, with 100-speaker, 3-session (3-sess) as primary benchmark. Imposter-Wrong trials are limited to one per Imposter-Correct trial.\n\nPart 2 enables text-prompted verification using random sequences of Persian or English month/digit names. Users record three enrollment sequences (all 12 months) and seven test sequences (3–4 words). English speakers also record digit sequences. The 100-speaker, 1-session (1-sess) setup is the main condition.\n\nPart 3 includes two speech recognition test sets: one with few minutes per speaker, one with 30 minutes average, suitable for adaptation. ASR experiments use Kaldi with HMM and DNN models. A DNN model with 16 F-TDNN layers and skip connections achieves low word error rates, showing strong performance.\n\nPerformance shows female speakers degrade more due to device mismatch in enrollment and test recording. When mismatches are excluded, male and female results become comparable. Devices from same brand but different models show negligible performance drop, indicating consistent channel properties. The dataset is the largest public text-dependent and text-prompted speaker verification database in Persian and English, and the largest text-independent evaluation database. It includes phone-level transcriptions for training deep neural networks.",
+          "stored_tokens": 442,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "519356d54b3665a78b43b9695d6411f3fb2fdf5e44fa3a128125e013648a5ee1",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 63, \"reason\": \"over_budget:575>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c240a87e47c53ac8bff4a5b3bc6ed89e6c5a476e8e2213d2b4bc7a16e127a1c1\", \"stored_tokens\": 575, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:575>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 70, \"rendered_sha256\": \"519356d54b3665a78b43b9695d6411f3fb2fdf5e44fa3a128125e013648a5ee1\", \"stored_tokens\": 442, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"availability\":\"Publicly available with multiple licenses; website hosts final version, limited samples, and metadata\",\"baseline_results\":[\"Text-dependent SV on official setups\",\"Persian ASR results\",\"Not reported for all parts; detailed in technical documentation and future paper\"],\"comparison_to_existing\":{\"ASR\":\"Addresses data gap for Persian language\",\"text_dependent\":\"Lacks large public datasets; RedDots used as training supplement\",\"text_independent\":\"Larger scale than RedDots (64 speakers)\"},\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions; data filtered for errors like insertions, deletions, substitutions, and disfluencies.\",\"datasets\":{\"text_dependent\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"text_independent\":\"Phrases with word- and phoneme-level transcription for ASR and text-independent SV\",\"text_prompted\":\"Random sequences of Persian month names (12 months for enrollment, 3 for test); English digits (all or 4 digits) for English speakers\"},\"deepmine_goal\":\"Collect large-scale speech data for deep learning in speaker verification and ASR, especially for Persian.\",\"evaluation_setups\":{\"text_dependent\":[\"100-spk with 3-session enrollment (3-sess) as main condition\",\"dev set for parameter tuning\",\"imposter-wrong trials limited to one per imposter-correct trial\"],\"text_prompted\":[\"100-spk with 1-session enrollment (1-sess) as main condition\",\"test utterances: 3/4 words or full sequence\",\"trials based on enrollment sessions (1–3) with 3–9 utterances\"]},\"post_processing\":\"Alignment using custom decoding graphs; removed erroneous utterances; retained 190k fully transcribed utterances and 10k with partial alignment.\",\"statistics\":{\"female_overrepresentation\":\"Yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non_english_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}}",
+          "stored_tokens": 459,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "27db4fd35ed22ebca7b1650510b2047f3eb13d4cd183721ac4d02c28c6e0ba21",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 53, \"rendered_sha256\": \"27db4fd35ed22ebca7b1650510b2047f3eb13d4cd183721ac4d02c28c6e0ba21\", \"stored_tokens\": 459, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"availability\":\"Publicly available with multiple licenses; website hosts final version, limited samples, and metadata\",\"baseline_results\":[\"Text-dependent SV on official setups\",\"Persian ASR results\",\"Not reported for all parts; detailed in technical documentation and future paper\"],\"comparison_to_existing\":{\"ASR\":\"Addresses data gap for Persian language\",\"text_dependent\":\"Lacks large public datasets; RedDots used as training supplement\",\"text_independent\":\"Larger scale than RedDots (64 speakers)\"},\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions; data filtered for errors like insertions, deletions, substitutions, and disfluencies.\",\"datasets\":{\"text_dependent\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"text_independent\":\"Phrases with word- and phoneme-level transcription for ASR and text-independent SV\",\"text_prompted\":\"Random sequences of Persian month names (12 months for enrollment, 3 for test); English digits (all or 4 digits) for English speakers\"},\"deepmine_goal\":\"Collect large-scale speech data for deep learning in speaker verification and ASR, especially for Persian.\",\"evaluation_setups\":{\"text_dependent\":[\"100-spk with 3-session enrollment (3-sess) as main condition\",\"dev set for parameter tuning\",\"imposter-wrong trials limited to one per imposter-correct trial\"],\"text_prompted\":[\"100-spk with 1-session enrollment (1-sess) as main condition\",\"test utterances: 3/4 words or full sequence\",\"trials based on enrollment sessions (1–3) with 3–9 utterances\"]},\"post_processing\":\"Alignment using custom decoding graphs; removed erroneous utterances; retained 190k fully transcribed utterances and 10k with partial alignment.\",\"statistics\":{\"female_overrepresentation\":\"Yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non_english_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}}",
+          "stored_tokens": 459,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "27db4fd35ed22ebca7b1650510b2047f3eb13d4cd183721ac4d02c28c6e0ba21",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 310, \"reason\": \"over_budget:822>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c2ab2e3d817e3c560fa6d92a2a2eeeb829d25e5e881ec5d89eea9a33e10f35ee\", \"stored_tokens\": 822, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:822>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 207, \"reason\": \"over_budget:719>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"5f9d1f298f9c210b9a6f7f43554aaa28835fddc7d5526f1f835aabc8dced1320\", \"stored_tokens\": 719, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:719>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 154, \"reason\": \"over_budget:666>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"6242060d05cf2c0341117233a1399e61cb871ef9aace4162489a66e4104b8671\", \"stored_tokens\": 666, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:666>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"availability\":\"Publicly available with multiple licenses; website hosts final version, limited samples, and metadata\",\"baseline_results\":[\"Text-dependent SV on official setups\",\"Persian ASR results\",\"Not reported for all parts; detailed in technical documentation and future paper\"],\"comparison_to_existing\":{\"ASR\":\"Addresses data gap for Persian language\",\"text_dependent\":\"Lacks large public datasets; RedDots used as training supplement\",\"text_independent\":\"Larger scale than RedDots (64 speakers)\"},\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions; data filtered for errors like insertions, deletions, substitutions, and disfluencies.\",\"datasets\":{\"text_dependent\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"text_independent\":\"Phrases with word- and phoneme-level transcription for ASR and text-independent SV\",\"text_prompted\":\"Random sequences of Persian month names (12 months for enrollment, 3 for test); English digits (all or 4 digits) for English speakers\"},\"deepmine_goal\":\"Collect large-scale speech data for deep learning in speaker verification and ASR, especially for Persian.\",\"evaluation_setups\":{\"text_dependent\":[\"100-spk with 3-session enrollment (3-sess) as main condition\",\"dev set for parameter tuning\",\"imposter-wrong trials limited to one per imposter-correct trial\"],\"text_prompted\":[\"100-spk with 1-session enrollment (1-sess) as main condition\",\"test utterances: 3/4 words or full sequence\",\"trials based on enrollment sessions (1–3) with 3–9 utterances\"]},\"post_processing\":\"Alignment using custom decoding graphs; removed erroneous utterances; retained 190k fully transcribed utterances and 10k with partial alignment.\",\"statistics\":{\"female_overrepresentation\":\"Yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non_english_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}}",
+          "stored_tokens": 459,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "27db4fd35ed22ebca7b1650510b2047f3eb13d4cd183721ac4d02c28c6e0ba21",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 149, \"reason\": \"over_budget:661>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"1452c1b530a9fa0c8bc1942935b22d27d777de3912e9c38d085678a212b703f4\", \"stored_tokens\": 661, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:661>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 22, \"reason\": \"over_budget:534>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"37519c80a48e28380965d3aaaad663291cc76466e4d53e8e6f80149b5a015256\", \"stored_tokens\": 534, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:534>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 10, \"reason\": \"over_budget:522>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"f2e96a02159fe94c5498b26aea967a9104dfaea350c4efe9082b1e35feddda4d\", \"stored_tokens\": 522, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:522>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Deep learning has become dominant in speech tasks, relying on powerful GPUs and large-scale datasets. In text-independent speaker verification, datasets like NIST SRE and VoxCeleb are widely available. In contrast, text-dependent speaker recognition lacks large public datasets; the main ones are RSR2015 and RedDots, with RedDots having only 64 speakers and limited training value. To address this gap, the DeepMine dataset was created as a benchmark for text-dependent speaker verification. It also supports Persian automatic speech recognition (ASR) by providing diverse, high-variability speech data across speakers, age, and dialects—critical for robust ASR models in languages like Persian.\n\nDeepMine was collected between mid-2017 and end-2018 using a crowdsourced Android app. Respondents recorded phrases in multiple sessions, with the app validating each utterance before proceeding. Problematic utterances—such as insertions, deletions, substitutions, or disfluencies—were filtered using a custom alignment method inspired by LibriSpeech. After cleaning, the database includes 190,000 fully transcribed utterances and 10,000 with partial alignment. Final data includes 1,969 respondents: 1,149 male, 820 female. About 297 respondents could not read English and used only Persian prompts. Females contributed more sessions (13,200) than males (9,500), despite being 17% fewer in number.\n\nThe database is divided into three parts. Part 1 contains fixed English and Persian phrases for text-dependent speaker verification. For each speaker, 5 Persian phrases are recorded, and English speakers also record 5 phrases from RedDots. Three experimental setups vary the number of speakers in evaluation sets, with 100-speaker setups using 3-session enrollment as the main condition. Each trial includes 3 to 6 enrollment utterances and one test utterance from a different session. For imposter trials, only one wrong phrase is created per correct one to manage scale. The 100-spk, 3-session setup is the primary evaluation condition.\n\nPart 2 focuses on text-prompted verification using random sequences of Persian month names. In each session, respondents hear 12-month sequences (enrollment) and shorter sequences (test). Each respondent completes 8 sessions, yielding 3 enrollment and 21 test utterances. English speakers also record sequences of English digits—full sets or 4-digit subsets. Three evaluation setups define enrollment sessions from 1 to 3, with test utterances either short (3–4 words) or full (all words in different order). The 100-spk, 1-session enrollment setup is the main condition for text-prompted tasks. The dataset supports both speaker verification and ASR training, with full transcription available for all parts. Final data is available online with limited samples and detailed technical documentation for future baseline results.",
+          "stored_tokens": 624,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "38123cedd21544d11b6a6a377b74ed6ff79f72c51b58890944148c8da2af6591",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 400, \"rendered_sha256\": \"38123cedd21544d11b6a6a377b74ed6ff79f72c51b58890944148c8da2af6591\", \"stored_tokens\": 624, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Deep learning dominates speech tasks, relying on large datasets and powerful GPUs. In text-independent speaker verification, datasets like NIST SRE and VoxCeleb are widely used, while text-dependent recognition lacks large public benchmarks. The DeepMine dataset addresses this gap, offering a comprehensive benchmark for text-dependent speaker verification and supporting Persian automatic speech recognition (ASR) with diverse, high-variability speech data across age, dialect, and speaker demographics.\n\nCollected between mid-2017 and end-2018 via a crowdsourced Android app, DeepMine includes 190,000 fully transcribed utterances and 10,000 with partial alignment from 1,969 respondents: 1,149 male, 820 female. About 297 respondents could not read English and used only Persian prompts. Females contributed more sessions (13,200) than males (9,500), despite being 17% fewer in number. The dataset is divided into three parts.\n\nPart 1 supports text-dependent speaker verification with fixed English and Persian phrases. Each speaker records five Persian phrases and five from RedDots. The primary evaluation setup uses 100 speakers and three enrollment sessions, with 3–6 enrollment utterances and one test utterance from a different session. Imposter trials include only one wrong phrase per correct one. Part 2 enables text-prompted verification using random sequences of Persian month names or English digits. Respondents complete eight sessions, yielding three enrollment and 21 test utterances. The main condition is 100-speaker enrollment with one session. Full transcriptions are available for all parts.\n\nPart 3 introduces text-independent (TI) speaker verification and speech recognition. Respondents hear eight pre-transcribed Persian phrases—mostly from news and Wikipedia—on the phone level. For non-English speakers, they receive 8 additional Persian phrases, totaling 24 per session. This part supports three applications: TI speaker verification, text-prompted verification with random text, and large-vocabulary Persian speech recognition. Two experimental setups define evaluation, development, and background sets: one includes respondents with at least 17 sessions for evaluation, 16 for development, and others for background; another uses 8 sessions for evaluation, 6–7 for development. Enrollment and test scenarios vary: 1 to 3 consecutive sessions (1sess to 3sess) or 8 sessions from different sessions; test can be one utterance (1utt) or all in one session (1sess), or cross-language (English test with Persian enrollment). The main setups are 1sess-1utt and 1sess-1sess for the 438-speaker set. For text-prompted tasks, the same setup applies with corresponding transcriptions.\n\nPart 3 also enables Persian speech recognition. It includes 50 test speakers (25 per gender) with 25–50 minutes of net speech, split into small and large test sets (5.9 and 28.5 hours) and a training set (450 hours). Additionally, 8,300 utterances contain only Persian full names with phoneme transcriptions via G2P, useful for evaluating name recognition systems, which are more challenging due to limited language models.\n\nExperiments used an i-vector method with 20-dimensional MFCC features (including first and second derivatives), extracted from 16 kHz signals using HTK with 25 ms frames and 15 ms overlap. Features were normalized using phrase- and gender-dependent RWCCN and s-norm. Monophone HMMs with 3 states and 8 Gaussians per state were used, modeling only phonemes in the five Persian phrases. Results are reported in EER and NDCF (NIST SRE08 and SRE10). Only correct trials (Target-Correct vs Imposter-Correct) are considered due to their difficulty. DeepMine outperforms RSR2015 and RedDots in challenge: without channel compensation, EERs are 2.1% (male) and 3.7% (female), compared to under 0.3% on RSR2015 and ~1.5% on RedDots. The dataset uniquely allows analysis of channel effects due to multiple devices per speaker. The most difficult trials involve different devices at test time (NN) or same device models for imposters (YY), showing significant degradation—especially for females—highlighting the importance of channel compensation.",
+          "stored_tokens": 948,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c7099fbc6c0fdb8cf6e3e1d842b0bd7004586eec7828098e10aea9cbab3a6f3b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 76, \"rendered_sha256\": \"c7099fbc6c0fdb8cf6e3e1d842b0bd7004586eec7828098e10aea9cbab3a6f3b\", \"stored_tokens\": 948, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "DeepMine is a large, public speech corpus collected via crowdsourced Android app from 1,969 respondents (1,149 male, 820 female), including 297 non-English speakers using Persian prompts. It contains 190,000 fully transcribed utterances and 10,000 with partial alignment. Females contributed more sessions (13,200) than males (9,500), despite being 17% fewer.  \n\nPart 1 supports text-dependent verification with five Persian and five RedDots phrases. Evaluation uses 100 speakers, 3–6 enrollment utterances, one test utterance from a different session. Imposter trials include only one wrong phrase per correct one.  \n\nPart 2 enables text-prompted verification with random Persian month names or English digits. Respondents complete eight sessions, yielding three enrollment and 21 test utterances. Main setup: 100-speaker enrollment with one session. Full transcriptions are available.  \n\nPart 3 supports text-independent verification and Persian speech recognition. Respondents hear eight pre-transcribed Persian phrases (news/Wikipedia), with eight additional ones for non-English speakers, totaling 24 per session. Evaluation includes 17+ sessions for evaluation, 16 for development, or 8/6–7 for evaluation/development. Enrollment and test scenarios vary: 1 to 3 consecutive sessions or 8 from different sessions; test can be one utterance (1utt) or all in one session (1sess), or cross-language. Main setups: 1sess-1utt and 1sess-1sess for 438 speakers. Text-prompted tasks use same setup with transcriptions.  \n\nSpeech recognition includes 50 test speakers (25 per gender), 25–50 minutes of speech, split into small (5.9 hours), large (28.5 hours) test sets, and 450-hour training set. 8,300 utterances contain only Persian full names with phoneme transcriptions via G2P, useful for name recognition.  \n\nExperiments use i-vector with 20-dimensional MFCC features (first and second derivatives), extracted from 16 kHz signals with 25 ms frames and 15 ms overlap. Features normalized with phrase- and gender-dependent RWCCN and s-norm. Monophone HMMs with 3 states and 8 Gaussians per state model only phonemes in five Persian phrases. Results in EER and NDCF (NIST SRE08/SRE10), with only correct trials considered. DeepMine outperforms RSR2015 and RedDots: EERs are 2.1% (male), 3.7% (female), vs. <0.3% on RSR2015 and ~1.5% on RedDots.  \n\nChannel effects are significant: device mismatch degrades performance, especially for females. When target and imposter use same brand but different models, degradation is negligible. For males, performance remains stable. Female degradation in mismatched trials is likely due to problematic device combinations. When target device differs in model and imposter shares brand, degradation is reduced.  \n\nSpeech recognition experiments use Kaldi. HMM models train on 20,000 shortest utterances or full data. DNN model has 16 F-TDNN layers (1536 dim), 256-dim bottleneck, skip connections, no i-vector adaptation, trained for 10 epochs with LF-MMI and cross-entropy. Re-scoring uses pruned trigram model with 90,000-word dictionary. Results show low WER, indicating strong performance for Persian ASR.  \n\nDeepMine is the largest public text-dependent and text-prompted speaker verification database in Persian and English. It is the largest text-independent evaluation database, enabling robust testing under varied conditions. Includes phone-level transcriptions for training deep neural network models. Two test sets available: normal (short) and large (up to 30 minutes) for adaptation.",
+          "stored_tokens": 869,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "a593c3e1d67294259ff407337b52c44eb681f189e6cc531de7bcb21454a74ad7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 111, \"reason\": \"over_budget:1135>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"d27787adef7d00cce46ca5cbdc340df8254e9454e3bbcb5302f608b48629c745\", \"stored_tokens\": 1135, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1135>1024",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 155, \"rendered_sha256\": \"a593c3e1d67294259ff407337b52c44eb681f189e6cc531de7bcb21454a74ad7\", \"stored_tokens\": 869, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"DeepMine\":{\"context\":\"text-dependent speaker verification lacks large-scale public datasets; DeepMine fills this gap; designed for deep learning, especially in Persian\",\"data_collection\":{\"availability\":\"publicly available with multiple licenses; website includes samples and status\",\"baseline_results\":{\"future\":\"detailed in technical documentation and future journal paper\",\"omitted\":[\"all database parts and conditions\"],\"reported\":[\"text-dependent speaker verification\",\"Persian ASR\"]},\"database_parts\":{\"Part1\":{\"enrollment\":\"5 Persian phrases; 5 English phrases for English-readers\",\"evaluation\":\"main condition: 100-spk, 3-sess, 3-6 enrollment, 1 test utterance\",\"phrases\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"setup\":\"3 experimental setups with 100-spk as main condition (3-sess enrollment)\",\"trials\":{\"IC\":\"one per imposter trial\",\"IW\":\"one per IC trial\",\"main_condition\":\"100-spk, 3-sess, 3-6 enrollment utterances per trial\"},\"type\":\"text-dependent\"},\"Part2\":{\"additional\":\"English digit sequences for English-readers (all digits or 4 digits)\",\"main_condition\":\"100-spk, 1-sess, 3-word test\",\"method\":\"3 random sequences of Persian months (12 months for enrollment, 3 for test)\",\"setup\":\"3 experimental setups with 100-spk as main condition (1-sess enrollment)\",\"test_conditions\":[\"3-word sequence\",\"full sequence (all words, different order)\"],\"trials\":\"based on enrollment sessions (1-3), test utterances vary in length\",\"type\":\"text-prompted\"},\"Part3\":{\"application\":\"Persian ASR training and text-independent speaker verification\",\"comparison\":\"similar to RedDots Part4\",\"type\":\"text-independent\",\"use\":\"random phrases with word/phoneme-level transcription for ASR and text-independent SV\"}},\"duration\":\"mid-2017 to end-2018\",\"final_release\":\"beginning of 2019\",\"method\":\"crowdsourcing via Android app\",\"post_processing\":\"alignment-based filtering for errors (insertions, deletions, substitutions, disfluencies); kept 190k full-transcription utterances and 10k sub-aligned ones\",\"statistics\":{\"female_overrepresentation\":\"yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non-English_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}},\"key_datasets\":[\"RedDots (used for English phrases in Part1)\",\"VoxCeleb (background for text-independent speaker verification)\"],\"purpose\":\"Collect large-scale speech data for deep learning in speaker verification and Persian ASR\"}}",
+          "stored_tokens": 607,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "49b11ed94213692d88c57b2766de97936bba32fb1450c5eb07615e738a93fe6a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 417, \"rendered_sha256\": \"49b11ed94213692d88c57b2766de97936bba32fb1450c5eb07615e738a93fe6a\", \"stored_tokens\": 607, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"DeepMine\":{\"context\":\"text-dependent speaker verification lacks large-scale public datasets; DeepMine fills this gap; designed for deep learning, especially in Persian\",\"data_collection\":{\"availability\":\"publicly available with multiple licenses; website includes samples and status\",\"baseline_results\":{\"future\":\"detailed in technical documentation and future journal paper\",\"omitted\":[\"all database parts and conditions\"],\"reported\":[\"text-dependent speaker verification\",\"Persian ASR\"]},\"database_parts\":{\"Part1\":{\"enrollment\":\"5 Persian phrases; 5 English phrases for English-readers\",\"evaluation\":\"main condition: 100-spk, 3-sess, 3-6 enrollment, 1 test utterance\",\"phrases\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"setup\":\"3 experimental setups with 100-spk as main condition (3-sess enrollment)\",\"trials\":{\"IC\":\"one per imposter trial\",\"IW\":\"one per IC trial\",\"main_condition\":\"100-spk, 3-sess, 3-6 enrollment utterances per trial\"},\"type\":\"text-dependent\"},\"Part2\":{\"additional\":\"English digit sequences for English-readers (all digits or 4 digits)\",\"main_condition\":\"100-spk, 1-sess, 3-word test\",\"method\":\"3 random sequences of Persian months (12 months for enrollment, 3 for test)\",\"setup\":\"3 experimental setups with 100-spk as main condition (1-sess enrollment)\",\"test_conditions\":[\"3-word sequence\",\"full sequence (all words, different order)\"],\"trials\":\"based on enrollment sessions (1-3), test utterances vary in length\",\"type\":\"text-prompted\"},\"Part3\":{\"application\":\"Persian ASR training and text-independent speaker verification\",\"comparison\":\"similar to RedDots Part4\",\"type\":\"text-independent\",\"use\":\"random phrases with word/phoneme-level transcription for ASR and text-independent SV\"}},\"duration\":\"mid-2017 to end-2018\",\"final_release\":\"beginning of 2019\",\"method\":\"crowdsourcing via Android app\",\"post_processing\":\"alignment-based filtering for errors (insertions, deletions, substitutions, disfluencies); kept 190k full-transcription utterances and 10k sub-aligned ones\",\"statistics\":{\"female_overrepresentation\":\"yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non-English_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}},\"key_datasets\":[\"RedDots (used for English phrases in Part1)\",\"VoxCeleb (background for text-independent speaker verification)\"],\"purpose\":\"Collect large-scale speech data for deep learning in speaker verification and Persian ASR\"}}",
+          "stored_tokens": 607,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "49b11ed94213692d88c57b2766de97936bba32fb1450c5eb07615e738a93fe6a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 54, \"reason\": \"over_budget:1078>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"ad1745567620ab49121eac463883d0c5307a286a08ca9f475a92e04b26e41ca9\", \"stored_tokens\": 1078, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:1078>1024",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"DeepMine\":{\"context\":\"text-dependent speaker verification lacks large-scale public datasets; DeepMine fills this gap; designed for deep learning, especially in Persian\",\"data_collection\":{\"availability\":\"publicly available with multiple licenses; website includes samples and status\",\"baseline_results\":{\"future\":\"detailed in technical documentation and future journal paper\",\"omitted\":[\"all database parts and conditions\"],\"reported\":[\"text-dependent speaker verification\",\"Persian ASR\"]},\"database_parts\":{\"Part1\":{\"enrollment\":\"5 Persian phrases; 5 English phrases for English-readers\",\"evaluation\":\"main condition: 100-spk, 3-sess, 3-6 enrollment, 1 test utterance\",\"phrases\":[\"My voice is my password\",\"OK Google\",\"Artificial intelligence is for real\",\"Actions speak louder than words\",\"There is no such thing as a free lunch\"],\"setup\":\"3 experimental setups with 100-spk as main condition (3-sess enrollment)\",\"trials\":{\"IC\":\"one per imposter trial\",\"IW\":\"one per IC trial\",\"main_condition\":\"100-spk, 3-sess, 3-6 enrollment utterances per trial\"},\"type\":\"text-dependent\"},\"Part2\":{\"additional\":\"English digit sequences for English-readers (all digits or 4 digits)\",\"main_condition\":\"100-spk, 1-sess, 3-word test\",\"method\":\"3 random sequences of Persian months (12 months for enrollment, 3 for test)\",\"setup\":\"3 experimental setups with 100-spk as main condition (1-sess enrollment)\",\"test_conditions\":[\"3-word sequence\",\"full sequence (all words, different order)\"],\"trials\":\"based on enrollment sessions (1-3), test utterances vary in length\",\"type\":\"text-prompted\"},\"Part3\":{\"application\":\"Persian ASR training and text-independent speaker verification\",\"comparison\":\"similar to RedDots Part4\",\"type\":\"text-independent\",\"use\":\"random phrases with word/phoneme-level transcription for ASR and text-independent SV\"}},\"duration\":\"mid-2017 to end-2018\",\"final_release\":\"beginning of 2019\",\"method\":\"crowdsourcing via Android app\",\"post_processing\":\"alignment-based filtering for errors (insertions, deletions, substitutions, disfluencies); kept 190k full-transcription utterances and 10k sub-aligned ones\",\"statistics\":{\"female_overrepresentation\":\"yes, despite 17% fewer respondents\",\"females\":820,\"males\":1149,\"non-English_readers\":297,\"respondents\":1969,\"sessions_females\":13200,\"sessions_males\":9500}},\"key_datasets\":[\"RedDots (used for English phrases in Part1)\",\"VoxCeleb (background for text-independent speaker verification)\"],\"purpose\":\"Collect large-scale speech data for deep learning in speaker verification and Persian ASR\"}}",
+          "stored_tokens": 607,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "49b11ed94213692d88c57b2766de97936bba32fb1450c5eb07615e738a93fe6a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "DeepMine is a large-scale, publicly available speech dataset designed to support deep learning research in speaker verification and automatic speech recognition, particularly for Persian. It was collected between mid-2017 and end-2018 using a crowdsourced Android app, with data collection finalized by early 2019. The dataset includes over 190,000 fully transcribed utterances and 10,000 partially aligned ones after post-processing. It features 1,969 respondents—1,149 male and 820 female—with 297 non-English readers who only responded to Persian prompts. Women contribute more sessions (13,200) than men (9,500), despite being 17% fewer in number.\n\nThe database is divided into three parts. Part 1 contains fixed English and Persian phrases for text-dependent speaker verification, including phrases like “My voice is my password” and “OK Google.” Each speaker records five Persian phrases, and English-reading speakers also record five from the RedDots dataset. Three experimental setups vary the number of speakers in evaluation sets, with the 100-speaker, 3-session enrollment (3-sess) condition serving as the primary benchmark. For each setup, trial lists vary enrollment size (3–6 utterances) and include both Imposter-Correct and Imposter-Wrong trials, with the latter limited to one per correct trial to manage scale.\n\nPart 2 supports text-prompted verification using random sequences of Persian month names. In each session, users hear sequences of all 12 months (enrollment) or shorter sequences (test). Each respondent completes eight sessions, recording three full enrollment sequences and 21 test phrases. English-reading users also record sequences of English digits, either full or partial. Three evaluation setups are defined, with the 100-speaker, one-session enrollment (1-sess) condition as the main benchmark. Trials use varying numbers of enrollment utterances (3–9) and test types: short sequences or full permutations of enrollment words.\n\nPart 3 includes randomly generated phrases with word- and phoneme-level transcriptions, enabling text-independent speaker verification and serving as a resource for Persian ASR training. The dataset is structured to address key gaps in existing benchmarks, especially the lack of large-scale, publicly available data for text-dependent speaker verification and Persian ASR. Baseline results are reported for speaker verification and Persian ASR, though not for all configurations. Full technical details and additional results will be published in future documentation and journal papers. The database is accessible via its official website with limited sample audio.",
+          "stored_tokens": 548,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d3096c6cf5fbdfcd2ad7c4ca6c0fa51ee753caa64e80ebd4b5c78c01541c16eb",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1500, \"rendered_sha256\": \"d3096c6cf5fbdfcd2ad7c4ca6c0fa51ee753caa64e80ebd4b5c78c01541c16eb\", \"stored_tokens\": 548, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "DeepMine is a large-scale, publicly available speech dataset focused on supporting deep learning research in Persian speaker verification and automatic speech recognition. Collected between mid-2017 and early 2019 via a crowdsourced Android app, it includes over 190,000 fully transcribed utterances and 10,000 partially aligned ones, involving 1,969 respondents—1,149 male and 820 female—with women contributing more sessions (13,200) than men (9,500), despite being 17% fewer in number. Among respondents, 297 are non-English speakers who only responded to Persian prompts.\n\nThe dataset is structured into three parts. Part 1 supports text-dependent speaker verification using fixed English and Persian phrases like “My voice is my password” and “OK Google.” Each speaker records five Persian phrases, with English-reading users also recording five from the RedDots dataset. Evaluation setups vary enrollment size (3–6 utterances) and include both Imposter-Correct and Imposter-Wrong trials, with only one Imposter-Wrong per correct trial. The 100-speaker, 3-session enrollment (3-sess) setup serves as the primary benchmark.\n\nPart 2 enables text-prompted verification using random sequences of Persian month names. Respondents complete eight sessions: three full enrollment sequences and 21 test phrases. English-reading users also record English digit sequences. Evaluation setups vary enrollment size (3–9 utterances) and test types—short sequences or full permutations. The 100-speaker, one-session enrollment (1-sess) setup is the main benchmark.\n\nPart 3 introduces text-independent speaker verification and supports Persian speech recognition. It includes 8 pre-transcribed Persian phrases drawn from news and Wikipedia, with non-English speakers receiving 8 additional Persian phrases to reach 24 total per session. This part supports three applications: text-independent speaker verification, text-prompted verification with random text, and large-vocabulary Persian speech recognition. For speaker verification, two experimental setups are defined: one including respondents with at least 17 sessions in evaluation, 16 in development, and others in background; another with 8 or more sessions in evaluation, 6–7 in development, and the rest in background. Enrollment uses 1–3 consecutive sessions or 8 sessions from different times; test uses one utterance (1utt) or all utterances in one session (1sess), or cross-language testing with English phrases. The 1sess-1utt and 1sess-1sess setups for the 438-speaker group are primary benchmarks. For speech recognition, 50 speakers (25 per gender) with 25–50 minutes of net speech are selected. Their first five sessions form a small test set (5.9 hours), the rest form a large test set (28.5 hours), and the remaining speech is used for training (450 hours). Additionally, 8,300 utterances of Persian full names with phoneme transcriptions are available for name recognition evaluation, which is particularly challenging due to limited language models.\n\nBaseline results are reported for text-dependent speaker verification and Persian speech recognition, though not for all configurations. The i-vector method with RWCCN and s-norm normalization is used, extracting 20-dimensional MFCC features with derivatives from 16 kHz signals. Results are reported in EER and NDCF metrics. DeepMine is more challenging than RSR2015 and RedDots, especially in channel effects—where device differences degrade performance, particularly for females. The dataset uniquely allows analysis of channel effects due to multiple devices per speaker, enabling evaluation of channel compensation techniques.",
+          "stored_tokens": 786,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7319890b0ba1fb053084e81abeb53b3bd8f6872c5c6ae813f078f4fd3e3f3dfe",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1262, \"rendered_sha256\": \"7319890b0ba1fb053084e81abeb53b3bd8f6872c5c6ae813f078f4fd3e3f3dfe\", \"stored_tokens\": 786, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "DeepMine is a large, publicly available speech dataset designed to advance deep learning research in Persian speaker verification and automatic speech recognition. Collected between mid-2017 and early 2019 through a crowdsourced Android app, it includes over 190,000 fully transcribed utterances and 10,000 partially aligned ones from 1,969 respondents—1,149 male and 820 female—where women contributed more sessions (13,200) than men (9,500), despite being 17% fewer in number. Among them, 297 are non-English speakers who only responded to Persian prompts.\n\nThe dataset is divided into three parts. Part 1 supports text-dependent speaker verification using fixed phrases like “My voice is my password” and “OK Google,” with each speaker recording five Persian phrases. English-reading users also record five from the RedDots dataset. Evaluation varies enrollment size (3–6 utterances) and includes Imposter-Correct and Imposter-Wrong trials, with only one Imposter-Wrong per correct trial. The 100-speaker, 3-session enrollment (3-sess) setup is the primary benchmark.\n\nPart 2 enables text-prompted verification using random sequences of Persian month names, with eight sessions per respondent—three full enrollment sequences and 21 test phrases. English-reading users also record English digit sequences. Evaluation varies enrollment size (3–9 utterances) and test types (short sequences or full permutations). The 100-speaker, one-session enrollment (1-sess) setup is the main benchmark.\n\nPart 3 supports text-independent verification and Persian speech recognition. It includes 8 pre-transcribed Persian phrases from news and Wikipedia, with non-English speakers receiving 8 additional ones to reach 24 per session. For speaker verification, two experimental setups are defined: one with 17+ evaluation and 16+ development sessions, and another with 8+ evaluation and 6–7 development sessions. Enrollment uses 1–3 consecutive or 8 time-separated sessions; testing uses one utterance (1utt) or all in one session (1sess), or cross-language English phrases. The 1sess-1utt and 1sess-1sess setups for 438 speakers are primary benchmarks. For speech recognition, 50 speakers (25 per gender) with 25–50 minutes of net speech are selected. Their first five sessions form a 5.9-hour test set, the rest a 28.5-hour large test set, and the remainder is used for training (450 hours). Additionally, 8,300 Persian full-name utterances with phoneme transcriptions are available for name recognition, a challenging task due to limited language models.\n\nBaseline results are reported for text-dependent verification and speech recognition using i-vector with RWCCN and s-norm normalization, extracting 20-dimensional MFCC features with derivatives from 16 kHz signals. Performance is measured in EER and NDCF. DeepMine is more challenging than RSR2015 and RedDots, especially in channel effects—device differences degrade performance, particularly for females. The dataset uniquely enables analysis of channel effects due to multiple devices per speaker, allowing evaluation of channel compensation techniques.\n\nExperiments show that device mismatch significantly degrades performance, especially for females. When enrollment and test devices differ, female performance drops sharply, while male performance remains stable. However, when target and imposter devices share the same brand (even different models), degradation is negligible. This suggests that mobiles from the same brand have consistent channel properties. The degradation in female results is likely due to problematic device-mismatched trials, a phenomenon not yet fully understood. When only same-brand devices are required for imposters, performance improves, indicating that brand-level channel consistency matters.\n\nSpeech recognition experiments use the Kaldi toolkit. HMM-based models use only 20,000 shortest utterances for training, while DNN models use the full dataset. The DNN model features 16 F-TDNN layers (1536 dimensions) with 256-dimensional linear bottlenecks, skip connections, and no i-vector adaptation. It is trained for 10 epochs using LF-MMI with cross-entropy regularization. Re-scoring uses a pruned trigram language model with a 90,000-word dictionary. Results show low word error rates, demonstrating that DeepMine supports the training of practical, high-performance Persian ASR models.\n\nDeepMine is the largest public database for text-dependent and text-prompted speaker verification in Persian and English, and the largest for text-independent verification. It includes phone-level transcriptions, enabling robust training of deep neural networks for Persian speech recognition. It offers multiple evaluation protocols to study effects of channel, duration, and phrase text. Two test sets are provided: a small one for basic evaluation and a large one (30 minutes average) for speaker adaptation. Baseline results confirm its difficulty relative to RSR2015 and RedDots.",
+          "stored_tokens": 1065,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d27c5e1bf679d5cf87a018b94e6593bde96431f200fa57b33e9a8de6f4f84aea",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 983, \"rendered_sha256\": \"d27c5e1bf679d5cf87a018b94e6593bde96431f200fa57b33e9a8de6f4f84aea\", \"stored_tokens\": 1065, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"availability\":\"Publicly available with multiple licenses; website hosts final database, limited samples, and metadata.\",\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions with real-time validation; post-processing filtered out insertions, deletions, substitutions, and disfluencies.\",\"database_parts\":\"Three parts: Part1 (text-dependent), Part2 (text-prompted), Part3 (text-independent with transcription for ASR).\",\"datasets_compared\":\"RedDots (300 speakers, controlled, used as training for DeepMine Part1); VoxCeleb (large-scale for text-independent speaker verification).\",\"deepmine_project\":\"A large-scale speech dataset collected between mid-2017 and end-2018 for deep learning in speaker verification and ASR, released in early 2019.\",\"evaluation\":\"Official trial lists defined for each setup to study enrollment data effects; baseline results reported for text-dependent speaker verification and Persian ASR; full results in technical documentation and future paper.\",\"language_coverage\":\"Primarily Persian; English phrases used for testing and training with English-reading speakers.\",\"limitations\":\"No large-scale public dataset for text-dependent speaker verification; baseline results not reported for all parts due to space constraints.\",\"part1_td\":\"Fixed Persian phrases (5 per speaker); English speakers also record 5 RedDots phrases; three experimental setups with 100–300 speakers; main condition: 100-spk with 3-session enrollment (3-sess); 3–6 enrollment utterances per trial, one test utterance; Imposter-Wrong trials limited to one per Imposter-Correct trial.\",\"part2_tp\":\"3 random sequences of Persian months per session (12-month enrollment, 3-month test); 3 English digit sequences (all digits or 4 digits) for English speakers; three experimental setups; main condition: 100-spk with 1-session enrollment (1-sess); trials based on 1–3 sessions (3–9 utterances); test types: 3/4-word or full-word sequences.\",\"part3\":\"Phrases with word- and phoneme-level transcription for text-independent speaker verification and Persian ASR training; similar to RedDots Part4.\",\"post_processing\":\"Used alignment with custom decoding graphs (similar to LibriSpeech) to detect and remove errors; after cleaning, 190k full-transcription utterances and 10k sub-aligned utterances remain.\",\"statistics\":\"1969 respondents (1149 male, 820 female); 297 non-English readers (only Persian prompts); 13,200 female sessions, 9,500 male sessions (females over-represented in sessions despite 17% smaller count).\"}",
+          "stored_tokens": 577,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e136945c5527e4bc3904b9f70f90f5301689e51f75d686337b4677f53c283c54",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1471, \"rendered_sha256\": \"e136945c5527e4bc3904b9f70f90f5301689e51f75d686337b4677f53c283c54\", \"stored_tokens\": 577, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"availability\":\"Publicly available with multiple licenses; website hosts final database, limited samples, and metadata.\",\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions with real-time validation; post-processing filtered out insertions, deletions, substitutions, and disfluencies.\",\"database_parts\":\"Three parts: Part1 (text-dependent), Part2 (text-prompted), Part3 (text-independent with transcription for ASR).\",\"datasets_compared\":\"RedDots (300 speakers, controlled, used as training for DeepMine Part1); VoxCeleb (large-scale for text-independent speaker verification).\",\"deepmine_project\":\"A large-scale speech dataset collected between mid-2017 and end-2018 for deep learning in speaker verification and ASR, released in early 2019.\",\"evaluation\":\"Official trial lists defined for each setup to study enrollment data effects; baseline results reported for text-dependent speaker verification and Persian ASR; full results in technical documentation and future paper.\",\"experiments\":\"Text-dependent SV using i-vector/HMM with RWCCN and s-norm; 20-dimensional MFCC features with derivatives; 3-state monophone HMMs with 8 Gaussians; only phonemes from 5 fixed Persian phrases; EERs compared to RSR2015 (<0.3%) and RedDots (~1.5% for male); DeepMine shows higher EERs (2.1% male, 3.7% female) without channel compensation; channel effects significantly degrade performance, especially for females; same-device enrollment improves performance.\",\"language_coverage\":\"Primarily Persian; English phrases used for testing and training with English-reading speakers.\",\"limitations\":\"No large-scale public dataset for text-dependent speaker verification; baseline results not reported for all parts due to space constraints.\",\"part1_td\":\"Fixed Persian phrases (5 per speaker); English speakers also record 5 RedDots phrases; three experimental setups with 100–300 speakers; main condition: 100-spk with 3-session enrollment (3-sess); 3–6 enrollment utterances per trial, one test utterance; Imposter-Wrong trials limited to one per Imposter-Correct trial.\",\"part2_tp\":\"3 random sequences of Persian months per session (12-month enrollment, 3-month test); 3 English digit sequences (all digits or 4 digits) for English speakers; three experimental setups; main condition: 100-spk with 1-session enrollment (1-sess); trials based on 1–3 sessions (3–9 utterances); test types: 3/4-word or full-word sequences.\",\"part3\":\"8 Persian phrases (from news and Persian Wikipedia) with phone-level transcription; 24 phrases per session for non-English readers; used for text-independent speaker verification, text-prompted SV with random text, and Persian speech recognition; includes full names with phoneme transcriptions via G2P; 8300 utterances of full names for name recognition.\",\"post_processing\":\"Used alignment with custom decoding graphs (similar to LibriSpeech) to detect and remove errors; after cleaning, 190k full-transcription utterances and 10k sub-aligned utterances remain.\",\"speech_recognition\":\"50 speakers (25 male, 25 female) selected with 25–50 min net speech; test set: 5.9 hours (first 5 sessions); large-test set: 28.5 hours; training set: 450 hours; 8300 full-name utterances with phoneme transcriptions for name recognition (challenging due to lack of language model).\",\"statistics\":\"1969 respondents (1149 male, 820 female); 297 non-English readers (only Persian prompts); 13,200 female sessions, 9,500 male sessions (females over-represented in sessions despite 17% smaller count).\",\"text_independent_sv\":\"4 enrollment scenarios (1–3 consecutive sessions or 8 sessions from different sessions); 4 test scenarios (1 utterance or all in one session; cross-language with English phrases); main setups: 1sess-1utt and 1sess-1sess (438-spk); device filtering used in evaluation; most difficult trials: target on different device (NN), imposter on same device (YY); EERs without channel compensation: 2.1% (male), 3.7% (female); channel effects degrade performance, especially for females.\",\"text_prompted_sv\":\"Same setup as text-independent SV with corresponding utterance transcriptions.\"}",
+          "stored_tokens": 979,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3326f087696dbe8d379082df352be09f2b64c14e883653bb53c2247afd3ed4f2",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1069, \"rendered_sha256\": \"3326f087696dbe8d379082df352be09f2b64c14e883653bb53c2247afd3ed4f2\", \"stored_tokens\": 979, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"acknowledgments\":\"Supported by Sharif DeepMine company, GACR project 'NEUREM3' No. 19-26934X, and NPU II project 'IT4Innovations excellence in science - LQ1602'.\",\"asr_experiments\":\"Performed with Kaldi toolkit; HMM-based model trained on 20k shortest utterances; DNN model uses 16 F-TDNN layers (dim 1536), linear bottleneck (dim 256), skip connections, no i-vector adaptation; trained for 10 epochs with LF-MMI and cross-entropy; re-scoring with pruned trigram LM (90k words); WER results show strong performance for Persian ASR.\",\"availability\":\"Publicly available with multiple licenses; website hosts final database, limited samples, and metadata.\",\"conclusion\":\"DeepMine is the largest public text-dependent and text-prompted speaker verification database in Persian and English; largest text-independent speaker verification database; includes phone-level transcription for training deep ASR models; supports robust evaluation under various conditions; enables practical Persian ASR model development.\",\"data_collection\":\"Crowdsourced via Android app; respondents recorded phrases in multiple sessions with real-time validation; post-processing filtered out insertions, deletions, substitutions, and disfluencies.\",\"database_parts\":\"Three parts: Part1 (text-dependent), Part2 (text-prompted), Part3 (text-independent with transcription for ASR).\",\"datasets_compared\":\"RedDots (300 speakers, controlled, used as training for DeepMine Part1); VoxCeleb (large-scale for text-independent speaker verification).\",\"deepmine_project\":\"A large-scale speech dataset collected between mid-2017 and end-2018 for deep learning in speaker verification and ASR, released in early 2019.\",\"evaluation\":\"Official trial lists defined for each setup to study enrollment data effects; baseline results reported for text-dependent speaker verification and Persian ASR; full results in technical documentation and future paper.\",\"experiments\":\"Text-dependent SV using i-vector/HMM with RWCCN and s-norm; 20-dimensional MFCC features with derivatives; 3-state monophone HMMs with 8 Gaussians; only phonemes from 5 fixed Persian phrases; EERs compared to RSR2015 (<0.3%) and RedDots (~1.5% for male); DeepMine shows higher EERs (2.1% male, 3.7% female) without channel compensation; channel effects significantly degrade performance, especially for females; same-device enrollment improves performance.\",\"language_coverage\":\"Primarily Persian; English phrases used for testing and training with English-reading speakers.\",\"limitations\":\"No large-scale public dataset for text-dependent speaker verification; baseline results not reported for all parts due to space constraints.\",\"part1_td\":\"Fixed Persian phrases (5 per speaker); English speakers also record 5 RedDots phrases; three experimental setups with 100–300 speakers; main condition: 100-spk with 3-session enrollment (3-sess); 3–6 enrollment utterances per trial, one test utterance; Imposter-Wrong trials limited to one per Imposter-Correct trial.\",\"part2_tp\":\"3 random sequences of Persian months per session (12-month enrollment, 3-month test); 3 English digit sequences (all digits or 4 digits) for English speakers; three experimental setups; main condition: 100-spk with 1-session enrollment (1-sess); trials based on 1–3 sessions (3–9 utterances); test types: 3/4-word or full-word sequences.\",\"part3\":\"8 Persian phrases (from news and Persian Wikipedia) with phone-level transcription; 24 phrases per session for non-English readers; used for text-independent speaker verification, text-prompted SV with random text, and Persian speech recognition; includes full names with phoneme transcriptions via G2P; 8300 utterances of full names for name recognition.\",\"performance_comparison\":\"DeepMine outperforms RSR2015 and RedDots in text-dependent SV; female performance degrades significantly with device mismatch; same-brand different-model devices show negligible degradation; device mismatch is a major source of female performance drop; channel effects are more severe for females; same-device enrollment improves results.\",\"post_processing\":\"Used alignment with custom decoding graphs (similar to LibriSpeech) to detect and remove errors; after cleaning, 190k full-transcription utterances and 10k sub-aligned utterances remain.\",\"speech_recognition\":\"50 speakers (25 male, 25 female) selected with 25–50 min net speech; test set: 5.9 hours (first 5 sessions); large-test set: 28.5 hours; training set: 450 hours; 8300 full-name utterances with phoneme transcriptions for name recognition (challenging due to lack of language model).\",\"statistics\":\"1969 respondents (1149 male, 820 female); 297 non-English readers (only Persian prompts); 13,200 female sessions, 9,500 male sessions (females over-represented in sessions despite 17% smaller count).\",\"text_independent_sv\":\"4 enrollment scenarios (1–3 consecutive sessions or 8 sessions from different sessions); 4 test scenarios (1 utterance or all in one session; cross-language with English phrases); main setups: 1sess-1utt and 1sess-1sess (438-spk); device filtering used in evaluation; most difficult trials: target on different device (NN), imposter on same device (YY); EERs without channel compensation: 2.1% (male), 3.7% (female); channel effects degrade performance, especially for females.\",\"text_prompted_sv\":\"Same setup as text-independent SV with corresponding utterance transcriptions.\"}",
+          "stored_tokens": 1263,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "eed191797343800a4e07178ce22b63142c8d18de5e61d9093d2ba5ce2a0f263a",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 785, \"rendered_sha256\": \"eed191797343800a4e07178ce22b63142c8d18de5e61d9093d2ba5ce2a0f263a\", \"stored_tokens\": 1263, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1912.03627"
+}

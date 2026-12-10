@@ -1,0 +1,339 @@
+{
+  "paper_id": "c93365de1df309e8404175a22a458914ce37a5bbce829673fa998c5ccefbca76",
+  "block": 3,
+  "source_chunks": [
+    "Introduction\nDecoding intended speech or motor activity from brain signals is one of the major research areas in Brain Computer Interface (BCI) systems BIBREF0 , BIBREF1 . In particular, speech-related BCI technologies attempt to provide effective vocal communication strategies for controlling external devices through speech commands interpreted from brain signals BIBREF2 . Not only do they provide neuro-prosthetic help for people with speaking disabilities and neuro-muscular disorders like locked-in-syndrome, nasopharyngeal cancer, and amytotropic lateral sclerosis (ALS), but also equip people with a better medium to communicate and express thoughts, thereby improving the quality of rehabilitation and clinical neurology BIBREF3 , BIBREF4 . Such devices also have applications in entertainment, preventive treatments, personal communication, games, etc. Furthermore, BCI technologies can be utilized in silent communication, as in noisy environments, or situations where any sort of audio-visual communication is infeasible.\nAmong the various brain activity-monitoring modalities in BCI, electroencephalography (EEG) BIBREF5 , BIBREF6 has demonstrated promising potential to differentiate between various brain activities through measurement of related electric fields. EEG is non-invasive, portable, low cost, and provides satisfactory temporal resolution. This makes EEG suitable to realize BCI systems. EEG data, however, is challenging: these data are high dimensional, have poor SNR, and suffer from low spatial resolution and a multitude of artifacts. For these reasons, it is not particularly obvious how to decode the desired information from raw EEG signals. Although the area of BCI based speech intent recognition has received increasing attention among the research community in the past few years, most research has focused on classification of individual speech categories in terms of discrete vowels, phonemes and words BIBREF7 , BIBREF8 , BIBREF9 , BIBREF10 , BIBREF11 , BIBREF12 , BIBREF13 , BIBREF14 , BIBREF15 . This includes categorization of imagined EEG signal into binary vowel categories like /a/, /u/ and rest BIBREF7 , BIBREF8 , BIBREF9 ; binary syllable classes like /ba/ and /ku/ BIBREF1 , BIBREF10 , BIBREF11 , BIBREF12 ; a handful of control words like 'up', 'down', 'left', 'right' and 'select' BIBREF15 or others like 'water', 'help', 'thanks', 'food', 'stop' BIBREF13 , Chinese characters BIBREF14 , etc. Such works mostly involve traditional signal processing or manual feature handcrafting along with linear classifiers (e.g., SVMs). In our recent work BIBREF16 , we introduced deep learning models for classification of vowels and words that achieved 23.45% improvement of accuracy over the baseline.\nProduction of articulatory speech is an extremely complicated process, thereby rendering understanding of the discriminative EEG manifold corresponding to imagined speech highly challenging. As a result, most of the existing approaches failed to achieve satisfactory accuracy on decoding speech tokens from the speech imagery EEG data. Perhaps, for these reasons, very little work has been devoted to relating the brain signals to the underlying articulation. The few exceptions include BIBREF17 , BIBREF18 . In BIBREF17 , Zhao et al. used manually handcrafted features from EEG data, combined with speech audio and facial features to achieve classification of the phonological categories varying based on the articulatory steps. However, the imagined speech classification accuracy based on EEG data alone, as reported in BIBREF17 , BIBREF18 , are not satisfactory in terms of accuracy and reliability. We now turn to describing our proposed models.\nProposed Framework\nCognitive learning process underlying articulatory speech production involves incorporation of intermediate feedback loops and utilization of past information stored in the form of memory as well as hierarchical combination of several feature extractors. To this end, we develop our mixed neural network architecture composed of three supervised and a single unsupervised learning step, discussed in the next subsections and shown in Fig. FIGREF1 . We formulate the problem of categorizing EEG data based on speech imagery as a non-linear mapping INLINEFORM0 of a multivariate time-series input sequence INLINEFORM1 to fixed output INLINEFORM2 , i.e, mathematically INLINEFORM3 : INLINEFORM4 , where c and t denote the EEG channels and time instants respectively.\nPreprocessing step\nWe follow similar pre-processing steps on raw EEG data as reported in BIBREF17 (ocular artifact removal using blind source separation, bandpass filtering and subtracting mean value from each channel) except that we do not perform Laplacian filtering step since such high-pass filtering may decrease information content from the signals in the selected bandwidth.\nJoint variability of electrodes\nMultichannel EEG data is high dimensional multivariate time series data whose dimensionality depends on the number of electrodes. It is a major hurdle to optimally encode information from these EEG data into lower dimensional space. In fact, our investigation based on a development set (as we explain later) showed that well-known deep neural networks (e.g., fully connected networks such as convolutional neural networks, recurrent neural networks and autoencoders) fail to individually learn such complex feature representations from single-trial EEG data. Besides, we found that instead of using the raw multi-channel high-dimensional EEG requiring large training times and resource requirements, it is advantageous to first reduce its dimensionality by capturing the information transfer among the electrodes. Instead of the conventional approach of selecting a handful of channels as BIBREF17 , BIBREF18 , we address this by computing the channel cross-covariance, resulting in positive, semi-definite matrices encoding the connectivity of the electrodes. We define channel cross-covariance (CCV) between any two electrodes INLINEFORM0 and INLINEFORM1 as: INLINEFORM2 . Next, we reject the channels which have significantly lower cross-covariance than auto-covariance values (where auto-covariance implies CCV on same electrode). We found this measure to be essential as the higher cognitive processes underlying speech planning and synthesis involve frequent information exchange between different parts of the brain. Hence, such matrices often contain more discriminative features and hidden information than mere raw signals. This is essentially different than our previous work BIBREF16 where we extract per-channel 1-D covariance information and feed it to the networks. We present our sample 2-D EEG cross-covariance matrices (of two individuals) in Fig. FIGREF2 .\nCNN & LSTM\nIn order to decode spatial connections between the electrodes from the channel covariance matrix, we use a CNN BIBREF19 , in particular a four-layered 2D CNN stacking two convolutional and two fully connected hidden layers. The INLINEFORM0 feature map at a given CNN layer with input INLINEFORM1 , weight matrix INLINEFORM2 and bias INLINEFORM3 is obtained as: INLINEFORM4 . At this first level of hierarchy, the network is trained with the corresponding labels as target outputs, optimizing a cross-entropy cost function. In parallel, we apply a four-layered recurrent neural network on the channel covariance matrices to explore the hidden temporal features of the electrodes. Namely, we exploit an LSTM BIBREF20 consisting of two fully connected hidden layers, stacked with two LSTM layers and trained in a similar manner as CNN.\nDeep autoencoder for spatio-temporal information\nAs we found the individually-trained parallel networks (CNN and LSTM) to be useful (see Table TABREF12 ), we suspected the combination of these two networks could provide a more powerful discriminative spatial and temporal representation of the data than each independent network. As such, we concatenate the last fully-connected layer from the CNN with its counterpart in the LSTM to compose a single feature vector based on these two penultimate layers. Ultimately, this forms a joint spatio-temporal encoding of the cross-covariance matrix.\nIn order to further reduce the dimensionality of the spatio-temporal encodings and cancel background noise effects BIBREF21 , we train an unsupervised deep autoenoder (DAE) on the fused heterogeneous features produced by the combined CNN and LSTM information. The DAE forms our second level of hierarchy, with 3 encoding and 3 decoding layers, and mean squared error (MSE) as the cost function.\nClassification with Extreme Gradient Boost\nAt the third level of hierarchy, the discrete latent vector representation of the deep autoencoder is fed into an Extreme Gradient Boost based classification layer BIBREF22 , BIBREF23 motivated by BIBREF21 . It is a regularized gradient boosted decision tree that performs well on structured problems. Since our EEG-phonological pairwise classification has an internal structure involving individual phonemes and words, it seems to be a reasonable choice of classifier. The classifier receives its input from the latent vectors of the deep autoencoder and is trained in a supervised manner to output the final predicted classes corresponding to the speech imagery.\nDataset\nWe evaluate our model on a publicly available dataset, KARA ONE BIBREF17 , composed of multimodal data for stimulus-based, imagined and articulated speech state corresponding to 7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw). The dataset consists of 14 participants, with each prompt presented 11 times to each individual. Since our intention is to classify the phonological categories from human thoughts, we discard the facial and audio information and only consider the EEG data corresponding to imagined speech. It is noteworthy that given the mixed nature of EEG signals, it is reportedly challenging to attain a pairwise EEG-phoneme mapping BIBREF18 . In order ",
+    "to explore the problem space, we thus specifically target five binary classification problems addressed in BIBREF17 , BIBREF18 , i.e presence/absence of consonants, phonemic nasal, bilabial, high-front vowels and high-back vowels.\nTraining and hyperparameter selection\nWe performed two sets of experiments with the single-trial EEG data. In PHASE-ONE, our goals was to identify the best architectures and hyperparameters for our networks with a reasonable number of runs. For PHASE-ONE, we randomly shuffled and divided the data (1913 signals from 14 individuals) into train (80%), development (10%) and test sets (10%). In PHASE-TWO, in order to perform a fair comparison with the previous methods reported on the same dataset, we perform a leave-one-subject out cross-validation experiment using the best settings we learn from PHASE-ONE.\nThe architectural parameters and hyperparameters listed in Table TABREF6 were selected through an exhaustive grid-search based on the validation set of PHASE-ONE. We conducted a series of empirical studies starting from single hidden-layered networks for each of the blocks and, based on the validation accuracy, we increased the depth of each given network and selected the optimal parametric set from all possible combinations of parameters. For the gradient boosting classification, we fixed the maximum depth at 10, number of estimators at 5000, learning rate at 0.1, regularization coefficient at 0.3, subsample ratio at 0.8, and column-sample/iteration at 0.4. We did not find any notable change of accuracy while varying other hyperparameters while training gradient boost classifier.\nPerformance analysis and discussion\nTo demonstrate the significance of the hierarchical CNN-LSTM-DAE method, we conducted separate experiments with the individual networks in PHASE-ONE of experiments and summarized the results in Table TABREF12 From the average accuracy scores, we observe that the mixed network performs much better than individual blocks which is in agreement with the findings in BIBREF21 . A detailed analysis on repeated runs further shows that in most of the cases, LSTM alone does not perform better than chance. CNN, on the other hand, is heavily biased towards the class label which sees more training data corresponding to it. Though the situation improves with combined CNN-LSTM, our analysis clearly shows the necessity of a better encoding scheme to utilize the combined features rather than mere concatenation of the penultimate features of both networks.\nThe very fact that our combined network improves the classification accuracy by a mean margin of 14.45% than the CNN-LSTM network indeed reveals that the autoencoder contributes towards filtering out the unrelated and noisy features from the concatenated penultimate feature set. It also proves that the combined supervised and unsupervised neural networks, trained hierarchically, can learn the discriminative manifold better than the individual networks and it is crucial for improving the classification accuracy. In addition to accuracy, we also provide the kappa coefficients BIBREF24 of our method in Fig. FIGREF14 . Here, a higher mean kappa value corresponding to a task implies that the network is able to find better discriminative information from the EEG data beyond random decisions. The maximum above-chance accuracy (75.92%) is recorded for presence/absence of the vowel task and the minimum (49.14%) is recorded for the INLINEFORM0 .\nTo further investigate the feature representation achieved by our model, we plot T-distributed Stochastic Neighbor Embedding (tSNE) corresponding to INLINEFORM0 and V/C classification tasks in Fig. FIGREF8 . We particularly select these two tasks as our model exhibits respectively minimum and maximum performance for these two. The tSNE visualization reveals that the second set of features are more easily separable than the first one, thereby giving a rationale for our performance.\nNext, we provide performance comparison of the proposed approach with the baseline methods for PHASE-TWO of our study (cross-validation experiment) in Table TABREF15 . Since the model encounters the unseen data of a new subject for testing, and given the high inter-subject variability of the EEG data, a reduction in the accuracy was expected. However, our network still managed to achieve an improvement of 18.91, 9.95, 67.15, 2.83 and 13.70 % over BIBREF17 . Besides, our best model shows more reliability compared to previous works: The standard deviation of our model's classification accuracy across all the tasks is reduced from 22.59% BIBREF17 and 17.52% BIBREF18 to a mere 5.41%.\nConclusion and future direction\nIn an attempt to move a step towards understanding the speech information encoded in brain signals, we developed a novel mixed deep neural network scheme for a number of binary classification tasks from speech imagery EEG data. Unlike previous approaches which mostly deal with subject-dependent classification of EEG into discrete vowel or word labels, this work investigates a subject-invariant mapping of EEG data with different phonological categories, varying widely in terms of underlying articulator motions (eg: involvement or non-involvement of lips and velum, variation of tongue movements etc). Our model takes an advantage of feature extraction capability of CNN, LSTM as well as the deep learning benefit of deep autoencoders. We took BIBREF17 , BIBREF18 as the baseline works investigating the same problem and compared our performance with theirs. Our proposed method highly outperforms the existing methods across all the five binary classification tasks by a large average margin of 22.51%.\nAcknowledgments\nThis work was funded by the Natural Sciences and Engineering Research Council (NSERC) of Canada and Canadian Institutes for Health Research (CIHR)."
+  ],
+  "questions": [
+    {
+      "id": "ec83bdfec205fe7374404faa05fe5420a2a7922e251c573d",
+      "question": "What data was presented to the subjects to elicit event-related responses?",
+      "references": [
+        "7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw)",
+        "KARA ONE BIBREF17 , composed of multimodal data for stimulus-based, imagined and articulated speech state corresponding to 7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw)"
+      ],
+      "native_question": "e6583c60b13b87fc37af75ffc975e7e316d4f4e0",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9320,
+                  10280
+                ]
+              ],
+              "text": "We evaluate our model on a publicly available dataset, KARA ONE BIBREF17 , composed of multimodal data for stimulus-based, imagined and articulated speech state corresponding to 7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw). The dataset consists of 14 participants, with each prompt presented 11 times to each individual. Since our intention is to classify the phonological categories from human thoughts, we discard the facial and audio information and only consider the EEG data corresponding to imagined speech. It is noteworthy that given the mixed nature of EEG signals, it is reportedly challenging to attain a pairwise EEG-phoneme mapping BIBREF18 . In order to explore the problem space, we thus specifically target five binary classification problems addressed in BIBREF17 , BIBREF18 , i.e presence/absence of consonants, phonemic nasal, bilabial, high-front vowels and high-back vowels."
+            }
+          ],
+          "id": "14e904a72999de9da963f54a303a874b5b6f47ab",
+          "kind": "text",
+          "reference": "7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw)"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  9320,
+                  10280
+                ]
+              ],
+              "text": "We evaluate our model on a publicly available dataset, KARA ONE BIBREF17 , composed of multimodal data for stimulus-based, imagined and articulated speech state corresponding to 7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw). The dataset consists of 14 participants, with each prompt presented 11 times to each individual. Since our intention is to classify the phonological categories from human thoughts, we discard the facial and audio information and only consider the EEG data corresponding to imagined speech. It is noteworthy that given the mixed nature of EEG signals, it is reportedly challenging to attain a pairwise EEG-phoneme mapping BIBREF18 . In order to explore the problem space, we thus specifically target five binary classification problems addressed in BIBREF17 , BIBREF18 , i.e presence/absence of consonants, phonemic nasal, bilabial, high-front vowels and high-back vowels."
+            }
+          ],
+          "id": "be0701277a315b150b51262e0cce2f91de050198",
+          "kind": "text",
+          "reference": "KARA ONE BIBREF17 , composed of multimodal data for stimulus-based, imagined and articulated speech state corresponding to 7 phonemic/syllabic ( /iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/ ) as well as 4 words(pat, pot, knew and gnaw)"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.1111111111111111,
+          "prediction": "imagined speech"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.1111111111111111,
+          "prediction": "imagined speech"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.10810810810810811,
+          "prediction": "Imagined speech stimuli."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.10810810810810811,
+          "prediction": "Imagined speech stimuli."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.2,
+          "prediction": "Imagined speech from the KARA ONE dataset."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.10810810810810811,
+          "prediction": "Imagined speech stimuli"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Brain-computer interfaces (BCIs) enable communication through brain signals, especially for people with speech disabilities like locked-in syndrome or ALS. Speech-related BCI systems interpret imagined speech from EEG signals, offering a non-invasive, portable, and low-cost method for vocal communication in noisy or inaccessible environments. EEG is favored for its temporal resolution and ease of use, though it suffers from high dimensionality, poor signal-to-noise ratio, and artifacts. Most existing research focuses on classifying discrete speech units—such as vowels, phonemes, or words—using handcrafted features and linear classifiers, with limited success in decoding full articulatory processes.  \n\nTo improve accuracy, a novel mixed neural network framework is proposed, combining supervised and unsupervised learning. Preprocessing includes ocular artifact removal, bandpass filtering, and mean subtraction, without Laplacian filtering to preserve signal content. Instead of using raw EEG, the method computes channel cross-covariance (CCV) matrices to capture inter-electrode information transfer, which reflects the brain’s dynamic feedback during speech planning. Channels with low CCV relative to auto-covariance are discarded, enhancing discriminative power.  \n\nA 2D CNN and an LSTM are trained in parallel: the CNN extracts spatial patterns from CCV matrices, while the LSTM captures temporal dynamics. Their outputs are fused into a joint spatio-temporal feature vector. A deep autoencoder (DAE) then reduces dimensionality and suppresses noise through unsupervised learning, using mean squared error. Finally, an extreme gradient boost classifier—effective for structured data—uses the DAE’s latent representations to classify phonemes and words.  \n\nThe model is evaluated on the KARA ONE dataset, which includes EEG data from 14 participants during imagined speech of 7 phonemes and 4 words. Facial and audio data are excluded to focus solely on EEG. Despite challenges in establishing reliable EEG-phoneme mappings, this framework improves upon prior methods by modeling brain connectivity and temporal dynamics, offering a more robust path toward decoding imagined speech.",
+          "stored_tokens": 415,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0c8155ac60c782d743b7345248e4ae2dafdda1ec22d69ae214264779463ae95a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 97, \"rendered_sha256\": \"0c8155ac60c782d743b7345248e4ae2dafdda1ec22d69ae214264779463ae95a\", \"stored_tokens\": 415, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Brain-computer interfaces (BCIs) enable communication through brain signals, especially for people with speech disabilities like locked-in syndrome or ALS. Speech-related BCI systems interpret imagined speech from EEG signals, offering a non-invasive, portable, and low-cost method for vocal communication in noisy or inaccessible environments. EEG is favored for its temporal resolution and ease of use, though it suffers from high dimensionality, poor signal-to-noise ratio, and artifacts. Most existing research focuses on classifying discrete speech units—such as vowels, phonemes, or words—using handcrafted features and linear classifiers, with limited success in decoding full articulatory processes.  \n\nTo improve accuracy, a novel mixed neural network framework is proposed, combining supervised and unsupervised learning. Preprocessing includes ocular artifact removal, bandpass filtering, and mean subtraction, without Laplacian filtering to preserve signal content. Instead of using raw EEG, the method computes channel cross-covariance (CCV) matrices to capture inter-electrode information transfer, which reflects the brain’s dynamic feedback during speech planning. Channels with low CCV relative to auto-covariance are discarded, enhancing discriminative power.  \n\nA 2D CNN and an LSTM are trained in parallel: the CNN extracts spatial patterns from CCV matrices, while the LSTM captures temporal dynamics. Their outputs are fused into a joint spatio-temporal feature vector. A deep autoencoder (DAE) then reduces dimensionality and suppresses noise through unsupervised learning, using mean squared error. Finally, an extreme gradient boost classifier—effective for structured data—uses the DAE’s latent representations to classify phonemes and words.  \n\nThe model is evaluated on the KARA ONE dataset, which includes EEG data from 14 participants during imagined speech of 7 phonemes and 4 words. Facial and audio data are excluded to focus solely on EEG. Despite challenges in establishing reliable EEG-phoneme mappings, this framework improves upon prior methods by modeling brain connectivity and temporal dynamics, offering a more robust path toward decoding imagined speech.",
+          "stored_tokens": 415,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "0c8155ac60c782d743b7345248e4ae2dafdda1ec22d69ae214264779463ae95a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 204, \"reason\": \"over_budget:716>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"0157ff7ae6b81e8a6cf3e763faaa8e3583b2ebf884d26eab07340d2f5a72b7d2\", \"stored_tokens\": 716, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:716>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 11, \"reason\": \"over_budget:523>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"b7d972e087cc84455aa46b426db4a2e77f7726b3bab3a7eba86a07c7d02b28b6\", \"stored_tokens\": 523, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:523>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 4, \"reason\": \"over_budget:516>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"79f12a5efa39a2866c273b1e2227997e12050411f4cb9b5f0f9608c38d72ddf3\", \"stored_tokens\": 516, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:516>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bcis\":\"Brain-Computer Interfaces (BCIs) decode speech or motor activity from brain signals, enabling communication for people with speech disabilities (e.g., locked-in syndrome, ALS) and enhancing rehabilitation, entertainment, and silent communication.\",\"challenges\":\"Decoding articulatory speech from EEG is difficult due to complex cognitive processes and lack of reliable EEG-phoneme mappings.\",\"dataset\":\"KARA ONE dataset with 14 participants, 11 trials per prompt, includes 7 phonemes and 4 words; only EEG data from imagined speech is used.\",\"eeg\":\"EEG is non-invasive, portable, low-cost, and offers good temporal resolution but suffers from high dimensionality, poor signal-to-noise ratio (SNR), low spatial resolution, and artifacts.\",\"improvement\":\"Deep learning models improved vowel and word classification accuracy by 23.45% over baselines.\",\"key_advantage\":\"Cross-covariance captures inter-electrode information, reflecting brain connectivity during speech planning, outperforming raw EEG or single-channel features.\",\"proposed_framework\":\"A mixed neural network with three supervised and one unsupervised step: (1) preprocessing with ocular artifact removal, bandpass filtering, and mean subtraction; (2) computing channel cross-covariance (CCV) to capture electrode interactions, then filtering low-CCV channels; (3) using 2D CNN and LSTM to extract spatial and temporal features; (4) fusing CNN and LSTM outputs into joint spatio-temporal features; (5) training a deep autoencoder (DAE) to reduce dimensionality and remove noise; (6) classifying using Extreme Gradient Boost (XGBoost) on DAE latent vectors.\",\"research_focus\":\"Most BCI speech research classifies discrete speech units like vowels (/a/, /u/), syllables (/ba/, /ku/), or words ('up', 'down', 'water', 'help'), using handcrafted features and linear classifiers.\"}",
+          "stored_tokens": 404,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ac90b1f8132786c9e46d81a001e4af6f678fdd4683d1d348264292af5d92e013",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 108, \"rendered_sha256\": \"ac90b1f8132786c9e46d81a001e4af6f678fdd4683d1d348264292af5d92e013\", \"stored_tokens\": 404, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"bcis\":\"BCIs decode speech/motor activity from brain signals for communication in locked-in syndrome, ALS, and rehabilitation.\",\"binary_tasks\":\"Five binary tasks: consonant presence, nasal, bilabial, high-front, high-back vowels; subject-invariant mapping.\",\"challenges\":\"EEG decoding is hard due to cognitive complexity and poor EEG-phoneme mappings.\",\"dataset\":\"KARA ONE: 14 participants, 11 trials, 7 phonemes, 4 words; only imagined speech EEG used.\",\"eeg\":\"Non-invasive, portable, low-cost, good temporal resolution; suffers from high dimensionality, poor SNR, low spatial resolution, artifacts.\",\"future_direction\":\"Advance subject-invariant phonological mapping and inter-subject generalization.\",\"improvement\":\"23.45% accuracy gain over baselines; 14.45% margin over CNN-LSTM; 22.51% average gain over BIBREF17/BIBREF18 across five binary tasks; 18.91–67.15% gains per task; accuracy standard deviation reduced to 5.41% from 22.59% and 17.52%.\",\"key_advantage\":\"CCV captures brain connectivity; DAE filters noise and learns discriminative manifold; hierarchical structure improves feature representation.\",\"performance\":\"Max accuracy 75.92% (vowel), min 49.14% (INLINEFORM0); kappa shows beyond-chance discriminability; tSNE shows better separability in high-front vowel task.\",\"proposed_framework\":\"Preprocessing: ocular artifact removal, bandpass filtering, mean subtraction; compute cross-covariance (CCV) to capture electrode interactions and filter low-CCV channels; 2D CNN and LSTM extract spatial/temporal features; fuse outputs; train DAE to reduce dimensionality and remove noise; classify with XGBoost on DAE latent vectors.\",\"research_focus\":\"Classifies discrete units like vowels, syllables, or words using handcrafted features and linear models.\"}",
+          "stored_tokens": 430,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "6a520d8a66a9f7eb51c8134db64aafc58022990531703fb5db41e327c6e47369",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 105, \"reason\": \"over_budget:617>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"895d581155af49f5ad4ac02ba8e584f0fee73aada8b27ad7b9bb9ab3d97b01e8\", \"stored_tokens\": 617, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:617>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 82, \"rendered_sha256\": \"6a520d8a66a9f7eb51c8134db64aafc58022990531703fb5db41e327c6e47369\", \"stored_tokens\": 430, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Brain-computer interfaces (BCIs) enable communication by decoding speech or motor intentions from brain signals. Speech-related BCI systems allow individuals with speech disabilities—such as locked-in syndrome, ALS, or nasopharyngeal cancer—to control devices through imagined speech, improving rehabilitation and daily communication. These systems also support silent communication in noisy or inaccessible environments, with applications in entertainment, personal interaction, and preventive care.\n\nElectroencephalography (EEG) is a leading BCI modality due to its non-invasive, portable, and low-cost nature, offering good temporal resolution. However, raw EEG data is high-dimensional, noisy, and suffers from poor signal-to-noise ratio and low spatial resolution. Most existing research focuses on classifying discrete speech units like vowels, phonemes, or simple words using traditional signal processing and handcrafted features with linear classifiers such as SVMs. Recent work has shown deep learning models can improve vowel and word classification accuracy by 23.45% over baseline methods.\n\nDespite progress, accurately decoding articulatory speech from imagined EEG remains challenging due to the complex cognitive processes involved in speech production. While some studies combine EEG with audio or facial data to classify phonological categories, EEG-based classification alone has limited accuracy and reliability. To address this, a novel mixed neural network framework is proposed, combining supervised and unsupervised learning steps to extract meaningful features from EEG data.\n\nThe framework begins with preprocessing: ocular artifact removal, bandpass filtering, and mean subtraction, without Laplacian filtering to preserve signal content. Instead of using raw multi-channel EEG, the method computes channel cross-covariance (CCV) matrices to capture inter-electrode information transfer. Channels with low cross-covariance relative to auto-covariance are discarded, as higher-level cognitive functions rely on distributed brain communication.\n\nA 2D convolutional neural network (CNN) and a long short-term memory (LSTM) network are trained in parallel on the CCV matrices. The CNN captures spatial patterns, while the LSTM models temporal dynamics. Their outputs are fused into a joint spatio-temporal feature vector. A deep autoencoder (DAE) then reduces dimensionality and suppresses background noise through unsupervised learning, using mean squared error as the loss function.\n\nFinally, an extreme gradient boost classifier—optimized for structured data—processes the DAE’s latent representations to classify imagined speech into phonemic or syllabic categories. The model is evaluated on the KARA ONE dataset, which includes EEG data from 14 participants across 7 phonemes and 4 words. Only imagined speech EEG is used, as audio and facial data are discarded. Due to EEG’s inherent noise and complexity, a direct EEG-to-phoneme mapping remains difficult, but this framework improves feature representation and classification performance through hierarchical learning.",
+          "stored_tokens": 572,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9764c80d737b1bf63507407f4efd27cdf1b5bb39458dbc9cd4298a203cd8d0cd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 452, \"rendered_sha256\": \"9764c80d737b1bf63507407f4efd27cdf1b5bb39458dbc9cd4298a203cd8d0cd\", \"stored_tokens\": 572, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Brain-computer interfaces (BCIs) enable communication by decoding speech or motor intentions from brain signals, offering vital support to individuals with speech disabilities like locked-in syndrome, ALS, or nasopharyngeal cancer. These systems allow users to control devices through imagined speech, enhancing rehabilitation and daily interaction, especially in noisy or inaccessible environments. Electroencephalography (EEG) is a widely used BCI modality due to its non-invasive, portable, and low-cost nature, though it suffers from high noise, poor signal-to-noise ratio, and low spatial resolution. Most existing methods classify discrete speech units—such as vowels, phonemes, or words—using traditional features and linear classifiers, while recent deep learning approaches have improved vowel and word classification accuracy by 23.45% over baselines.\n\nTo address the challenge of decoding articulatory speech from imagined EEG, a novel mixed neural network framework combines supervised and unsupervised learning. The method begins with preprocessing: ocular artifact removal, bandpass filtering, and mean subtraction, without Laplacian filtering to preserve signal content. Instead of using raw EEG, it computes channel cross-covariance (CCV) matrices to capture inter-electrode communication, discarding channels with low cross-covariance relative to auto-covariance. A 2D CNN and LSTM are trained in parallel on the CCV matrices—CNN for spatial patterns, LSTM for temporal dynamics—whose outputs are fused into a spatio-temporal feature vector. A deep autoencoder (DAE) then reduces dimensionality and suppresses noise via unsupervised learning, using mean squared error as loss. Finally, an extreme gradient boost classifier processes the DAE’s latent features to classify imagined speech into phonemic or syllabic categories.\n\nThe framework is evaluated on the KARA ONE dataset, which includes EEG from 14 participants across 7 phonemes and 4 words, using only imagined speech. The study specifically targets five binary classification tasks: presence/absence of consonants, phonemic nasal, bilabial, high-front, and high-back vowels. In Phase One, data (1913 single-trial signals) is split 80–10–10 into train, development, and test sets. Hyperparameters are selected via exhaustive grid search on the validation set, with the gradient boosting classifier fixed at maximum depth 10, 5000 estimators, learning rate 0.1, regularization 0.3, subsample 0.8, and column sample 0.4. No significant accuracy changes were found when varying other parameters.\n\nPerformance analysis shows the hierarchical CNN-LSTM-DAE model outperforms individual components by a mean margin of 14.45%, proving the DAE effectively filters noise and improves feature discriminability. The model achieves a mean kappa value above chance, with the highest accuracy (75.92%) for vowel presence/absence and the lowest (49.14%) for the INLINEFORM0 task. tSNE visualizations reveal that features from high-performing tasks (e.g., vowel classification) are more separable than those from low-performing ones, indicating better learned representations. In a leave-one-subject-out cross-validation (Phase Two), the model improves over baseline methods (BIBREF17, BIBREF18) by 18.91%, 9.95%, 67.15%, 2.83%, and 13.70% across tasks, with a significant reduction in standard deviation (from 22.59% and 17.52% to 5.41%), demonstrating greater reliability. The model achieves a large average improvement of 22.51% over baselines, establishing a subject-invariant mapping of EEG to phonological categories, advancing understanding of speech-related brain signals.",
+          "stored_tokens": 802,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "027e73273e3b0565071ec30568ef366a2b55fbd33beac2d31a2358a06c73da16",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 222, \"rendered_sha256\": \"027e73273e3b0565071ec30568ef366a2b55fbd33beac2d31a2358a06c73da16\", \"stored_tokens\": 802, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"articulatory_challenge\":\"Understanding the EEG manifold corresponding to imagined speech is difficult due to the complexity of articulatory speech production. Few studies link brain signals to articulation; existing ones (e.g., Zhao et al.) use combined EEG, audio, and facial features but show limited accuracy when relying solely on EEG.\",\"bcis\":\"Brain-Computer Interfaces (BCIs) decode intended speech or motor activity from brain signals, enabling communication for people with speech disabilities (e.g., locked-in syndrome, ALS, nasopharyngeal cancer) and improving rehabilitation. Speech-related BCI systems interpret brain signals to generate vocal commands, useful in noisy environments or when audio-visual communication is impossible.\",\"dataset\":\"KARA ONE dataset with 14 participants, 11 trials per prompt, includes 7 phonemes (/iy/, /piy/, /tiy/, /diy/, /uw/, /m/, /n/) and 4 words (pat, pot, knew, gnaw). Only EEG data from imagined speech is used, as pairwise EEG-phoneme mapping remains challenging.\",\"eeg\":\"Electroencephalography (EEG) is a non-invasive, portable, low-cost BCI modality with good temporal resolution. However, EEG data is high-dimensional, has poor signal-to-noise ratio (SNR), low spatial resolution, and suffers from artifacts, making decoding challenging.\",\"key_advantages\":\"Cross-covariance captures inter-electrode information transfer, reflecting cognitive processes like memory and feedback loops. Fusing CNN and LSTM features improves discriminative power. DAE reduces dimensionality and noise. XGBoost handles structured phonological classification effectively.\",\"limitations\":\"EEG-based speech decoding still faces accuracy and reliability issues due to signal noise, high dimensionality, and lack of direct articulatory mapping.\",\"proposed_framework\":\"A mixed neural network with three supervised and one unsupervised step: (1) preprocessing (ocular artifact removal, bandpass filtering, mean subtraction); (2) joint variability via channel cross-covariance (CCV) to capture electrode interactions, with low-CCV channels rejected; (3) CNN and LSTM to extract spatial and temporal features from CCV matrices; (4) deep autoencoder (DAE) to fuse and compress spatio-temporal features via 3-layer encoding and decoding with MSE loss; (5) extreme gradient boost (XGBoost) classifier for final phoneme/word prediction.\",\"research_focus\":\"Most existing research focuses on classifying discrete speech units like vowels (/a/, /u/), syllables (/ba/, /ku/), or words ('up', 'down', 'water', 'help'), using traditional signal processing and handcrafted features with linear classifiers (e.g., SVMs). Deep learning models have improved accuracy by 23.45% over baselines in vowel and word classification.\"}",
+          "stored_tokens": 583,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "38e3392258de321ed2d6240108c3764f241c6377acda10019bc945f783fa2e83",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 441, \"rendered_sha256\": \"38e3392258de321ed2d6240108c3764f241c6377acda10019bc945f783fa2e83\", \"stored_tokens\": 583, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"articulatory_challenge\":\"Imagined speech EEG decoding is difficult due to complex articulatory production and lack of direct articulatory mapping; few studies link EEG to articulation, and existing ones use multimodal data with limited EEG-only accuracy.\",\"bcis\":\"BCIs decode intended speech or motor activity from brain signals, enabling communication for speech-impaired individuals (e.g., locked-in syndrome, ALS) and improving rehabilitation in noisy or inaccessible environments.\",\"dataset\":\"KARA ONE dataset with 14 participants, 1913 single-trial EEG signals, includes 7 phonemes and 4 words. Focus on five binary classification tasks: consonant presence/absence, phonemic nasal, bilabial, high-front, and high-back vowels.\",\"eeg\":\"EEG is non-invasive, portable, and low-cost with good temporal resolution but suffers from high dimensionality, poor signal-to-noise ratio, low spatial resolution, and artifacts, making decoding challenging.\",\"future_direction\":\"Move toward subject-invariant phonological mapping across articulatory motions (e.g., lip/velum/tongue involvement); further explore feature representation and inter-subject generalization.\",\"key_advantages\":\"Cross-covariance captures inter-electrode interactions (cognitive feedback/memory); CNN-LSTM extracts spatial-temporal features; DAE compresses and denoises features via 3-layer encoding/decoding with MSE loss; XGBoost handles structured phonological classification with fixed hyperparameters (depth=10, estimators=5000, learning rate=0.1, reg=0.3, subsample=0.8, colsample=0.4).\",\"limitations\":\"EEG-based speech decoding faces accuracy and reliability issues due to noise, dimensionality, and lack of direct articulatory mapping; individual networks (e.g., LSTM) perform poorly or are biased toward dominant classes.\",\"performance\":\"Proposed method improves over baselines (BIBREF17, BIBREF18) by 18.91%, 9.95%, 67.15%, 2.83%, and 13.70% across five tasks; average gain of 22.51%; mean accuracy: 75.92% (vowel) to 49.14% (INLINEFORM0); kappa coefficients show beyond-chance discriminative power; standard deviation reduced from 22.59% to 5.41% across tasks; tSNE shows better separability in high-front vowel task vs. low performance in INLINEFORM0.\",\"proposed_framework\":\"Hierarchical mixed network: (1) preprocessing (artifact removal, filtering, mean subtraction); (2) cross-covariance (CCV) to capture electrode interactions, reject low-CCV channels; (3) CNN and LSTM extract spatial and temporal features; (4) DAE fuses and compresses features via 3-layer autoencoding; (5) XGBoost for final classification. Training: PHASE-ONE uses 80% train, 10% dev, 10% test; PHASE-TWO uses leave-one-subject-out cross-validation.\",\"research_focus\":\"Focus on binary phonological classification (e.g., vowel type, consonant presence) rather than discrete vowels/words; improves over traditional methods using deep learning.\"}",
+          "stored_tokens": 692,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ff67b6246e4de1f7153ea97d0c29ccbd43eb2762f409638a9abeaceba28c7b66",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 332, \"rendered_sha256\": \"ff67b6246e4de1f7153ea97d0c29ccbd43eb2762f409638a9abeaceba28c7b66\", \"stored_tokens\": 692, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Brain-computer interfaces (BCIs) enable communication through brain signals, especially for individuals with speech disabilities like locked-in syndrome or ALS. Speech-related BCI systems interpret imagined speech from brain activity, offering a vital tool for rehabilitation and daily communication. These systems are also used in entertainment, personal interaction, and silent communication in noisy or inaccessible environments.\n\nElectroencephalography (EEG) is a leading BCI modality due to its non-invasive, portable, and low-cost nature, with good temporal resolution. However, raw EEG data is high-dimensional, noisy, and suffers from poor signal-to-noise ratio and low spatial resolution. Most existing research focuses on classifying discrete speech units—such as vowels, phonemes, or simple words—using traditional signal processing and handcrafted features with linear classifiers like SVMs. Recent work has applied deep learning to improve vowel and word classification accuracy by 23.45% over baseline methods.\n\nDespite progress, decoding full articulatory speech from EEG remains difficult due to the complexity of speech production and the lack of clear discriminative patterns in brain signals. Few studies have linked EEG to actual articulation, and those that have used combined EEG, audio, and facial data show limited accuracy when relying solely on EEG. A key challenge is capturing the dynamic, multi-channel interactions in brain activity that underlie speech planning.\n\nTo address this, a novel mixed neural network framework is proposed, combining supervised and unsupervised learning. The approach begins with preprocessing EEG data, including ocular artifact removal, bandpass filtering, and mean subtraction, without Laplacian filtering to preserve signal content. Instead of using raw multi-channel data, the method computes channel cross-covariance (CCV) matrices to capture inter-electrode information transfer. Channels with low cross-covariance relative to auto-covariance are discarded, as higher-level cognitive processes involve frequent brain region communication.\n\nA 2D convolutional neural network (CNN) and a long short-term memory (LSTM) network are trained in parallel on the CCV matrices. The CNN captures spatial patterns, while the LSTM extracts temporal dynamics. Their outputs are fused into a joint spatio-temporal feature vector. An unsupervised deep autoencoder (DAE) then reduces dimensionality and removes background noise, forming a robust latent representation.\n\nFinally, an Extreme Gradient Boost classifier is applied to the DAE’s latent vectors. This gradient-boosted decision tree performs well on structured classification tasks, making it suitable for phoneme and word categorization. The model is evaluated on the KARA ONE dataset, which includes EEG data from 14 participants for 7 phonemes and 4 words. Only imagined speech EEG data is used, as facial and audio signals are excluded. The dataset highlights the difficulty of establishing reliable EEG-phoneme mappings, underscoring the need for advanced feature extraction and modeling.",
+          "stored_tokens": 584,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7b327bd42cefeb0a2bee4390c2d5b829bea46d02615eeeb07d5fb3100fe1aa10",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1464, \"rendered_sha256\": \"7b327bd42cefeb0a2bee4390c2d5b829bea46d02615eeeb07d5fb3100fe1aa10\", \"stored_tokens\": 584, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Brain-computer interfaces (BCIs) enable communication by decoding imagined speech from brain activity, offering critical support for individuals with speech disabilities such as locked-in syndrome or ALS. Electroencephalography (EEG) is a widely used, non-invasive modality due to its portability and low cost, though it suffers from noise, poor signal-to-noise ratio, and limited spatial resolution. Most existing systems classify discrete speech units—like phonemes or vowels—using traditional features and linear models, with recent advances applying deep learning to improve classification accuracy by up to 23.45% over baselines.\n\nA novel mixed neural network framework addresses the challenge of decoding speech from EEG by combining supervised and unsupervised learning. The method begins with preprocessing EEG signals, removing ocular artifacts, applying bandpass filtering, and mean subtraction without Laplacian filtering to preserve signal content. Inter-channel relationships are captured via channel cross-covariance (CCV) matrices, with low-cross-covariance channels discarded to focus on high-level cognitive processes involving brain region communication. A 2D CNN and LSTM are trained in parallel on these CCV matrices: the CNN detects spatial patterns, while the LSTM captures temporal dynamics. Their outputs are fused into a spatio-temporal feature vector, which is then processed by a deep autoencoder (DAE) to reduce dimensionality and suppress noise, forming a robust latent representation. Finally, an Extreme Gradient Boost classifier, with fixed hyperparameters (depth 10, 5000 estimators, learning rate 0.1, regularization 0.3, subsample 0.8, column sample 0.4), classifies phonemic categories.\n\nThe model is evaluated on the KARA ONE dataset, which includes 1913 single-trial EEG signals from 14 participants, focusing on five binary classification tasks: presence/absence of consonants, phonemic nasal, bilabial, high-front, and high-back vowels. In Phase One, data is split 80–10–10 into training, development, and test sets. Hyperparameters are selected via exhaustive grid search on the validation set, with network depth increased iteratively based on performance. In Phase Two, a leave-one-subject-out cross-validation is used for fair comparison with prior methods. The combined CNN-LSTM-DAE model outperforms individual components by an average margin of 14.45%, demonstrating that the DAE effectively filters out noise and enhances discriminative feature learning. Kappa coefficients confirm that the model finds meaningful, non-random patterns in EEG data, with the highest accuracy (75.92%) for vowel presence and the lowest (49.14%) for the INLINEFORM0 task.\n\ntSNE visualizations reveal that features from high-performing tasks (e.g., vowel classification) are more separable than those from low-performing ones, supporting the model’s ability to learn task-specific representations. Compared to baseline methods (BIBREF17, BIBREF18), the proposed approach achieves average improvements of 22.51%, with individual gains of up to 67.15%. Notably, the model shows greater reliability, with a standard deviation of only 5.41% across tasks—down from 22.59% and 17.52% in prior studies. This work advances BCI research by enabling subject-invariant mapping of EEG to phonological categories, capturing diverse articulatory motions such as lip and velum involvement, and demonstrating superior accuracy and consistency in decoding speech-related brain signals.",
+          "stored_tokens": 741,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "226e8bd4121ad1d24a23062eed538d628b8a240217bd2ada9144c912181fd103",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1307, \"rendered_sha256\": \"226e8bd4121ad1d24a23062eed538d628b8a240217bd2ada9144c912181fd103\", \"stored_tokens\": 741, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy_limitation\":\"Pairwise EEG-phoneme mapping remains challenging due to EEG's mixed signal nature, limiting reliable classification accuracy in current approaches.\",\"articulatory_challenge\":\"Decoding articulatory speech from EEG is difficult due to the complexity of speech production. Few studies link brain signals to articulation; existing works (e.g., Zhao et al.) use handcrafted features and multimodal data (audio, facial) with limited success in EEG-only classification.\",\"bcis\":\"Brain-Computer Interfaces (BCIs) decode intended speech or motor activity from brain signals, enabling communication for people with speech disabilities (e.g., locked-in syndrome, ALS, nasopharyngeal cancer) and improving rehabilitation. Speech-related BCI systems interpret brain signals to generate vocal commands, useful in noisy environments or when audio-visual communication is impossible.\",\"cross_covariance\":\"CCV between electrodes captures information transfer; channels with CCV significantly lower than auto-covariance are rejected. This highlights brain regions involved in speech planning and synthesis.\",\"dataset\":\"KARA ONE dataset with 14 participants, 11 trials per prompt, includes 7 phonemes and 4 words. Only EEG data from imagined speech is used, as audio and facial data are discarded.\",\"eeg\":\"Electroencephalography (EEG) is non-invasive, portable, low-cost, and offers good temporal resolution, making it suitable for BCI systems. However, EEG data is high-dimensional, has poor signal-to-noise ratio (SNR), low spatial resolution, and suffers from artifacts, complicating accurate decoding.\",\"model_components\":\"CNN (4-layer, 2D) and LSTM (2 LSTM layers, 2 FC layers) extract spatial and temporal features. Their fused outputs form a joint spatio-temporal representation. DAE (3 encoder, 3 decoder layers) reduces dimensionality and removes noise using MSE loss.\",\"proposed_framework\":\"A mixed neural network with three supervised and one unsupervised step: (1) preprocessing (artifact removal, bandpass filtering, mean subtraction); (2) joint variability via channel cross-covariance (CCV) to capture electrode interactions; (3) CNN and LSTM to extract spatial and temporal features; (4) deep autoencoder (DAE) to fuse and reduce spatio-temporal features; (5) extreme gradient boost (XGBoost) for classification.\",\"research_focus\":\"Most existing research focuses on classifying discrete speech units like vowels (/a/, /u/), syllables (/ba/, /ku/), or words ('up', 'down', 'help', 'water'), using traditional signal processing and linear classifiers (e.g., SVMs). Deep learning models have improved accuracy by 23.45% over baselines in vowel and word classification.\"}",
+          "stored_tokens": 565,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a74fa21c376bf14bfa415a183fb89ed25d0b9f5a0e79c7fc93f9160eb3e5390d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1483, \"rendered_sha256\": \"a74fa21c376bf14bfa415a183fb89ed25d0b9f5a0e79c7fc93f9160eb3e5390d\", \"stored_tokens\": 565, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy_limitation\":\"EEG's mixed signal nature limits reliable classification accuracy, especially in complex articulatory tasks.\",\"articulatory_challenge\":\"Decoding speech articulation from EEG is difficult due to complex motor control; few studies directly link brain signals to articulatory movements, and existing methods rely on multimodal data with limited success in EEG-only settings.\",\"bcis\":\"BCIs decode brain signals to generate speech commands, enabling communication for individuals with speech disabilities (e.g., locked-in syndrome, ALS), especially in noisy or inaccessible environments.\",\"cross_covariance\":\"Channel cross-covariance (CCV) identifies electrode interactions; channels with CCV significantly below auto-covariance are rejected, highlighting brain regions involved in speech planning and synthesis.\",\"dataset\":\"KARA ONE dataset with 14 participants, 1913 single-trial EEG signals, includes 5 binary phonological tasks: consonant/vowel presence, nasal, bilabial, high-front, and high-back vowels. Audio and facial data are discarded.\",\"eeg\":\"EEG is non-invasive, portable, and offers good temporal resolution but suffers from high dimensionality, poor signal-to-noise ratio, low spatial resolution, and artifacts, complicating accurate decoding.\",\"future_direction\":\"Future work should explore deeper articulatory mapping, inter-subject generalization, and integration with biomechanical models to improve subject-invariant speech decoding.\",\"model_components\":\"Hierarchical CNN-LSTM-DAE architecture: CNN extracts spatial features, LSTM captures temporal dynamics, DAE fuses and denoises features via MSE loss. XGBoost classifies with fixed hyperparameters (depth=10, estimators=5000, learning rate=0.1, regularization=0.3, subsample=0.8, colsample=0.4).\",\"performance_analysis\":\"Mixed network outperforms individual components: DAE significantly improves accuracy by filtering noisy features; tSNE shows better separability in high-front vowel task (best performance) vs. low-performance bilabial task (INLINEFORM0). Mean kappa values confirm beyond-chance discriminative power; highest accuracy (75.92%) for vowel presence, lowest (49.14%) for bilabial.\",\"proposed_framework\":\"Five binary classification tasks (consonant/vowel, nasal, bilabial, high-front, high-back vowels) using a mixed neural network: (1) preprocessing; (2) CCV-based channel selection; (3) CNN and LSTM for spatio-temporal feature extraction; (4) DAE for feature fusion and noise reduction; (5) XGBoost for classification.\",\"reliability\":\"Model shows improved reliability: standard deviation of accuracy reduced from 22.59% (BIBREF17) and 17.52% (BIBREF18) to 5.41% across tasks.\",\"research_focus\":\"Focus on subject-invariant phonological classification (e.g., vowel type, articulator involvement) rather than discrete vowels or words. Improves accuracy by 22.51% over baselines (BIBREF17, BIBREF18) across all tasks, with mean accuracy gains of 14.45% (combined CNN-LSTM-DAE vs. CNN-LSTM) and 18.91% (vs. BIBREF17) in cross-validation.\"}",
+          "stored_tokens": 699,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1038e4d92ffc07ee08bc764aa03d418235cdcc7f12f137e9818da3b9482225f5",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1349, \"rendered_sha256\": \"1038e4d92ffc07ee08bc764aa03d418235cdcc7f12f137e9818da3b9482225f5\", \"stored_tokens\": 699, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1904.04358"
+}

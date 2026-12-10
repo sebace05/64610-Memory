@@ -1,0 +1,775 @@
+{
+  "paper_id": "2cd25be0de1c6268c2e08ffc349de744fd71e8df7bfe0cb433507a31d65b8556",
+  "block": 4,
+  "source_chunks": [
+    "Introduction\nSpeech-to-Text translation (ST) is essential for a wide range of scenarios: for example in emergency calls, where agents have to respond emergent requests in a foreign language BIBREF0; or in online courses, where audiences and speakers use different languages BIBREF1. To tackle this problem, existing approaches can be categorized into cascaded method BIBREF2, BIBREF3, where a machine translation (MT) model translates outputs of an automatic speech recognition (ASR) system into target language, and end-to-end method BIBREF4, BIBREF5, where a single model learns acoustic frames to target word sequence mappings in one step towards the final objective of interest. Although the cascaded model remains the dominant approach due to its better performance, the end-to-end method becomes more and more popular because it has lower latency by avoiding inferences with two models and rectifies the error propagation in theory.\nSince it is hard to obtain a large-scale ST dataset, multi-task learning BIBREF5, BIBREF6 and pre-training techniques BIBREF7 have been applied to end-to-end ST model to leverage large-scale datasets of ASR and MT. A common practice is to pre-train two encoder-decoder models for ASR and MT respectively, and then initialize the ST model with the encoder of the ASR model and the decoder of the MT model. Subsequently, the ST model is optimized with the multi-task learning by weighing the losses of ASR, MT, and ST. This approach, however, causes a huge gap between pre-training and fine-tuning, which are summarized into three folds:\nSubnet Waste: The ST system just reuses the ASR encoder and the MT decoder, while discards other pre-trained subnets, such as the MT encoder. Consequently, valuable semantic information captured by the MT encoder cannot be inherited by the final ST system.\nRole Mismatch: The speech encoder plays different roles in pre-training and fine-tuning. The encoder is a pure acoustic model in pre-training, while it has to extract semantic and linguistic features additionally in fine-tuning, which significantly increases the learning difficulty.\nNon-pre-trained Attention Module: Previous work BIBREF6 trains attention modules for ASR, MT and ST respectively, hence, the attention module of ST does not benefit from the pre-training.\nTo address these issues, we propose a Tandem Connectionist Encoding Network (TCEN), which is able to reuse all subnets in pre-training, keep the roles of subnets consistent, and pre-train the attention module. Concretely, the TCEN consists of three components, a speech encoder, a text encoder, and a target text decoder. Different from the previous work that pre-trains an encoder-decoder based ASR model, we only pre-train an ASR encoder by optimizing the Connectionist Temporal Classification (CTC) BIBREF8 objective function. In this way, the additional decoder of ASR is not required while keeping the ability to read acoustic features into the source language space by the speech encoder. Besides, the text encoder and decoder can be pre-trained on a large MT dataset. After that, we employ common used multi-task learning method to jointly learn ASR, MT and ST tasks.\nCompared to prior works, the encoder of TCEN is a concatenation of an ASR encoder and an MT encoder and our model does not have an ASR decoder, so the subnet waste issue is solved. Furthermore, the two encoders work at tandem, disentangling acoustic feature extraction and linguistic feature extraction, ensuring the role consistency between pre-training and fine-tuning. Moreover, we reuse the pre-trained MT attention module in ST, so we can leverage the alignment information learned in pre-training.\nSince the text encoder consumes word embeddings of plausible texts in MT task but uses speech encoder outputs in ST task, another question is how one guarantees the speech encoder outputs are consistent with the word embeddings. We further modify our model to achieve semantic consistency and length consistency. Specifically, (1) the projection matrix at the CTC classification layer for ASR is shared with the word embedding matrix, ensuring that they are mapped to the same latent space, and (2) the length of the speech encoder output is proportional to the length of the input frame, so it is much longer than a natural sentence. To bridge the length gap, source sentences in MT are lengthened by adding word repetitions and blank tokens to mimic the CTC output sequences.\nWe conduct comprehensive experiments on the IWSLT18 speech translation benchmark BIBREF1, demonstrating the effectiveness of each component. Our model is significantly better than previous methods by 3.6 and 2.2 BLEU scores for the subword-level decoding and character-level decoding strategies, respectively.\nOur contributions are three-folds: 1) we shed light on why previous ST models cannot sufficiently utilize the knowledge learned from the pre-training process; 2) we propose a new ST model, which alleviates shortcomings in existing methods; and 3) we empirically evaluate the proposed model on a large-scale public dataset.\nBackground ::: Problem Formulation\nEnd-to-end speech translation aims to translate a piece of audio into a target-language translation in one step. The raw speech signals are usually converted to sequences of acoustic features, e.g. Mel filterbank features. Here, we define the speech feature sequence as $\\mathbf {x} = (x_1, \\cdots , x_{T_x})$.The transcription and translation sequences are denoted as $\\mathbf {y^{s}} = (y_1^{s}, \\cdots , y_{T_s}^{s})$, and $\\mathbf {y^{t}} = (y_1^{t}, \\cdots , y_{T_t}^{t})$ repectively. Each symbol in $\\mathbf {y^{s}}$ or $\\mathbf {y^{t}}$ is an integer index of the symbol in a vocabulary $V_{src}$ or $V_{trg}$ respectively (e.g. $y^s_i=k, k\\in [0, |V_{src}|-1]$). In this work, we suppose that an ASR dataset, an MT dataset, and a ST dataset are available, denoted as $\\mathcal {A} = \\lbrace (\\mathbf {x_i}, \\mathbf {y^{s}_i})\\rbrace _{i=0}^I$, $\\mathcal {M} =\\lbrace (\\mathbf {y^{s}_j}, \\mathbf {y^{t}_j})\\rbrace _{j=0}^J$ and $ \\mathcal {S} =\\lbrace (\\mathbf {x_l}, \\mathbf {y^{t}_l})\\rbrace _{l=0}^L$ respectively. Given a new piece of audio $\\mathbf {x}$, our goal is to learn an end to end model to generate a translation sentence $\\mathbf {y^{t}}$ without generating an intermediate result $\\mathbf {y^{s}}$.\nBackground ::: Multi-Task Learning and Pre-training for ST\nTo leverage large scale ASR and MT data, multi-task learning and pre-training techniques are widely employed to improve the ST system. As shown in Figure FIGREF4, there are three popular multi-task strategies for ST, including 1) one-to-many setting, in which a speech encoder is shared between ASR and ST tasks; 2) many-to-one setting in which a decoder is shared between MT and ST tasks; and 3) many-to-many setting where both the encoder and decoder are shared.\nA many-to-many multi-task model contains two encoders as well as two decoders. It can be jointly trained on ASR, MT, and ST tasks. As the attention module is task-specific, three attentions are defined.\nUsually, the size of $\\mathcal {A}$ and $\\mathcal {M}$ is much larger than $\\mathcal {S}$. Therefore, the common training practice is to pre-train the model on ASR and MT tasks and then fine-tune it with a multi-task learning manner. However, as aforementioned, this method suffers from subnet waste, role mismatch and non-pre-trained attention issues, which severely limits the end-to-end ST performance.\nOur method\nIn this section, we first introduce the architecture of TCEN, which consists of two encoders connected in tandem, and one decoder with an attention module. Then we give the pre-training and fine-tuning strategy for TCEN. Finally, we propose our solutions for semantic and length inconsistency problems, which are caused by multi-task learning.\nOur method ::: TCEN Architecture\nFigure FIGREF5 sketches the overall architecture of TCEN, including a speech encoder $enc_s$, a text encoder $enc_t$ and a decoder $dec$ with an attention module $att$. During training, the $enc_s$ acts like an acoustic model which reads the input $\\mathbf {x}$ to word or subword representations $\\mathbf {h^s}$, then $enc_t$ learns high-level linguistic knowledge into hidden representations $\\mathbf {h^t}$. Finally, the $dec$ defines a distribution probability over target words. The advantage of our architecture is that two encoders disentangle acoustic feature extraction and linguistic feature extraction, making sure that valuable knowledge learned from ASR and MT tasks can be effectively leveraged for ST training. Besides, every module in pre-training can be utilized in fine-tuning, alleviating the subnet waste problem.\nFollow BIBREF9 inaguma2018speech, we use CNN-BiLSTM architecture to build our model. Specifically, the input features $\\mathbf {x}$ are organized as a sequence of feature vectors in length $T_x$. Then, $\\mathbf {x}$ is passed into a stack of two convolutional layers followed by max-pooling:\nwhere ",
+    "$\\mathbf {v}^{(l-1)}$ is feature maps in last layer and $\\mathbf {W}^{(l)}$ is the filter. The max-pooling layers downsample the sequence in length by a total factor of four. The down-sampled feature sequence is further fed into a stack of five bidirectional $d$-dimensional LSTM layers:\nwhere $[;]$ denotes the vector concatenation. The final output representation from the speech encoder is denoted as $\\mathbf {h^s}=(h^s_1, \\cdots , h^s_{\\frac{T_x}{4}})$, where $h_i^s \\in \\mathbb {R}^d$.\nThe text encoder $enc_t$ consists of two bidirectional LSTM layers. In ST task, $enc_t$ accepts speech encoder output $\\mathbf {h}^s$ as input. While in MT, $enc_t$ consumes the word embedding representation $\\mathbf {e^s}$ derived from $\\mathbf {y^s}$, where each element $e^s_i$ is computed by choosing the $y_i^s$-th vector from the source embedding matrix $W_{E^s}$. The goal of $enc_t$ is to extract high-level linguistic features like syntactic features or semantic features from lower level subword representations $\\mathbf {h}^s$ or $\\mathbf {e}^s$. Since $\\mathbf {h}^s$ and $\\mathbf {e}^s$ belong to different latent space and have different lengths, there remain semantic and length inconsistency problems. We will provide our solutions in Section SECREF21. The output sequence of $enc_t$ is denoted as $\\mathbf {h}^t$.\nThe decoder is defined as two unidirectional LSTM layers with an additive attention $att$. It predicts target sequence $\\mathbf {y^{t}}$ by estimating conditional probability $P(\\mathbf {y^{t}}|\\mathbf {x})$:\nHere, $z_k$ is the the hidden state of the deocder RNN at $k$ step and $c_k$ is a time-dependent context vector computed by the attention $att$.\nOur method ::: Training Procedure\nFollowing previous work, we split the training procedure to pre-training and fine-tuning stages. In pre-training stage, the speech encoder $enc_s$ is trained towards CTC objective using dataset $\\mathcal {A}$, while the text encoder $enc_t$ and the decoder $dec$ are trained on MT dataset $\\mathcal {M}$. In fine-tuning stage, we jointly train the model on ASR, MT, and ST tasks.\nOur method ::: Training Procedure ::: Pre-training\nTo sufficiently utilize the large dataset $\\mathcal {A}$ and $\\mathcal {M}$, the model is pre-trained on CTC-based ASR task and MT task in the pre-training stage.\nFor ASR task, in order to get rid of the requirement for decoder and enable the $enc_s$ to generate subword representation, we leverage connectionist temporal classification (CTC) BIBREF8 loss to train the speech encoder.\nGiven an input $\\mathbf {x}$, $enc_s$ emits a sequence of hidden vectors $\\mathbf {h^s}$, then a softmax classification layer predicts a CTC path $\\mathbf {\\pi }$, where $\\pi _t \\in V_{src} \\cup $ {`-'} is the observing label at particular RNN step $t$, and `-' is the blank token representing no observed labels:\nwhere $W_{ctc} \\in \\mathbb {R}^{d \\times (|V_{src}|+1)}$ is the weight matrix in the classification layer and $T$ is the total length of encoder RNN.\nA legal CTC path $\\mathbf {\\pi }$ is a variation of the source transcription $\\mathbf {y}^s$ by allowing occurrences of blank tokens and repetitions, as shown in Table TABREF14. For each transcription $\\mathbf {y}$, there exist many legal CTC paths in length $T$. The CTC objective trains the model to maximize the probability of observing the golden sequence $\\mathbf {y}^s$, which is calculated by summing the probabilities of all possible legal paths:\nwhere $\\Phi _T(y)$ is the set of all legal CTC paths for sequence $\\mathbf {y}$ with length $T$. The loss can be easily computed using forward-backward algorithm. More details about CTC are provided in supplementary material.\nFor MT task, we use the cross-entropy loss as the training objective. During training, $\\mathbf {y^s}$ is converted to embedding vectors $\\mathbf {e^s}$ through embedding layer $W_{E^s}$, then $enc_t$ consumes $\\mathbf {e^s}$ and pass the output $\\mathbf {h^t}$ to decoder. The objective function is defined as:\nOur method ::: Training Procedure ::: Fine-tune\nIn fine-tune stage, we jointly update the model on ASR, MT, and ST tasks. The training for ASR and MT follows the same process as it was in pre-training stage.\nFor ST task, the $enc_s$ reads the input $\\mathbf {x}$ and generates $\\mathbf {h^s}$, then $enc_t$ learns high-level linguistic knowledge into $\\mathbf {h^t}$. Finally, the $dec$ predicts the target sentence. The ST loss function is defined as:\nFollowing the update strategy proposed by BIBREF11 luong2015multi, we allocate a different training ratio $\\alpha _i$ for each task. When switching between tasks, we select randomly a new task $i$ with probability $\\frac{\\alpha _i}{\\sum _{j}\\alpha _{j}}$.\nOur method ::: Subnet-Consistency\nOur model keeps role consistency between pre-training and fine-tuning by connecting two encoders for ST task. However, this leads to some new problems: 1) The text encoder consumes $\\mathbf {e^s}$ during MT training, while it accepts $\\mathbf {h^s}$ during ST training. However, $\\mathbf {e^s}$ and $\\mathbf {h^s}$ may not follow the same distribution, resulting in the semantic inconsistency. 2) Besides, the length of $\\mathbf {h^s}$ is not the same order of magnitude with the length of $\\mathbf {e^s}$, resulting in the length inconsistency.\nIn response to the above two challenges, we propose two countermeasures: 1) We share weights between CTC classification layer and source-end word embedding layer during training of ASR and MT, encouraging $\\mathbf {e^s}$ and $\\mathbf {h^s}$ in the same space. 2)We feed the text encoder source sentences in the format of CTC path, which are generated from a seq2seq model, making it more robust toward long inputs.\nOur method ::: Subnet-Consistency ::: Semantic Consistency\nAs shown in Figure FIGREF5, during multi-task training, two different hidden features will be fed into the text encoder $enc_t$: the embedding representation $\\mathbf {e}^s$ in MT task, and the $enc_s$ output $\\mathbf {h^s}$ in ST task. Without any regularization, they may belong to different latent spaces. Due to the space gap, the $enc_t$ has to compromise between two tasks, limiting its performance on individual tasks.\nTo bridge the space gap, our idea is to pull $\\mathbf {h^s}$ into the latent space where $\\mathbf {e}^s$ belong. Specifically, we share the weight $W_{ctc}$ in CTC classification layer with the source embedding weights $W_{E^s}$, which means $W_{ctc} = W_{E^s}$. In this way, when predicting the CTC path $\\mathbf {\\pi }$, the probability of observing the particular label $w_i \\in V_{src}\\cup ${`-'} at time step $t$, $p(\\pi _t=w_i|\\mathbf {x})$, is computed by normalizing the product of hidden vector $h_t^s$ and the $i$-th vector in $W_{E^s}$:\nThe loss function closes the distance between $h^s_t$ and golden embedding vector, encouraging $\\mathbf {h}^s$ have the same distribution with $\\mathbf {e}^s$.\nOur method ::: Subnet-Consistency ::: Length Consistency\nAnother existing problem is length inconsistency. The length of the sequence $\\mathbf {h^s}$ is proportional to the length of the input frame $\\mathbf {x}$, which is much longer than the length of $\\mathbf {e^s}$. To solve this problem, we train an RNN-based seq2seq model to transform normal source sentences to noisy sentences in CTC path format, and replace standard MT with denoising MT for multi-tasking.\nSpecifically, we first train a CTC ASR model based on dataset $\\mathcal {A} = \\lbrace (\\mathbf {x}_i, \\mathbf {y}^s_i)\\rbrace _{i=0}^{I}$, and generate a CTC-path $\\mathbf {\\pi }_i$ for each audio $\\mathbf {x}_i$ by greedy decoding. Then we define an operation $S(\\cdot )$, which converts a CTC path $\\mathbf {\\pi }$ to a sequence of the unique tokens $\\mathbf {u}$ and a ",
+    "sequence of repetition times for each token $\\mathbf {l}$, denoted as $S(\\mathbf {\\pi }) = (\\mathbf {u}, \\mathbf {l})$. Notably, the operation is reversible, meaning that $S^{-1} (\\mathbf {u}, \\mathbf {l})=\\mathbf {\\pi }$. We use the example $\\mathbf {\\pi _1}$ in Table TABREF14 and show the corresponding $\\mathbf {u}$ and $\\mathbf {l}$ in Table TABREF24.\nThen we build a dataset $\\mathcal {P} = \\lbrace (\\mathbf {y^s}_i, \\mathbf {u}_i, \\mathbf {l}_i)\\rbrace _{i=0}^{I}$ by decoding all the audio pieces in $\\mathcal {A}$ and transform the resulting path by the operation $S(\\cdot )$. After that, we train a seq2seq model, as shown in Figure FIGREF25, which takes $ \\mathbf {y^s}_i$ as input and decodes $\\mathbf {u}_i, \\mathbf {l}_i$ as outputs. With the seq2seq model, a noisy MT dataset $\\mathcal {M}^{\\prime }=\\lbrace (\\mathbf {\\pi }_l, \\mathbf {y^t}_l)\\rbrace _{l=0}^{L}$ is obtained by converting every source sentence $\\mathbf {y^s}_i \\in \\mathcal {M}$ to $\\mathbf {\\pi _i}$, where $\\mathbf {\\pi }_i = S^{-1}(\\mathbf {u}_i, \\mathbf {l}_i)$. We did not use the standard seq2seq model which takes $\\mathbf {y^s}$ as input and generates $\\mathbf {\\pi }$ directly, since there are too many blank tokens `-' in $\\mathbf {\\pi }$ and the model tends to generate a long sequence with only blank tokens. During MT training, we randomly sample text pairs from $\\mathcal {M}^{\\prime }$ and $\\mathcal {M}$ according to a hyper-parameter $k$. After tuning on the validation set, about $30\\%$ pairs are sampled from $\\mathcal {M}^{\\prime }$. In this way, the $enc_t$ is more robust toward the longer inputs given by the $enc_s$.\nExperiments\nWe conduct experiments on the IWSLT18 speech translation task BIBREF1. Since IWSLT participators use different data pre-processing methods, we reproduce several competitive baselines based on the ESPnet BIBREF12 for a fair comparison.\nExperiments ::: Dataset ::: Speech translation data:\nThe organizer provides a speech translation corpus extracting from the TED talk (ST-TED), which consists of raw English wave files, English transcriptions, and aligned German translations. The corpus contains 272 hours of English speech with 171k segments. We split 2k segments from the corpus as dev set and tst2010, tst2013, tst2014, tst2015 are used as test sets.\nSpeech recognition data: Aside from ST-TED, TED-LIUM2 corpus BIBREF13 is provided as speech recognition data, which contains 207 hours of English speech and 93k transcript sentences.\nText translation data: We use transcription and translation pairs in the ST-TED corpus and WIT3 as in-domain MT data, which contains 130k and 200k sentence pairs respectively. WMT2018 is used as out-of-domain training data which consists of 41M sentence pairs.\nData preprocessing: For speech data, the utterances are segmented into multiple frames with a 25 ms window size and a 10 ms step size. Then we extract 80-channel log-Mel filter bank and 3-dimensional pitch features using Kaldi BIBREF14, resulting in 83-dimensional input features. We normalize them by the mean and the standard deviation on the whole training set. The utterances with more than 3000 frames are discarded. The transcripts in ST-TED are in true-case with punctuation while in TED-LIUM2, transcripts are in lower-case and unpunctuated. Thus, we lowercase all the sentences and remove the punctuation to keep consistent. To increase the amount of training data, we perform speed perturbation on the raw signals with speed factors 0.9 and 1.1. For the text translation data, sentences longer than 80 words or shorter than 10 words are removed. Besides, we discard pairs whose length ratio between source and target sentence is smaller than 0.5 or larger than 2.0. Word tokenization is performed using the Moses scripts and both English and German words are in lower-case.\nWe use two different sets of vocabulary for our experiments. For the subword experiments, both English and German vocabularies are generated using sentencepiece BIBREF15 with a fixed size of 5k tokens. BIBREF9 inaguma2018speech show that increasing the vocabulary size is not helpful for ST task. For the character experiments, both English and German sentences are represented in the character level.\nFor evaluation, we segment each audio with the LIUM SpkDiarization tool BIBREF16 and then perform MWER segmentation with RWTH toolkit BIBREF17. We use lowercase BLEU as evaluation metric.\nExperiments ::: Baseline Models and Implementation\nWe compare our method with following baselines.\nVanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus.\nPre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data.\nMulti-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data.\nMany-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation. Their model solves the subnet waste issue by concatenating an ST decoder to an ASR encoder-decoder model. Notably, their ST decoder can consume representations from the speech encoder as well as the ASR decoder. For a fair comparison, the speech encoder and the ASR decoder are initialized from the pre-trained ASR model. The Triangle model is fine-tuned under their multi-task manner.\nAll our baselines as well as TCEN are implemented based on ESPnet BIBREF12, the RNN size is set as $d=1024$ for all models. We use a dropout of 0.3 for embeddings and encoders, and train using Adadelta with initial learning rate of 1.0 for a maximum of 10 epochs.\nFor training of TCEN, we set $\\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.8$ in the pre-training stage, since the MT dataset is much larger than ASR dataset. For fine-tune, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$, same as the `many-to-many' baseline.\nFor testing, we select the model with the best accuracy on speech translation task on dev set. At inference time, we use a beam size of 10, and the beam scores include length normalization with a weight of 0.2.\nExperiments ::: Experimental Results\nTable TABREF29 shows the results on four test sets as well as the average performance. Our method significantly outperforms the strong `many-to-many+pretrain' baseline by 3.6 and 2.2 BLEU scores respectively, indicating the proposed method is very effective that substantially improves the translation quality. Besides, both pre-training and multi-task learning can improve translation quality, and the pre-training settings (2nd-4th rows) are more effective compared to multi-task settings (5th-8th rows). We observe a performance degradation in the `triangle+pretrain' baseline. Compared to our method, where the decoder receives higher-level syntactic and semantic linguistic knowledge extracted from text encoder, their ASR decoder can only provide lower word-level linguistic information. Besides, since their model lacks text encoder and the architecture of ST decoder is different from ",
+    "MT decoder, their model cannot utilize the large-scale MT data in all the training stages. Interestingly, we find that the char-level models outperform the subword-level models in all settings, especially in vanilla baseline. A similar phenomenon is observed by BIBREF6 berard2018end. A possible explanation is that learning the alignments between speech frames and subword units in another language is notoriously difficult. Our method can bring more gains in the subword setting since our model is good at learning the text-to-text alignment and the subword-level alignment is more helpful to the translation quality.\nExperiments ::: Discussion ::: Ablation Study\nTo better understand the contribution of each component, we perform an ablation study on subword-level experiments. The results are shown in Table TABREF37. In `-MT noise' setting, we do not add noise to source sentences for MT. In `-weight sharing' setting, we use different parameters in CTC classification layer and source embedding layer. These two experiments prove that both weight sharing and using noisy MT input benefit to the final translation quality. Performance degrades more in `-weight sharing', indicating the semantic consistency contributes more to our model. In the `-pretrain' experiment, we remove the pre-training stage and directly update the model on three tasks, leading to a dramatic decrease on BLEU score, indicating the pre-training is an indispensable step for end-to-end ST.\nExperiments ::: Discussion ::: Learning Curve\nIt is interesting to investigate why our method is superior to baselines. We find that TCEN achieves a higher final result owing to a better start-point in fine-tuning. Figure FIGREF39 provides learning curves of subword accuracy on validation set. The x-axis denotes the fine-tuning training steps. The vanilla model starts at a low accuracy, because its networks are not pre-trained on the ASR and MT data. The trends of our model and `many-to-many+pretrain' are similar, but our model outperforms it about five points in the whole fine-tuning process. It indicates that the gain comes from bridging the gap between pre-training and fine-tuning rather than a better fine-tuning process.\nExperiments ::: Discussion ::: Compared with a Cascaded System\nTable TABREF29 compares our model with end-to-end baselines. Here, we compare our model with cascaded systems. We build a cascaded system by combining the ASR model and MT model used in pre-training baseline. Word error rate (WER) of the ASR system and BLEU score of the MT system are reported in the supplementary material. In addition to a simple combination of the ASR and MT systems, we also re-segment the ASR outputs before feeding to the MT system, denoted as cascaded+re-seg. Specifically, we train a seq2seq model BIBREF19 on the MT dataset, where the source side is a no punctuation sentence and the target side is a natural sentence. After that, we use the seq2seq model to add sentence boundaries and punctuation on ASR outputs. Experimental results are shown in Table TABREF41. Our end-to-end model outperforms the simple cascaded model over 2 BLEU scores, and it achieves a comparable performance with the cascaded model combining with a sentence re-segment model.\nRelated Work\nEarly works conduct speech translation in a pipeline manner BIBREF2, BIBREF20, where the ASR output lattices are fed into an MT system to generate target sentences. HMM BIBREF21, DenseNet BIBREF22, TDNN BIBREF23 are commonly used ASR systems, while RNN with attention BIBREF19 and Transformer BIBREF10 are top choices for MT. To enhance the robustness of the NMT model towards ASR errors, BIBREF24 DBLP:conf/eacl/TsvetkovMD14 and BIBREF25 DBLP:conf/asru/ChenHHL17 propose to simulate the noise in training and inference.\nTo avoid error propagation and high latency issues, recent works propose translating the acoustic speech into text in target language without yielding the source transcription BIBREF4. Since ST data is scarce, pre-training BIBREF7, multi-task learning BIBREF4, BIBREF6, curriculum learning BIBREF26, attention-passing BIBREF27, and knowledge distillation BIBREF28, BIBREF29 strategies have been explored to utilize ASR data and MT data. Specifically, BIBREF5 DBLP:conf/interspeech/WeissCJWC17 show improvements of performance by training the ST model jointly with the ASR and the MT model. BIBREF6 berard2018end observe faster convergence and better results due to pre-training and multi-task learning on a larger dataset. BIBREF7 DBLP:conf/naacl/BansalKLLG19 show that pre-training a speech encoder on one language can improve ST quality on a different source language. All of them follow the traditional multi-task training strategies. BIBREF26 DBLP:journals/corr/abs-1802-06003 propose to use curriculum learning to improve ST performance on syntactically distant language pairs. To effectively leverage transcriptions in ST data, BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 augment the multi-task model where the target decoder receives information from the source decoder and they show improvements on low-resource speech translation. Their model just consumes ASR and ST data, in contrast, our work sufficiently utilizes the large-scale MT data to capture the rich semantic knowledge. BIBREF30 DBLP:conf/icassp/JiaJMWCCALW19 use pre-trained MT and text-to-speech (TTS) synthesis models to convert weakly supervised data into ST pairs and demonstrate that an end-to-end MT model can be trained using only synthesised data.\nConclusion\nThis paper has investigated the end-to-end method for ST. It has discussed why there is a huge gap between pre-training and fine-tuning in previous methods. To alleviate these issues, we have proposed a method, which is capable of reusing every sub-net and keeping the role of sub-net consistent between pre-training and fine-tuning. Empirical studies have demonstrated that our model significantly outperforms baselines."
+  ],
+  "questions": [
+    {
+      "id": "ebd4ae480fe1596841b2132e96f40eac8437c800db8ef59e",
+      "question": "What is the attention module pretrained on?",
+      "references": [
+        "the model is pre-trained on CTC-based ASR task and MT task in the pre-training stage."
+      ],
+      "native_question": "022c365a14fdec406c7a945a1a18e7e79df37f08",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11147,
+                  11309
+                ]
+              ],
+              "text": "To sufficiently utilize the large dataset $\\mathcal {A}$ and $\\mathcal {M}$, the model is pre-trained on CTC-based ASR task and MT task in the pre-training stage."
+            }
+          ],
+          "id": "b48cc0398f600f20489314a52f50ede783cc5581",
+          "kind": "text",
+          "reference": "the model is pre-trained on CTC-based ASR task and MT task in the pre-training stage."
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "MT data",
+            "f1": 0.13333333333333336,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "a large MT dataset",
+            "f1": 0.125,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "MT data",
+            "f1": 0.13333333333333336,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "large-scale MT data",
+            "f1": 0.125,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.125,
+            "prediction": "large MT dataset"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.13333333333333336,
+            "prediction": "MT data"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.14285714285714288,
+          "prediction": "MT"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.13333333333333336,
+          "prediction": "MT data"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.14285714285714288,
+          "prediction": "MT"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.3636363636363637,
+          "prediction": "The attention module is pretrained on the MT (machine translation) dataset."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.3636363636363637,
+          "prediction": "The attention module is pretrained on the MT (machine translation) dataset."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.2222222222222222,
+          "prediction": "The attention module is not explicitly stated to be pretrained on any specific dataset in the article. However, the text encoder and decoder are pre-trained on MT data. Since the question asks about the attention module specifically, and no such information is provided, the answer is:\n\nunanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "The attention module is pretrained on MT data."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        }
+      }
+    },
+    {
+      "id": "ecb62b0ffa918a2faef02edcbcab0090da78c2c6e92612d1",
+      "question": "What are the baselines?",
+      "references": [
+        "Vanilla ST baseline, encoder pre-training, in which the ST encoder is initialized from an ASR model, decoder pre-training, in which the ST decoder is initialized from an MT model, encoder-decoder pre-training, where both the encoder and decoder are pre-trained, many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models, Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation",
+        "Vanilla ST baseline, Pre-training baselines, Multi-task baselines, Many-to-many+pre-training, Triangle+pre-train",
+        "Vanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus.\n\nPre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data.\n\nMulti-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data.\n\nMany-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. "
+      ],
+      "native_question": "af34051bf3e628c1e2a00b110bb84e5f018b419f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21232,
+                  21365
+                ]
+              ],
+              "text": "Vanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21366,
+                  21989
+                ]
+              ],
+              "text": "Pre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21990,
+                  22402
+                ]
+              ],
+              "text": "Multi-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  22403,
+                  23063
+                ]
+              ],
+              "text": "Many-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation. Their model solves the subnet waste issue by concatenating an ST decoder to an ASR encoder-decoder model. Notably, their ST decoder can consume representations from the speech encoder as well as the ASR decoder. For a fair comparison, the speech encoder and the ASR decoder are initialized from the pre-trained ASR model. The Triangle model is fine-tuned under their multi-task manner."
+            }
+          ],
+          "id": "58cdda595b62995c85f4df06c73cc255608244b7",
+          "kind": "text",
+          "reference": "Vanilla ST baseline, encoder pre-training, in which the ST encoder is initialized from an ASR model, decoder pre-training, in which the ST decoder is initialized from an MT model, encoder-decoder pre-training, where both the encoder and decoder are pre-trained, many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models, Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21184,
+                  21231
+                ]
+              ],
+              "text": "We compare our method with following baselines."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21232,
+                  21365
+                ]
+              ],
+              "text": "Vanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21366,
+                  21989
+                ]
+              ],
+              "text": "Pre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21990,
+                  22402
+                ]
+              ],
+              "text": "Multi-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  22403,
+                  23063
+                ]
+              ],
+              "text": "Many-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation. Their model solves the subnet waste issue by concatenating an ST decoder to an ASR encoder-decoder model. Notably, their ST decoder can consume representations from the speech encoder as well as the ASR decoder. For a fair comparison, the speech encoder and the ASR decoder are initialized from the pre-trained ASR model. The Triangle model is fine-tuned under their multi-task manner."
+            }
+          ],
+          "id": "bc709cc5ce1bbdcc1ce45525ac7db2d3e9dfe5ac",
+          "kind": "text",
+          "reference": "Vanilla ST baseline, Pre-training baselines, Multi-task baselines, Many-to-many+pre-training, Triangle+pre-train"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21184,
+                  21231
+                ]
+              ],
+              "text": "We compare our method with following baselines."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21232,
+                  21365
+                ]
+              ],
+              "text": "Vanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21366,
+                  21989
+                ]
+              ],
+              "text": "Pre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  21990,
+                  22402
+                ]
+              ],
+              "text": "Multi-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  22403,
+                  23063
+                ]
+              ],
+              "text": "Many-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. Triangle+pre-train: BIBREF18 DBLP:conf/naacl/AnastasopoulosC18 proposed a triangle multi-task strategy for speech translation. Their model solves the subnet waste issue by concatenating an ST decoder to an ASR encoder-decoder model. Notably, their ST decoder can consume representations from the speech encoder as well as the ASR decoder. For a fair comparison, the speech encoder and the ASR decoder are initialized from the pre-trained ASR model. The Triangle model is fine-tuned under their multi-task manner."
+            }
+          ],
+          "id": "ccce0be2808fc499b711eda6f99282b9d383610f",
+          "kind": "text",
+          "reference": "Vanilla ST baseline: The vanilla ST BIBREF9 has only a speech encoder and a decoder. It is trained from scratch on the ST-TED corpus.\n\nPre-training baselines: We conduct three pre-training baseline experiments: 1) encoder pre-training, in which the ST encoder is initialized from an ASR model; 2) decoder pre-training, in which the ST decoder is initialized from an MT model; and 3) encoder-decoder pre-training, where both the encoder and decoder are pre-trained. The ASR model has the same architecture with vanilla ST model, trained on the mixture of ST-TED and TED-LIUM2 corpus. The MT model has a text encoder and decoder with the same architecture of which in TCEN. It is first trained on WMT data (out-of-domain) and then fine-tuned on in-domain data.\n\nMulti-task baselines: We also conduct three multi-task baseline experiments including one-to-many setting, many-to-one setting, and many-to-many setting. In the first two settings, we train the model with $\\alpha _{st}=0.75$ while $\\alpha _{asr}=0.25$ or $\\alpha _{mt}=0.25$. For many-to-many setting, we use $\\alpha _{st}=0.6, \\alpha _{asr}=0.2$ and $\\alpha _{mt}=0.2$.. For MT task, we use only in-domain data.\n\nMany-to-many+pre-training: We train a many-to-many multi-task model where the encoders and decoders are derived from pre-trained ASR and MT models. "
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "cascaded systems",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "vanilla ST, encoder/decoder pre-training, multi-task (1:1, 1:many, many:many), triangle+pretrain",
+            "f1": 0.5555555555555556,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "\"triangle+pretrain\" baseline",
+            "f1": 0.3636363636363636,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "vanilla ST, encoder, decoder, encoder-decoder pre-training, one-to-many, many-to-one, many-to-many, many-to-many+pre-training, triangle+pre-training",
+            "f1": 0.39999999999999997,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "\"many-to-many+pretrain\", \"triangle+pretrain\"",
+            "f1": 0.1818181818181818,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "vanilla ST: no pre-training; pre-training baselines (encoder, decoder, encoder-decoder) outperform; multi-task settings show improvement but less than pre-training; triangle+pretrain underperforms due to lack of text encoder and inferior ST decoder",
+            "f1": 0.3146067415730337,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.3636363636363636,
+            "prediction": "\"triangle+pretrain\" baseline"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.39999999999999997,
+            "prediction": "vanilla ST, encoder, decoder, encoder-decoder pre-training, one-to-many, many-to-one, many-to-many, many-to-many+pre-training, triangle+pre-training"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.4444444444444444,
+          "prediction": "Vanilla ST baseline, encoder pre-training, decoder pre-training, encoder-decoder pre-training, one-to-many setting, many-to-one setting, many-to-many setting, many-to-many+pre-training, and triangle+pretrain"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.46153846153846156,
+          "prediction": "Vanilla ST baseline, encoder pre-training, decoder pre-training, encoder-decoder pre-training, one-to-many setting, many-to-one setting, many-to-many setting, many-to-many+pre-training, triangle+pretrain"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.8888888888888888,
+          "prediction": "Vanilla ST baseline, pre-training baselines, multi-task baselines, and many-to-many+pre-training."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.8888888888888888,
+          "prediction": "Vanilla ST baseline, pre-training baselines, multi-task baselines, and many-to-many+pre-training"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.6666666666666667,
+          "prediction": "Vanilla ST, pre-training baselines (encoder, decoder, encoder-decoder), multi-task baselines (one-to-many, many-to-one, many-to-many), many-to-many+pre-training, and Triangle+pretrain."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.6666666666666667,
+          "prediction": "Vanilla ST, pre-training baselines (encoder, decoder, encoder-decoder), multi-task baselines (one-to-many, many-to-one, many-to-many), many-to-many+pre-training, and Triangle+pretrain."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "Vanilla ST, triangle+pretrain, many-to-many+pretrain, cascaded systems."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4545454545454546,
+          "prediction": "Vanilla ST, pre-training (encoder, decoder, or encoder-decoder), multi-task (one-to-many, many-to-one, many-to-many), many-to-many+pretrain, triangle+pretrain."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.23529411764705882,
+          "prediction": "The baselines are: one-to-many, many-to-one, many-to-many, many-to-many+pre-training, and triangle+pre-training."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speech-to-text translation bridges language gaps in emergency calls and online learning, where real-time responses in foreign languages are critical. Traditional cascaded methods first transcribe speech to text, then translate it, but end-to-end models—learning from audio directly to target language—offer faster, more accurate results by eliminating error propagation. Despite their promise, end-to-end systems struggle due to limited training data, prompting reliance on multi-task learning and pre-training. Common approaches pre-train separate ASR and MT models, then combine their encoders and decoders for speech translation. However, this leads to three key issues: subnet waste, where useful components like the MT encoder are discarded; role mismatch, where the speech encoder shifts from acoustic to semantic tasks during fine-tuning; and non-pre-trained attention, where ST-specific attention modules lack alignment knowledge from prior training.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a tandem architecture with a speech encoder, a text encoder, and a target decoder, all trained in a unified framework. Unlike prior models, it pre-trains only an ASR encoder using CTC loss, avoiding the need for an ASR decoder. The text encoder and decoder are trained on large-scale MT data, enabling reuse of semantic knowledge. The speech and text encoders work in tandem, separating acoustic and linguistic feature extraction, ensuring consistent roles across pre-training and fine-tuning. TCEN also reuses the pre-trained MT attention module, preserving alignment information. To resolve semantic and length mismatches—where speech outputs are long and sparse compared to natural text—TCEN shares the CTC projection matrix with word embeddings, aligning latent spaces, and lengthens MT source sentences with repetitions and blank tokens to match CTC output patterns.\n\nEvaluated on the IWSLT18 benchmark, TCEN outperforms existing methods by 3.6 and 2.2 BLEU points under subword and character-level decoding, respectively. The model’s design improves knowledge transfer, reduces training inefficiencies, and demonstrates strong empirical performance, offering a more effective path for scalable, high-quality speech translation.",
+          "stored_tokens": 435,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1421738bb4446d1c6da0c0d8408957b71132605a2de48b97fb58b47a7aa85ee5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 77, \"rendered_sha256\": \"1421738bb4446d1c6da0c0d8408957b71132605a2de48b97fb58b47a7aa85ee5\", \"stored_tokens\": 435, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speech-to-text translation bridges language gaps in emergencies and online learning by converting speech directly into target languages in real time. Traditional methods first transcribe then translate, but end-to-end models—trained from audio to target language—offer faster, more accurate results by avoiding error propagation. However, limited training data and model inefficiencies hinder performance, leading to issues like subnet waste, role mismatch, and misaligned attention. The Tandem Connectionist Encoding Network (TCEN) addresses these by using a unified architecture with a speech encoder, text encoder, and target decoder, all trained together. The speech encoder uses CTC loss to generate subword representations $\\mathbf{h}^s$ from audio, while the text encoder $enc_t$ extracts linguistic features from either word embeddings $\\mathbf{e}^s$ (in MT) or $\\mathbf{h}^s$ (in ST). A key challenge is semantic and length inconsistency: $\\mathbf{h}^s$ and $\\mathbf{e}^s$ reside in different latent spaces and have mismatched lengths. TCEN resolves this by sharing the CTC classification weight $W_{ctc}$ with the source embedding matrix $W_{E^s}$, aligning the distributions of $\\mathbf{h}^s$ and $\\mathbf{e}^s$. To handle length mismatches, TCEN uses a seq2seq model to convert source sentences into CTC paths, which are then used as input to $enc_t$, ensuring consistent input length. The decoder, composed of two unidirectional LSTMs with additive attention, predicts the target sequence $\\mathbf{y}^t$ by computing conditional probability $P(\\mathbf{y}^t|\\mathbf{x})$. Training proceeds in two stages: pre-training, where the speech encoder learns from ASR data via CTC and the text encoder learns from MT data via cross-entropy, and fine-tuning, where all three tasks—ASR, MT, and ST—are jointly trained with task-specific weights $\\alpha_i$. This design ensures role consistency, improves knowledge transfer, and enhances performance on the IWSLT18 benchmark, achieving 3.6 and 2.2 BLEU improvements under subword and character-level decoding.",
+          "stored_tokens": 469,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "da6d06be20158daa82d43992979f0686108522b27e31ff2557e98f4a5de93983",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 43, \"rendered_sha256\": \"da6d06be20158daa82d43992979f0686108522b27e31ff2557e98f4a5de93983\", \"stored_tokens\": 469, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Speech-to-text translation converts spoken language directly into target languages in real time, improving accuracy and speed in emergencies and online learning. Unlike traditional methods that transcribe then translate, end-to-end models like TCEN train from audio to target language, reducing error propagation. TCEN uses a unified architecture with a speech encoder, text encoder, and target decoder, all trained together. The speech encoder generates subword representations via CTC loss, while the text encoder processes either word embeddings or subword features. A key challenge—semantic and length mismatch between audio and text representations—is solved by sharing the CTC classification weight with the source embedding matrix, aligning latent spaces. Length mismatches are handled by converting source sentences into CTC paths using a seq2seq model, which ensures consistent input length. The decoder, built with two unidirectional LSTMs and additive attention, predicts the target sequence by computing conditional probability. Training occurs in two stages: pre-training, where the speech and text encoders learn from ASR and MT data respectively, and fine-tuning, where all three tasks—ASR, MT, and ST—are jointly trained with task weights. This design improves knowledge transfer and role consistency, boosting performance on IWSLT18 with 3.6 and 2.2 BLEU gains under subword and character-level decoding. Experiments use the ST-TED corpus (272 hours, 171k segments) and TED-LIUM2 for ASR, with WIT3 and WMT2018 for MT. Data is preprocessed with 25ms windows, 80-channel log-Mel features, and speed perturbation. Sentences are filtered by length and ratio, and both English and German texts are lower-cased and tokenized. Two vocabularies are used: 5k subword tokens via sentencepiece and character-level representations. Evaluation uses lowercase BLEU with MWER segmentation. Baselines include vanilla ST, pre-training variants, multi-task settings, and triangle+pretrain. TCEN outperforms the many-to-many+pretrain baseline by 3.6 and 2.2 BLEU points, with pre-training showing stronger gains than multi-task learning. The triangle+pretrain model underperforms due to limited syntactic knowledge and a different decoder structure.",
+          "stored_tokens": 473,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8730a33ede2f53d731a7d278303502c319bc89c45d55163673c4f18e10db9693",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 39, \"rendered_sha256\": \"8730a33ede2f53d731a7d278303502c319bc89c45d55163673c4f18e10db9693\", \"stored_tokens\": 473, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Speech-to-text translation converts spoken language directly to target language in real time, avoiding transcription errors. TCEN uses a unified end-to-end architecture with speech, text, and target decoders trained jointly. The speech encoder generates subword features via CTC, while the text encoder processes word or subword inputs. Weight sharing between CTC classification and source embedding aligns latent spaces, improving semantic consistency. Length mismatches are resolved by converting source sentences into CTC paths using seq2seq. The decoder uses two unidirectional LSTMs with additive attention to predict target sequences. Training has two stages: pre-training on ASR and MT data, followed by joint fine-tuning of all three tasks. Pre-training is essential—removing it drops BLEU significantly. Weight sharing and noisy MT input both improve performance, with weight sharing having greater impact. TCEN starts with a better baseline than vanilla models due to pre-training, achieving a 5-point fine-tuning advantage. Character-level models outperform subword-level ones, especially in vanilla baselines, likely due to easier alignment in character space. TCEN outperforms cascaded systems by over 2 BLEU points, matching cascaded+re-seg. It leverages large-scale MT data throughout training, unlike prior methods that restrict MT use. Experiments use ST-TED (272h, 171k segments), TED-LIUM2 for ASR, WIT3 and WMT2018 for MT. Data is preprocessed with 25ms windows, 80-channel log-Mel features, and speed perturbation. Sentences are filtered by length and ratio; texts are lower-cased and tokenized. Two vocabularies: 5k subword tokens and character-level. Evaluation uses lowercase BLEU with MWER.",
+          "stored_tokens": 371,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "28ac905a49f69ba4335b25dc9f714053c622753f70058ee81f8c7e4456e71a67",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 56, \"reason\": \"over_budget:568>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c1b630752e43bc77eee2d3258e502ff128a0d5b5b28e1299c4a9e92a79ad8bbb\", \"stored_tokens\": 568, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:568>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 141, \"rendered_sha256\": \"28ac905a49f69ba4335b25dc9f714053c622753f70058ee81f8c7e4456e71a67\", \"stored_tokens\": 371, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"attention_module\":\"reuses pre-trained MT attention module for ST\",\"cascaded_vs_end_to_end\":{\"cascaded\":\"dominant due to better performance\",\"end_to_end\":\"gaining popularity due to lower latency and error rectification\"},\"consistency_solutions\":{\"length\":\"lengthen MT source sentences with repetitions and blank tokens to match CTC output length\",\"semantic\":\"shared projection matrix between ASR CTC and word embeddings\"},\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gap\",\"empirically validate on large public dataset\"],\"key_issues_in_previous_methods\":[\"subnet waste (MT encoder discarded)\",\"role mismatch (speech encoder role changes)\",\"non-pre-trained attention module\"],\"performance\":\"3.6 BLEU improvement (subword), 2.2 BLEU improvement (character-level) on IWSLT18 benchmark\",\"pre_training_approach\":\"pre-train ASR encoder (CTC) and MT encoder/decoder on large datasets, then initialize ST model with ASR encoder and MT decoder\",\"pre_training_strategy\":\"ASR encoder trained on CTC, text encoder/decoder pre-trained on MT data\",\"speech_translation_use_cases\":[\"emergency calls\",\"online courses\"],\"tcen_solution\":\"Tandem Connectionist Encoding Network (TCEN) with speech encoder, text encoder, and target decoder; uses tandem encoders to disentangle acoustic and linguistic feature extraction\"}",
+          "stored_tokens": 289,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "426cd327bb1259102ccc77a1a6fde2c6b3ca4072cd4338bbb9c39fdb6d1e9787",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 223, \"rendered_sha256\": \"426cd327bb1259102ccc77a1a6fde2c6b3ca4072cd4338bbb9c39fdb6d1e9787\", \"stored_tokens\": 289, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"attention_module\":\"reuses pre-trained MT attention module for ST\",\"cascaded_vs_end_to_end\":{\"cascaded\":\"dominant due to better performance\",\"end_to_end\":\"gaining popularity due to lower latency and error rectification\"},\"consistency_solutions\":{\"length\":\"use CTC path sequences to match input lengths\",\"semantic\":\"share CTC classification weights with source embeddings to align latent spaces\"},\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gap\",\"empirically validate on large public dataset\"],\"decoder\":\"2 unidirectional LSTM layers with additive attention; predicts y^t via P(y^t|x)\",\"key_issues_in_previous_methods\":[\"subnet waste\",\"role mismatch\",\"non-pre-trained attention module\"],\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) on IWSLT18\",\"pre_training_approach\":\"pre-train ASR encoder (CTC) and MT encoder/decoder on large datasets\",\"pre_training_strategy\":\"ASR encoder on CTC, text encoder/decoder on MT data\",\"speech_encoder\":\"max-pooling (4x) + 5 bidirectional LSTM layers; outputs h^s of length T_x/4\",\"speech_translation_use_cases\":[\"emergency calls\",\"online courses\"],\"subnet_consistency\":\"aligns semantic and length via shared weights and CTC-path denoising\",\"tcen_solution\":\"Tandem Connectionist Encoding Network with speech, text encoders and target decoder; disentangles acoustic and linguistic features\",\"text_encoder\":\"2 bidirectional LSTM layers; takes h^s in ST, e^s in MT; outputs h^t\",\"training\":\"pre-train ASR (CTC) and MT; fine-tune jointly with task weights α_i\"}",
+          "stored_tokens": 368,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "9522b28c893b8d2c295fbc04d034ce2e22b87437f545bb0927c8966fe29a6e46",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 144, \"rendered_sha256\": \"9522b28c893b8d2c295fbc04d034ce2e22b87437f545bb0927c8966fe29a6e46\", \"stored_tokens\": 368, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"attention_module\":\"reuses pre-trained MT attention module\",\"baselines\":\"vanilla ST, encoder/decoder pre-training, multi-task (1:1, 1:many, many:many), triangle+pretrain\",\"cascaded_vs_end_to_end\":{\"cascaded\":\"better performance\",\"end_to_end\":\"lower latency, error rectification\"},\"consistency_solutions\":{\"length\":\"match via CTC path sequences\",\"semantic\":\"align latent spaces with shared weights\"},\"contributions\":[\"identify subnet waste, role mismatch, attention gap\",\"propose TCEN to disentangle acoustic and linguistic features\",\"validate on IWSLT18\"],\"data\":\"ST-TED (272h, 171k), TED-LIUM2 (207h, 93k), WIT3 (130k), WMT2018 (41M)\",\"decoder\":\"2 unidirectional LSTMs with additive attention; predicts y^t via P(y^t|x)\",\"evaluation\":\"lowercase BLEU; beam size 10; length normalization (0.2)\",\"key_issues\":[\"subnet waste\",\"role mismatch\",\"non-pretrained attention\"],\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character)\",\"pre_training\":\"ASR encoder on CTC, MT encoder/decoder on MT data\",\"preprocessing\":\"25ms frames, 83D features, speed perturbation, lowercase, punctuation removal, length filtering\",\"results\":\"TCEN beats many-to-many+pretrain by +3.6 and +2.2 BLEU; pre-training > multi-task; triangle+pretrain underperforms due to limited linguistic knowledge and decoder differences\",\"speech_encoder\":\"max-pooling (4x) + 5 bidirectional LSTMs; output h^s of length T_x/4\",\"text_encoder\":\"2 bidirectional LSTMs; takes h^s and e^s; outputs h^t\",\"training\":\"pre-train ASR and MT; fine-tune with α_st=0.6, α_asr=0.2, α_mt=0.2\",\"vocabulary\":\"5k subword tokens, character-level\"}",
+          "stored_tokens": 453,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "188c0147106141dd517ef0147a33dcdba7b89bad7c3918acc7eb9499ebed8585",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 92, \"reason\": \"over_budget:604>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c60e7e9c11154fed1dfb1744a325a763901469c575fc301daf49ae760834d801\", \"stored_tokens\": 604, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:604>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 59, \"rendered_sha256\": \"188c0147106141dd517ef0147a33dcdba7b89bad7c3918acc7eb9499ebed8585\", \"stored_tokens\": 453, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"attention_module\":\"reuses pre-trained MT attention module\",\"baselines\":\"vanilla ST, encoder/decoder pre-training, multi-task (1:1, 1:many, many:many), triangle+pretrain\",\"cascaded_vs_end_to_end\":{\"cascaded\":\"better performance\",\"end_to_end\":\"lower latency, error rectification\"},\"consistency_solutions\":{\"length\":\"match via CTC path sequences\",\"semantic\":\"align latent spaces with shared weights\"},\"contributions\":[\"identify subnet waste, role mismatch, attention gap\",\"propose TCEN to disentangle acoustic and linguistic features\",\"validate on IWSLT18\"],\"data\":\"ST-TED (272h, 171k), TED-LIUM2 (207h, 93k), WIT3 (130k), WMT2018 (41M)\",\"decoder\":\"2 unidirectional LSTMs with additive attention; predicts y^t via P(y^t|x)\",\"evaluation\":\"lowercase BLEU; beam size 10; length normalization (0.2)\",\"key_issues\":[\"subnet waste\",\"role mismatch\",\"non-pretrained attention\"],\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character)\",\"pre_training\":\"ASR encoder on CTC, MT encoder/decoder on MT data\",\"preprocessing\":\"25ms frames, 83D features, speed perturbation, lowercase, punctuation removal, length filtering\",\"results\":\"TCEN beats many-to-many+pretrain by +3.6 and +2.2 BLEU; pre-training > multi-task; triangle+pretrain underperforms due to limited linguistic knowledge and decoder differences\",\"speech_encoder\":\"max-pooling (4x) + 5 bidirectional LSTMs; output h^s of length T_x/4\",\"text_encoder\":\"2 bidirectional LSTMs; takes h^s and e^s; outputs h^t\",\"training\":\"pre-train ASR and MT; fine-tune with α_st=0.6, α_asr=0.2, α_mt=0.2\",\"vocabulary\":\"5k subword tokens, character-level\"}",
+          "stored_tokens": 453,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "188c0147106141dd517ef0147a33dcdba7b89bad7c3918acc7eb9499ebed8585",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 89, \"reason\": \"over_budget:601>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"5f1f467ab8bc52b41632c567aa2b9908555304c300c7fa8b8eda3a43ab3ddfef\", \"stored_tokens\": 601, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:601>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 3, \"reason\": \"over_budget:515>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"faabf93186b0ce622369ee7950a2b0c0f8dc61c427690fe4459fcea946db311f\", \"stored_tokens\": 515, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:515>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 3, \"reason\": \"over_budget:515>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"faabf93186b0ce622369ee7950a2b0c0f8dc61c427690fe4459fcea946db311f\", \"stored_tokens\": 515, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:515>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speech-to-text translation (ST) enables real-time communication across languages, vital in emergency calls and online education. Current approaches fall into cascaded methods—where ASR output is translated via MT—or end-to-end models that directly map audio to target language. While cascaded methods dominate due to better accuracy, end-to-end systems gain traction for their lower latency and reduced error propagation. However, large-scale ST datasets are scarce, prompting the use of multi-task learning and pre-training with ASR and MT data. A common setup involves pre-training separate ASR and MT encoder-decoder models, then initializing an ST model with the ASR encoder and MT decoder. This approach, though effective, suffers from three key limitations: subnet waste, role mismatch, and lack of pre-trained attention modules.\n\nSubnet waste occurs because only the ASR encoder and MT decoder are reused, discarding the MT encoder’s semantic knowledge. Role mismatch arises when the speech encoder shifts from a pure acoustic model in pre-training to one that must extract linguistic features during fine-tuning, increasing training difficulty. Additionally, the ST model’s attention module is trained from scratch, missing alignment benefits from pre-training. To address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder. Unlike prior models, it pre-trains only an ASR encoder using CTC loss, avoiding the need for an ASR decoder while preserving acoustic-to-source-language mapping. The text encoder and decoder are pre-trained on a large MT dataset, enabling reuse of linguistic knowledge.\n\nThe TCEN architecture connects the ASR and MT encoders in tandem, separating acoustic and linguistic feature extraction. This ensures consistent roles across pre-training and fine-tuning, reducing learning difficulty. The pre-trained MT attention module is directly reused in ST, improving alignment. To resolve semantic and length mismatches—where speech encoder outputs are long and sparse compared to natural text—TCEN introduces two modifications: a shared projection matrix between CTC classification and word embeddings ensures alignment in latent space, and source sentences in MT are lengthened by adding repetitions and blank tokens to match the extended speech output length. Experiments on the IWSLT18 benchmark show TCEN outperforms prior methods by 3.6 and 2.2 BLEU points under subword and character-level decoding, respectively. Contributions include identifying the limitations of current ST models, proposing TCEN to overcome these issues, and providing empirical validation on a large public dataset.",
+          "stored_tokens": 513,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cd60d5eb2678c3c8a22d169ef8d4104be4af51ef6727263b365fd9a558297e46",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 511, \"rendered_sha256\": \"cd60d5eb2678c3c8a22d169ef8d4104be4af51ef6727263b365fd9a558297e46\", \"stored_tokens\": 513, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speech-to-text translation (ST) enables real-time cross-lingual communication, crucial in emergency services and online education. Current methods either use cascaded pipelines—where ASR output is translated via machine translation (MT)—or end-to-end models that directly map audio to target language. Cascaded systems dominate due to higher accuracy, but end-to-end approaches offer lower latency and reduced error propagation. A major challenge is the scarcity of large-scale ST datasets, leading to reliance on multi-task pre-training. Standard setups involve pre-training separate ASR and MT encoder-decoder models, then initializing an ST model with the ASR encoder and MT decoder. This approach suffers from three key issues: subnet waste, role mismatch, and lack of pre-trained attention modules.\n\nSubnet waste occurs because the MT encoder’s semantic knowledge is unused. Role mismatch arises when the speech encoder shifts from a pure acoustic model in pre-training to one that must extract linguistic features during fine-tuning, increasing training difficulty. Additionally, the ST model’s attention module is trained from scratch, missing alignment benefits from pre-training. To address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder. It pre-trains only the ASR encoder using CTC loss, avoiding the need for an ASR decoder while preserving acoustic-to-source-language mapping. The text encoder and decoder are pre-trained on a large MT dataset, enabling reuse of linguistic knowledge.\n\nThe TCEN architecture connects the ASR and MT encoders in tandem, maintaining consistent roles across pre-training and fine-tuning, which reduces learning difficulty. The pre-trained MT attention module is directly reused in ST, improving alignment. Semantic and length mismatches—where speech encoder outputs are long and sparse compared to natural text—are addressed through two key modifications. First, a shared projection matrix between CTC classification and word embeddings ensures alignment in latent space. Second, source sentences in MT are lengthened by adding repetitions and blank tokens to match the extended speech output length. Experiments on the IWSLT18 benchmark show TCEN outperforms prior methods by 3.6 and 2.2 BLEU points under subword and character-level decoding, respectively.\n\nIn TCEN, the speech encoder processes input audio through max-pooling layers that downsample the sequence by a factor of four, followed by a stack of five bidirectional LSTM layers. The final output is a sequence $\\mathbf{h^s} = (h^s_1, \\dots, h^s_{T_x/4})$, where each $h_i^s \\in \\mathbb{R}^d$. The text encoder $enc_t$ consists of two bidirectional LSTM layers. During MT pre-training, it consumes word embeddings $\\mathbf{e^s}$ derived from source transcription $\\mathbf{y^s}$ via embedding matrix $W_{E^s}$. During ST fine-tuning, it accepts the speech encoder’s output $\\mathbf{h^s}$ as input. Despite both inputs aiming to extract linguistic features, $\\mathbf{h^s}$ and $\\mathbf{e^s}$ reside in different latent spaces and have different lengths, leading to semantic and length inconsistencies.\n\nTo resolve semantic inconsistency, TCEN shares the CTC classification weight matrix $W_{ctc}$ with the source embedding matrix $W_{E^s}$, so $W_{ctc} = W_{E^s}$. This ensures that the probability of observing a label at each time step is computed by normalizing the dot product of the hidden state and the corresponding embedding vector, aligning $\\mathbf{h^s}$ with $\\mathbf{e^s}$ in latent space. For length inconsistency, TCEN trains a seq2seq model to convert source sentences into CTC paths, which are then used as input to the text encoder. This format better matches the long, sparse structure of speech encoder outputs, improving robustness to variable input lengths. The model is trained in two stages: first, on ASR and MT tasks separately, then jointly on all three tasks during fine-tuning, with task-specific weights $\\alpha_i$ allocated to balance training. This approach ensures role consistency, semantic alignment, and effective handling of input length variations.",
+          "stored_tokens": 885,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "03f6dc8662e4b9b39f43a0a941b46e56e0f3f2afbaf1a28480c94201dab24ad0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 139, \"rendered_sha256\": \"03f6dc8662e4b9b39f43a0a941b46e56e0f3f2afbaf1a28480c94201dab24ad0\", \"stored_tokens\": 885, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Speech-to-text translation (ST) enables real-time cross-lingual communication, vital in emergency services and online education. Current methods use either cascaded pipelines—where ASR output is translated via machine translation—or end-to-end models that directly map audio to target language. Cascaded systems offer higher accuracy but suffer from error propagation; end-to-end models reduce latency but face alignment challenges. A major bottleneck is the scarcity of large-scale ST datasets, leading to reliance on multi-task pre-training. Standard approaches pre-train separate ASR and MT models, then initialize an ST model with the ASR encoder and MT decoder, but this causes three key issues: subnet waste, role mismatch, and lack of pre-trained attention modules.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder. The ASR encoder is pre-trained on CTC loss alone, avoiding the need for an ASR decoder while preserving acoustic-to-source-language mapping. The text encoder and decoder are pre-trained on a large MT dataset, enabling reuse of linguistic knowledge. The speech and text encoders are connected in tandem, maintaining consistent roles across pre-training and fine-tuning, which reduces training difficulty. The pre-trained MT attention module is directly reused in ST, improving alignment.\n\nSemantic and length mismatches—where speech outputs are long and sparse compared to natural text—are resolved through two key modifications. First, a shared projection matrix between CTC classification and word embeddings ensures alignment in latent space. Second, source sentences are lengthened by adding repetitions and blank tokens to match the extended speech output length. A seq2seq model converts source sentences into CTC paths, which are then used as input to the text encoder. This format better matches the long, sparse structure of speech outputs. The model is trained in two stages: first on ASR and MT tasks separately, then jointly on all three tasks with task-specific weights to balance training.\n\nThe speech encoder processes audio through max-pooling and five bidirectional LSTM layers, producing a sequence $\\mathbf{h^s} = (h^s_1, \\dots, h^s_{T_x/4})$. The text encoder, with two bidirectional LSTM layers, accepts either source transcriptions or speech encoder outputs. To handle length variation, a transformation $S(\\mathbf{\\pi}) = (\\mathbf{u}, \\mathbf{l})$ is defined, where $\\mathbf{l}$ is a sequence of repetition times for each token. This operation is reversible, allowing conversion from CTC paths back to original sequences. A dataset $\\mathcal{P} = \\{(y^s_i, u_i, l_i)\\}$ is built by applying $S(\\cdot)$ to audio paths. A seq2seq model trained on this data generates $(\\mathbf{u}_i, \\mathbf{l}_i)$ from source sentences, producing a noisy MT dataset $\\mathcal{M}'$ by reversing the operation. This improves the text encoder’s robustness to long, sparse inputs.\n\nExperiments on IWSLT18 show TCEN outperforms baselines by 3.6 and 2.2 BLEU points under subword and character-level decoding. Pre-training and multi-task learning both improve performance, with pre-training being more effective. TCEN surpasses the strong \"many-to-many+pretrain\" baseline by 3.6 and 2.2 BLEU points, demonstrating superior translation quality. The \"triangle+pretrain\" baseline underperforms due to limited linguistic knowledge and a different ST decoder architecture. All models are trained on ESPnet with RNN size 1024, dropout 0.3, and Adadelta optimization. The best model is selected based on dev set performance, with beam size 10 and length normalization at 0.2.",
+          "stored_tokens": 800,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "bc2375fad85ff717c666d4f7ab95d6b89796fed9551754f93685d88fd486545e",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 224, \"rendered_sha256\": \"bc2375fad85ff717c666d4f7ab95d6b89796fed9551754f93685d88fd486545e\", \"stored_tokens\": 800, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Speech-to-text translation (ST) enables real-time cross-lingual communication, crucial in emergency services and online education. Current approaches either use cascaded pipelines—where ASR output is translated via machine translation—or end-to-end models that directly map audio to target language. Cascaded systems offer higher accuracy but suffer from error propagation; end-to-end models reduce latency but face alignment challenges. A major bottleneck is the scarcity of large-scale ST datasets, leading to reliance on multi-task pre-training. Standard methods pre-train separate ASR and MT models, then initialize an ST model with the ASR encoder and MT decoder, but this causes three key issues: subnet waste, role mismatch, and lack of pre-trained attention modules.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder. The ASR encoder is pre-trained on CTC loss alone, preserving acoustic-to-source-language mapping without needing an ASR decoder. The text encoder and decoder are pre-trained on a large MT dataset, enabling reuse of linguistic knowledge. The speech and text encoders are connected in tandem, maintaining consistent roles across pre-training and fine-tuning, which reduces training difficulty. The pre-trained MT attention module is directly reused in ST, improving alignment.\n\nSemantic and length mismatches—where speech outputs are long and sparse compared to natural text—are resolved through two key modifications. A shared projection matrix between CTC classification and word embeddings ensures alignment in latent space. Source sentences are lengthened by adding repetitions and blank tokens to match the extended speech output length. A seq2seq model converts source sentences into CTC paths, which are then used as input to the text encoder. This format better matches the long, sparse structure of speech outputs. The model is trained in two stages: first on ASR and MT tasks separately, then jointly on all three tasks with task-specific weights to balance training.\n\nExperiments on IWSLT18 show TCEN outperforms baselines by 3.6 and 2.2 BLEU points under subword and character-level decoding. Pre-training and multi-task learning both improve performance, with pre-training being more effective. TCEN surpasses the strong \"many-to-many+pretrain\" baseline by 3.6 and 2.2 BLEU points, demonstrating superior translation quality. The \"triangle+pretrain\" baseline underperforms due to limited linguistic knowledge and a different ST decoder architecture. All models are trained on ESPnet with RNN size 1024, dropout 0.3, and Adadelta optimization. The best model is selected based on dev set performance, with beam size 10 and length normalization at 0.2.\n\nAblation studies reveal that both weight sharing and noisy MT input improve translation quality. Removing pre-training leads to a dramatic drop in BLEU, proving it is indispensable. The model achieves a better start-point in fine-tuning, as shown by learning curves: the vanilla model starts at low accuracy due to lack of pre-training, while TCEN consistently outperforms it by about five points throughout training. This gain comes from bridging the gap between pre-training and fine-tuning, not from a better fine-tuning process.\n\nCompared to cascaded systems, TCEN outperforms the simple combination of ASR and MT by over 2 BLEU points. Even with re-segmentation of ASR outputs using a sentence boundary model, TCEN achieves comparable performance, showing its robustness and efficiency. In contrast, subword-level models underperform compared to character-level ones, especially in vanilla baselines. This is likely because aligning speech frames with subword units in another language is difficult. TCEN performs better in subword settings due to its strong text-to-text and subword-level alignment capabilities.\n\nUnlike prior methods that only use ASR and ST data, TCEN fully leverages large-scale MT data to capture rich semantic knowledge. This allows it to generalize better and achieve superior translation quality, especially in low-resource settings. The model’s design ensures consistent subnet roles, avoids error propagation, and enables efficient reuse of pre-trained components, making it a robust and scalable solution for end-to-end speech-to-text translation.",
+          "stored_tokens": 870,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a17a7dda59300960f2b158ae64a59721156eb6815d99202e5728f6a7439a120a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 154, \"rendered_sha256\": \"a17a7dda59300960f2b158ae64a59721156eb6815d99202e5728f6a7439a120a\", \"stored_tokens\": 870, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, rectifies error propagation\",\"contributions\":[\"explain limitations of prior ST models in knowledge utilization\",\"propose TCEN to address shortcomings\",\"empirically evaluate on large public dataset\"],\"end_to_end_challenges\":\"lack of large-scale datasets\",\"issues_with_pre_training\":[\"subnet waste: discards MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic/linguistic features\",\"non-pre-trained attention: ST attention not leveraged\"],\"performance\":\"3.6 BLEU improvement (subword-level), 2.2 BLEU improvement (character-level) on IWSLT18 benchmark\",\"pre_training_practice\":\"pre-train ASR and MT encoders/decoders separately, initialize ST model with ASR encoder and MT decoder, optimize with weighted losses of ASR, MT, and ST\",\"semantic_and_length_consistency\":[\"shared projection matrix between ASR CTC and word embeddings ensures same latent space\",\"speech encoder output is longer than natural sentences; MT source sentences lengthened via repetitions and blank tokens to match\"],\"solutions\":[\"multi-task learning\",\"pre-training techniques\"],\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"solves subnet waste by using both ASR and MT encoders\",\"ensures role consistency between pre-training and fine-tuning\",\"reuses pre-trained MT attention module\"],\"tcen_components\":[\"speech encoder\",\"text encoder\",\"target text decoder\"],\"tcen_pre_training\":\"only pre-train ASR encoder via CTC objective; pre-train text encoder and decoder on MT dataset\",\"tcen_proposal\":\"Tandem Connectionist Encoding Network (TCEN) that reuses all pre-trained subnets, maintains consistent roles, and pre-trains attention module\"}",
+          "stored_tokens": 369,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "40538c336d1803cd558fd884eee58b2af7c5b645628625f30f963ae173d78e51",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 655, \"rendered_sha256\": \"40538c336d1803cd558fd884eee58b2af7c5b645628625f30f963ae173d78e51\", \"stored_tokens\": 369, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, rectifies error propagation\",\"contributions\":[\"explain limitations of prior ST models in knowledge utilization\",\"propose TCEN to address shortcomings\",\"empirically evaluate on large public dataset\"],\"decoder_structure\":\"two unidirectional LSTM layers with additive attention $att$; predicts target sequence $\\\\mathbf{y^t}$ via $P(\\\\mathbf{y^t}|\\\\mathbf{x})$ using hidden state $z_k$ and context vector $c_k$\",\"end_to_end_challenges\":\"lack of large-scale datasets\",\"fine_tuning_strategy\":\"jointly train on ASR, MT, and ST tasks with task-specific weights $\\\\alpha_i$; randomly select task with probability $\\\\frac{\\\\alpha_i}{\\\\sum_j \\\\alpha_j}$\",\"issues_with_pre_training\":[\"subnet waste: discards MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic/linguistic features\",\"non-pre-trained attention: ST attention not leveraged\"],\"length_consistency_solution\":\"train seq2seq model to convert source sentences to CTC paths; feed these paths to text encoder to match input length\",\"performance\":\"3.6 BLEU improvement (subword-level), 2.2 BLEU improvement (character-level) on IWSLT18 benchmark\",\"pre_training_practice\":\"pre-train ASR and MT encoders/decoders separately, initialize ST model with ASR encoder and MT decoder, optimize with weighted losses of ASR, MT, and ST\",\"semantic_and_length_consistency\":[\"shared projection matrix between ASR CTC and word embeddings ensures same latent space\",\"speech encoder output is longer than natural sentences; MT source sentences lengthened via repetitions and blank tokens to match\"],\"semantic_consistency_solution\":\"share CTC classification weight $W_{ctc}$ with source embedding $W_{E^s}$ so $\\\\mathbf{h}^s$ aligns with $\\\\mathbf{e}^s$ latent space\",\"solutions\":[\"multi-task learning\",\"pre-training techniques\"],\"speech_encoder_output\":\"final output $\\\\mathbf{h^s} = (h^s_1, \\\\dots, h^s_{T_x/4})$, $h_i^s \\\\in \\\\mathbb{R}^d$, after max-pooling and five bidirectional LSTM layers\",\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"solves subnet waste by using both ASR and MT encoders\",\"ensures role consistency between pre-training and fine-tuning\",\"reuses pre-trained MT attention module\"],\"tcen_components\":[\"speech encoder\",\"text encoder\",\"target text decoder\"],\"tcen_pre_training\":\"only pre-train ASR encoder via CTC objective; pre-train text encoder and decoder on MT dataset\",\"tcen_proposal\":\"Tandem Connectionist Encoding Network (TCEN) that reuses all pre-trained subnets, maintains consistent roles, and pre-trains attention module\",\"text_encoder_input\":\"accepts speech encoder output $\\\\mathbf{h}^s$ in ST task; accepts word embeddings $\\\\mathbf{e}^s$ in MT task\"}",
+          "stored_tokens": 665,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "9e4a185fc0a7d7de14560b29ec0d3fcffaf27f42fd4dd846a51e75c9156e21c9",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 359, \"rendered_sha256\": \"9e4a185fc0a7d7de14560b29ec0d3fcffaf27f42fd4dd846a51e75c9156e21c9\", \"stored_tokens\": 665, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"baseline_results\":\"TCEN beats many-to-many+pre-training by 3.6 and 2.2 BLEU; pre-training > multi-task; triangle+pre-training underperforms due to weak decoder and no text encoder\",\"baselines\":[\"vanilla ST\",\"encoder\",\"decoder\",\"encoder-decoder pre-training\",\"one-to-many\",\"many-to-one\",\"many-to-many\",\"many-to-many+pre-training\",\"triangle+pre-training\"],\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, rectifies error propagation\",\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN\",\"empirically evaluate on IWSLT18\"],\"data_preprocessing\":\"speech: 25ms window, 83D features, normalize, discard >3000 frames; text: lowercase, punctuation removed, speed perturbation; MT: remove short/long sentences, length ratio 0.5–2.0\",\"decoder_structure\":\"two unidirectional LSTM layers with additive attention; predicts $\\\\mathbf{y^t}$ from hidden state $z_k$ and context vector $c_k$\",\"end_to_end_challenges\":\"lack of large-scale datasets\",\"evaluation\":\"LIUM + MWER segmentation; lowercase BLEU\",\"fine_tuning_strategy\":\"jointly train on ASR, MT, ST with weights $\\\\alpha_i$; select task randomly with probability $\\\\alpha_i / \\\\sum_j \\\\alpha_j$\",\"inference\":\"beam size 10, length normalization weight 0.2\",\"issues_with_pre_training\":[\"subnet waste: discards MT encoder\",\"role mismatch: speech encoder shifts to semantic features\",\"non-pre-trained ST attention\"],\"length_consistency_dataset\":\"build $\\\\mathcal{P} = \\\\{(\\\\mathbf{y^s}_i, \\\\mathbf{u}_i, \\\\mathbf{l}_i)\\\\}$ by decoding audio and applying $S(\\\\cdot)$\",\"length_consistency_noisy_dataset\":\"generate $\\\\mathcal{M}^\\\\prime$ by converting source to $\\\\mathbf{\\\\pi}_i = S^{-1}(\\\\mathbf{u}_i, \\\\mathbf{l}_i)$\",\"length_consistency_operation\":\"reversible mapping $S(\\\\mathbf{\\\\pi}) = (\\\\mathbf{u}, \\\\mathbf{l})$; $S^{-1}(\\\\mathbf{u}, \\\\mathbf{l}) = \\\\mathbf{\\\\pi}$\",\"length_consistency_sampling\":\"sample 30% from $\\\\mathcal{M}^\\\\prime$ after tuning\",\"length_consistency_solution\":\"train seq2seq to convert source to CTC path; feed path to text encoder\",\"length_consistency_training\":\"avoid direct generation of $\\\\mathbf{\\\\pi}$ due to blank tokens; use $\\\\mathbf{u}, \\\\mathbf{l}$ instead\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) on IWSLT18\",\"pre_training_practice\":\"pre-train ASR and MT separately; initialize ST with ASR encoder and MT decoder; use weighted losses\",\"semantic_consistency_solution\":\"share CTC weight $W_{ctc}$ with source embedding to align latent spaces\",\"solutions\":[\"multi-task learning\",\"pre-training\"],\"speech_encoder_output\":\"final $\\\\mathbf{h^s} = (h^s_1, \\\\dots, h^s_{T_x/4})$, $h_i^s \\\\in \\\\mathbb{R}^d$, after max-pooling and 5 bidirectional LSTMs\",\"tcen_advantages\":[\"solves subnet waste\",\"ensures role consistency\",\"reuses pre-trained MT attention\"],\"tcen_components\":[\"speech encoder\",\"text encoder\",\"target text decoder\"],\"tcen_pre_training\":\"pre-train ASR encoder via CTC; pre-train text encoder/decoder on MT data\",\"tcen_proposal\":\"TCEN reuses all pre-trained subnets, maintains role consistency, pre-trains attention\",\"text_encoder_input\":\"accepts speech encoder output $\\\\mathbf{h}^s$ in ST; word embeddings $\\\\mathbf{e}^s$ in MT\",\"training_params\":\"RNN size 1024, dropout 0.3, Adadelta, lr 1.0, 10 epochs\",\"vocabulary\":\"5k subword tokens via sentencepiece; character-level for character experiments\"}",
+          "stored_tokens": 929,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "1b11f9ea00108f225624d3786c62c9b31320a386b4a643276882fa0673489897",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 287, \"reason\": \"over_budget:1311>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"fbabc5a39e52d4572e39084654f0c323f1a4b42e79a32e7c02786c9ad1f9cc68\", \"stored_tokens\": 1311, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1311>1024",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 95, \"rendered_sha256\": \"1b11f9ea00108f225624d3786c62c9b31320a386b4a643276882fa0673489897\", \"stored_tokens\": 929, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"ablation_study\":\"-weight sharing degrades more, showing semantic consistency is key; -pretrain removal causes large BLEU drop\",\"baseline_results\":\"TCEN beats many-to-many+pre-training by 3.6 and 2.2 BLEU; char-level outperforms subword in vanilla baseline\",\"baselines\":[\"vanilla ST\",\"encoder\",\"decoder\",\"encoder-decoder pre-training\",\"one-to-many\",\"many-to-one\",\"many-to-many\",\"many-to-many+pre-training\",\"triangle+pre-training\"],\"cascaded_vs_end_to_end\":\"end-to-end outperforms cascaded by >2 BLEU; cascaded+re-seg matches performance\",\"char_vs_subword\":\"char-level models outperform subword-level; subword alignment is harder due to speech-frame to subword-unit mapping difficulty\",\"contributions\":[\"explain pre-training-fine-tuning gap\",\"propose TCEN\",\"empirically evaluate on IWSLT18\"],\"data_preprocessing\":\"speech: 25ms window, 83D features, normalize, discard >3000 frames; text: lowercase, punctuation removed, speed perturbation; MT: remove short/long sentences, length ratio 0.5–2.0\",\"decoder_structure\":\"two unidirectional LSTM layers with additive attention; predicts $\\\\mathbf{y^t}$ from hidden state $z_k$ and context vector $c_k$\",\"end_to_end_challenges\":\"lack of large-scale datasets\",\"evaluation\":\"LIUM + MWER segmentation; lowercase BLEU\",\"fine_tuning_strategy\":\"jointly train on ASR, MT, ST with weights $\\\\alpha_i$; select task randomly with probability $\\\\alpha_i / \\\\sum_j \\\\alpha_j$\",\"inference\":\"beam size 10, length normalization weight 0.2\",\"issues_with_pre_training\":[\"subnet waste: discards MT encoder\",\"role mismatch: speech encoder shifts to semantic features\",\"non-pre-trained ST attention\"],\"learning_curve\":\"TCEN starts with better pre-training, outperforms many-to-many+pretrain by ~5 points throughout fine-tuning\",\"length_consistency_dataset\":\"build $\\\\mathcal{P} = \\\\{(\\\\mathbf{y^s}_i, \\\\mathbf{u}_i, \\\\mathbf{l}_i)\\\\}$ by decoding audio and applying $S(\\\\cdot)$\",\"length_consistency_noisy_dataset\":\"generate $\\\\mathcal{M}^\\\\prime$ by converting source to $\\\\mathbf{\\\\pi}_i = S^{-1}(\\\\mathbf{u}_i, \\\\mathbf{l}_i)$\",\"length_consistency_operation\":\"reversible mapping $S(\\\\mathbf{\\\\pi}) = (\\\\mathbf{u}, \\\\mathbf{l})$; $S^{-1}(\\\\mathbf{u}, \\\\mathbf{l}) = \\\\mathbf{\\\\pi}$\",\"length_consistency_sampling\":\"sample 30% from $\\\\mathcal{M}^\\\\prime$ after tuning\",\"length_consistency_solution\":\"train seq2seq to convert source to CTC path; feed path to text encoder\",\"length_consistency_training\":\"avoid direct generation of $\\\\mathbf{\\\\pi}$ due to blank tokens; use $\\\\mathbf{u}, \\\\mathbf{l}$ instead\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) on IWSLT18\",\"pre_training_practice\":\"pre-train ASR and MT separately; initialize ST with ASR encoder and MT decoder; use weighted losses\",\"semantic_consistency_solution\":\"share CTC weight $W_{ctc}$ with source embedding to align latent spaces\",\"solutions\":[\"multi-task learning\",\"pre-training\"],\"speech_encoder_output\":\"final $\\\\mathbf{h^s} = (h^s_1, \\\\dots, h^s_{T_x/4})$, $h_i^s \\\\in \\\\mathbb{R}^d$, after max-pooling and 5 bidirectional LSTMs\",\"tcen_advantages\":[\"solves subnet waste\",\"ensures role consistency\",\"reuses pre-trained MT attention\"],\"tcen_components\":[\"speech encoder\",\"text encoder\",\"target text decoder\"],\"tcen_pre_training\":\"pre-train ASR encoder via CTC; pre-train text encoder/decoder on MT data\",\"tcen_proposal\":\"TCEN reuses all pre-trained subnets, maintains role consistency, pre-trains attention\",\"text_encoder_input\":\"accepts speech encoder output $\\\\mathbf{h}^s$ in ST; word embeddings $\\\\mathbf{e}^s$ in MT\",\"training_params\":\"RNN size 1024, dropout 0.3, Adadelta, lr 1.0, 10 epochs\",\"vocabulary\":\"5k subword tokens via sentencepiece; character-level for character experiments\"}",
+          "stored_tokens": 1010,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "721343b5895135b95a3c3e2baac0f35cfe2c8d705cca19030085436fe5cf9a69",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 72, \"reason\": \"over_budget:1096>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"fa1f0a6dbd069914656a6f3c924ba1e0b38888015e91fe70f931a749890a833a\", \"stored_tokens\": 1096, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1096>1024",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 14, \"rendered_sha256\": \"721343b5895135b95a3c3e2baac0f35cfe2c8d705cca19030085436fe5cf9a69\", \"stored_tokens\": 1010, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speech-to-text translation is vital in emergency calls and multilingual online courses, where real-time responses in foreign languages are needed. Current methods fall into cascaded or end-to-end approaches. Cascaded systems, which translate ASR outputs via machine translation, remain dominant due to better performance, but end-to-end models are gaining traction because they reduce latency and eliminate error propagation. However, large-scale ST datasets are scarce, so researchers use multi-task learning and pre-training with ASR and MT data to boost performance. A common setup involves pre-training separate ASR and MT encoder-decoder models, then initializing an ST model with the ASR encoder and MT decoder. This approach, though effective, suffers from three key issues: subnet waste, role mismatch, and lack of pre-trained attention modules.\n\nSubnet waste occurs because the ST model only reuses the ASR encoder and MT decoder, discarding valuable semantic features from the MT encoder. Role mismatch arises because the speech encoder performs purely acoustic feature extraction during pre-training but must simultaneously extract linguistic features during fine-tuning, increasing training difficulty. Additionally, the ST model’s attention module is trained from scratch, missing alignment knowledge learned in pre-training. To address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder, with no ASR decoder. The speech encoder is pre-trained on ASR data using CTC loss, while the text encoder and decoder are trained on a large MT dataset. This design ensures all pre-trained subnets are reused, maintains consistent roles across training phases, and leverages pre-trained attention.\n\nTo resolve semantic and length mismatches, TCEN shares the projection matrix between ASR’s CTC layer and word embeddings, aligning them in the same latent space. The speech encoder output is longer than natural sentences due to its frame-based structure, so source sentences in MT are artificially lengthened by adding repeated words and blank tokens to match the output length. Experiments on the IWSLT18 benchmark show TCEN outperforms prior methods by 3.6 and 2.2 BLEU points under subword and character-level decoding, respectively. The contributions include identifying the limitations of existing ST models, proposing TCEN to overcome key shortcomings, and providing empirical validation on a large public dataset.",
+          "stored_tokens": 476,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4cd36c465cd8d66648497192173c22e54ca674f38b118a76cdeeae9b182e9526",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1572, \"rendered_sha256\": \"4cd36c465cd8d66648497192173c22e54ca674f38b118a76cdeeae9b182e9526\", \"stored_tokens\": 476, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speech-to-text translation (ST) enables real-time communication in emergencies and multilingual education, where fast, accurate foreign language responses are critical. Current methods use either cascaded systems—translating ASR outputs via machine translation—or end-to-end models that reduce latency and avoid error propagation. However, large-scale ST datasets are rare, so researchers rely on multi-task pre-training to improve performance. A common approach trains separate ASR and MT encoder-decoder models, then initializes an ST model with the ASR encoder and MT decoder. This setup suffers from three key issues: subnet waste, role mismatch, and lack of pre-trained attention. Subnet waste occurs because the ST model discards semantic features from the MT encoder. Role mismatch arises when the speech encoder, trained to extract only acoustic features, must simultaneously extract linguistic features during fine-tuning. Additionally, the ST attention module is trained from scratch, missing alignment knowledge from pre-training.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder, with no ASR decoder. The speech encoder is pre-trained on ASR data using CTC loss, while the text encoder and decoder are trained on a large MT dataset. This design reuses all pre-trained subnets, maintains consistent roles across training phases, and leverages pre-trained attention. To resolve semantic and length mismatches, TCEN shares the projection matrix between the CTC classification layer and word embeddings, aligning them in the same latent space. The speech encoder output is longer than natural sentences due to its frame-based structure, so source sentences in MT are artificially lengthened by adding repeated words and blank tokens to match the output length.\n\nIn pre-training, the speech encoder learns to generate subword representations via CTC loss, where a legal CTC path includes blank tokens and repetitions, and the model maximizes the probability of observing the correct transcription. The text encoder, trained on MT data, processes word embeddings derived from source sequences. During ST fine-tuning, the speech encoder outputs a sequence of hidden vectors $\\mathbf{h}^s$, which are fed directly into the text encoder. The text encoder extracts high-level linguistic features from these representations, despite differences in latent space and sequence length. To bridge the semantic gap, TCEN shares the CTC classification weight matrix $W_{ctc}$ with the source embedding matrix $W_{E^s}$, ensuring $\\mathbf{h}^s$ aligns with $\\mathbf{e}^s$ in distribution. For length consistency, source sentences are transformed into CTC paths using a seq2seq model, which are then used as input to the text encoder, making it robust to long, variable-length sequences. Experiments on IWSLT18 show TCEN improves BLEU scores by 3.6 and 2.2 points under subword and character-level decoding, respectively. The method achieves superior performance through consistent roles, shared latent space, and alignment of input lengths.",
+          "stored_tokens": 622,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "4d3d2ad73ecfc9811d5faf7585414924ee4cb0fa3619e9e5b65af5e3d78daa59",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1426, \"rendered_sha256\": \"4d3d2ad73ecfc9811d5faf7585414924ee4cb0fa3619e9e5b65af5e3d78daa59\", \"stored_tokens\": 622, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Speech-to-text translation (ST) enables real-time communication in emergencies and multilingual education by delivering fast, accurate foreign language responses. Current methods use either cascaded systems—translating ASR outputs via machine translation—or end-to-end models that reduce latency and avoid error propagation. However, large-scale ST datasets are rare, so researchers rely on multi-task pre-training to improve performance. A common approach trains separate ASR and MT encoder-decoder models, then initializes an ST model with the ASR encoder and MT decoder. This setup suffers from three key issues: subnet waste, role mismatch, and lack of pre-trained attention. Subnet waste occurs because the ST model discards semantic features from the MT encoder. Role mismatch arises when the speech encoder, trained to extract only acoustic features, must simultaneously extract linguistic features during fine-tuning. Additionally, the ST attention module is trained from scratch, missing alignment knowledge from pre-training.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder, with no ASR decoder. The speech encoder is pre-trained on ASR data using CTC loss, while the text encoder and decoder are trained on a large MT dataset. This design reuses all pre-trained subnets, maintains consistent roles across training phases, and leverages pre-trained attention. To resolve semantic and length mismatches, TCEN shares the projection matrix between the CTC classification layer and word embeddings, aligning them in the same latent space. The speech encoder output is longer than natural sentences due to its frame-based structure, so source sentences in MT are artificially lengthened by adding repeated words and blank tokens to match the output length.\n\nA key innovation is the use of a sequence of repetition times for each token, denoted as $S(\\mathbf{\\pi}) = (\\mathbf{u}, \\mathbf{l})$, which is reversible: $S^{-1}(\\mathbf{u}, \\mathbf{l}) = \\mathbf{\\pi}$. A dataset $\\mathcal{P} = \\{( \\mathbf{y^s}_i, \\mathbf{u}_i, \\mathbf{l}_i )\\}_{i=0}^{I}$ is built by decoding audio paths and transforming them via $S(\\cdot)$. A seq2seq model is trained to take $\\mathbf{y^s}_i$ as input and output $\\mathbf{u}_i, \\mathbf{l}_i$. This model converts source sentences into CTC paths, which are then used to generate a noisy MT dataset $\\mathcal{M}^{\\prime}$ by applying $S^{-1}$. This process ensures the text encoder is robust to long, variable-length inputs from the speech encoder. During training, about 30% of text pairs are sampled from $\\mathcal{M}^{\\prime}$, enhancing the model’s ability to handle extended sequences.\n\nExperiments on IWSLT18 show TCEN improves BLEU scores by 3.6 and 2.2 points under subword and character-level decoding, respectively. The method outperforms the strong \"many-to-many+pretrain\" baseline by these margins, demonstrating superior translation quality. Pre-training consistently yields better results than multi-task learning, with encoder-decoder pre-training being most effective. The \"triangle+pretrain\" baseline underperforms due to its reliance on lower-level linguistic features from the ASR decoder and lack of a text encoder to provide high-level syntactic and semantic knowledge. All models are implemented in ESPnet with RNN size $d=1024$, dropout of 0.3, and Adadelta training. The best-performing model is selected based on dev set accuracy, and inference uses a beam size of 10 with length normalization.",
+          "stored_tokens": 793,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8465627e887a3ed29b9e3bbdff25781f281c02a98ccfdbbdec26a69e9b0451c7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1255, \"rendered_sha256\": \"8465627e887a3ed29b9e3bbdff25781f281c02a98ccfdbbdec26a69e9b0451c7\", \"stored_tokens\": 793, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Speech-to-text translation (ST) enables real-time, multilingual communication in emergencies and education by converting spoken language directly into target language text. Current approaches either use cascaded systems—where ASR output is translated via machine translation—or end-to-end models that reduce latency and avoid error propagation. However, large-scale ST datasets are scarce, so researchers rely on multi-task pre-training, often combining ASR and MT models. This approach suffers from three key issues: subnet waste, role mismatch, and lack of pre-trained attention. The speech encoder, trained only for acoustic features, must then extract linguistic information during fine-tuning, while the ST model discards semantic features from the MT encoder and trains its attention module from scratch.\n\nTo address these, the Tandem Connectionist Encoding Network (TCEN) is proposed. TCEN uses a speech encoder, a text encoder, and a target text decoder—no ASR decoder is included. The speech encoder is pre-trained on ASR data using CTC loss, while the text encoder and decoder are trained on large-scale MT data. This design reuses all pre-trained components, maintains consistent roles across training, and leverages pre-trained attention. A shared projection matrix aligns the CTC classification layer and word embeddings in the same latent space. The speech encoder produces longer outputs due to its frame-based structure, so source sentences in MT are artificially lengthened by adding repeated words and blank tokens to match output length.\n\nA key innovation is the use of a sequence of repetition times, $S(\\mathbf{\\pi}) = (\\mathbf{u}, \\mathbf{l})$, which is reversible. A dataset $\\mathcal{P}$ is built by decoding audio paths and transforming them via $S(\\cdot)$, then a seq2seq model learns to map source sentences to these repetition sequences. This generates a noisy MT dataset $\\mathcal{M}^{\\prime}$ via $S^{-1}$, which improves the text encoder’s ability to handle long, variable-length inputs. About 30% of training pairs come from $\\mathcal{M}^{\\prime}$, enhancing robustness to extended sequences.\n\nExperiments on IWSLT18 show TCEN improves BLEU by 3.6 and 2.2 points under subword and character-level decoding, respectively. It outperforms the \"many-to-many+pretrain\" baseline by these margins. Pre-training consistently yields better results than multi-task learning, with encoder-decoder pre-training being most effective. The \"triangle+pretrain\" baseline underperforms due to reliance on low-level linguistic features and lack of high-level syntactic knowledge. All models use ESPnet with RNN size $d=1024$, dropout 0.3, and Adadelta training. The best model is selected by dev accuracy, with beam size 10 and length normalization.\n\nAblation studies show that both weight sharing and noisy MT input improve translation quality. Removing weight sharing leads to greater performance drop, indicating semantic consistency is crucial. Removing pre-training causes a sharp BLEU drop, proving pre-training is essential. Learning curves reveal TCEN starts at a higher accuracy than vanilla models, outperforming the \"many-to-many+pretrain\" baseline by about five points throughout fine-tuning—this gain comes from better alignment between pre-training and fine-tuning, not superior fine-tuning.\n\nCompared to cascaded systems, TCEN outperforms simple combinations of ASR and MT by over 2 BLEU points. Even with re-segmentation of ASR outputs, TCEN matches or exceeds performance. In contrast, cascaded systems suffer from error propagation and latency. Character-level models consistently outperform subword-level ones, especially in vanilla baselines, likely because aligning speech frames with subword units is difficult. TCEN excels in subword settings due to its strong text-to-text and subword alignment capabilities. Early work used pipeline methods with HMM, TDNN, or RNN-based ASR and MT. Recent efforts focus on end-to-end translation, leveraging pre-training, multi-task learning, or curriculum learning. However, TCEN uniquely leverages large-scale MT data to capture rich semantic knowledge, unlike models that only use ASR or weakly supervised data.",
+          "stored_tokens": 872,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d02c9dbf2476d58f55ff8da086927a32562427ecf73b084c24fc7d50dd0cf224",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1176, \"rendered_sha256\": \"d02c9dbf2476d58f55ff8da086927a32562427ecf73b084c24fc7d50dd0cf224\", \"stored_tokens\": 872, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, no error propagation\",\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gaps\",\"empirically validate on large public dataset\"],\"key_problems_in_previous_methods\":[\"subnet waste: discard MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic role\",\"non-pre-trained attention: ST attention not leveraged\"],\"length_consistency\":\"speech encoder output is longer than natural sentences; MT source sentences lengthened via word repetitions and blank tokens\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) improvement over prior methods on IWSLT18\",\"pre_training_approach\":\"pre-train ASR encoder (CTC), MT encoder/decoder (MT dataset); initialize ST model with ASR encoder and MT decoder\",\"semantic_consistency\":\"shared projection matrix between ASR CTC layer and word embeddings ensures alignment in latent space\",\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"reuses all pre-trained subnets\",\"consistent encoder roles across pre-training and fine-tuning\",\"pre-trains ST attention module\"],\"tcen_solution\":\"Tandem Connectionist Encoding Network (TCEN) with speech encoder, text encoder, and target decoder; uses tandem encoders to disentangle acoustic and linguistic features\"}",
+          "stored_tokens": 292,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cebde765e51f748f635482ac314608abc6689051b9ded816817869f71051ac31",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1756, \"rendered_sha256\": \"cebde765e51f748f635482ac314608abc6689051b9ded816817869f71051ac31\", \"stored_tokens\": 292, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, no error propagation\",\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gaps\",\"empirically validate on large public dataset\"],\"key_problems_in_previous_methods\":[\"subnet waste: discard MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic role\",\"non-pre-trained attention: ST attention not leveraged\"],\"length_consistency\":\"speech encoder output is longer than natural sentences; MT source sentences lengthened via word repetitions and blank tokens\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) improvement over prior methods on IWSLT18\",\"pre_training_approach\":\"pre-train ASR encoder (CTC), MT encoder/decoder (MT dataset); initialize ST model with ASR encoder and MT decoder\",\"semantic_consistency\":\"shared projection matrix between ASR CTC layer and word embeddings ensures alignment in latent space\",\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"reuses all pre-trained subnets\",\"consistent encoder roles across pre-training and fine-tuning\",\"pre-trains ST attention module\"],\"tcen_solution\":\"Tandem Connectionist Encoding Network (TCEN) with speech encoder, text encoder, and target decoder; uses tandem encoders to disentangle acoustic and linguistic features\"}",
+          "stored_tokens": 292,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "cebde765e51f748f635482ac314608abc6689051b9ded816817869f71051ac31",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"baseline_comparison\":\"vanilla ST: no pre-training; pre-training baselines (encoder, decoder, encoder-decoder) outperform; multi-task settings show improvement but less than pre-training; triangle+pretrain degrades due to limited linguistic info and different ST decoder architecture\",\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, no error propagation\",\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gaps\",\"empirically validate on large public dataset\"],\"data_preprocessing\":\"segment speech into 25ms frames with 10ms step; extract 80-channel log-Mel and 3D pitch features (83D); normalize; discard >3000 frames; lowercase and remove punctuation from transcripts; apply speed perturbation (0.9, 1.1); filter text pairs by length (10–80 words) and ratio (0.5–2.0)\",\"datasets\":\"ST-TED: 272h English speech, 171k segments (dev: 2k); TED-LIUM2: 207h English speech, 93k transcripts; WIT3: 130k pairs; WMT2018: 41M out-of-domain pairs\",\"experimental_results\":\"TCEN outperforms many-to-many+pretrain by 3.6 (subword) and 2.2 (character) BLEU; pre-training more effective than multi-task; triangle+pretrain underperforms due to lack of text encoder and inferior ST decoder\",\"key_problems_in_previous_methods\":[\"subnet waste: discard MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic role\",\"non-pre-trained attention: ST attention not leveraged\"],\"length_consistency\":\"speech encoder output is longer than natural sentences; MT source sentences lengthened via word repetitions and blank tokens\",\"methodology\":\"build dataset via sequence repetition operation S(π)=(u,l); train seq2seq to decode u,l from y^s; generate noisy MT dataset M' by reversing S; sample pairs from M' and M with hyper-parameter k; ~30% from M' improves enc_t robustness to long inputs\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) improvement over prior methods on IWSLT18\",\"pre_training_approach\":\"pre-train ASR encoder (CTC), MT encoder/decoder (MT dataset); initialize ST model with ASR encoder and MT decoder\",\"semantic_consistency\":\"shared projection matrix between ASR CTC layer and word embeddings ensures alignment in latent space\",\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"reuses all pre-trained subnets\",\"consistent encoder roles across pre-training and fine-tuning\",\"pre-trains ST attention module\"],\"tcen_solution\":\"Tandem Connectionist Encoding Network (TCEN) with speech encoder, text encoder, and target decoder; uses tandem encoders to disentangle acoustic and linguistic features\",\"training_setup\":\"all models based on ESPnet; RNN size: 1024; dropout: 0.3; Adadelta with lr=1.0, max 10 epochs; beam size: 10; length normalization: 0.2\",\"vocabulary\":\"subword: 5k tokens via sentencepiece; character-level for character experiments\"}",
+          "stored_tokens": 719,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1e01216ade9b57c81003fb676436b6b5be854b704781aff42e8bb8c67091d2a3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1329, \"rendered_sha256\": \"1e01216ade9b57c81003fb676436b6b5be854b704781aff42e8bb8c67091d2a3\", \"stored_tokens\": 719, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"baseline_comparison\":\"vanilla ST: no pre-training; pre-training baselines (encoder, decoder, encoder-decoder) outperform; multi-task settings show improvement but less than pre-training; triangle+pretrain underperforms due to lack of text encoder and inferior ST decoder\",\"cascaded_vs_end_to_end\":\"cascaded: better performance; end-to-end: lower latency, no error propagation; end-to-end outperforms cascaded+re-seg by 2 BLEU\",\"char_vs_subword\":\"char-level models outperform subword-level models, especially in vanilla baseline; subword alignment is difficult; char-level alignment better supports translation quality\",\"contributions\":[\"explain limitations of prior ST models\",\"propose TCEN to address subnet waste, role mismatch, and attention gaps\",\"empirically validate on large public dataset\",\"demonstrate that pre-training is indispensable for end-to-end ST\",\"show that weight sharing and noisy MT input improve translation quality\"],\"data_preprocessing\":\"segment speech into 25ms frames with 10ms step; extract 80-channel log-Mel and 3D pitch features (83D); normalize; discard >3000 frames; lowercase and remove punctuation from transcripts; apply speed perturbation (0.9, 1.1); filter text pairs by length (10–80 words) and ratio (0.5–2.0)\",\"datasets\":\"ST-TED: 272h English speech, 171k segments (dev: 2k); TED-LIUM2: 207h English speech, 93k transcripts; WIT3: 130k pairs; WMT2018: 41M out-of-domain pairs\",\"experimental_results\":\"TCEN outperforms many-to-many+pretrain by 3.6 (subword) and 2.2 (character) BLEU; pre-training more effective than multi-task; char-level models outperform subword-level; ablation shows weight sharing and noisy MT improve performance; removing pre-training causes dramatic BLEU drop\",\"key_problems_in_previous_methods\":[\"subnet waste: discard MT encoder\",\"role mismatch: speech encoder shifts from acoustic to semantic role\",\"non-pre-trained attention: ST attention not leveraged\",\"gap between pre-training and fine-tuning\"],\"length_consistency\":\"speech encoder output is longer than natural sentences; MT source sentences lengthened via word repetitions and blank tokens\",\"methodology\":\"build dataset via sequence repetition operation S(π)=(u,l); train seq2seq to decode u,l from y^s; generate noisy MT dataset M' by reversing S; sample pairs from M' and M with hyper-parameter k; ~30% from M' improves enc_t robustness to long inputs\",\"performance\":\"3.6 BLEU (subword), 2.2 BLEU (character) improvement over prior methods on IWSLT18; outperforms cascaded model by 2 BLEU\",\"pre_training_approach\":\"pre-train ASR encoder (CTC), MT encoder/decoder (MT dataset); initialize ST model with ASR encoder and MT decoder\",\"semantic_consistency\":\"shared projection matrix between ASR CTC layer and word embeddings ensures alignment in latent space\",\"speech_translation_use_cases\":\"emergency calls, online courses\",\"tcen_advantages\":[\"reuses all pre-trained subnets\",\"consistent encoder roles across pre-training and fine-tuning\",\"pre-trains ST attention module\",\"better start-point in fine-tuning due to pre-training alignment\"],\"tcen_solution\":\"Tandem Connectionist Encoding Network (TCEN) with speech encoder, text encoder, and target decoder; uses tandem encoders to disentangle acoustic and linguistic features\",\"training_setup\":\"all models based on ESPnet; RNN size: 1024; dropout: 0.3; Adadelta with lr=1.0, max 10 epochs; beam size: 10; length normalization: 0.2\",\"vocabulary\":\"subword: 5k tokens via sentencepiece; character-level for character experiments\"}",
+          "stored_tokens": 843,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c9ce6e29c2183cdfaed431189dbb4efc0b493f89dfa2ee9529b0a51479744f67",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1205, \"rendered_sha256\": \"c9ce6e29c2183cdfaed431189dbb4efc0b493f89dfa2ee9529b0a51479744f67\", \"stored_tokens\": 843, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1909.07575"
+}

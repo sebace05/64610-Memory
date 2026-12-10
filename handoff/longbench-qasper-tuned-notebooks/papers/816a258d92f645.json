@@ -1,0 +1,304 @@
+{
+  "paper_id": "816a258d92f6450aaed44f634cc15e61f1e799cd16da4f450dcc1a7a3a5c8cf7",
+  "block": 6,
+  "source_chunks": [
+    "Introduction\nUnderstanding the emotions expressed in a text or message is of high relevance nowadays. Companies are interested in this to get an understanding of the sentiment of their current customers regarding their products and the sentiment of their potential customers to attract new ones. Moreover, changes in a product or a company may also affect the sentiment of a customer. However, the intensity of an emotion is crucial in determining the urgency and importance of that sentiment. If someone is only slightly happy about a product, is a customer willing to buy it again? Conversely, if someone is very angry about customer service, his or her complaint might be given priority over somewhat milder complaints.\nBIBREF0 present four tasks in which systems have to automatically determine the intensity of emotions (EI) or the intensity of the sentiment (Valence) of tweets in the languages English, Arabic, and Spanish. The goal is to either predict a continuous regression (reg) value or to do ordinal classification (oc) based on a number of predefined categories. The EI tasks have separate training sets for four different emotions: anger, fear, joy and sadness. Due to the large number of subtasks and the fact that this language does not have many resources readily available, we only focus on the Spanish subtasks. Our work makes the following contributions:\nOur submissions ranked second (EI-Reg), second (EI-Oc), fourth (V-Reg) and fifth (V-Oc), demonstrating that the proposed method is accurate in automatically determining the intensity of emotions and sentiment of Spanish tweets. This paper will first focus on the datasets, the data generation procedure, and the techniques and tools used. Then we present the results in detail, after which we perform a small error analysis on the largest mistakes our model made. We conclude with some possible ideas for future work.\nData\nFor each task, the training data that was made available by the organizers is used, which is a selection of tweets with for each tweet a label describing the intensity of the emotion or sentiment BIBREF1 . Links and usernames were replaced by the general tokens URL and @username, after which the tweets were tokenized by using TweetTokenizer. All text was lowercased. In a post-processing step, it was ensured that each emoji is tokenized as a single token.\nWord Embeddings\nTo be able to train word embeddings, Spanish tweets were scraped between November 8, 2017 and January 12, 2018. We chose to create our own embeddings instead of using pre-trained embeddings, because this way the embeddings would resemble the provided data set: both are based on Twitter data. Added to this set was the Affect in Tweets Distant Supervision Corpus (DISC) made available by the organizers BIBREF0 and a set of 4.1 million tweets from 2015, obtained from BIBREF2 . After removing duplicate tweets and tweets with fewer than ten tokens, this resulted in a set of 58.7 million tweets, containing 1.1 billion tokens. The tweets were preprocessed using the method described in Section SECREF6 . The word embeddings were created using word2vec in the gensim library BIBREF3 , using CBOW, a window size of 40 and a minimum count of 5. The feature vectors for each tweet were then created by using the AffectiveTweets WEKA package BIBREF4 .\nTranslating Lexicons\nMost lexical resources for sentiment analysis are in English. To still be able to benefit from these sources, the lexicons in the AffectiveTweets package were translated to Spanish, using the machine translation platform Apertium BIBREF5 .\nAll lexicons from the AffectiveTweets package were translated, except for SentiStrength. Instead of translating this lexicon, the English version was replaced by the Spanish variant made available by BIBREF6 .\nFor each subtask, the optimal combination of lexicons was determined. This was done by first calculating the benefits of adding each lexicon individually, after which only beneficial lexicons were added until the score did not increase anymore (e.g. after adding the best four lexicons the fifth one did not help anymore, so only four were added). The tests were performed using a default SVM model, with the set of word embeddings described in the previous section. Each subtask thus uses a different set of lexicons (see Table TABREF1 for an overview of the lexicons used in our final ensemble). For each subtask, this resulted in a (modest) increase on the development set, between 0.01 and 0.05.\nTranslating Data\nThe training set provided by BIBREF0 is not very large, so it was interesting to find a way to augment the training set. A possible method is to simply translate the datasets into other languages, leaving the labels intact. Since the present study focuses on Spanish tweets, all tweets from the English datasets were translated into Spanish. This new set of “Spanish” data was then added to our original training set. Again, the machine translation platform Apertium BIBREF5 was used for the translation of the datasets.\nAlgorithms Used\nThree types of models were used in our system, a feed-forward neural network, an LSTM network and an SVM regressor. The neural nets were inspired by the work of Prayas BIBREF7 in the previous shared task. Different regression algorithms (e.g. AdaBoost, XGBoost) were also tried due to the success of SeerNet BIBREF8 , but our study was not able to reproduce their results for Spanish.\nFor both the LSTM network and the feed-forward network, a parameter search was done for the number of layers, the number of nodes and dropout used. This was done for each subtask, i.e. different tasks can have a different number of layers. All models were implemented using Keras BIBREF9 . After the best parameter settings were found, the results of 10 system runs to produce our predictions were averaged (note that this is different from averaging our different type of models in Section SECREF16 ). For the SVM (implemented in scikit-learn BIBREF10 ), the RBF kernel was used and a parameter search was conducted for epsilon. Detailed parameter settings for each subtask are shown in Table TABREF12 . Each parameter search was performed using 10-fold cross validation, as to not overfit on the development set.\nSemi-supervised Learning\nOne of the aims of this study was to see if using semi-supervised learning is beneficial for emotion intensity tasks. For this purpose, the DISC BIBREF0 corpus was used. This corpus was created by querying certain emotion-related words, which makes it very suitable as a semi-supervised corpus. However, the specific emotion the tweet belonged to was not made public. Therefore, a method was applied to automatically assign the tweets to an emotion by comparing our scraped tweets to this new data set.\nFirst, in an attempt to obtain the query-terms, we selected the 100 words which occurred most frequently in the DISC corpus, in comparison with their frequencies in our own scraped tweets corpus. Words that were clearly not indicators of emotion were removed. The rest was annotated per emotion or removed if it was unclear to which emotion the word belonged. This allowed us to create silver datasets per emotion, assigning tweets to an emotion if an annotated emotion-word occurred in the tweet.\nOur semi-supervised approach is quite straightforward: first a model is trained on the training set and then this model is used to predict the labels of the silver data. This silver data is then simply added to our training set, after which the model is retrained. However, an extra step is applied to ensure that the silver data is of reasonable quality. Instead of training a single model initially, ten different models were trained which predict the labels of the silver instances. If the highest and lowest prediction do not differ more than a certain threshold the silver instance is maintained, otherwise it is discarded.\nThis results in two parameters that could be optimized: the threshold and the number of silver instances that would be added. This method can be applied to both the LSTM and feed-forward networks that were used. An overview of the characteristics of our data set with the final parameter settings is shown in Table TABREF14 . Usually, only a small subset of data was added to our training set, meaning that most of the silver data is not used in the experiments. Note that since only the emotions were annotated, this method is only applicable to the EI tasks.\nEnsembling\nTo boost performance, the SVM, LSTM, and feed-forward models were combined into an ensemble. For both the LSTM and feed-forward approach, three different models were trained. The first model was trained on the training data (regular), the second model was trained on both the training and translated training data (translated) and the third one was trained on both the training data and the semi-supervised data (silver). Due to the nature of the SVM algorithm, semi-supervised learning does not help, so only the regular and translated model were trained in this case. This results in 8 different models per subtask. Note that for the valence tasks no silver training data was obtained, meaning that for those tasks the semi-supervised models could not be used.\nPer task, the LSTM and feed-forward model's predictions were averaged over 10 prediction runs. Subsequently, the predictions of all individual models were combined into an average. Finally, models were removed from the ensemble in a stepwise manner if the removal increased the average score. This was done based on their original scores, i.e. starting out by trying to remove the worst individual model and working our way up to the best model. We only consider it an increase in score if the difference is larger than 0.002 (i.e. the difference between 0.716 and 0.718). If at some point the score does not increase and we ",
+    "are therefore unable to remove a model, the process is stopped and our best ensemble of models has been found. This process uses the scores on the development set of different combinations of models. Note that this means that the ensembles for different subtasks can contain different sets of models. The final model selections can be found in Table TABREF17 .\nResults and Discussion\nTable TABREF18 shows the results on the development set of all individuals models, distinguishing the three types of training: regular (r), translated (t) and semi-supervised (s). In Tables TABREF17 and TABREF18 , the letter behind each model (e.g. SVM-r, LSTM-r) corresponds to the type of training used. Comparing the regular and translated columns for the three algorithms, it shows that in 22 out of 30 cases, using translated instances as extra training data resulted in an improvement. For the semi-supervised learning approach, an improvement is found in 15 out of 16 cases. Moreover, our best individual model for each subtask (bolded scores in Table TABREF18 ) is always either a translated or semi-supervised model. Table TABREF18 also shows that, in general, our feed-forward network obtained the best results, having the highest F-score for 8 out of 10 subtasks.\nHowever, Table TABREF19 shows that these scores can still be improved by averaging or ensembling the individual models. On the dev set, averaging our 8 individual models results in a better score for 8 out of 10 subtasks, while creating an ensemble beats all of the individual models as well as the average for each subtask. On the test set, however, only a small increase in score (if any) is found for stepwise ensembling, compared to averaging. Even though the results do not get worse, we cannot conclude that stepwise ensembling is a better method than simply averaging.\nOur official scores (column Ens Test in Table TABREF19 ) have placed us second (EI-Reg, EI-Oc), fourth (V-Reg) and fifth (V-Oc) on the SemEval AIT-2018 leaderboard. However, it is evident that the results obtained on the test set are not always in line with those achieved on the development set. Especially on the anger subtask for both EI-Reg and EI-Oc, the scores are considerably lower on the test set in comparison with the results on the development set. Therefore, a small error analysis was performed on the instances where our final model made the largest errors.\nError Analysis\nDue to some large differences between our results on the dev and test set of this task, we performed a small error analysis in order to see what caused these differences. For EI-Reg-anger, the gold labels were compared to our own predictions, and we manually checked 50 instances for which our system made the largest errors.\nSome examples that were indicative of the shortcomings of our system are shown in Table TABREF20 . First of all, our system did not take into account capitalization. The implications of this are shown in the first sentence, where capitalization intensifies the emotion used in the sentence. In the second sentence, the name Imperator Furiosa is not understood. Since our texts were lowercased, our system was unable to capture the named entity and thought the sentence was about an angry emperor instead. In the third sentence, our system fails to capture that when you are so angry that it makes you laugh, it results in a reduced intensity of the angriness. Finally, in the fourth sentence, it is the figurative language me infla la vena (it inflates my vein) that the system is not able to understand.\nThe first two error-categories might be solved by including smart features regarding capitalization and named entity recognition. However, the last two categories are problems of natural language understanding and will be very difficult to fix.\nConclusion\nTo conclude, the present study described our submission for the Semeval 2018 Shared Task on Affect in Tweets. We participated in four Spanish subtasks and our submissions ranked second, second, fourth and fifth place. Our study aimed to investigate whether the automatic generation of additional training data through translation and semi-supervised learning, as well as the creation of stepwise ensembles, increase the performance of our Spanish-language models. Strong support was found for the translation and semi-supervised learning approaches; our best models for all subtasks use either one of these approaches. These results suggest that both of these additional data resources are beneficial when determining emotion intensity (for Spanish). However, the creation of a stepwise ensemble from the best models did not result in better performance compared to simply averaging the models. In addition, some signs of overfitting on the dev set were found. In future work, we would like to apply the methods (translation and semi-supervised learning) used on Spanish on other low-resource languages and potentially also on other tasks."
+  ],
+  "questions": [
+    {
+      "id": "c09598fc924dab440fb92fcd82dff116759ed11f5947b3c0",
+      "question": "How was the training data translated?",
+      "references": [
+        "using the machine translation platform Apertium ",
+        "machine translation platform Apertium BIBREF5"
+      ],
+      "native_question": "8e52637026bee9061f9558178eaec08279bf7ac6",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3343,
+                  3582
+                ]
+              ],
+              "text": "Most lexical resources for sentiment analysis are in English. To still be able to benefit from these sources, the lexicons in the AffectiveTweets package were translated to Spanish, using the machine translation platform Apertium BIBREF5 ."
+            }
+          ],
+          "id": "c634ecfb6a15f9f6668b671302ac848e7ae2f9c9",
+          "kind": "text",
+          "reference": "using the machine translation platform Apertium "
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  3343,
+                  3582
+                ]
+              ],
+              "text": "Most lexical resources for sentiment analysis are in English. To still be able to benefit from these sources, the lexicons in the AffectiveTweets package were translated to Spanish, using the machine translation platform Apertium BIBREF5 ."
+            }
+          ],
+          "id": "e6790926e216e989bdae0561f46a5a5415e0af2f",
+          "kind": "text",
+          "reference": "machine translation platform Apertium BIBREF5"
+        }
+      ],
+      "notebook_answers": {
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Apertium",
+            "f1": 0.33333333333333337,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.33333333333333337,
+            "prediction": "Apertium"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.888888888888889,
+          "prediction": "The machine translation platform Apertium"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.888888888888889,
+          "prediction": "machine translation platform Apertium"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.5333333333333333,
+          "prediction": "The machine translation platform Apertium was used for the translation of the datasets."
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.33333333333333337,
+          "prediction": "Apertium"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.7142857142857143,
+          "prediction": "The training data was translated using the machine translation platform Apertium."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.7142857142857143,
+          "prediction": "The training data was translated using the machine translation platform Apertium."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.3636363636363636,
+          "prediction": "The training data was translated using Apertium."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.19047619047619047,
+          "prediction": "The training data was not translated; English datasets were translated to Spanish using Apertium for data augmentation."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.7142857142857143,
+          "prediction": "The training data was translated using the Apertium machine translation platform."
+        }
+      }
+    },
+    {
+      "id": "021d8b537118d33026257c7aa79d0405d126e2d35962d221",
+      "question": "What were the scores of their system?",
+      "references": [
+        "column Ens Test in Table TABREF19"
+      ],
+      "native_question": "c85b6f9bafc4c64fc538108ab40a0590a2f5768e",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11697,
+                  12269
+                ]
+              ],
+              "text": "Our official scores (column Ens Test in Table TABREF19 ) have placed us second (EI-Reg, EI-Oc), fourth (V-Reg) and fifth (V-Oc) on the SemEval AIT-2018 leaderboard. However, it is evident that the results obtained on the test set are not always in line with those achieved on the development set. Especially on the anger subtask for both EI-Reg and EI-Oc, the scores are considerably lower on the test set in comparison with the results on the development set. Therefore, a small error analysis was performed on the instances where our final model made the largest errors."
+            }
+          ],
+          "id": "d7423d91d6f84667668f608d52a539466127b417",
+          "kind": "text",
+          "reference": "column Ens Test in Table TABREF19"
+        }
+      ],
+      "notebook_answers": {
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "second (EI-Reg), second (EI-Oc), fourth (V-Reg) and fifth (V-Oc)"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "second (EI-Reg), second (EI-Oc), fourth (V-Reg) and fifth (V-Oc)"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "second (EI-Reg), second (EI-Oc), fourth (V-Reg) and fifth (V-Oc)"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "second (EI-Reg), second (EI-Oc), fourth (V-Reg) and fifth (V-Oc)"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Second (EI-Reg), second (EI-Oc), fourth (V-Reg), and fifth (V-Oc)."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Second (EI-Reg), second (EI-Oc), fourth (V-Reg), and fifth (V-Oc)."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Ranked 2nd (EI-Reg, EI-Oc), 4th (V-Reg), 5th (V-Oc) on SemEval AIT-2018 leaderboard."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "Second (EI-Reg, EI-Oc), fourth (V-Reg), and fifth (V-Oc) on the SemEval AIT-2018 leaderboard."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Understanding emotion intensity in text is crucial for businesses to gauge customer sentiment and prioritize responses. The intensity—whether mild or strong—determines the urgency of a customer’s feedback. In this study, emotion intensity (EI) and sentiment valence are assessed in Spanish tweets using automated methods. Four tasks were evaluated: EI-Reg (continuous emotion intensity), EI-Oc (ordinal emotion classification), V-Reg (continuous valence), and V-Oc (ordinal valence). The system achieved second place in EI-Reg and EI-Oc, fourth in V-Reg, and fifth in V-Oc, showing strong performance in detecting emotion and sentiment strength in Spanish.\n\nThe training data consists of labeled tweets from the AffectiveTweets shared task, with emotions categorized as anger, fear, joy, or sadness. Tweets were preprocessed by replacing URLs and usernames with generic tokens, converting text to lowercase, and tokenizing using TweetTokenizer. Emojis were treated as single tokens. To build domain-specific word embeddings, 58.7 million Spanish tweets were scraped from November 2017 to January 2018, combined with 4.1 million older tweets and the DISC corpus. After removing duplicates and short texts, the dataset contained 1.1 billion tokens. Word2Vec with CBOW, a window size of 40, and a minimum count of 5 was used to generate embeddings. Feature vectors were then created using the AffectiveTweets WEKA package.\n\nTo leverage English sentiment lexicons, they were translated into Spanish using Apertium. SentiStrength was excluded due to lack of a Spanish version, and instead, a Spanish variant was used. For each subtask, the most beneficial lexicons were selected through incremental testing—only those that improved performance on the development set were retained. This resulted in different lexicon combinations per task, with gains between 0.01 and 0.05 in performance.\n\nTo expand the training data, English datasets were translated into Spanish using Apertium and merged with the original training set. This data augmentation improved model robustness. Three models were used: feed-forward neural networks, LSTM networks, and SVM regressors. All were implemented in Keras, with hyperparameter tuning for layers, nodes, and dropout. For SVM, the RBF kernel and epsilon were optimized via 10-fold cross-validation. Neural networks were trained with 10 runs, and predictions were averaged.\n\nA semi-supervised approach used the DISC corpus to generate \"silver\" labeled data. By identifying frequent emotion-related words in DISC and matching them to tweets, tweets were assigned emotions. Ten models were trained to predict these labels; only silver instances where predictions varied by less than a threshold were retained. This method was applied to both LSTM and feed-forward models and improved performance slightly. However, it was only applicable to EI tasks due to the absence of emotion labels in DISC.\n\nAn ensemble of models boosted accuracy. For LSTM and feed-forward networks, three versions were trained: on original data, on translated data, and on silver data. For SVM, only original and translated data were used. This resulted in eight models per subtask. Predictions from 10 runs were averaged, then combined into a final ensemble. Models were iteratively removed if removal increased the average score by more than 0.002, starting from the worst. This process refined the ensemble, improving overall performance.",
+          "stored_tokens": 703,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "44e243c8549d09854496d4d587e1f773ad63907f5fc4751728ee6680536ff56a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 321, \"rendered_sha256\": \"44e243c8549d09854496d4d587e1f773ad63907f5fc4751728ee6680536ff56a\", \"stored_tokens\": 703, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Understanding emotion intensity in Spanish tweets is essential for businesses to assess customer sentiment and respond appropriately. This study evaluates emotion intensity (EI) and sentiment valence using automated methods across four tasks: EI-Reg (continuous intensity), EI-Oc (ordinal classification), V-Reg (continuous valence), and V-Oc (ordinal valence). The system achieved second place in EI-Reg and EI-Oc, fourth in V-Reg, and fifth in V-Oc, demonstrating strong performance in detecting emotional strength in Spanish.\n\nTraining data was derived from the AffectiveTweets shared task, with emotions labeled as anger, fear, joy, or sadness. Preprocessing included URL and username replacement, lowercasing, tokenization with TweetTokenizer, and treating emojis as single tokens. Domain-specific embeddings were built from 58.7 million tweets (Nov 2017–Jan 2018), combined with 4.1 million older tweets and the DISC corpus, yielding 1.1 billion tokens after deduplication and filtering. Word2Vec with CBOW, window size 40, and minimum count 5 generated embeddings. Feature vectors were created using the AffectiveTweets WEKA package.\n\nEnglish sentiment lexicons were translated into Spanish using Apertium; SentiStrength was excluded due to lack of a Spanish version. Only lexicons that improved development set performance were retained, resulting in task-specific combinations with gains between 0.01 and 0.05. Translated English data was merged with original training to improve robustness. Three models—feed-forward neural networks, LSTMs, and SVM regressors—were implemented in Keras, with hyperparameter tuning for layers, nodes, and dropout. SVM used RBF kernel and epsilon optimized via 10-fold cross-validation.\n\nA semi-supervised approach leveraged the DISC corpus to generate \"silver\" labels by matching frequent emotion words to tweets. Ten models predicted these labels; only those with low prediction variance were retained. This method was applied to LSTM and feed-forward models and slightly improved performance, though only viable for EI tasks due to missing emotion labels in DISC.\n\nAn ensemble of models boosted accuracy. For neural networks, three versions were trained: on original, translated, and silver data. For SVM, only original and translated data were used, resulting in eight models per subtask. Predictions from 10 runs were averaged, then combined into a final ensemble. Models were iteratively removed if removal increased average score by more than 0.002, and the process stopped when no further improvement was possible. Final model selections vary by subtask, as shown in Table TABREF17.\n\nOn the development set, translated and semi-supervised models consistently outperformed regular ones—22 out of 30 cases showed improvement. In 15 out of 16 cases, semi-supervised learning improved performance. The best individual model for each subtask was always either translated or semi-supervised. Feed-forward networks achieved the highest F-score in 8 out of 10 subtasks.\n\nAveraging the eight models improved performance on 8 out of 10 subtasks, and ensembling outperformed both individual models and averages. However, on the test set, stepwise ensembling provided only minor gains, if any, compared to simple averaging. Official scores placed the system second in EI-Reg and EI-Oc, fourth in V-Reg, and fifth in V-Oc on the SemEval AIT-2018 leaderboard.\n\nNotably, test scores for anger in EI-Reg and EI-Oc were significantly lower than development scores, indicating a gap. An error analysis of 50 high-error instances revealed key shortcomings: failure to recognize capitalization (which intensifies emotion), misinterpretation of named entities (e.g., \"Imperator Furiosa\" as an angry emperor), and inability to interpret irony or figurative language (e.g., \"me infla la vena\" meaning \"my vein inflates\"). While capitalization and named entity features could be added, understanding irony and figurative language remains a challenge in natural language processing.\n\nThe study confirms that translation and semi-supervised learning enhance emotion intensity detection in Spanish. These methods are effective and should be applied to other low-resource languages and tasks. However, stepwise ensembling does not offer clear advantages over simple averaging. Overfitting on the development set was observed, suggesting further work is needed to improve generalization.",
+          "stored_tokens": 920,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e02d015cdf707ec518552d850e97abf82744ee7302995ea78bbdd7fb0cd12b58",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 104, \"rendered_sha256\": \"e02d015cdf707ec518552d850e97abf82744ee7302995ea78bbdd7fb0cd12b58\", \"stored_tokens\": 920, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"data_processing\":\"tweets preprocessed: URLs and usernames replaced with URL/@username, lowercased, emojis tokenized as single tokens\",\"datasets\":[\"training tweets with emotion intensity labels\",\"DISC corpus (semi-supervised)\",\"4.1M tweets from 2015\"],\"emotions\":\"anger, fear, joy, sadness\",\"ensemble\":\"8 models per subtask (LSTM/FFN: regular, translated, silver; SVM: regular, translated); predictions averaged; models removed stepwise if score increases by >0.002\",\"key_limitations\":\"SentiStrength not translated; silver data limited; semi-supervised not used for valence tasks\",\"lexicons\":[\"AffectiveTweets translated via Apertium (all except SentiStrength)\",\"SentiStrength replaced with Spanish variant\"],\"models\":[\"feed-forward neural network\",\"LSTM network\",\"SVM regressor (RBF kernel, epsilon tuned via 10-fold CV)\"],\"parameter_search\":\"per subtask: layers, nodes, dropout (neural nets); epsilon (SVM); 10-fold CV used\",\"performance\":\"modest gains (0.01–0.05) on dev set from lexicon addition; semi-supervised learning added small amounts of data, mostly not used\",\"semi_supervised\":\"DISC corpus used to create silver datasets via emotion-word matching; 10 models trained, silver instances kept only if prediction range < threshold; applied to EI tasks only\",\"sentiment\":\"valence\",\"tasks\":{\"EI-Oc\":\"second\",\"EI-Reg\":\"second\",\"V-Oc\":\"fifth\",\"V-Reg\":\"fourth\"},\"translation\":\"English datasets translated to Spanish using Apertium to augment training data\",\"word_embeddings\":\"created from 58.7M tweets (1.1B tokens) using word2vec (gensim, CBOW, window=40, min_count=5)\"}",
+          "stored_tokens": 389,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b5a2e3d60757f6b5f6b2b75b3d8ea1b999c4e4076d733aa80e05545fea6c9204",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 635, \"rendered_sha256\": \"b5a2e3d60757f6b5f6b2b75b3d8ea1b999c4e4076d733aa80e05545fea6c9204\", \"stored_tokens\": 389, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"conclusion\":\"translation and semi-supervised learning improve performance; best models use translated or semi-supervised training; ensembling not better than averaging; overfitting on dev set; future work: apply to other low-resource languages\",\"data_processing\":\"tweets preprocessed: URLs and usernames replaced with URL/@username, lowercased, emojis tokenized as single tokens\",\"datasets\":[\"training tweets with emotion intensity labels\",\"DISC corpus (semi-supervised)\",\"4.1M tweets from 2015\"],\"emotions\":\"anger, fear, joy, sadness\",\"ensemble\":\"8 models per subtask (LSTM/FFN: regular, translated, silver; SVM: regular, translated); predictions averaged; stepwise ensembling not superior to averaging; process stops if model removal fails\",\"error_analysis\":\"capitalization ignored (e.g., 'IMPERATOR' treated as 'imperator'); named entities (e.g., 'Imperator Furiosa') not recognized; misinterpretation of irony (e.g., anger causing laughter); figurative language (e.g., 'me infla la vena') not understood; last two issues are NLU challenges\",\"key_limitations\":\"SentiStrength not translated; silver data limited; semi-supervised not used for valence tasks; overfitting on dev set; capitalization and NER not handled\",\"lexicons\":[\"AffectiveTweets translated via Apertium (all except SentiStrength)\",\"SentiStrength replaced with Spanish variant\"],\"models\":[\"feed-forward neural network\",\"LSTM network\",\"SVM regressor (RBF kernel, epsilon tuned via 10-fold CV)\"],\"parameter_search\":\"per subtask: layers, nodes, dropout (neural nets); epsilon (SVM); 10-fold CV used\",\"performance\":\"modest gains (0.01–0.05) on dev set from lexicon addition; semi-supervised learning improved 15/16 cases; feed-forward network best for 8/10 subtasks; ensembling improves dev set for 8/10 subtasks; test set gains small or none; EI-Reg and EI-Oc show large dev-test gap\",\"semi_supervised\":\"DISC corpus used to create silver datasets via emotion-word matching; 10 models trained, silver instances kept only if prediction range < threshold; applied to EI tasks only\",\"sentiment\":\"valence\",\"tasks\":{\"EI-Oc\":\"second\",\"EI-Reg\":\"second\",\"V-Oc\":\"fifth\",\"V-Reg\":\"fourth\"},\"translation\":\"English datasets translated to Spanish using Apertium to augment training data\",\"word_embeddings\":\"created from 58.7M tweets (1.1B tokens) using word2vec (gensim, CBOW, window=40, min_count=5)\"}",
+          "stored_tokens": 572,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6e0fab1d83f4299a70fb6a7df676d4fa19b0a21f0ad502d622b6dfe026ffbfa7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 452, \"rendered_sha256\": \"6e0fab1d83f4299a70fb6a7df676d4fa19b0a21f0ad502d622b6dfe026ffbfa7\", \"stored_tokens\": 572, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1805.10824"
+}

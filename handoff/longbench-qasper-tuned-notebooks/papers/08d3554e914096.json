@@ -1,0 +1,196 @@
+{
+  "paper_id": "08d3554e91409632a7c128b2540e742a0334ee61f5281cc699acd05fa7d4e9f3",
+  "block": 6,
+  "source_chunks": [
+    "Background\nTeaching machine to read and comprehend a given passage/paragraph and answer its corresponding questions is a challenging task. It is also one of the long-term goals of natural language understanding, and has important applications in e.g., building intelligent agents for conversation and customer service support. In a real world setting, it is necessary to judge whether the given questions are answerable given the available knowledge, and then generate correct answers for the ones which are able to infer an answer in the passage or an empty answer (as an unanswerable question) otherwise.\nIn comparison with many existing MRC systems BIBREF0 , BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , which extract answers by finding a sub-string in the passages/paragraphs, we propose a model that not only extracts answers but also predicts whether such an answer should exist. Using a multi-task learning approach (c.f. BIBREF5 ), we extend the Stochastic Answer Network (SAN) BIBREF1 for MRC answer span detector to include a classifier that whether the question is unanswerable. The unanswerable classifier is a pair-wise classification model BIBREF6 which predicts a label indicating whether the given pair of a passage and a question is unanswerable. The two models share the same lower layer to save the number of parameters, and separate the top layers for different tasks (the span detector and binary classifier).\nOur model is pretty simple and intuitive, yet efficient. Without relying on the large pre-trained language models (ELMo) BIBREF7 , the proposed model achieves competitive results to the state-of-the-art on Stanford Question Answering Dataset (SQuAD) 2.0.\nThe contribution of this work is summarized as follows. First, we propose a simple yet efficient model for MRC that handles unanswerable questions and is optimized jointly. Second, our model achieves competitive results on SQuAD v2.0.\nModel\nThe Machine Reading Comprehension is a task which takes a question INLINEFORM0 and a passage/paragraph INLINEFORM1 as inputs, and aims to find an answer span INLINEFORM2 in INLINEFORM3 . We assume that if the question is answerable, the answer INLINEFORM4 exists in INLINEFORM5 as a contiguous text string; otherwise, INLINEFORM6 is an empty string indicating an unanswerable question. Note that to handle the unanswerable questions, we manually append a dumpy text string NULL at the end of each corresponding passage/paragraph. Formally, the answer is formulated as INLINEFORM7 . In case of unanswerable questions, INLINEFORM8 points to the last token of the passage.\nOur model is a variation of SAN BIBREF1 , as shown in Figure FIGREF2 . The main difference is the additional binary classifier added in the model justifying whether the question is unanswerable. Roughly, the model includes two different layers: the shared layer and task specific layer. The shared layer is almost identical to the lower layers of SAN, which has a lexicon encoding layer, a contextual layer and a memory generation layer. On top of it, there are different answer modules for different tasks. We employ the SAN answer module for the span detector and a one-layer feed forward neural network for the binary classification task. It can also be viewed as a multi-task learning BIBREF8 , BIBREF5 , BIBREF9 . We will briefly describe the model from ground up as follows. Detailed descriptions can be found in BIBREF1 .\nLexicon Encoding Layer. We map the symbolic/surface feature of INLINEFORM0 and INLINEFORM1 into neural space via word embeddings , 16-dim part-of-speech (POS) tagging embeddings, 8-dim named-entity embeddings and 4-dim hard-rule features. Note that we use small embedding size of POS and NER to reduce model size and they mainly serve the role of coarse-grained word clusters. Additionally, we use question enhanced passages word embeddings which can viewwed as soft matching between questions and passages. At last, we use two separate two-layer position-wise Feed-Forward Networks (FFN) BIBREF11 , BIBREF1 to map both question and passage encodings into the same dimension. As results, we obtain the final lexicon embeddings for the tokens for INLINEFORM2 as a matrix INLINEFORM3 , and tokens in INLINEFORM4 as INLINEFORM5 .\nContextual Encoding Layer. A shared two-layers BiLSTM is used on the top to encode the contextual information of both passages and questions. To avoid overfitting, we concatenate a pre-trained 600-dimensional CoVe vectors BIBREF12 trained on German-English machine translation dataset, with the aforementioned lexicon embeddings as the final input of the contextual encoding layer, and also with the output of the first contextual encoding layer as the input of its second encoding layer. Thus, we obtain the final representation of the contextual encoding layer by a concatenation of the outputs of two BiLSTM: INLINEFORM0 for questions and INLINEFORM1 for passages.\nMemory Generation Layer. In this layer, we generate a working memory by fusing information from both passages INLINEFORM0 and questions INLINEFORM1 . The attention function BIBREF11 is used to compute the similarity score between passages and questions as: INLINEFORM2\nNote that INLINEFORM0 and INLINEFORM1 is transformed from INLINEFORM2 and INLINEFORM3 by one layer neural network INLINEFORM4 , respectively. A question-aware passage representation is computed as INLINEFORM5 . After that, we use the method of BIBREF13 to apply self attention to the passage: INLINEFORM6\nwhere INLINEFORM0 means that we only drop diagonal elements on the similarity matrix (i.e., attention with itself). At last, INLINEFORM1 and INLINEFORM2 are concatenated and are passed through a BiLSTM to form the final memory: INLINEFORM3 .\nSpan detector. We adopt a multi-turn answer module for the span detector BIBREF1 . Formally, at time step INLINEFORM0 in the range of INLINEFORM1 , the state is defined by INLINEFORM2 . The initial state INLINEFORM3 is the summary of the INLINEFORM4 : INLINEFORM5 , where INLINEFORM6 . Here, INLINEFORM7 is computed from the previous state INLINEFORM8 and memory INLINEFORM9 : INLINEFORM10 and INLINEFORM11 . Finally, a bilinear function is used to find the begin and end point of answer spans at each reasoning step INLINEFORM12 : DISPLAYFORM0 DISPLAYFORM1\nThe final prediction is the average of each time step: INLINEFORM0 . We randomly apply dropout on the step level in each time step during training, as done in BIBREF1 .\nUnanswerable classifier. We adopt a one-layer neural network as our unanswerable binary classifier: DISPLAYFORM0\n, where INLINEFORM0 is the summary of the memory: INLINEFORM1 , where INLINEFORM2 . INLINEFORM3 denotes the probability of the question which is unanswerable.\nObjective The objective function of the joint model has two parts: DISPLAYFORM0\nFollowing BIBREF0 , the span loss function is defined: DISPLAYFORM0\nThe objective function of the binary classifier is defined: DISPLAYFORM0\nwhere INLINEFORM0 is a binary variable: INLINEFORM1 indicates the question is unanswerable and INLINEFORM2 denotes the question is answerable.\nSetup\nWe evaluate our system on SQuAD 2.0 dataset BIBREF14 , a new MRC dataset which is a combination of Stanford Question Answering Dataset (SQuAD) 1.0 BIBREF15 and additional unanswerable question-answer pairs. The answerable pairs are around 100K; while the unanswerable questions are around 53K. This dataset contains about 23K passages and they come from approximately 500 Wikipedia articles. All the questions and answers are obtained by crowd-sourcing. Two evaluation metrics are used: Exact Match (EM) and Macro-averaged F1 score (F1) BIBREF14 .\nImplementation details\nWe utilize spaCy tool to tokenize the both passages and questions, and generate lemma, part-of-speech and named entity tags. The word embeddings are initialized with pre-trained 300-dimensional GloVe BIBREF10 . A 2-layer BiLSTM is used encoding the contextual information of both questions and passages. Regarding the hidden size of our model, we search greedily among INLINEFORM0 . During training, Adamax BIBREF16 is used as our optimizer. The min-batch size is set to 32. The learning rate is initialized to 0.002 and it is halved after every 10 epochs. The dropout rate is set to 0.1. To prevent overfitting, we also randomly set 0.5% words in both passages and questions as unknown words during the training. Here, we use a special token unk to indicate a word which doesn't appear in GloVe. INLINEFORM1 in Eq EQREF9 is set to 1.\nResults\nWe would like to investigate effectiveness the proposed joint model. To do so, the same shared layer/architecture is employed in the following variants of the proposed model:\nThe results in terms of EM and F1 is summarized in Table TABREF20 . We observe that Joint SAN outperforms the SAN baseline with a large margin, e.g., 67.89 vs 69.27 (+1.38) and 70.68 vs 72.20 (+1.52) in terms of EM and F1 scores respectively, so it demonstrates the effectiveness of the joint optimization. By incorporating the output information of classifier into Joint SAN, it obtains a slight improvement, e.g., 72.2 vs 72.66 ",
+    "(+0.46) in terms of F1 score. By analyzing the results, we found that in most cases when our model extract an NULL string answer, the classifier also predicts it as an unanswerable question with a high probability.\nTable TABREF21 reports comparison results in literature published . Our model achieves state-of-the-art on development dataset in setting without pre-trained large language model (ELMo). Comparing with the much complicated model R.M.-Reader + Verifier, which includes several components, our model still outperforms by 0.7 in terms of F1 score. Furthermore, we observe that ELMo gives a great boosting on the performance, e.g., 2.8 points in terms of F1 for DocQA. This encourages us to incorporate ELMo into our model in future.\nAnalysis. To better understand our model, we analyze the accuracy of the classifier in our joint model. We obtain 75.3 classification accuracy on the development with the threshold 0.5. By increasing value of INLINEFORM0 in Eq EQREF9 , the classification accuracy reached to 76.8 ( INLINEFORM1 ), however the final results of our model only have a small improvement (+0.2 in terms of F1 score). It shows that it is important to make balance between these two components: the span detector and unanswerable classifier.\nConclusion\nTo sum up, we proposed a simple yet efficient model based on SAN. It showed that the joint learning algorithm boosted the performance on SQuAD 2.0. We also would like to incorporate ELMo into our model in future.\nAcknowledgments\nWe thank Yichong Xu, Shuohang Wang and Sheng Zhang for valuable discussions and comments. We also thank Robin Jia for the help on SQuAD evaluations."
+  ],
+  "questions": [
+    {
+      "id": "f3aba3579b9e3373ce708f10b33510d6a198c3bae58c5ad7",
+      "question": "Do they use attention?",
+      "references": [
+        "Yes",
+        "Yes"
+      ],
+      "native_question": "45e9533586199bde19313cd43b3d0ecadcaf7a33",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4916,
+                  5184
+                ]
+              ],
+              "text": "Memory Generation Layer. In this layer, we generate a working memory by fusing information from both passages INLINEFORM0 and questions INLINEFORM1 . The attention function BIBREF11 is used to compute the similarity score between passages and questions as: INLINEFORM2"
+            }
+          ],
+          "id": "67a4b963968f98cd753433e9dabb2b341c8303b3",
+          "kind": "text",
+          "reference": "Yes"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4916,
+                  5184
+                ]
+              ],
+              "text": "Memory Generation Layer. In this layer, we generate a working memory by fusing information from both passages INLINEFORM0 and questions INLINEFORM1 . The attention function BIBREF11 is used to compute the similarity score between passages and questions as: INLINEFORM2"
+            }
+          ],
+          "id": "be8469790f98aa595f33a8417b39a8b9568e431f",
+          "kind": "text",
+          "reference": "Yes"
+        }
+      ],
+      "notebook_answers": {
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "yes",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "no"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "yes"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "2048": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "512": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "yes"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_json": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "Yes"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "A machine reading comprehension (MRC) model is designed to answer questions based on a given passage by identifying answer spans and determining whether a question is unanswerable. Unlike traditional systems that only extract text spans, this model includes a binary classifier to predict if a question has no answer, improving robustness in real-world applications like customer service or intelligent agents. The system uses a multi-task learning approach, combining a span detector and an unanswerable classifier within a shared lower layer to reduce parameters and improve efficiency. The shared layer consists of a lexicon encoding stage, a contextual encoding stage, and a memory generation stage. Lexicon encoding maps words, part-of-speech tags, named entities, and hard-rule features into neural space using small embeddings to keep the model lightweight. Question-enhanced passage embeddings enable soft matching between questions and passages. Contextual encoding applies a two-layer BiLSTM to both questions and passages, with pre-trained CoVe vectors (600-dim) from German-English translation data fused in to enrich contextual representations. Memory generation computes attention scores between questions and passages, then applies self-attention to the passage, dropping diagonal elements to avoid self-attention. The resulting passage representation is combined with the question to form a memory passed through a BiLSTM.  \n\nFor the span detector, a multi-turn module processes the memory over time steps, using a bilinear function to predict start and end positions of answer spans. The final answer is the average of predictions across all steps, with dropout applied at the step level during training. The unanswerable classifier uses a one-layer neural network to compute the probability of a question being unanswerable, based on a summary of the memory. The model is trained with a joint objective function that combines span loss and binary classification loss, where the span loss is based on exact match and F1, and the binary loss uses a binary variable indicating unanswerability.  \n\nEvaluated on SQuAD 2.0, which includes 100K answerable and 53K unanswerable question-answer pairs from 23K Wikipedia passages, the model achieves strong performance. It outperforms the baseline SAN model in both Exact Match (69.27% vs 67.89%) and F1 (72.20% vs 70.68%), demonstrating the benefit of joint optimization. Adding the unanswerable classifier further improves results to 72.66% F1. Implementation uses spaCy for tokenization and tagging, GloVe 300-dim embeddings, and a 2-layer BiLSTM for contextual encoding. Training uses Adamax optimizer, batch size 32, initial learning rate 0.002 (halved every 10 epochs), dropout rate 0.1, and 0.5% of tokens replaced with \"unk\" to prevent overfitting. The model achieves competitive results without relying on large pre-trained language models, making it efficient and scalable.",
+          "stored_tokens": 613,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "910e38b1e9fb2487451872048e96596c97299790edeb2b0e6eaba6cec5fcd794",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 411, \"rendered_sha256\": \"910e38b1e9fb2487451872048e96596c97299790edeb2b0e6eaba6cec5fcd794\", \"stored_tokens\": 613, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "A machine reading comprehension model based on SAN improves performance by jointly training a span detector and an unanswerable classifier within a shared lower layer, reducing complexity and enhancing efficiency. The model achieves strong results on SQuAD 2.0, outperforming the baseline SAN model with 69.27% Exact Match and 72.20% F1, and further improving to 72.66% F1 when the unanswerable classifier is included. It achieves state-of-the-art performance on the development set without relying on large pre-trained language models like ELMo, outperforming more complex models such as R.M.-Reader + Verifier by 0.7 in F1 score.  \n\nThe model uses a multi-turn span detector that processes memory over time steps with a bilinear function to predict start and end positions, with final answers derived as an average across steps and dropout applied at the step level. The unanswerable classifier uses a one-layer neural network to assess unanswerability based on a memory summary. Joint training combines span loss—measured by exact match and F1—with binary classification loss, where the latter uses a binary variable indicating unanswerability.  \n\nAnalysis shows that when the model predicts a NULL string, the unanswerable classifier typically assigns high probability, indicating strong alignment between the two components. On the development set, the classifier achieves 75.3% accuracy at a threshold of 0.5, rising to 76.8% when the threshold parameter in the equation is increased—though this only yields a small F1 improvement of +0.2. This suggests a critical balance must be maintained between the span detector and the unanswerable classifier to avoid diminishing returns.  \n\nThe model uses spaCy for tokenization and tagging, GloVe 300-dim embeddings, and a two-layer BiLSTM for contextual encoding. Training employs Adamax optimizer, batch size 32, initial learning rate of 0.002 (halved every 10 epochs), dropout rate of 0.1, and 0.5% of tokens replaced with \"unk\" to prevent overfitting. While the model performs competitively without large pre-trained models, ELMo significantly boosts performance—by 2.8 F1 points in DocQA—highlighting its potential. Future work will incorporate ELMo to further enhance performance.",
+          "stored_tokens": 493,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8a11b683e49fe7fc9b7161c8ede2fd03c8de17bb2f00496cf83a7f0f0cc4fbc9",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 531, \"rendered_sha256\": \"8a11b683e49fe7fc9b7161c8ede2fd03c8de17bb2f00496cf83a7f0f0cc4fbc9\", \"stored_tokens\": 493, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantages\":[\"simple and efficient\",\"no reliance on large pre-trained models like ELMo\",\"competitive performance on SQuAD 2.0\"],\"architecture\":\"SAN-based with added binary classifier; shared lexicon and contextual layers, task-specific top layers\",\"contribution\":[\"proposed joint model for answer span detection and unanswerability prediction\",\"achieves competitive results on SQuAD v2.0\"],\"dataset\":\"SQuAD 2.0 (100K answerable, 53K unanswerable pairs; 23K passages from 500 Wikipedia articles)\",\"implementation\":[\"spaCy for tokenization and tagging\",\"GloVe (300-dim) for word embeddings\",\"Adamax optimizer\",\"batch size 32\",\"learning rate 0.002 (halved every 10 epochs)\",\"dropout 0.1\",\"0.5% tokens replaced with 'unk' during training\"],\"inputs\":[\"question\",\"passage\"],\"key_features\":[\"shared lower layers (lexicon + contextual encoding)\",\"memory generation via attention\",\"multi-task learning: span detection + unanswerable classification\"],\"layers\":{\"contextual\":[\"2-layer BiLSTM\",\"concatenated with pre-trained CoVe (600-dim)\"],\"lexicon\":[\"word embeddings\",\"POS (16-dim)\",\"NER (8-dim)\",\"hard-rule features (4-dim)\",\"question-enhanced passage embeddings\"],\"memory\":[\"attention between passage and question\",\"self-attention on passage\",\"BiLSTM fusion of memory and passage\"]},\"metrics\":[\"Exact Match (EM)\",\"Macro-averaged F1\"],\"model\":\"Joint SAN for MRC with unanswerable question detection\",\"objective\":\"joint loss = span loss + binary classifier loss; span loss uses exact match and F1; binary loss uses binary cross-entropy\",\"outputs\":[\"answer span (if answerable)\",\"unanswerable (if no span)\"],\"results\":{\"joint_san_vs_joint_san_with_classifier\":{\"em\":\"69.27 → 69.30\",\"f1\":\"72.20 → 72.66\"},\"joint_san_vs_san\":{\"em\":\"67.89 (SAN) → 69.27 (Joint SAN) +1.38\",\"f1\":\"70.68 (SAN) → 72.20 (Joint SAN) +1.52\"}},\"span_detector\":\"multi-turn module using bilinear function to find start/end of span; state updated via memory and previous state; final prediction is average over time steps\",\"task\":\"Machine Reading Comprehension (MRC)\",\"unanswerable_classifier\":\"one-layer feedforward network; predicts probability of unanswerability from memory summary\"}",
+          "stored_tokens": 554,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "064dfabdeba460e006d3ab40acba0e37efeb24c21b324db92da1d16224007113",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 470, \"rendered_sha256\": \"064dfabdeba460e006d3ab40acba0e37efeb24c21b324db92da1d16224007113\", \"stored_tokens\": 554, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantages\":[\"simple and efficient\",\"no reliance on large pre-trained models like ELMo\",\"competitive performance on SQuAD 2.0\",\"outperforms R.M.-Reader + Verifier by 0.7 in F1\",\"achieves state-of-the-art on dev set without ELMo\"],\"architecture\":\"SAN-based with added binary classifier; shared lexicon and contextual layers, task-specific top layers\",\"contribution\":[\"proposed joint model for answer span detection and unanswerability prediction\",\"achieves competitive results on SQuAD v2.0\",\"demonstrates effectiveness of joint learning\",\"shows balance needed between span detector and unanswerability classifier\"],\"dataset\":\"SQuAD 2.0 (100K answerable, 53K unanswerable pairs; 23K passages from 500 Wikipedia articles)\",\"future_work\":[\"incorporate ELMo into model\"],\"implementation\":[\"spaCy for tokenization and tagging\",\"GloVe (300-dim) for word embeddings\",\"Adamax optimizer\",\"batch size 32\",\"learning rate 0.002 (halved every 10 epochs)\",\"dropout 0.1\",\"0.5% tokens replaced with 'unk' during training\"],\"inputs\":[\"question\",\"passage\"],\"key_features\":[\"shared lower layers (lexicon + contextual encoding)\",\"memory generation via attention\",\"multi-task learning: span detection + unanswerable classification\"],\"layers\":{\"contextual\":[\"2-layer BiLSTM\",\"concatenated with pre-trained CoVe (600-dim)\"],\"lexicon\":[\"word embeddings\",\"POS (16-dim)\",\"NER (8-dim)\",\"hard-rule features (4-dim)\",\"question-enhanced passage embeddings\"],\"memory\":[\"attention between passage and question\",\"self-attention on passage\",\"BiLSTM fusion of memory and passage\"]},\"metrics\":[\"Exact Match (EM)\",\"Macro-averaged F1\"],\"model\":\"Joint SAN for MRC with unanswerable question detection\",\"note\":\"NULL string answers are often classified as unanswerable with high probability; joint learning improves performance; balance between span detection and classifier is critical\",\"objective\":\"joint loss = span loss + binary classifier loss; span loss uses exact match and F1; binary loss uses binary cross-entropy\",\"outputs\":[\"answer span (if answerable)\",\"unanswerable (if no span)\"],\"results\":{\"classifier_accuracy\":{\"threshold_0.5\":\"75.3\",\"threshold_increased\":\"76.8 (with higher INLINEFORM0)\"},\"classifier_improvement\":\"+0.2 F1 with improved threshold, shows trade-off between span detector and classifier\",\"joint_san_vs_joint_san_with_classifier\":{\"em\":\"69.27 → 69.30\",\"f1\":\"72.20 → 72.66\"},\"joint_san_vs_san\":{\"em\":\"67.89 (SAN) → 69.27 (Joint SAN) +1.38\",\"f1\":\"70.68 (SAN) → 72.20 (Joint SAN) +1.52\"},\"vs_elmo\":{\"f1\":\"+2.8 (on DocQA)\"},\"vs_r_m_reader_plus_verifier\":{\"f1\":\"+0.7 (vs R.M.-Reader + Verifier)\"}},\"span_detector\":\"multi-turn module using bilinear function to find start/end of span; state updated via memory and previous state; final prediction is average over time steps\",\"task\":\"Machine Reading Comprehension (MRC)\",\"unanswerable_classifier\":\"one-layer feedforward network; predicts probability of unanswerability from memory summary\"}",
+          "stored_tokens": 745,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8c8241606db5dba2742534c4893ec75e5cf65460087670934bc374be0b704d8d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 279, \"rendered_sha256\": \"8c8241606db5dba2742534c4893ec75e5cf65460087670934bc374be0b704d8d\", \"stored_tokens\": 745, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1809.09194"
+}

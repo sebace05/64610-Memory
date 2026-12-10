@@ -1,0 +1,656 @@
+{
+  "paper_id": "abe843b44110370996435937c7d765aa7462fa0387d7716e47acdccedd9fe462",
+  "block": 1,
+  "source_chunks": [
+    "Introduction\nKnowledge Base Question Answering (KBQA) systems answer questions by obtaining information from KB tuples BIBREF0 , BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 . For an input question, these systems typically generate a KB query, which can be executed to retrieve the answers from a KB. Figure 1 illustrates the process used to parse two sample questions in a KBQA system: (a) a single-relation question, which can be answered with a single $<$ head-entity, relation, tail-entity $>$ KB tuple BIBREF6 , BIBREF7 , BIBREF2 ; and (b) a more complex case, where some constraints need to be handled for multiple entities in the question. The KBQA system in the figure performs two key tasks: (1) entity linking, which links $n$ -grams in questions to KB entities, and (2) relation detection, which identifies the KB relation(s) a question refers to.\nThe main focus of this work is to improve the relation detection subtask and further explore how it can contribute to the KBQA system. Although general relation detection methods are well studied in the NLP community, such studies usually do not take the end task of KBQA into consideration. As a result, there is a significant gap between general relation detection studies and KB-specific relation detection. First, in most general relation detection tasks, the number of target relations is limited, normally smaller than 100. In contrast, in KBQA even a small KB, like Freebase2M BIBREF2 , contains more than 6,000 relation types. Second, relation detection for KBQA often becomes a zero-shot learning task, since some test instances may have unseen relations in the training data. For example, the SimpleQuestions BIBREF2 data set has 14% of the golden test relations not observed in golden training tuples. Third, as shown in Figure 1 (b), for some KBQA tasks like WebQuestions BIBREF0 , we need to predict a chain of relations instead of a single relation. This increases the number of target relation types and the sizes of candidate relation pools, further increasing the difficulty of KB relation detection. Owing to these reasons, KB relation detection is significantly more challenging compared to general relation detection tasks.\nThis paper improves KB relation detection to cope with the problems mentioned above. First, in order to deal with the unseen relations, we propose to break the relation names into word sequences for question-relation matching. Second, noticing that original relation names can sometimes help to match longer question contexts, we propose to build both relation-level and word-level relation representations. Third, we use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations in order to match the different levels of relation information. Finally, we propose a residual learning method for sequence matching, which makes the model training easier and results in more abstract (deeper) question representations, thus improves hierarchical matching.\nIn order to assess how the proposed improved relation detection could benefit the KBQA end task, we also propose a simple KBQA implementation composed of two-step relation detection. Given an input question and a set of candidate entities retrieved by an entity linker based on the question, our proposed relation detection model plays a key role in the KBQA process: (1) Re-ranking the entity candidates according to whether they connect to high confident relations detected from the raw question text by the relation detection model. This step is important to deal with the ambiguities normally present in entity linking results. (2) Finding the core relation (chains) for each topic entity selection from a much smaller candidate entity set after re-ranking. The above steps are followed by an optional constraint detection step, when the question cannot be answered by single relations (e.g., multiple entities in the question). Finally the highest scored query from the above steps is used to query the KB for answers.\nOur main contributions include: (i) An improved relation detection model by hierarchical matching between questions and relations with residual learning; (ii) We demonstrate that the improved relation detector enables our simple KBQA system to achieve state-of-the-art results on both single-relation and multi-relation KBQA tasks.\nBackground: Different Granularity in KB Relations\nPrevious research BIBREF4 , BIBREF20 formulates KB relation detection as a sequence matching problem. However, while the questions are natural word sequences, how to represent relations as sequences remains a challenging problem. Here we give an overview of two types of relation sequence representations commonly used in previous work.\n(1) Relation Name as a Single Token (relation-level). In this case, each relation name is treated as a unique token. The problem with this approach is that it suffers from the low relation coverage due to limited amount of training data, thus cannot generalize well to large number of open-domain relations. For example, in Figure 1 , when treating relation names as single tokens, it will be difficult to match the questions to relation names “episodes_written” and “starring_roles” if these names do not appear in training data – their relation embeddings $\\mathbf {h}^r$ s will be random vectors thus are not comparable to question embeddings $\\mathbf {h}^q$ s.\n(2) Relation as Word Sequence (word-level). In this case, the relation is treated as a sequence of words from the tokenized relation name. It has better generalization, but suffers from the lack of global information from the original relation names. For example in Figure 1 (b), when doing only word-level matching, it is difficult to rank the target relation “starring_roles” higher compared to the incorrect relation “plays_produced”. This is because the incorrect relation contains word “plays”, which is more similar to the question (containing word “play”) in the embedding space. On the other hand, if the target relation co-occurs with questions related to “tv appearance” in training, by treating the whole relation as a token (i.e. relation id), we could better learn the correspondence between this token and phrases like “tv show” and “play on”.\nThe two types of relation representation contain different levels of abstraction. As shown in Table 1 , the word-level focuses more on local information (words and short phrases), and the relation-level focus more on global information (long phrases and skip-grams) but suffer from data sparsity. Since both these levels of granularity have their own pros and cons, we propose a hierarchical matching approach for KB relation detection: for a candidate relation, our approach matches the input question to both word-level and relation-level representations to get the final ranking score. Section \"Improved KB Relation Detection\" gives the details of our proposed approach.\nImproved KB Relation Detection\nThis section describes our hierarchical sequence matching with residual learning approach for relation detection. In order to match the question to different aspects of a relation (with different abstraction levels), we deal with three problems as follows on learning question/relation representations.\nRelation Representations from Different Granularity\nWe provide our model with both types of relation representation: word-level and relation-level. Therefore, the input relation becomes $\\mathbf {r}=\\lbrace r^{word}_1,\\cdots ,r^{word}_{M_1}\\rbrace  \\cup \\lbrace r^{rel}_1,\\cdots ,r^{rel}_{M_2}\\rbrace $ , where the first $M_1$ tokens are words (e.g. {episode, written}), and the last $M_2$ tokens are relation names, e.g., {episode_written} or {starring_roles, series} (when the target is a chain like in Figure 1 (b)). We transform each token above to its word embedding then use two BiLSTMs (with shared parameters) to get their hidden representations $[\\mathbf {B}^{word}_{1:M_1}:\\mathbf {B}^{rel}_{1:M_2}]$ (each row vector $\\mathbf {\\beta }_i$ is the concatenation between forward/backward representations at $i$ ). We initialize the relation sequence LSTMs with the final state representations of the word sequence, as a back-off for unseen relations. We apply one max-pooling on these two sets of vectors and get the final relation representation $\\mathbf {h}^r$ .\nDifferent Abstractions of Questions Representations\nFrom Table 1 , we can see that different parts of a relation could match different contexts of question texts. Usually relation names could match longer phrases in the question and relation words could match short phrases. Yet different words might match phrases of different lengths.\nAs a result, we hope the question representations could also comprise vectors that summarize various lengths of phrase information (different levels of abstraction), in order to match relation representations of different granularity. We deal with this problem by applying deep BiLSTMs on questions. The first-layer of BiLSTM works on the word embeddings of question words $\\mathbf {q}=\\lbrace q_1,\\cdots ,q_N\\rbrace $ and gets hidden representations $\\mathbf {\\Gamma }^{(1)}_{1:N}=[\\mathbf {\\gamma }^{(1)}_1;\\cdots ;\\mathbf {\\gamma }^{(1)}_N]$ . The second-layer BiLSTM works on $\\mathbf {\\Gamma }^{(1)}_{1:N}$ to get the second set of hidden representations $\\mathbf {\\Gamma }^{(2)}_{1:N}$ . Since the second BiLSTM starts with the hidden vectors from the first layer, intuitively it could learn more general and abstract information compared to the first layer.\nNote that the first(second)-layer of question representations does not necessarily correspond to the word(relation)-level relation representations, instead either layer of question representations could potentially match to either level of relation representations. This raises the difficulty of matching between different levels of ",
+    "relation/question representations; the following section gives our proposal to deal with such problem.\nHierarchical Matching between Relation and Question\nNow we have question contexts of different lengths encoded in $\\mathbf {\\Gamma }^{(1)}_{1:N}$ and $\\mathbf {\\Gamma }^{(2)}_{1:N}$ . Unlike the standard usage of deep BiLSTMs that employs the representations in the final layer for prediction, here we expect that two layers of question representations can be complementary to each other and both should be compared to the relation representation space (Hierarchical Matching). This is important for our task since each relation token can correspond to phrases of different lengths, mainly because of syntactic variations. For example in Table 1 , the relation word written could be matched to either the same single word in the question or a much longer phrase be the writer of.\nWe could perform the above hierarchical matching by computing the similarity between each layer of $\\mathbf {\\Gamma }$ and $\\mathbf {h}^r$ separately and doing the (weighted) sum between the two scores. However this does not give significant improvement (see Table 2 ). Our analysis in Section \"Relation Detection Results\" shows that this naive method suffers from the training difficulty, evidenced by that the converged training loss of this model is much higher than that of a single-layer baseline model. This is mainly because (1) Deep BiLSTMs do not guarantee that the two-levels of question hidden representations are comparable, the training usually falls to local optima where one layer has good matching scores and the other always has weight close to 0. (2) The training of deeper architectures itself is more difficult.\nTo overcome the above difficulties, we adopt the idea from Residual Networks BIBREF23 for hierarchical matching by adding shortcut connections between two BiLSTM layers. We proposed two ways of such Hierarchical Residual Matching: (1) Connecting each $\\mathbf {\\gamma }^{(1)}_i$ and $\\mathbf {\\gamma }^{(2)}_i$ , resulting in a $\\mathbf {\\gamma }^{^{\\prime }}_i=\\mathbf {\\gamma }^{(1)}_i + \\mathbf {\\gamma }^{(2)}_i$ for each position $i$ . Then the final question representation $\\mathbf {h}^q$ becomes a max-pooling over all $\\mathbf {\\gamma }^{^{\\prime }}_i$ s, 1 $\\le $ i $\\le $ $N$ . (2) Applying max-pooling on $\\mathbf {\\Gamma }^{(1)}_{1:N}$ and $\\mathbf {\\gamma }^{(2)}_i$0 to get $\\mathbf {\\gamma }^{(2)}_i$1 and $\\mathbf {\\gamma }^{(2)}_i$2 , respectively, then setting $\\mathbf {\\gamma }^{(2)}_i$3 . Finally we compute the matching score of $\\mathbf {\\gamma }^{(2)}_i$4 given $\\mathbf {\\gamma }^{(2)}_i$5 as $\\mathbf {\\gamma }^{(2)}_i$6 .\nIntuitively, the proposed method should benefit from hierarchical training since the second layer is fitting the residues from the first layer of matching, so the two layers of representations are more likely to be complementary to each other. This also ensures the vector spaces of two layers are comparable and makes the second-layer training easier.\nDuring training we adopt a ranking loss to maximizing the margin between the gold relation $\\mathbf {r}^+$ and other relations $\\mathbf {r}^-$ in the candidate pool $R$ .\n$$l_{\\mathrm {rel}} = \\max \\lbrace 0, \\gamma - s_{\\mathrm {rel}}(\\mathbf {r}^+; \\mathbf {q}) + s_{\\mathrm {rel}}(\\mathbf {r}^-; \\mathbf {q})\\rbrace  \\nonumber $$   (Eq. 12)\nwhere $\\gamma $ is a constant parameter. Fig 2 summarizes the above Hierarchical Residual BiLSTM (HR-BiLSTM) model.\nAnother way of hierarchical matching consists in relying on attention mechanism, e.g. BIBREF24 , to find the correspondence between different levels of representations. This performs below the HR-BiLSTM (see Table 2 ).\nKBQA Enhanced by Relation Detection\nThis section describes our KBQA pipeline system. We make minimal efforts beyond the training of the relation detection model, making the whole system easy to build.\nFollowing previous work BIBREF4 , BIBREF5 , our KBQA system takes an existing entity linker to produce the top- $K$ linked entities, $EL_K(q)$ , for a question $q$ (“initial entity linking”). Then we generate the KB queries for $q$ following the four steps illustrated in Algorithm \"KBQA Enhanced by Relation Detection\" .\n[htbp] InputInput OutputOutput Top query tuple $(\\hat{e},\\hat{r}, \\lbrace (c, r_c)\\rbrace )$ Entity Re-Ranking (first-step relation detection): Use the raw question text as input for a relation detector to score all relations in the KB that are associated to the entities in $EL_K(q)$ ; use the relation scores to re-rank $EL_K(q)$ and generate a shorter list $EL^{\\prime }_{K^{\\prime }}(q)$ containing the top- $K^{\\prime }$ entity candidates (Section \"Entity Re-Ranking\" ) Relation Detection: Detect relation(s) using the reformatted question text in which the topic entity is replaced by a special token $<$ e $>$ (Section \"Relation Detection\" ) Query Generation: Combine the scores from step 1 and 2, and select the top pair $(\\hat{e},\\hat{r})$ (Section \"Query Generation\" ) Constraint Detection (optional): Compute similarity between $q$ and any neighbor entity $c$ of the entities along $EL_K(q)$0 (connecting by a relation $EL_K(q)$1 ) , add the high scoring $EL_K(q)$2 and $EL_K(q)$3 to the query (Section \"Constraint Detection\" ). KBQA with two-step relation detection\nCompared to previous approaches, the main difference is that we have an additional entity re-ranking step after the initial entity linking. We have this step because we have observed that entity linking sometimes becomes a bottleneck in KBQA systems. For example, on SimpleQuestions the best reported linker could only get 72.7% top-1 accuracy on identifying topic entities. This is usually due to the ambiguities of entity names, e.g. in Fig 1 (a), there are TV writer and baseball player “Mike Kelley”, which is impossible to distinguish with only entity name matching.\nHaving observed that different entity candidates usually connect to different relations, here we propose to help entity disambiguation in the initial entity linking with relations detected in questions.\nSections \"Entity Re-Ranking\" and \"Relation Detection\" elaborate how our relation detection help to re-rank entities in the initial entity linking, and then those re-ranked entities enable more accurate relation detection. The KBQA end task, as a result, benefits from this process.\nEntity Re-Ranking\nIn this step, we use the raw question text as input for a relation detector to score all relations in the KB with connections to at least one of the entity candidates in $EL_K(q)$ . We call this step relation detection on entity set since it does not work on a single topic entity as the usual settings. We use the HR-BiLSTM as described in Sec. \"Improved KB Relation Detection\" . For each question $q$ , after generating a score $s_{rel}(r;q)$ for each relation using HR-BiLSTM, we use the top $l$ best scoring relations ( $R^{l}_q$ ) to re-rank the original entity candidates. Concretely, for each entity $e$ and its associated relations $R_e$ , given the original entity linker score $s_{linker}$ , and the score of the most confident relation $r\\in R_q^{l} \\cap R_e$ , we sum these two scores to re-rank the entities:\n$$s_{\\mathrm {rerank}}(e;q) =& \\alpha \\cdot s_{\\mathrm {linker}}(e;q) \\nonumber \\\\ + & (1-\\alpha ) \\cdot \\max _{r \\in R_q^{l} \\cap R_e} s_{\\mathrm {rel}}(r;q).\\nonumber $$   (Eq. 15)\nFinally, we select top $K^{\\prime }$ $<$ $K$ entities according to score $s_{rerank}$ to form the re-ranked list $EL_{K^{\\prime }}^{^{\\prime }}(q)$ .\nWe use the same example in Fig 1 (a) to illustrate the idea. Given the input question in the example, a relation detector is very likely to assign high scores to relations such as “episodes_written”, “author_of” and “profession”. Then, according to the connections of entity candidates in KB, we find that the TV writer “Mike Kelley” will be scored higher than the baseball player “Mike Kelley”, because the former has the relations “episodes_written” and “profession”. This method can be viewed as exploiting entity-relation collocation for entity linking.\nRelation Detection\nIn this step, for each candidate entity $e \\in EL_K^{\\prime }(q)$ , we use the question text as the input to a relation detector to score all the relations $r \\in R_e$ that are associated to the entity $e$ in the KB. Because we have a single topic entity input in ",
+    "this step, we do the following question reformatting: we replace the the candidate $e$ 's entity mention in $q$ with a token “ $<$ e $>$ ”. This helps the model better distinguish the relative position of each word compared to the entity. We use the HR-BiLSTM model to predict the score of each relation $r \\in R_e$ : $s_{rel} (r;e,q)$ .\nQuery Generation\nFinally, the system outputs the $<$ entity, relation (or core-chain) $>$ pair $(\\hat{e}, \\hat{r})$ according to:\n$$s(\\hat{e}, \\hat{r}; q) =& \\max _{e \\in EL_{K^{\\prime }}^{^{\\prime }}(q), r \\in R_e} \\left( \\beta \\cdot s_{\\mathrm {rerank}}(e;q) \\right. \\nonumber \\\\ &\\left.+ (1-\\beta ) \\cdot s_{\\mathrm {rel}} (r;e,q) \\right), \\nonumber $$   (Eq. 19)\nwhere $\\beta $ is a hyperparameter to be tuned.\nConstraint Detection\nSimilar to BIBREF4 , we adopt an additional constraint detection step based on text matching. Our method can be viewed as entity-linking on a KB sub-graph. It contains two steps: (1) Sub-graph generation: given the top scored query generated by the previous 3 steps, for each node $v$ (answer node or the CVT node like in Figure 1 (b)), we collect all the nodes $c$ connecting to $v$ (with relation $r_c$ ) with any relation, and generate a sub-graph associated to the original query. (2) Entity-linking on sub-graph nodes: we compute a matching score between each $n$ -gram in the input question (without overlapping the topic entity) and entity name of $c$ (except for the node in the original query) by taking into account the maximum overlapping sequence of characters between them (see Appendix A for details and B for special rules dealing with date/answer type constraints). If the matching score is larger than a threshold $\\theta $ (tuned on training set), we will add the constraint entity $c$ (and $r_c$ ) to the query by attaching it to the corresponding node $v$ on the core-chain.\nExperiments\nTask Introduction & Settings\nWe use the SimpleQuestions BIBREF2 and WebQSP BIBREF25 datasets. Each question in these datasets is labeled with the gold semantic parse. Hence we can directly evaluate relation detection performance independently as well as evaluate on the KBQA end task.\nSimpleQuestions (SQ): It is a single-relation KBQA task. The KB we use consists of a Freebase subset with 2M entities (FB2M) BIBREF2 , in order to compare with previous research. yin2016simple also evaluated their relation extractor on this data set and released their proposed question-relation pairs, so we run our relation detection model on their data set. For the KBQA evaluation, we also start with their entity linking results. Therefore, our results can be compared with their reported results on both tasks.\nWebQSP (WQ): A multi-relation KBQA task. We use the entire Freebase KB for evaluation purposes. Following yih-EtAl:2016:P16-2, we use S-MART BIBREF26 entity-linking outputs. In order to evaluate the relation detection models, we create a new relation detection task from the WebQSP data set. For each question and its labeled semantic parse: (1) we first select the topic entity from the parse; and then (2) select all the relations and relation chains (length $\\le $ 2) connected to the topic entity, and set the core-chain labeled in the parse as the positive label and all the others as the negative examples.\nWe tune the following hyper-parameters on development sets: (1) the size of hidden states for LSTMs ({50, 100, 200, 400}); (2) learning rate ({0.1, 0.5, 1.0, 2.0}); (3) whether the shortcut connections are between hidden states or between max-pooling results (see Section \"Hierarchical Matching between Relation and Question\" ); and (4) the number of training epochs.\nFor both the relation detection experiments and the second-step relation detection in KBQA, we have entity replacement first (see Section \"Relation Detection\" and Figure 1 ). All word vectors are initialized with 300- $d$ pretrained word embeddings BIBREF27 . The embeddings of relation names are randomly initialized, since existing pre-trained relation embeddings (e.g. TransE) usually support limited sets of relation names. We leave the usage of pre-trained relation embeddings to future work.\nRelation Detection Results\nTable 2 shows the results on two relation detection tasks. The AMPCNN result is from BIBREF20 , which yielded state-of-the-art scores by outperforming several attention-based methods. We re-implemented the BiCNN model from BIBREF4 , where both questions and relations are represented with the word hash trick on character tri-grams. The baseline BiLSTM with relation word sequence appears to be the best baseline on WebQSP and is close to the previous best result of AMPCNN on SimpleQuestions. Our proposed HR-BiLSTM outperformed the best baselines on both tasks by margins of 2-3% (p $<$ 0.001 and 0.01 compared to the best baseline BiLSTM w/ words on SQ and WQ respectively).\nNote that using only relation names instead of words results in a weaker baseline BiLSTM model. The model yields a significant performance drop on SimpleQuestions (91.2% to 88.9%). However, the drop is much smaller on WebQSP, and it suggests that unseen relations have a much bigger impact on SimpleQuestions.\nThe bottom of Table 2 shows ablation results of the proposed HR-BiLSTM. First, hierarchical matching between questions and both relation names and relation words yields improvement on both datasets, especially for SimpleQuestions (93.3% vs. 91.2/88.8%). Second, residual learning helps hierarchical matching compared to weighted-sum and attention-based baselines (see Section \"Hierarchical Matching between Relation and Question\" ). For the attention-based baseline, we tried the model from BIBREF24 and its one-way variations, where the one-way model gives better results. Note that residual learning significantly helps on WebQSP (80.65% to 82.53%), while it does not help as much on SimpleQuestions. On SimpleQuestions, even removing the deep layers only causes a small drop in performance. WebQSP benefits more from residual and deeper architecture, possibly because in this dataset it is more important to handle larger scope of context matching.\nFinally, on WebQSP, replacing BiLSTM with CNN in our hierarchical matching framework results in a large performance drop. Yet on SimpleQuestions the gap is much smaller. We believe this is because the LSTM relation encoder can better learn the composition of chains of relations in WebQSP, as it is better at dealing with longer dependencies.\nNext, we present empirical evidences, which show why our HR-BiLSTM model achieves the best scores. We use WebQSP for the analysis purposes. First, we have the hypothesis that training of the weighted-sum model usually falls to local optima, since deep BiLSTMs do not guarantee that the two-levels of question hidden representations are comparable. This is evidenced by that during training one layer usually gets a weight close to 0 thus is ignored. For example, one run gives us weights of -75.39/0.14 for the two layers (we take exponential for the final weighted sum). It also gives much lower training accuracy (91.94%) compared to HR-BiLSTM (95.67%), suffering from training difficulty.\nSecond, compared to our deep BiLSTM with shortcut connections, we have the hypothesis that for KB relation detection, training deep BiLSTMs is more difficult without shortcut connections. Our experiments suggest that deeper BiLSTM does not always result in lower training accuracy. In the experiments a two-layer BiLSTM converges to 94.99%, even lower than the 95.25% achieved by a single-layer BiLSTM. Under our setting the two-layer model captures the single-layer model as a special case (so it could potentially better fit the training data), this result suggests that the deep BiLSTM without shortcut connections might suffers more from training difficulty.\nFinally, we hypothesize that HR-BiLSTM is more than combination of two BiLSTMs with residual connections, because it encourages the hierarchical architecture to learn different levels of abstraction. To verify this, we replace the deep BiLSTM question encoder with two single-layer BiLSTMs (both on words) with shortcut connections between their hidden states. This decreases test accuracy to 76.11%. It gives similar training accuracy compared to HR-BiLSTM, indicating a more serious over-fitting problem. This proves that the residual and deep structures both contribute to the good performance of HR-BiLSTM.\nKBQA End-Task Results\nTable 3 compares our system with two published baselines (1) STAGG BIBREF4 , the state-of-the-art on WebQSP and (2) AMPCNN BIBREF20 , the state-of-the-art on SimpleQuestions. Since these two baselines are specially designed/tuned for ",
+    "one particular dataset, they do not generalize well when applied to the other dataset. In order to highlight the effect of different relation detection models on the KBQA end-task, we also implemented another baseline that uses our KBQA system but replaces HR-BiLSTM with our implementation of AMPCNN (for SimpleQuestions) or the char-3-gram BiCNN (for WebQSP) relation detectors (second block in Table 3 ).\nCompared to the baseline relation detector (3rd row of results), our method, which includes an improved relation detector (HR-BiLSTM), improves the KBQA end task by 2-3% (4th row). Note that in contrast to previous KBQA systems, our system does not use joint-inference or feature-based re-ranking step, nevertheless it still achieves better or comparable results to the state-of-the-art.\nThe third block of the table details two ablation tests for the proposed components in our KBQA systems: (1) Removing the entity re-ranking step significantly decreases the scores. Since the re-ranking step relies on the relation detection models, this shows that our HR-BiLSTM model contributes to the good performance in multiple ways. Appendix C gives the detailed performance of the re-ranking step. (2) In contrast to the conclusion in BIBREF4 , constraint detection is crucial for our system. This is probably because our joint performance on topic entity and core-chain detection is more accurate (77.5% top-1 accuracy), leaving a huge potential (77.5% vs. 58.0%) for the constraint detection module to improve.\nFinally, like STAGG, which uses multiple relation detectors (see yih2015semantic for the three models used), we also try to use the top-3 relation detectors from Section \"Relation Detection Results\" . As shown on the last row of Table 3 , this gives a significant performance boost, resulting in a new state-of-the-art result on SimpleQuestions and a result comparable to the state-of-the-art on WebQSP.\nConclusion\nKB relation detection is a key step in KBQA and is significantly different from general relation extraction tasks. We propose a novel KB relation detection model, HR-BiLSTM, that performs hierarchical matching between questions and KB relations. Our model outperforms the previous methods on KB relation detection tasks and allows our KBQA system to achieve state-of-the-arts. For future work, we will investigate the integration of our HR-BiLSTM into end-to-end systems. For example, our model could be integrated into the decoder in BIBREF31 , to provide better sequence prediction. We will also investigate new emerging datasets like GraphQuestions BIBREF32 and ComplexQuestions BIBREF30 to handle more characteristics of general QA."
+  ],
+  "questions": [
+    {
+      "id": "f028740d1aa46f5337578cc37bb55f6c8ac0864856b26096",
+      "question": "What is te core component for KBQA?",
+      "references": [
+        "answer questions by obtaining information from KB tuples ",
+        "hierarchical matching between questions and relations with residual learning"
+      ],
+      "native_question": "c0e341c4d2253eb42c8840381b082aae274eddad",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  13,
+                  861
+                ]
+              ],
+              "text": "Knowledge Base Question Answering (KBQA) systems answer questions by obtaining information from KB tuples BIBREF0 , BIBREF1 , BIBREF2 , BIBREF3 , BIBREF4 , BIBREF5 . For an input question, these systems typically generate a KB query, which can be executed to retrieve the answers from a KB. Figure 1 illustrates the process used to parse two sample questions in a KBQA system: (a) a single-relation question, which can be answered with a single $<$ head-entity, relation, tail-entity $>$ KB tuple BIBREF6 , BIBREF7 , BIBREF2 ; and (b) a more complex case, where some constraints need to be handled for multiple entities in the question. The KBQA system in the figure performs two key tasks: (1) entity linking, which links $n$ -grams in questions to KB entities, and (2) relation detection, which identifies the KB relation(s) a question refers to."
+            }
+          ],
+          "id": "8e5cf19320e45a09e87dda600553537b52a0ca3e",
+          "kind": "text",
+          "reference": "answer questions by obtaining information from KB tuples "
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4014,
+                  4345
+                ]
+              ],
+              "text": "Our main contributions include: (i) An improved relation detection model by hierarchical matching between questions and relations with residual learning; (ii) We demonstrate that the improved relation detector enables our simple KBQA system to achieve state-of-the-art results on both single-relation and multi-relation KBQA tasks."
+            }
+          ],
+          "id": "f9766b794bba8f19799ad0a4938541c51c2bb332",
+          "kind": "text",
+          "reference": "hierarchical matching between questions and relations with residual learning"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "HR-BiLSTM",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "HR-BiLSTM",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "Hierarchical Residual BiLSTM",
+            "f1": 0.3333333333333333,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "HR-BiLSTM",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "entity re-ranking",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.3333333333333333,
+            "prediction": "Hierarchical Residual BiLSTM"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "HR-BiLSTM"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "relation detection"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "relation detection"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "relation detection"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "relation detection"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "The core component for KBQA is the improved relation detection model, specifically the HR-BiLSTM."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "The core component for KBQA is the improved relation detection model, specifically the HR-BiLSTM."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.4210526315789474,
+          "prediction": "Core component for KBQA is HR-BiLSTM with hierarchical residual matching."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "HR-BiLSTM is the core component for KBQA."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "The core component for KBQA is the improved relation detector, HR-BiLSTM."
+        }
+      }
+    },
+    {
+      "id": "9de7829de79f59d8deeb2d8ecc1652d081394c258cbce691",
+      "question": "On which benchmarks they achieve the state of the art?",
+      "references": [
+        "SimpleQuestions, WebQSP",
+        "WebQSP, SimpleQuestions"
+      ],
+      "native_question": "9ee07edc371e014df686ced4fb0c3a7b9ce3d5dc",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  28449,
+                  28852
+                ]
+              ],
+              "text": "Finally, like STAGG, which uses multiple relation detectors (see yih2015semantic for the three models used), we also try to use the top-3 relation detectors from Section \"Relation Detection Results\" . As shown on the last row of Table 3 , this gives a significant performance boost, resulting in a new state-of-the-art result on SimpleQuestions and a result comparable to the state-of-the-art on WebQSP."
+            },
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Table 3: KBQA results on SimpleQuestions (SQ) and WebQSP (WQ) test sets. The numbers in green color are directly comparable to our results since we start with the same entity linking results."
+            }
+          ],
+          "id": "3f1ba9a223f8f656aac408f78da6fd18f4d0108f",
+          "kind": "cites_float",
+          "reference": "SimpleQuestions, WebQSP"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  22429,
+                  23106
+                ]
+              ],
+              "text": "Table 2 shows the results on two relation detection tasks. The AMPCNN result is from BIBREF20 , which yielded state-of-the-art scores by outperforming several attention-based methods. We re-implemented the BiCNN model from BIBREF4 , where both questions and relations are represented with the word hash trick on character tri-grams. The baseline BiLSTM with relation word sequence appears to be the best baseline on WebQSP and is close to the previous best result of AMPCNN on SimpleQuestions. Our proposed HR-BiLSTM outperformed the best baselines on both tasks by margins of 2-3% (p $<$ 0.001 and 0.01 compared to the best baseline BiLSTM w/ words on SQ and WQ respectively)."
+            }
+          ],
+          "id": "ae232b58ca04c6b9b03763a5f9741fb4b112ec69",
+          "kind": "text",
+          "reference": "WebQSP, SimpleQuestions"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "SimpleQuestions and WebQSP",
+            "f1": 0.8,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "SQ and WebQSP",
+            "f1": 0.4,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "SimpleQuestions and WebQSP",
+            "f1": 0.8,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "SimpleQuestions (SQ) and WebQSP (WQ)",
+            "f1": 0.5714285714285715,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "SimpleQuestions and WebQSP",
+            "f1": 0.8,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "SimpleQuestions and WebQSP",
+            "f1": 0.8,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.8,
+            "prediction": "SimpleQuestions and WebQSP"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.5714285714285715,
+            "prediction": "SimpleQuestions (SQ) and WebQSP (WQ)"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.8,
+          "prediction": "SimpleQuestions and WebQSP."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Knowledge Base Question Answering (KBQA) systems answer questions by retrieving information from structured KB tuples. They perform two key tasks: entity linking—matching question n-grams to KB entities—and relation detection—identifying the relevant relations. Unlike general NLP tasks, KBQA faces unique challenges: vast relation diversity (e.g., Freebase2M has over 6,000 relation types), frequent zero-shot scenarios where test relations are unseen in training (e.g., 14% of SimpleQuestions test relations are unseen), and the need to detect relation chains for complex queries. These factors make KB relation detection significantly harder than standard relation detection.\n\nTo address these issues, this work proposes a hierarchical matching approach combining word-level and relation-level representations. Relation names are split into word sequences for better generalization, while full relation names are preserved for global context. Both representations are processed through shared BiLSTMs to generate hidden states, with max-pooling producing final relation embeddings. Questions are also processed via deep BiLSTMs: the first layer captures local phrase patterns, the second layer learns more abstract, general representations. This enables matching across different abstraction levels—word-level phrases with word-level relation parts, and longer phrases with relation-level tokens.\n\nA residual learning method enhances training stability and promotes deeper, more abstract question representations. The model matches questions to both word and relation-level representations, combining scores for final ranking. This improves performance in both single-relation and multi-relation KBQA tasks. A simple two-step KBQA system uses the relation detector to re-rank entity candidates based on relation confidence and identify core relations for each topic. This approach achieves state-of-the-art results, demonstrating that improved relation detection directly benefits end-task performance.",
+          "stored_tokens": 352,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "00f95db9a72c95b6b748f2102c4ccc889f1f880fc1a595376d4172c1489676c7",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 160, \"rendered_sha256\": \"00f95db9a72c95b6b748f2102c4ccc889f1f880fc1a595376d4172c1489676c7\", \"stored_tokens\": 352, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "KBQA systems link questions to knowledge base entities and detect relations. Challenges include vast relation diversity (Freebase2M: >6,000 types) and frequent zero-shot cases (14% of SimpleQuestions test relations unseen). Complex queries require detecting relation chains. A hierarchical matching approach splits relation names into word sequences for generalization, preserving full names for context. Both are processed via shared BiLSTMs, with max-pooling to form embeddings. Questions go through two BiLSTM layers: first captures local phrases, second learns abstract patterns, enabling cross-level matching.  \n\nA naive combination of layer scores fails due to training instability—BiLSTMs often converge to local optima where one layer dominates. To improve, hierarchical residual matching is used: each position’s hidden state is the sum of both layers, then max-pooled. Alternatively, max-pooled second-layer outputs are refined and used for scoring. This ensures layer compatibility and easier training. Training uses ranking loss: $l_{\\text{rel}} = \\max\\{0, \\gamma - s_{\\text{rel}}(\\mathbf{r}^+;\\mathbf{q}) + s_{\\text{rel}}(\\mathbf{r}^-;\\mathbf{q})\\}$. Attention-based methods underperform.  \n\nKBQA pipeline starts with entity linking to top-K candidates $EL_K(q)$. A re-ranking step scores all relations linked to these entities using HR-BiLSTM. Entity scores are updated: $s_{\\text{rerank}}(e;q) = \\alpha \\cdot s_{\\text{linker}}(e;q) + (1-\\alpha) \\cdot \\max_{r \\in R_q^l \\cap R_e} s_{\\text{rel}}(r;q)$. This disambiguates entities like “Mike Kelley” by exploiting relation collocations. Final pairs are selected based on combined scores. Optional constraint detection adds high-similarity neighbors. The two-step process improves accuracy by resolving entity ambiguities early.",
+          "stored_tokens": 424,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "3fa92fa694aa2b3825cd28eb0800a0f6098a7e84f8b160ef96a3504fa03bfc8b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 6, \"reason\": \"over_budget:518>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"44472d981aa71bf4f724407830ffb4e5ff3bb03771eef1dd82763b4a8eb1de8d\", \"stored_tokens\": 518, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:518>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 88, \"rendered_sha256\": \"3fa92fa694aa2b3825cd28eb0800a0f6098a7e84f8b160ef96a3504fa03bfc8b\", \"stored_tokens\": 424, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "KBQA systems link questions to knowledge base entities and detect relations. Challenges include vast relation diversity (Freebase2M: >6,000 types) and frequent zero-shot cases (14% of SimpleQuestions test relations unseen). Complex queries require detecting relation chains. A hierarchical matching approach splits relation names into word sequences for generalization, preserving full names for context. Both are processed via shared BiLSTMs, with max-pooling to form embeddings. Questions go through two BiLSTM layers: first captures local phrases, second learns abstract patterns, enabling cross-level matching.  \n\nA naive combination of layer scores fails due to training instability—BiLSTMs often converge to local optima where one layer dominates. To improve, hierarchical residual matching is used: each position’s hidden state is the sum of both layers, then max-pooled. Alternatively, max-pooled second-layer outputs are refined and used for scoring. This ensures layer compatibility and easier training. Training uses ranking loss: $l_{\\text{rel}} = \\max\\{0, \\gamma - s_{\\text{rel}}(\\mathbf{r}^+;\\mathbf{q}) + s_{\\text{rel}}(\\mathbf{r}^-;\\mathbf{q})\\}$. Attention-based methods underperform.  \n\nKBQA pipeline starts with entity linking to top-K candidates $EL_K(q)$. A re-ranking step scores all relations linked to these entities using HR-BiLSTM. Entity scores are updated: $s_{\\text{rerank}}(e;q) = \\alpha \\cdot s_{\\text{linker}}(e;q) + (1-\\alpha) \\cdot \\max_{r \\in R_q^l \\cap R_e} s_{\\text{rel}}(r;q)$. This disambiguates entities like “Mike Kelley” by exploiting relation collocations. Final pairs are selected based on combined scores. Optional constraint detection adds high-similarity neighbors. The two-step process improves accuracy by resolving entity ambiguities early.",
+          "stored_tokens": 424,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "3fa92fa694aa2b3825cd28eb0800a0f6098a7e84f8b160ef96a3504fa03bfc8b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 223, \"reason\": \"over_budget:735>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e44efc3d47603294e36d5147279616e42bb60f81f4530af216a29e76479dddd5\", \"stored_tokens\": 735, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:735>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 116, \"reason\": \"over_budget:628>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"d2380659aba2b22765941b4d80aeddc5118ec1e02afd1ace344045d28e921605\", \"stored_tokens\": 628, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:628>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 63, \"reason\": \"over_budget:575>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"3b6d470d77a2a6411cd2abbd334f9bfdc1ab679f2ba212951ca7ab4a4aa44fc7\", \"stored_tokens\": 575, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:over_budget:575>512",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "KBQA systems link questions to knowledge base entities and detect relations, facing challenges like vast relation diversity and frequent zero-shot cases—14% of SimpleQuestions test unseen relations. Complex queries require detecting relation chains, addressed through hierarchical matching that splits relation names into word sequences for generalization while preserving full names for context. Both are processed via shared BiLSTMs, with two layers: the first captures local phrases, the second learns abstract patterns, enabling cross-level matching. A naive combination of layer scores leads to training instability and local optima, so hierarchical residual matching is used—each position’s hidden state is the sum of both layers, then max-pooled—ensuring compatibility and stable training. Training uses ranking loss to optimize relation scores.  \n\nOur system employs HR-BiLSTM for relation detection, outperforming baselines by 2–3% on SimpleQuestions and WebQSP. Unlike prior systems, it avoids joint-inference or feature-based re-ranking yet still achieves state-of-the-art results. Entity re-ranking significantly boosts performance, proving the HR-BiLSTM’s contribution in disambiguating entities like “Mike Kelley” via relation collocations. Constraint detection is crucial, especially given the system’s high accuracy (77.5% top-1) in topic entity and core-chain detection, leaving strong room for improvement.  \n\nUsing top-3 relation detectors—like in STAGG—boosts performance, yielding a new state-of-the-art on SimpleQuestions and comparable results on WebQSP. This highlights the importance of diverse relation detection models. HR-BiLSTM excels in KB relation detection, a task distinct from general relation extraction. Future work includes integrating it into end-to-end systems, such as decoders for sequence prediction, and applying it to emerging datasets like GraphQuestions and ComplexQuestions to handle richer QA patterns.",
+          "stored_tokens": 375,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d65cd1da992338e9df3c5b592cafc1f0bd9a8bb0602d977bd5b0f4524c85f6d0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 137, \"rendered_sha256\": \"d65cd1da992338e9df3c5b592cafc1f0bd9a8bb0602d977bd5b0f4524c85f6d0\", \"stored_tokens\": 375, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"contributions\":\"1. Hierarchical matching with residual learning improves relation detection. 2. Achieves state-of-the-art results on both single-relation and multi-relation KBQA tasks.\",\"improvements\":\"Proposes hierarchical matching: combines word-level and relation-level representations. Word-level uses tokenized relation names for local matching; relation-level uses full relation names for global context. Uses BiLSTMs to generate multi-level question representations (shallow and deep layers) to match different abstraction levels.\",\"kbqa_process\":\"KBQA systems parse questions into entity-linking and relation-detection steps. Entity linking maps n-grams to KB entities; relation detection identifies relations from question text.\",\"kbqa_workflow\":\"1. Entity linking retrieves candidates. 2. Relation detection re-ranks candidates by relation confidence. 3. For multi-entity questions, finds core relation chains. 4. Optional constraint detection. 5. Highest-scoring query queries KB for answers.\",\"matching_levels\":\"Question representations at two levels: first-layer (shallow) matches short phrases; second-layer (deep) captures abstract, longer phrases. Matches flexibly to either word or relation-level relation representations.\",\"model_approach\":\"For each candidate relation, matches question to both word and relation-level sequences. Final score combines both matchings. Uses max-pooling to generate final relation representation.\",\"relation_detection_challenges\":\"KBQA requires handling large relation sets (e.g., Freebase2M has >6,000 types), unseen relations (14% in SimpleQuestions), and multi-relation chains (e.g., WebQuestions). General NLP methods fail due to limited training data and zero-shot scenarios.\",\"relation_representations\":\"Word-level: relation name split into words (e.g., 'episode_written' → ['episode', 'written']), better generalization. Relation-level: full relation name as token (e.g., 'starring_roles'), better global context but suffers from data sparsity.\",\"residual_learning\":\"Applies residual learning to improve sequence matching, enabling deeper, more abstract question representations and easing training.\"}",
+          "stored_tokens": 423,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "28f6f718fc0b6ecfe0ec8b660cac6a1f7880acfeef6747072d04806acb37d7ec",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 89, \"rendered_sha256\": \"28f6f718fc0b6ecfe0ec8b660cac6a1f7880acfeef6747072d04806acb37d7ec\", \"stored_tokens\": 423, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":\"1. Hierarchical Residual Matching improves relation detection. 2. Achieves state-of-the-art results on single- and multi-relation KBQA.\",\"improvements\":\"Uses residual connections between BiLSTM layers to create complementary, comparable question representations. Two variants: element-wise sum followed by max-pooling; attention-based residue refinement. Residual learning stabilizes training and avoids local optima.\",\"kbqa_workflow\":\"1. Initial entity linking retrieves top-K candidates. 2. Entity re-ranking combines linker and relation scores to disambiguate entities. 3. Relation detection scores relations for each entity. 4. Query generation selects top (entity, relation) pair. 5. Optional constraint detection adds high-scoring neighbor entities.\",\"matching_levels\":\"Shallow layer matches short phrases; deep layer captures abstract phrases. Both align with word and relation-level representations via residual connections.\",\"model_approach\":\"HR-BiLSTM with residual connections generates hierarchical question representations. Final score from max-pooled residual outputs. Training uses ranking loss to maximize margin between gold and negative relations.\",\"relation_detection_challenges\":\"Large relation sets, unseen relations (14% in SimpleQuestions), and multi-relation chains. Standard methods fail due to data sparsity and zero-shot scenarios.\",\"relation_representations\":\"Word-level: split relation name (e.g., 'episode_written' → ['episode', 'written']), better generalization. Relation-level: full name as token (e.g., 'starring_roles'), global context but sparse.\",\"residual_learning\":\"Residual connections ensure both BiLSTM layers train effectively and produce comparable, complementary features.\"}",
+          "stored_tokens": 334,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "79bae198ddb5b70ab3cba1bd4ebf3f0c6b0dc8659b9e9c886c0d046640a11182",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 59, \"reason\": \"over_budget:571>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"cd0014941c2dce2041527fc010744e876c9a36a0c7afbdf61626d0dff5443ebe\", \"stored_tokens\": 571, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:571>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 178, \"rendered_sha256\": \"79bae198ddb5b70ab3cba1bd4ebf3f0c6b0dc8659b9e9c886c0d046640a11182\", \"stored_tokens\": 334, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"ablation\":\"Hierarchical matching (words + names) improves performance. Residual learning beats weighted-sum and attention baselines. Deep layers without shortcuts suffer from instability and overfitting. Shallow layers replace deep ones, accuracy drops to 76.11%.\",\"constraint_detection\":\"Builds sub-graph from query; matches n-grams (excluding topic entity) to entity names via max character overlap. Adds entity if score > threshold θ.\",\"contributions\":\"1. Hierarchical Residual Matching improves relation detection. 2. Achieves state-of-the-art on single- and multi-relation KBQA.\",\"embeddings\":\"300-d pretrained word embeddings. Relation embeddings randomly initialized.\",\"experiments\":\"Evaluated on SimpleQuestions (single-relation) and WebQSP (multi-relation). HR-BiLSTM outperforms baselines by 2–3%. Residual learning helps more on WebQSP. LSTM better handles long relation chains than CNN.\",\"improvements\":\"Residual connections between BiLSTM layers create complementary, comparable question representations. Two variants: element-wise sum + max-pooling; attention-based refinement. Stabilizes training, avoids local optima.\",\"kbqa_workflow\":\"Entity linking retrieves top-K candidates. Re-ranking combines linker and relation scores. Relation detection scores relations. Query generation selects top (entity, relation) pair via weighted combination. Optional constraint detection adds neighbor entities via text matching and sub-graph analysis.\",\"matching_levels\":\"Shallow layer matches short phrases; deep layer captures abstract phrases. Aligned via residual connections.\",\"model_approach\":\"HR-BiLSTM with residual connections generates hierarchical representations. Final score from max-pooled outputs. Uses ranking loss. Entity mentions replaced with '<e>' tokens to preserve word position.\",\"query_generation\":\"Score combines re-ranking and relation scores: s(e,r;q) = β·s_rerank + (1−β)·s_rel, β tuned.\",\"relation_detection_challenges\":\"Large relation sets, unseen relations (14% in SQ), multi-relation chains. Data sparsity and zero-shot scenarios cause failures.\",\"relation_representations\":\"Word-level: split relation name (e.g., 'episode_written' → ['episode', 'written']), better generalization. Relation-level: full name as token, global context but sparse.\",\"residual_learning\":\"Ensures both BiLSTM layers train effectively and produce comparable features. Critical for WebQSP performance.\"}",
+          "stored_tokens": 496,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "5d796646ab63b8dad23b2e2343ff1eca81729f36a9eca491db91772a5c9d8b10",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 219, \"reason\": \"over_budget:731>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"5de84e655396500d82c80ddd95b730222fa72959983c076d49dd055d3f56eba2\", \"stored_tokens\": 731, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:731>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 16, \"rendered_sha256\": \"5d796646ab63b8dad23b2e2343ff1eca81729f36a9eca491db91772a5c9d8b10\", \"stored_tokens\": 496, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"ablation\":\"Removing re-ranking drops scores; constraint detection crucial (77.5% vs. 58.0% top-1). HR-BiLSTM outperforms AMPCNN/BiCNN by 2–3%.\",\"constraint_detection\":\"Critical; improves with 77.5% topic entity accuracy.\",\"contributions\":\"HR-BiLSTM achieves SOTA on SQ and WebQSP; outperforms CNN-based detectors.\",\"experiments\":\"HR-BiLSTM improves KBQA by 2–3%. Top-3 detectors boost SQ (SOTA) and WebQSP (comparable). No joint-inference or feature-based re-ranking.\",\"future_work\":\"Integrate into end-to-end decoders; test on GraphQuestions, ComplexQuestions.\",\"generalization\":\"Does not generalize across datasets.\",\"improvements\":\"Residual connections stabilize training, enable comparable features.\",\"kbqa_workflow\":\"Entity linking → re-ranking → relation detection → query generation.\",\"matching_levels\":\"Shallow: short phrases; deep: abstract phrases; aligned via residuals.\",\"model_approach\":\"HR-BiLSTM with residuals; max-pooled output; ranking loss; '<e>' tokens.\",\"query_generation\":\"s(e,r;q) = β·s_rerank + (1−β)·s_rel, β tuned.\",\"relation_detection_challenges\":\"Large sets, unseen relations (14% in SQ), multi-relation chains.\",\"relation_representations\":\"Word-level split improves generalization; relation-level sparse.\",\"residual_learning\":\"Critical for WebQSP; ensures effective training of both layers.\"}",
+          "stored_tokens": 325,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "95d2d90402fa378a8ee05ead6fa2e34131347c0eee144fd64b2ea0fb632a2a33",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 36, \"reason\": \"over_budget:548>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"f92b9f64d3a9f923d0ce1999af6e4f30fa6769a19e5419d1b7c0cd9a3771ff9f\", \"stored_tokens\": 548, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:548>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 187, \"rendered_sha256\": \"95d2d90402fa378a8ee05ead6fa2e34131347c0eee144fd64b2ea0fb632a2a33\", \"stored_tokens\": 325, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Knowledge Base Question Answering (KBQA) systems answer questions by retrieving information from structured KB tuples. They typically generate a KB query that is executed to extract answers. The process involves two key steps: entity linking, which maps question n-grams to KB entities, and relation detection, which identifies the relevant KB relations. While general relation detection methods exist, they often ignore the specific demands of KBQA, leading to a significant gap. KBQA faces unique challenges: it deals with thousands of relation types—such as over 6,000 in Freebase2M—far beyond the hundreds seen in general tasks. Many test questions involve unseen relations, with up to 14% of relations in datasets like SimpleQuestions not appearing in training data. Additionally, some questions require detecting chains of relations, increasing complexity and candidate pool size. These factors make KB relation detection significantly harder than general tasks.\n\nTo address these issues, this work proposes an improved relation detection model using hierarchical matching. Instead of treating relations as single tokens or word sequences, it combines both word-level and relation-level representations. Word-level matching captures local phrases, while relation-level matching preserves global context. This dual representation improves generalization, especially for unseen relations. The model uses deep bidirectional LSTMs (BiLSTMs) to generate multi-level question representations: the first layer captures short phrase contexts, while the second layer learns more abstract, general patterns. This enables matching across different abstraction levels—short phrases with word-level relations, longer phrases with relation-level ones. A residual learning method is introduced to enhance training stability and produce deeper, more abstract question representations, improving hierarchical matching performance.\n\nThe improved model is integrated into a simple two-step KBQA system. First, it re-ranks entity candidates based on their connection to high-confidence relations detected from the raw question. This helps resolve ambiguities in entity linking. Second, it identifies core relations or chains for each topic entity from a refined candidate set. If needed, a constraint detection step handles multi-entity questions. The final query, selected based on highest score, is sent to the KB for answer retrieval. The model achieves state-of-the-art results on both single-relation and multi-relation KBQA tasks, demonstrating that better relation detection directly improves end-task performance.",
+          "stored_tokens": 459,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2b28c791e25ea80daa5f383b5d3889bfb2b3f15b2498c4a5957cc26f6764627f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 565, \"rendered_sha256\": \"2b28c791e25ea80daa5f383b5d3889bfb2b3f15b2498c4a5957cc26f6764627f\", \"stored_tokens\": 459, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Knowledge Base Question Answering (KBQA) systems retrieve answers by mapping questions to structured knowledge base tuples through entity linking and relation detection. These systems face unique challenges due to the vast number of relation types—over 6,000 in Freebase2M—and frequent presence of unseen relations, with up to 14% of relations in datasets like SimpleQuestions not appearing in training. Questions often require detecting chains of relations, increasing complexity and candidate pool size. Standard relation detection methods fail to address these demands, leading to poor generalization.\n\nTo improve performance, this work introduces a hierarchical matching approach using a Hierarchical Residual BiLSTM (HR-BiLSTM). Instead of relying on a single layer of question representations, the model uses two BiLSTM layers: one capturing short phrase contexts and another learning abstract, global patterns. These layers are combined via residual connections—adding the outputs of both layers—to ensure they are complementary and comparable. This design prevents training from collapsing into local optima, where one layer dominates while the other is ignored. The residual structure enables deeper, more stable training and better alignment between word-level and relation-level representations.\n\nThe model computes matching scores between each layer and the relation representation space, using a ranking loss to maximize the margin between the correct relation and others in the candidate pool. This loss function ensures the model learns to distinguish relevant relations from noise. Attention-based methods for hierarchical matching perform worse than HR-BiLSTM, confirming the effectiveness of the residual design.\n\nIntegrated into a two-step KBQA pipeline, the model first performs entity re-ranking. Using the raw question, it scores all relations connected to initial entity candidates and re-ranks them by combining entity linker scores with relation confidence. This resolves ambiguities—such as distinguishing between “Mike Kelley” as a TV writer or baseball player—by leveraging entity-relation collocations. The re-ranked list is then used for more accurate relation detection, where each entity is processed in isolation with a reformatted question containing a special token for the topic entity.\n\nFinally, the system selects the top entity-relation pair based on combined scores and may apply optional constraint detection to handle multi-entity questions by checking connections between entities. This streamlined, minimal extension to existing entity linkers achieves state-of-the-art results on both single and multi-relation KBQA tasks, demonstrating that improved relation detection directly enhances end-task performance.",
+          "stored_tokens": 481,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "61960dab7ef0fb88eb502f174756f71f708b9287f7b2331f7ec11a82145caf55",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 543, \"rendered_sha256\": \"61960dab7ef0fb88eb502f174756f71f708b9287f7b2331f7ec11a82145caf55\", \"stored_tokens\": 481, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Knowledge Base Question Answering (KBQA) systems map questions to structured knowledge base tuples via entity linking and relation detection. With over 6,000 relation types in Freebase2M and up to 14% of relations unseen during training, these systems face significant challenges due to sparse and novel relation patterns. Questions often require detecting chains of relations, increasing complexity and candidate pool size. Standard methods fail to generalize, leading to poor performance.\n\nTo address this, we introduce a Hierarchical Residual BiLSTM (HR-BiLSTM) that uses two BiLSTM layers: one for short phrase contexts and another for abstract, global patterns. Residual connections combine their outputs, ensuring complementary and comparable representations. This prevents training from collapsing into local optima where one layer dominates. The residual design enables deeper, more stable training and better alignment between word-level and relation-level features.\n\nThe model computes matching scores between each layer and the relation space using ranking loss, maximizing the margin between correct and incorrect relations. Attention-based hierarchical methods perform worse, confirming the superiority of the residual structure. In a two-step KBQA pipeline, the system first performs entity re-ranking by combining entity linker scores with relation confidence, resolving ambiguities like distinguishing “Mike Kelley” as a writer or athlete through entity-relation collocations.\n\nNext, the question is reformatted by replacing the candidate entity $e$ with a special token $<e>$. The HR-BiLSTM then predicts a relation score $s_{rel}(r; e, q)$ for each relation $r$ connected to $e$. The final output is the top entity-relation pair $(\\hat{e}, \\hat{r})$, selected via a combined score:  \n$s(\\hat{e}, \\hat{r}; q) = \\max_{e \\in EL_{K'}(q), r \\in R_e} \\left( \\beta \\cdot s_{\\text{rerank}}(e;q) + (1-\\beta) \\cdot s_{\\text{rel}}(r;e,q) \\right)$,  \nwhere $\\beta$ is a tunable hyperparameter.\n\nAn optional constraint detection step enhances multi-entity queries. It generates a sub-graph from the top-scoring query, collecting all nodes connected to answer or CVT nodes. For each node, it computes a matching score between $n$-grams in the question (excluding the topic entity) and entity names, using maximum character overlap. If the score exceeds a threshold $\\theta$, the constraint entity and its relation are added to the query.\n\nExperiments on SimpleQuestions (single-relation) and WebQSP (multi-relation) show strong performance. The HR-BiLSTM outperforms baselines by 2–3% on both tasks, with larger gains on WebQSP. Using only relation names instead of words causes a significant drop on SimpleQuestions (91.2% → 88.9%), highlighting the impact of unseen relations. Hierarchical matching with relation words improves performance, especially on SimpleQuestions. Residual learning outperforms weighted-sum and attention-based methods, with greater benefit on WebQSP due to longer context dependencies.\n\nOn WebQSP, BiLSTM outperforms CNN in modeling relation chains, suggesting its strength in handling longer dependencies. Training without residual connections leads to poor convergence and local optima, as one layer’s weight drops near zero. Replacing the deep BiLSTM with two shallow layers with residual connections reduces accuracy to 76.11%, indicating overfitting and proving that both residual and deep structures are essential.\n\nThe system achieves state-of-the-art results on both single and multi-relation KBQA tasks, demonstrating that improved relation detection directly enhances end-task performance. Pretrained word embeddings (300-d) are used for questions; relation embeddings are randomly initialized due to limited availability of pre-trained relation vectors. Future work may explore pre-trained relation embeddings.",
+          "stored_tokens": 808,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6a9dbdac594bf584042485c0641b93cc9175bb3fd5b7c08808a729e61892a828",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 216, \"rendered_sha256\": \"6a9dbdac594bf584042485c0641b93cc9175bb3fd5b7c08808a729e61892a828\", \"stored_tokens\": 808, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Knowledge Base Question Answering (KBQA) systems rely on accurate relation detection to map questions to structured knowledge base tuples. Challenges arise from sparse and novel relations—up to 14% of relations in Freebase2M are unseen during training—making generalization difficult. To address this, we introduce the Hierarchical Residual BiLSTM (HR-BiLSTM), a model that uses two BiLSTM layers: one for short phrase contexts and another for abstract, global patterns. Residual connections combine their outputs, enabling stable, deeper training and better alignment between word-level and relation-level features, preventing collapse into local optima where one layer dominates.\n\nThe HR-BiLSTM computes matching scores between each layer and the relation space using ranking loss, maximizing margins between correct and incorrect relations. This outperforms attention-based hierarchical methods and weighted-sum approaches, especially on complex multi-relation tasks like WebQSP. In a two-step pipeline, entity re-ranking combines entity linker scores with relation confidence, resolving ambiguities such as distinguishing “Mike Kelley” as a writer or athlete through entity-relation collocations. The question is reformatted by replacing candidate entities with a special token $<e>$, and the model predicts a relation score $s_{rel}(r; e, q)$ for each relation connected to $e$. The final output is the top entity-relation pair $(\\hat{e}, \\hat{r})$, selected via a combined score:  \n$s(\\hat{e}, \\hat{r}; q) = \\max_{e \\in EL_{K'}(q), r \\in R_e} \\left( \\beta \\cdot s_{\\text{rerank}}(e;q) + (1-\\beta) \\cdot s_{\\text{rel}}(r;e,q) \\right)$,  \nwhere $\\beta$ is a tunable hyperparameter.\n\nAn optional constraint detection step enhances multi-entity queries by generating a sub-graph from top-scoring nodes and matching $n$-grams in the question (excluding the topic entity) to entity names via maximum character overlap. If the score exceeds a threshold $\\theta$, the constraint entity and its relation are added. This step is crucial, especially given the system’s high accuracy in topic and core-chain detection (77.5% top-1), leaving significant room for improvement.\n\nExperiments on SimpleQuestions and WebQSP show strong performance: HR-BiLSTM improves KBQA by 2–3% over baselines, with larger gains on WebQSP. Using only relation names instead of words drops performance on SimpleQuestions from 91.2% to 88.9%, underscoring the importance of relation-level context. BiLSTM outperforms CNN in modeling relation chains, indicating superior handling of long dependencies. Training without residual connections leads to poor convergence and local optima, while shallow layers with residuals reduce accuracy to 76.11%, proving both residual and deep structures are essential.\n\nAblation studies confirm the importance of entity re-ranking and constraint detection. Removing re-ranking significantly reduces performance, showing its contribution to overall accuracy. Constraint detection is vital, especially due to the system’s strong core-chain detection. A baseline using AMPCNN or char-3-gram BiCNN performs worse than HR-BiLSTM, highlighting the model’s superiority. Using top-3 relation detectors from prior results yields a new state-of-the-art on SimpleQuestions and matches state-of-the-art on WebQSP.\n\nThe system achieves state-of-the-art results on both single and multi-relation tasks without joint-inference or feature-based re-ranking, proving that improved relation detection directly enhances end-task performance. Pretrained word embeddings (300-d) are used; relation embeddings are randomly initialized due to limited pre-training data. Future work includes integrating HR-BiLSTM into end-to-end systems, such as as a decoder component, and exploring emerging datasets like GraphQuestions and ComplexQuestions to handle richer QA patterns.",
+          "stored_tokens": 817,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "80c2694270d45aec52fe010d34cc4d45ca39e2912fbd839b29d7b351a372c7c5",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 207, \"rendered_sha256\": \"80c2694270d45aec52fe010d34cc4d45ca39e2912fbd839b29d7b351a372c7c5\", \"stored_tokens\": 817, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"contributions\":\"1. Improved relation detection model using hierarchical matching with residual learning. 2. Demonstrated state-of-the-art performance on both single-relation and multi-relation KBQA tasks via a simple two-step KBQA system.\",\"hierarchical_matching\":\"Model matches input question to both word-level and relation-level representations of a candidate relation. Final score combines both matchings. Word-level matches short phrases, relation-level matches longer, context-rich phrases. Residual learning helps stabilize training and improves abstraction.\",\"improvements\":\"1. Break relation names into word sequences for better generalization to unseen relations. 2. Use both word-level and relation-level representations: word-level captures local phrases, relation-level captures global context. 3. Apply deep BiLSTMs to learn hierarchical question representations: first layer captures short phrases, second layer learns abstract, general patterns. 4. Introduce residual learning to improve sequence matching, enabling deeper, more abstract question representations.\",\"kbqa_process\":\"KBQA systems parse questions into KB tuples via entity linking and relation detection. Two key tasks: (1) entity linking (maps n-grams to KB entities), (2) relation detection (identifies KB relations).\",\"kbqa_system_steps\":\"1. Entity linker retrieves candidate entities. 2. Relation detector re-ranks entities based on confidence in detected relations. 3. For each topic entity, find core relation (chain) from re-ranked set. 4. Optional constraint detection for multi-entity questions. 5. Highest-scoring query used to query KB for answers.\",\"relation_detection_challenges\":\"1. KBs have thousands of relations (e.g., Freebase2M has >6,000), far exceeding general NLP tasks (usually <100). 2. Zero-shot learning: test relations often unseen in training (e.g., 14% in SimpleQuestions). 3. Multi-relation chains needed (e.g., WebQuestions), increasing candidate pool size and complexity.\"}",
+          "stored_tokens": 406,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2c0cc36ba3d39ef07c73358372b5c84d0e20f7ea5548c9b1da204f918f229d31",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 618, \"rendered_sha256\": \"2c0cc36ba3d39ef07c73358372b5c84d0e20f7ea5548c9b1da204f918f229d31\", \"stored_tokens\": 406, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":\"1. Improved relation detection model using hierarchical residual matching with BiLSTMs. 2. Enhanced KBQA system with entity re-ranking via relation detection, improving entity disambiguation. 3. Achieved state-of-the-art performance on single- and multi-relation KBQA tasks with a simple two-step pipeline.\",\"entity_reranking\":\"Uses raw question text to score all relations linked to entity candidates. Top-l relations are used to re-rank entities by combining original linker scores with relation scores. Formula: s_rerank(e;q) = α·s_linker(e;q) + (1−α)·max(s_rel(r;q) for r in top-l relations). This improves disambiguation by leveraging entity-relation collocation.\",\"hierarchical_matching\":\"Uses two BiLSTM layers to capture short and long-range question phrases. Hierarchical residual matching adds shortcut connections between layers to improve training stability and representation comparability. First layer captures local phrases, second layer learns abstract patterns. Residual connections ensure both layers are complementary and trainable.\",\"improvements\":\"1. Break relation names into word sequences for better generalization to unseen relations. 2. Apply deep BiLSTMs with residual connections to enable deeper, more abstract question representations. 3. Use hierarchical matching: compute similarity between question and relation at both word and relation levels, then combine via residual connections. 4. Introduce ranking loss to maximize margin between correct and incorrect relation scores.\",\"kbqa_process\":\"KBQA system uses entity linking and relation detection. Two-step process: (1) Initial entity linking retrieves top-K candidates. (2) Entity re-ranking uses relation detection scores to improve entity disambiguation. (3) Relation detection identifies core relations using reformatted question with special token. (4) Query generation combines entity and relation scores. (5) Optional constraint detection adds related entities to query.\",\"kbqa_system_steps\":\"1. Initial entity linking retrieves top-K candidates. 2. Entity re-ranking: scores entities using relation detection, re-ranks based on combined linker and relation scores. 3. Relation detection: for each re-ranked entity, detect relations using reformatted question. 4. Query generation: select top entity-relation pair based on combined scores. 5. Optional constraint detection: adds high-scoring neighbor entities connected by relations to the query.\",\"relation_detection_challenges\":\"1. KBs have thousands of relations (e.g., Freebase2M has >6,000), far exceeding general NLP tasks (usually <100). 2. Zero-shot learning: test relations often unseen in training (e.g., 14% in SimpleQuestions). 3. Multi-relation chains needed (e.g., WebQuestions), increasing candidate pool size and complexity. 4. Entity linking ambiguities (e.g., 'Mike Kelley' as TV writer vs. baseball player) hinder accurate topic entity identification.\",\"relation_detection_model\":\"HR-BiLSTM with residual connections: connects first and second BiLSTM layers to ensure complementary, comparable representations. Training uses ranking loss to maximize margin between correct and incorrect relation scores. Attention-based methods perform worse than HR-BiLSTM.\",\"training_notes\":\"Residual connections prevent training from falling into local optima where one layer dominates. Hierarchical training enables better convergence and more stable matching between question and relation representations.\"}",
+          "stored_tokens": 691,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "646343621128c84521b809f3a538b335748ac176c91b1a320646c7294ffb0500",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 333, \"rendered_sha256\": \"646343621128c84521b809f3a538b335748ac176c91b1a320646c7294ffb0500\", \"stored_tokens\": 691, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"constraint_detection\":\"Builds sub-graph from core-chain nodes; matches n-grams (excluding topic entity) to entity names via max character overlap; adds entity if score > threshold θ.\",\"contributions\":\"1. HR-BiLSTM improves relation detection with hierarchical residual matching. 2. KBQA enhanced via entity re-ranking and constraint detection. 3. State-of-the-art on single- and multi-relation KBQA tasks.\",\"datasets\":\"SQ: single-relation, FB2M. WQ: multi-relation, full Freebase, core-chains ≤2 as positive labels.\",\"entity_reranking\":\"Uses s_rerank(e;q) = α·s_linker(e;q) + (1−α)·max(s_rel(r;q)) to re-rank entities by combining linker and relation scores.\",\"experiments\":\"Evaluated on SimpleQuestions (SQ) and WebQSP (WQ). HR-BiLSTM outperforms best baselines by 2–3%. Residual connections help especially on WebQSP. LSTM better handles long chains than CNN. Deep structure prevents overfitting.\",\"improvements\":\"Break relations into words; deep BiLSTMs with residual connections; hierarchical matching at word and relation levels; ranking loss for margin maximization.\",\"kbqa_process\":\"1. Initial entity linking → top-K candidates. 2. Entity re-ranking with relation scores. 3. Relation detection with '<e>' token. 4. Query generation via combined scores. 5. Optional constraint detection via sub-graph and matching.\",\"kbqa_system_steps\":\"1. Retrieve top-K entities. 2. Re-rank using relation scores. 3. Detect relations with reformatted question. 4. Generate top (e,r) pair. 5. Add high-scoring neighbors via constraint detection.\",\"performance\":\"HR-BiLSTM achieves state-of-the-art on both SQ and WQ. Beats AMPCNN (SQ), STAGG (WQ), and baseline BiLSTM.\",\"query_generation\":\"Selects (\\\\hat{e}, \\\\hat{r}) by maximizing β·s_rerank(e;q) + (1−β)·s_rel(r;e,q), with β tuned.\",\"relation_detection_challenges\":\"Thousands of relations (e.g., Freebase2M >6,000). Zero-shot learning (14% unseen). Multi-relation chains. Entity ambiguities (e.g., 'Mike Kelley').\",\"relation_detection_model\":\"HR-BiLSTM with two BiLSTM layers and residual connections. Captures local and abstract patterns. Outperforms baselines on SQ and WQ.\",\"training_notes\":\"Replace entity mention with '<e>' token. Use 300-d pretrained word vectors; random relation name vectors. Tune hidden size, learning rate, shortcut connections, epochs. Residual connections prevent local optima.\"}",
+          "stored_tokens": 591,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "3d0c7f2fa48a2c7600cb64285457b71126b004188bcaa0badbda8e0a8b49e4c7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 34, \"reason\": \"over_budget:1058>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"04813b4d9e8cbb313c4a3108b773c5f4b99f3216349d286517d5abd8b4e8b264\", \"stored_tokens\": 1058, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1058>1024",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 433, \"rendered_sha256\": \"3d0c7f2fa48a2c7600cb64285457b71126b004188bcaa0badbda8e0a8b49e4c7\", \"stored_tokens\": 591, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"constraint_detection\":\"Builds sub-graph from core-chain nodes; matches n-grams (excluding topic entity) to entity names via max character overlap; adds entity if score > threshold θ. Crucial for performance due to accurate topic and core-chain detection (77.5% top-1 accuracy vs. 58.0% in prior systems).\",\"contributions\":\"1. HR-BiLSTM improves relation detection with hierarchical residual matching. 2. KBQA enhanced via entity re-ranking and constraint detection. 3. State-of-the-art on single- and multi-relation KBQA tasks. 4. Using top-3 relation detectors boosts performance, achieving new SOTA on SQ and comparable on WQ.\",\"datasets\":\"SQ: single-relation, FB2M. WQ: multi-relation, full Freebase, core-chains ≤2 as positive labels. HR-BiLSTM generalizes poorly across datasets.\",\"entity_reranking\":\"Uses s_rerank(e;q) = α·s_linker(e;q) + (1−α)·max(s_rel(r;q)) to re-rank entities by combining linker and relation scores. Ablation shows it significantly improves scores, proving its contribution to performance.\",\"experiments\":\"Evaluated on SimpleQuestions (SQ) and WebQSP (WQ). HR-BiLSTM outperforms best baselines by 2–3%. Residual connections help especially on WebQSP. LSTM better handles long chains than CNN. Deep structure prevents overfitting. Ablation tests show removing re-ranking drops scores; using top-3 relation detectors boosts performance.\",\"future_work\":\"Integrate HR-BiLSTM into end-to-end systems (e.g., decoder in BIBREF31). Explore new datasets like GraphQuestions and ComplexQuestions to handle richer QA characteristics.\",\"improvements\":\"Break relations into words; deep BiLSTMs with residual connections; hierarchical matching at word and relation levels; ranking loss for margin maximization. Top-3 detector ensemble achieves new SOTA on SQ.\",\"kbqa_process\":\"1. Initial entity linking → top-K candidates. 2. Entity re-ranking with relation scores. 3. Relation detection with '<e>' token. 4. Query generation via combined scores. 5. Optional constraint detection via sub-graph and matching.\",\"kbqa_system_steps\":\"1. Retrieve top-K entities. 2. Re-rank using relation scores. 3. Detect relations with reformatted question. 4. Generate top (e,r) pair. 5. Add high-scoring neighbors via constraint detection.\",\"performance\":\"HR-BiLSTM achieves state-of-the-art on both SQ and WQ. Beats AMPCNN (SQ), STAGG (WQ), and baseline BiLSTM. Top-3 detector ensemble yields new SOTA on SQ and comparable results on WQ. System outperforms baselines without joint-inference or feature-based re-ranking.\",\"query_generation\":\"Selects (\\\\hat{e}, \\\\hat{r}) by maximizing β·s_rerank(e;q) + (1−β)·s_rel(r;e,q), with β tuned.\",\"relation_detection_challenges\":\"Thousands of relations (e.g., Freebase2M >6,000). Zero-shot learning (14% unseen). Multi-relation chains. Entity ambiguities (e.g., 'Mike Kelley').\",\"relation_detection_model\":\"HR-BiLSTM with two BiLSTM layers and residual connections. Captures local and abstract patterns. Outperforms baselines on SQ and WQ. Also tested with AMPCNN (SQ) and char-3-gram BiCNN (WQ) as baselines.\",\"training_notes\":\"Replace entity mention with '<e>' token. Use 300-d pretrained word vectors; random relation name vectors. Tune hidden size, learning rate, shortcut connections, epochs. Residual connections prevent local optima.\"}",
+          "stored_tokens": 809,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a7e0e62a816b4c7712784d75db637b8e6f684bd3de29cfc2c5b9ef0adee56968",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 215, \"rendered_sha256\": \"a7e0e62a816b4c7712784d75db637b8e6f684bd3de29cfc2c5b9ef0adee56968\", \"stored_tokens\": 809, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Knowledge Base Question Answering (KBQA) systems answer questions by retrieving information from structured KB tuples. They typically generate a KB query that is executed to extract answers. The process involves two key steps: entity linking, which maps question n-grams to KB entities, and relation detection, which identifies the relevant KB relations. While general relation detection methods exist, they often ignore the specific demands of KBQA, leading to a significant gap. KBQA faces unique challenges: it deals with thousands of relation types—such as over 6,000 in Freebase2M—far beyond the hundreds seen in general tasks. Many test questions involve unseen relations, with up to 14% of relations in datasets like SimpleQuestions not appearing in training data. Additionally, some questions require detecting chains of relations, increasing complexity and candidate pools. These factors make KB relation detection significantly harder than general tasks.\n\nTo address these issues, this work proposes an improved relation detection model using hierarchical matching. It breaks relation names into word sequences and combines both word-level and relation-level representations. This allows the model to capture both local word matches and global relation semantics. Deep bidirectional LSTMs (BiLSTMs) are used to generate multi-level question representations—first capturing short phrases, then learning more abstract, general patterns. A residual learning method enhances training stability and enables deeper, more abstract question representations, improving matching accuracy across different abstraction levels. The model is evaluated through a simple two-step KBQA system: first, it re-ranks entity candidates based on confidence in detected relations, resolving ambiguities in entity linking; second, it identifies core relations or chains for each topic. This is followed by optional constraint handling for multi-entity questions. The final query is used to retrieve answers from the KB.\n\nThe main contributions are a hierarchical matching approach with residual learning and demonstrated state-of-the-art performance on both single-relation and multi-relation KBQA tasks. The method improves generalization to unseen relations by leveraging word-level sequences and relation-level tokens. It outperforms traditional single-level approaches by combining local and global information, enabling better handling of complex, open-domain questions. The model’s ability to match across different abstraction levels makes it robust and effective in real-world KBQA scenarios.",
+          "stored_tokens": 454,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d49bc0db55be2a25166892139e0720045a061d27b0c74dbae92ece5255c76ecf",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1594, \"rendered_sha256\": \"d49bc0db55be2a25166892139e0720045a061d27b0c74dbae92ece5255c76ecf\", \"stored_tokens\": 454, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Knowledge Base Question Answering (KBQA) systems retrieve answers by mapping questions to structured knowledge base tuples through entity linking and relation detection. These systems face unique challenges: thousands of relation types—over 6,000 in Freebase2M—far exceed those in general tasks, and up to 14% of relations in datasets like SimpleQuestions are unseen during training. Questions often require detecting chains of relations, increasing complexity and candidate pools. To address these issues, a hierarchical matching approach with residual learning is proposed, combining word-level and relation-level representations to capture both local matches and global semantics.\n\nThe model uses deep bidirectional LSTMs (BiLSTMs) to generate multi-level question representations—first capturing short phrases, then learning abstract patterns. Instead of using only the final layer, the system performs hierarchical matching between question and relation representations, comparing both levels of hidden states. A naive approach of summing scores from both layers fails due to training instability and local optima, where one layer dominates while the other is suppressed. To overcome this, the method adopts residual connections inspired by ResNet, adding shortcut paths between BiLSTM layers. This allows the second layer to learn residuals from the first, improving representational complementarity and training stability.\n\nTwo variants of hierarchical residual matching are implemented: one that combines each position’s two-level representations and applies max-pooling, and another that uses attention-like pooling and residual computation. The final matching score is derived from the refined second-level representation. Training uses a ranking loss to maximize the margin between the correct relation and others in the candidate pool, ensuring robust relation detection. This approach outperforms standard single-layer models and attention-based methods, especially in handling syntactic variations—such as matching “written” to either a single word or a longer phrase like “be the writer of.”\n\nThe KBQA pipeline builds on existing entity linkers by introducing a re-ranking step. After initial entity linking, the system scores all relations connected to each candidate entity using the HR-BiLSTM. These scores are combined with original linker scores to re-rank entities, resolving ambiguities like distinguishing “Mike Kelley” as a TV writer versus a baseball player. The re-ranked list enables more accurate relation detection, which in turn improves final query generation. For multi-entity questions, optional constraint detection adds neighboring entities with high similarity to the query, enhancing coverage. This two-step process—entity re-ranking followed by relation detection—improves accuracy, especially in open-domain settings where entity names are ambiguous.",
+          "stored_tokens": 511,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "73a11684ae8ff2af50c0d4339d5815f65d9800efd2786beb91cd87996c0ebfa3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1537, \"rendered_sha256\": \"73a11684ae8ff2af50c0d4339d5815f65d9800efd2786beb91cd87996c0ebfa3\", \"stored_tokens\": 511, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Knowledge Base Question Answering (KBQA) systems map questions to structured knowledge base tuples using entity linking and relation detection. Challenges include thousands of relations—over 6,000 in Freebase2M—and up to 14% of relations being unseen during training. Questions often require detecting chains of relations, increasing complexity. To address this, a hierarchical matching approach with residual learning is used, combining word-level and relation-level representations to capture both local and global semantics.\n\nThe model employs deep bidirectional LSTMs (BiLSTMs) to generate multi-level question representations, first capturing short phrases and then abstract patterns. Instead of relying solely on the final layer, hierarchical matching compares hidden states at both levels. A naive weighted sum of scores leads to training instability and local optima, where one layer dominates. Residual connections, inspired by ResNet, are introduced to add shortcut paths between BiLSTM layers, enabling the second layer to learn residuals from the first. This improves representational complementarity and training stability.\n\nTwo variants of hierarchical residual matching are implemented: one using max-pooling over position-level representations, and another using attention-like pooling. The final score is derived from the refined second-level representation. Training uses ranking loss to maximize margins between correct and incorrect relations, ensuring robust detection. The model excels at handling syntactic variations—such as matching “written” to either a single word or a longer phrase like “be the writer of.”\n\nBefore final output, the system performs question reformatting: it replaces entity mentions in the question with a token “<e>” to preserve relative word positions. For each candidate entity, the HR-BiLSTM computes a relation score $s_{rel}(r; e, q)$, and the final output is a pair $(\\hat{e}, \\hat{r})$ selected via:  \n$$s(\\hat{e}, \\hat{r}; q) = \\max_{e \\in EL_{K'}(q), r \\in R_e} \\left( \\beta \\cdot s_{\\text{rerank}}(e;q) + (1-\\beta) \\cdot s_{\\text{rel}}(r;e,q) \\right),$$  \nwhere $\\beta$ is a tunable hyperparameter balancing entity and relation scores.\n\nAn optional constraint detection step enhances coverage. It generates a sub-graph from the top-ranked query, collecting all nodes connected to answer or CVT nodes. For each node, it computes a matching score between n-grams in the question (excluding the topic entity) and entity names, using maximum character overlap. If above a threshold $\\theta$, a constraint entity and its relation are added to the query.\n\nThe system is evaluated on SimpleQuestions (single-relation) and WebQSP (multi-relation) datasets. On SimpleQuestions, HR-BiLSTM outperforms baselines by 2–3%, especially with relation words. On WebQSP, it improves performance significantly, with residual learning boosting results from 80.65% to 82.53%. Deeper BiLSTMs without shortcuts struggle, while residual connections help more on WebQSP due to longer context dependencies. Replacing BiLSTMs with CNNs causes a large drop, especially on WebQSP, showing LSTMs better capture chain-level dependencies. Ablation studies confirm that residual learning and deep layers jointly enable better abstraction and reduce overfitting. The model’s performance surpasses STAGG and AMPCNN on both tasks, demonstrating superior handling of ambiguous entities and unseen relations.",
+          "stored_tokens": 735,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e184513c240ebc7390f5d858002c53634b6997ce69caf1c1a58af21713e34344",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1313, \"rendered_sha256\": \"e184513c240ebc7390f5d858002c53634b6997ce69caf1c1a58af21713e34344\", \"stored_tokens\": 735, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "Knowledge Base Question Answering (KBQA) systems map questions to structured knowledge base tuples through entity linking and relation detection. A major challenge is the vast scale of relations—over 6,000 in Freebase2M—with up to 14% being unseen during training. Questions often require detecting chains of relations, increasing complexity. To address this, a hierarchical matching approach with residual learning is used, combining word-level and relation-level representations to capture both local and global semantics. Deep bidirectional LSTMs (BiLSTMs) generate multi-level question representations, first capturing short phrases and then abstract patterns. Instead of relying solely on the final layer, the system compares hidden states at both levels. A naive weighted sum of scores causes training instability and local optima, so residual connections—inspired by ResNet—are introduced to allow the second layer to learn residuals from the first, improving representational complementarity and stability.\n\nTwo variants of hierarchical residual matching are implemented: one using max-pooling over position-level representations and another using attention-like pooling. The final score is derived from the refined second-level representation. Training uses ranking loss to maximize margins between correct and incorrect relations, ensuring robust detection. The model handles syntactic variations well, matching “written” to both single words and longer phrases like “be the writer of.” Before final output, the system reformats questions by replacing entity mentions with the token “<e>” to preserve relative word positions. For each candidate entity, the HR-BiLSTM computes a relation score $s_{rel}(r; e, q)$, and the final output is a pair $(\\hat{e}, \\hat{r})$ selected via:  \n$$s(\\hat{e}, \\hat{r}; q) = \\max_{e \\in EL_{K'}(q), r \\in R_e} \\left( \\beta \\cdot s_{\\text{rerank}}(e;q) + (1-\\beta) \\cdot s_{\\text{rel}}(r;e,q) \\right),$$  \nwhere $\\beta$ balances entity and relation scores.\n\nAn optional constraint detection step enhances coverage by generating a sub-graph from the top-ranked query, collecting nodes connected to answer or CVT nodes. For each node, it computes a matching score between n-grams (excluding the topic entity) and entity names using maximum character overlap. If above a threshold $\\theta$, a constraint entity and its relation are added. Ablation studies show that removing the entity re-ranking step significantly reduces performance, proving its contribution to overall accuracy. Constraint detection is crucial, especially given the system’s high accuracy (77.5% top-1) in topic and core-chain detection, leaving substantial room for improvement.\n\nThe system outperforms baselines on both SimpleQuestions and WebQSP. On SimpleQuestions, it improves by 2–3% over the baseline, especially with relation words. On WebQSP, performance rises from 80.65% to 82.53% with residual learning. Deeper BiLSTMs without shortcuts underperform, while residual connections are vital for handling long context dependencies. Replacing BiLSTMs with CNNs causes a large drop, especially on WebQSP, highlighting LSTMs’ superior ability to capture chain-level dependencies. The model surpasses STAGG and AMPCNN, demonstrating strong handling of ambiguous entities and unseen relations. Notably, even without joint-inference or feature-based re-ranking, the HR-BiLSTM achieves competitive or superior results. Using top-3 relation detectors from prior detection results yields a new state-of-the-art on SimpleQuestions and comparable performance on WebQSP. Future work includes integrating HR-BiLSTM into end-to-end systems and testing on emerging datasets like GraphQuestions and ComplexQuestions.",
+          "stored_tokens": 785,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2290f3f5704bcd86a9c7eb043022b8bd87695abc99c6586997a3ab297d1bfd7b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1263, \"rendered_sha256\": \"2290f3f5704bcd86a9c7eb043022b8bd87695abc99c6586997a3ab297d1bfd7b\", \"stored_tokens\": 785, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"contributions\":\"1. Improved relation detection model with hierarchical matching and residual learning. 2. Demonstrated state-of-the-art performance on both single-relation and multi-relation KBQA tasks using a simple two-step KBQA system.\",\"hierarchical_matching\":\"Model matches questions to both word-level and relation-level representations of a candidate relation. Final score combines both matchings. Word-level matches short phrases; relation-level matches longer, context-rich phrases. Residual learning helps stabilize training and improves abstraction.\",\"improvements\":\"1. Break relation names into word sequences for better generalization to unseen relations. 2. Use both word-level and relation-level representations: word-level captures local phrases, relation-level captures global context. 3. Apply deep BiLSTMs to learn hierarchical question representations—first layer for short phrases, second layer for abstract, general patterns. 4. Introduce residual learning to improve sequence matching, enabling deeper, more abstract question representations.\",\"kbqa_process\":\"KBQA systems parse questions into KB tuples via entity linking and relation detection. Two key tasks: entity linking (maps n-grams to KB entities) and relation detection (identifies relations in questions).\",\"kbqa_workflow\":\"1. Entity linker retrieves candidate entities. 2. Relation detector re-ranks entities based on confidence in detected relations. 3. For each entity, find core relation(s) from a smaller, re-ranked set. 4. Optional constraint detection for multi-entity questions. 5. Highest-scoring query is used to query KB for answers.\",\"relation_detection_challenges\":\"1. KBs have thousands of relations (e.g., Freebase2M has >6,000), far exceeding general NLP tasks (usually <100). 2. Zero-shot learning: test relations often unseen in training (e.g., 14% in SimpleQuestions). 3. Multi-relation chains needed (e.g., WebQuestions), increasing candidate pool size and complexity.\"}",
+          "stored_tokens": 402,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "111a23d74e00c5e7f828b4d73b20c3f15206a7caab6544f9ecc1d4bd465e6a1b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1646, \"rendered_sha256\": \"111a23d74e00c5e7f828b4d73b20c3f15206a7caab6544f9ecc1d4bd465e6a1b\", \"stored_tokens\": 402, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"contributions\":\"1. Improved relation detection model with hierarchical residual matching and attention-free design. 2. Achieved state-of-the-art performance on single- and multi-relation KBQA via a two-step workflow with entity re-ranking.\",\"entity_reranking\":\"Re-ranks initial entity candidates by combining entity linker scores with top-scoring relation scores from the KB. Uses weighted sum: s_rerank(e) = α·s_linker(e) + (1−α)·max(s_rel(r) for r in top relations). Resolves ambiguities by leveraging entity-relation collocation (e.g., 'episodes_written' favors TV writer).\",\"hierarchical_matching\":\"Uses two BiLSTM layers to capture short and abstract question phrases. Hierarchical Residual Matching (HR-BiLSTM) adds shortcut connections between layers to improve training stability and representation comparability. First layer captures local phrases; second layer learns abstract patterns from residuals. Final representation is max-pooled over combined layer outputs.\",\"improvements\":\"1. Introduces HR-BiLSTM with residual connections to enable stable, complementary learning between word-level and abstract-level question representations. 2. Uses ranking loss to maximize margin between correct and incorrect relation scores. 3. Applies entity re-ranking using relation scores to resolve entity ambiguities.\",\"kbqa_workflow\":\"1. Initial entity linking retrieves top-K candidates. 2. Entity re-ranking uses relation detector scores to re-rank entities based on relation collocation (e.g., 'episodes_written' for TV writer). 3. Relation detection runs on re-ranked entities with topic entity replaced by <e>. 4. Query generation combines entity and relation scores to select top (e, r) pair. 5. Optional constraint detection adds high-scoring neighbor entities connected by relations.\",\"model_training\":\"Uses ranking loss to maximize margin between gold relation and negative candidates. Residual connections prevent local optima and improve convergence. Attention-based matching underperforms HR-BiLSTM.\",\"relation_detection_challenges\":\"1. KBs have thousands of relations (e.g., Freebase2M >6,000), with many unseen in training (14% in SimpleQuestions). 2. Entity ambiguities (e.g., 'Mike Kelley' as TV writer vs. baseball player) hinder linking accuracy. 3. Multi-relation chains increase candidate pool size and complexity.\",\"relation_detection_method\":\"Applies HR-BiLSTM to detect relations on reformatted questions with topic entity replaced by <e>. Scores all relations linked to each candidate entity in the re-ranked list.\"}",
+          "stored_tokens": 530,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a635501a7e2445c4aeb8f13b7d5008a1f8e87b17d8f9af572cde247a71c6e5f3",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1518, \"rendered_sha256\": \"a635501a7e2445c4aeb8f13b7d5008a1f8e87b17d8f9af572cde247a71c6e5f3\", \"stored_tokens\": 530, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"constraint_detection\":\"1. Sub-graph generation: for each node (answer or CVT), collect connected nodes with any relation. 2. Entity-linking on sub-graph: match n-grams (excluding topic entity) to entity names using max character overlap. If score > threshold θ, add constraint entity and relation to core-chain.\",\"contributions\":\"1. Introduced HR-BiLSTM with residual connections for stable, complementary learning of local and abstract question representations. 2. Achieved state-of-the-art performance on single- and multi-relation KBQA via two-step workflow with entity re-ranking and relation detection.\",\"entity_reranking\":\"Re-ranks initial entity candidates using weighted sum: s_rerank(e) = α·s_linker(e) + (1−α)·max(s_rel(r) for r in top relations). Resolves ambiguities via entity-relation collocation (e.g., 'episodes_written' favors TV writer).\",\"experiments\":\"Evaluated on SimpleQuestions (single-relation) and WebQSP (multi-relation) using FB2M KB. Used S-MART entity linking on WebQSP. Created positive labels from core-chains and negatives from other relations. Hyperparameters tuned: LSTM hidden size, learning rate, shortcut placement, epochs. Word vectors: 300-d pretrained; relation embeddings: randomly initialized.\",\"hierarchical_matching\":\"Two BiLSTM layers capture local and abstract question patterns. Residual connections improve training stability and representation comparability. First layer processes short phrases; second layer learns abstract patterns from residuals. Final representation is max-pooled over layer outputs.\",\"kbqa_results\":\"Outperforms STAGG (WebQSP) and AMPCNN (SimpleQuestions) baselines. HR-BiLSTM's hierarchical structure enables better abstraction and generalization, reducing overfitting and improving robustness in complex queries.\",\"key_findings\":\"1. Residual connections prevent local optima and improve training stability. 2. Deep BiLSTM with shortcuts learns better abstractions than shallow models. 3. LSTM better captures long relation chains than CNN. 4. Training difficulty increases without shortcuts, especially in multi-relation settings. 5. HR-BiLSTM's performance stems from both residual learning and hierarchical abstraction, not just model depth.\",\"model_training\":\"Uses ranking loss to maximize margin between correct and negative relation scores. Residual connections improve convergence and prevent local optima. Attention-based models underperform HR-BiLSTM.\",\"query_generation\":\"Final output is the top (e, r) pair selected via: s(e,r;q) = max(β·s_rerank(e) + (1−β)·s_rel(r;e,q)), where β is a tuned hyperparameter.\",\"relation_detection_method\":\"Replaces topic entity in question with <e> token. Applies HR-BiLSTM to score each relation r ∈ R_e: s_rel(r;e,q).\",\"relation_detection_results\":\"HR-BiLSTM outperforms best baselines by 2–3% on both tasks (p<0.001 on SQ, p=0.01 on WQ). Hierarchical matching with relation words improves performance, especially on SQ. Residual learning boosts performance, especially on WebQSP. LSTM outperforms CNN in handling long relation chains.\"}",
+          "stored_tokens": 686,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "709759148a72d492d608ff7deea54194e839dc22ed0dc415ae63cbec88fbd0b7",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1362, \"rendered_sha256\": \"709759148a72d492d608ff7deea54194e839dc22ed0dc415ae63cbec88fbd0b7\", \"stored_tokens\": 686, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"ablation_tests\":\"1. Removing entity re-ranking significantly reduces scores, proving its contribution to performance. 2. Constraint detection is crucial, with 77.5% top-1 accuracy showing strong potential for improvement.\",\"constraint_detection\":\"1. Sub-graph generation: for each node (answer or CVT), collect connected nodes with any relation. 2. Entity-linking on sub-graph: match n-grams (excluding topic entity) to entity names using max character overlap. If score > threshold θ, add constraint entity and relation to core-chain. 3. Constraint detection is crucial for system performance (77.5% top-1 accuracy vs. 58.0% in prior work), due to accurate joint topic and core-chain detection.\",\"contributions\":\"1. Introduced HR-BiLSTM with residual connections for stable, complementary learning of local and abstract question representations. 2. Achieved state-of-the-art performance on single- and multi-relation KBQA via two-step workflow with entity re-ranking and relation detection. 3. Demonstrated that relation detection is a key step in KBQA, distinct from general relation extraction.\",\"entity_reranking\":\"Re-ranks initial entity candidates using weighted sum: s_rerank(e) = α·s_linker(e) + (1−α)·max(s_rel(r) for r in top relations). Resolves ambiguities via entity-relation collocation (e.g., 'episodes_written' favors TV writer).\",\"experiments\":\"Evaluated on SimpleQuestions (single-relation) and WebQSP (multi-relation) using FB2M KB. Used S-MART entity linking on WebQSP. Created positive labels from core-chains and negatives from other relations. Hyperparameters tuned: LSTM hidden size, learning rate, shortcut placement, epochs. Word vectors: 300-d pretrained; relation embeddings: randomly initialized.\",\"future_work\":\"1. Integrate HR-BiLSTM into end-to-end systems (e.g., decoder in BIBREF31). 2. Test on emerging datasets: GraphQuestions (BIBREF32), ComplexQuestions (BIBREF30).\",\"hierarchical_matching\":\"Two BiLSTM layers capture local and abstract question patterns. Residual connections improve training stability and representation comparability. First layer processes short phrases; second layer learns abstract patterns from residuals. Final representation is max-pooled over layer outputs.\",\"kbqa_results\":\"Outperforms STAGG (WebQSP) and AMPCNN (SimpleQuestions) baselines. HR-BiLSTM's hierarchical structure enables better abstraction and generalization, reducing overfitting and improving robustness in complex queries. Achieves new state-of-the-art on SimpleQuestions; comparable to state-of-the-art on WebQSP when using top-3 relation detectors.\",\"key_findings\":\"1. Residual connections prevent local optima and improve training stability. 2. Deep BiLSTM with shortcuts learns better abstractions than shallow models. 3. LSTM better captures long relation chains than CNN. 4. Training difficulty increases without shortcuts, especially in multi-relation settings. 5. HR-BiLSTM's performance stems from both residual learning and hierarchical abstraction, not just model depth. 6. Entity re-ranking significantly improves performance, as removing it reduces scores. 7. Top-3 relation detectors boost performance, achieving new state-of-the-art on SimpleQuestions.\",\"model_training\":\"Uses ranking loss to maximize margin between correct and negative relation scores. Residual connections improve convergence and prevent local optima. Attention-based models underperform HR-BiLSTM.\",\"query_generation\":\"Final output is the top (e, r) pair selected via: s(e,r;q) = max(β·s_rerank(e) + (1−β)·s_rel(r;e,q)), where β is a tuned hyperparameter.\",\"relation_detection_method\":\"Replaces topic entity in question with <e> token. Applies HR-BiLSTM to score each relation r ∈ R_e: s_rel(r;e,q).\",\"relation_detection_results\":\"HR-BiLSTM outperforms best baselines by 2–3% on both tasks (p<0.001 on SQ, p=0.01 on WQ). Hierarchical matching with relation words improves performance, especially on SQ. Residual learning boosts performance, especially on WebQSP. LSTM outperforms CNN in handling long relation chains. Top-3 relation detectors yield significant performance gains.\"}",
+          "stored_tokens": 927,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2e9aacc3bbd6ba94ff0375f17830f667f030104e29a9049fca170c28ea70765c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1121, \"rendered_sha256\": \"2e9aacc3bbd6ba94ff0375f17830f667f030104e29a9049fca170c28ea70765c\", \"stored_tokens\": 927, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1704.06194"
+}

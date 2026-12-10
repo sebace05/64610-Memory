@@ -1,0 +1,312 @@
+{
+  "paper_id": "3387b04e36399798be3ef7f6cf70cca602ce0f561fbd168f6c9c3591d5116068",
+  "block": 3,
+  "source_chunks": [
+    "Introduction\nDeep learning systems have shown a lot of promise for extractive Question Answering (QA), with performance comparable to humans when large scale data is available. However, practitioners looking to build QA systems for specific applications may not have the resources to collect tens of thousands of questions on corpora of their choice. At the same time, state-of-the-art machine reading systems do not lend well to low-resource QA settings where the number of labeled question-answer pairs are limited (c.f. Table 2 ). Semi-supervised QA methods like BIBREF0 aim to improve this performance by leveraging unlabeled data which is easier to collect.\nIn this work, we present a semi-supervised QA system which requires the end user to specify a set of base documents and only a small set of question-answer pairs over a subset of these documents. Our proposed system consists of three stages. First, we construct cloze-style questions (predicting missing spans of text) from the unlabeled corpus; next, we use the generated clozes to pre-train a powerful neural network model for extractive QA BIBREF1 , BIBREF2 ; and finally, we fine-tune the model on the small set of provided QA pairs.\nOur cloze construction process builds on a typical writing phenomenon and document structure: an introduction precedes and summarizes the main body of the article. Many large corpora follow such a structure, including Wikipedia, academic papers, and news articles. We hypothesize that we can benefit from the un-annotated corpora to better answer various questions – at least ones that are lexically similar to the content in base documents and directly require factual information.\nWe apply the proposed system on three datasets from different domains – SQuAD BIBREF3 , TriviaQA-Web BIBREF4 and the BioASQ challenge BIBREF5 . We observe significant improvements in a low-resource setting across all three datasets. For SQuAD and TriviaQA, we attain an F1 score of more than 50% by merely using 1% of the training data. Our system outperforms the approaches for semi-supervised QA presented in BIBREF0 , and a baseline which uses the same unlabeled data but with a language modeling objective for pretraining. In the BioASQ challenge, we outperform the best performing system from previous year's challenge, improving over a baseline which does transfer learning from the SQuAD dataset. Our analysis reveals that questions which ask for factual information and match to specific parts of the context documents benefit the most from pretraining on automatically constructed clozes.\nRelated Work\nSemi-supervised learning augments the labeled dataset $L$ with a potentially larger unlabeled dataset $U$ . BIBREF0 presented a model, GDAN, which trained an auxiliary neural network to generate questions from passages by reinforcement learning, and augment the labeled dataset with the generated questions to train the QA model. Here we use a much simpler heuristic to generate the auxiliary questions, which also turns out to be more effective as we show superior performance compared to GDAN. Several approaches have been suggested for generating natural questions BIBREF6 , BIBREF7 , BIBREF8 , however none of them show a significant improvement of using the generated questions in a semi-supervised setting. Recent papers also use unlabeled data for QA by training large language models and extracting contextual word vectors from them to input to the QA model BIBREF9 , BIBREF10 , BIBREF11 . The applicability of this method in the low-resource setting is unclear as the extra inputs increase the number of parameters in the QA model, however, our pretraining can be easily applied to these models as well.\nDomain adaptation (and Transfer learning) leverage existing large scale datasets from a source domain (or task) to improve performance on a target domain (or task). For deep learning and QA, a common approach is to pretrain on the source dataset and then fine-tune on the target dataset BIBREF12 , BIBREF13 . BIBREF14 used SQuAD as a source for the target BioASQ dataset, and BIBREF15 used Book Test BIBREF16 as source for the target SQuAD dataset. BIBREF17 transfer learned model layers from the tasks of sequence labeling, text classification and relation classification to show small improvements on SQuAD. All these works use manually curated source datatset, which in themselves are expensive to collect. Instead, we show that it is possible to automatically construct the source dataset from the same domain as the target, which turns out to be more beneficial in terms of performance as well (c.f. Section \"Experiments & Results\" ). Several cloze datasets have been proposed in the literature which use heuristics for construction BIBREF18 , BIBREF19 , BIBREF20 . We further see the usability of such a dataset in a semi-supervised setting.\nMethodology\nOur system comprises of following three steps:\nCloze generation: Most of the documents typically follow a template, they begin with an introduction that provides an overview and a brief summary for what is to follow. We assume such a structure while constructing our cloze style questions. When there is no clear demarcation, we treat the first $K\\%$ (hyperparameter, in our case 20%) of the document as the introduction. While noisy, this heuristic generates a large number of clozes given any corpus, which we found to be beneficial for semi-supervised learning despite the noise.\nWe use a standard NLP pipeline based on Stanford CoreNLP (for SQuAD, TrivaQA and PubMed) and the BANNER Named Entity Recognizer (only for PubMed articles) to identify entities and phrases. Assume that a document comprises of introduction sentences $\\lbrace q_1, q_2, ... q_n\\rbrace $ , and the remaining passages $\\lbrace p_1, p_2, .. p_m\\rbrace $ . Additionally, let's say that each sentence $q_i$ in introduction is composed of words $\\lbrace w_1, w_2, ... w_{l_{q_i}}\\rbrace $ , where $l_{q_i}$ is the length of $q_i$ . We consider a $\\text{match} (q_i, p_j)$ , if there is an exact string match of a sequence of words $\\lbrace w_k, w_{k+1}, .. w_{l_{q_i}}\\rbrace $ between the sentence $q_i$ and passage $p_j$ . If this sequence is either a noun phrase, verb phrase, adjective phrase or a named entity in $\\lbrace p_1, p_2, .. p_m\\rbrace $0 , as recognized by CoreNLP or BANNER, we select it as an answer span $\\lbrace p_1, p_2, .. p_m\\rbrace $1 . Additionally, we use $\\lbrace p_1, p_2, .. p_m\\rbrace $2 as the passage $\\lbrace p_1, p_2, .. p_m\\rbrace $3 and form a cloze question $\\lbrace p_1, p_2, .. p_m\\rbrace $4 from the answer bearing sentence $\\lbrace p_1, p_2, .. p_m\\rbrace $5 by replacing $\\lbrace p_1, p_2, .. p_m\\rbrace $6 with a placeholder. As a result, we obtain passage-question-answer ( $\\lbrace p_1, p_2, .. p_m\\rbrace $7 ) triples (Table 1 shows an example). As a post-processing step, we prune out $\\lbrace p_1, p_2, .. p_m\\rbrace $8 triples where the word overlap between the question (Q) and passage (P) is less than 2 words (after excluding the stop words).\nThe process relies on the fact that answer candidates from the introduction are likely to be discussed in detail in the remainder of the article. In effect, the cloze question from the introduction and the matching paragraph in the body forms a question and context passage pair. We create two cloze datasets, one each from Wikipedia corpus (for SQuAD and TriviaQA) and PUBMed academic papers (for the BioASQ challenge), consisting of 2.2M and 1M clozes respectively. From analyzing the cloze data manually, we were able to answer 76% times for the Wikipedia set and 80% times for the PUBMed set using the information in the passage. In most cases the cloze paraphrased the information in the passage, which we hypothesized to be a useful signal for the downstream QA task.\nWe also investigate the utility of forming subsets of the large cloze corpus, where we select the top passage-question-answer triples, based on the different criteria, like i) jaccard similarity of answer bearing sentence in introduction and the passage ii) the tf-idf scores of answer candidates and iii) the length of answer candidates. However, we empirically find that we were better off using the entire set rather than these subsets.\nPre-training: We make use of the generated cloze dataset to pre-train an expressive neural network designed for the task of reading comprehension. We work with two publicly available neural network models – the GA Reader BIBREF2 (to enable comparison with prior work) and BiDAF + Self-Attention (SA) model from BIBREF1 (which is among the best performing models on SQuAD and TriviaQA). After pretraining, the performance of BiDAF+SA on a dev set of the (Wikipedia) cloze questions is 0.58 F1 score and 0.55 Exact Match (EM) score. This implies that the cloze corpus is neither too easy, nor too difficult to answer.\nFine Tuning: We fine tune the pre-trained model, from the previous ",
+    "step, over a small set of labelled question-answer pairs. As we shall later see, this step is crucial, and it only requires a handful of labelled questions to achieve a significant proportion of the performance typically attained by training on tens of thousands of questions.\nDatasets\nWe apply our system to three datasets from different domains. SQuAD BIBREF3 consists of questions whose answers are free form spans of text from passages in Wikipedia articles. We follow the same setting as in BIBREF0 , and split $10\\%$ of training questions as the test set, and report performance when training on subsets of the remaining data ranging from $1\\%$ to $90\\%$ of the full set. We also report the performance on the dev set when trained on the full training set ( $1^\\ast $ in Table 2 ). We use the same hyperparameter settings as in prior work. We compare and study four different settings: 1) the Supervised Learning (SL) setting, which is only trained on the supervised data, 2) the best performing GDAN model from BIBREF0 , 3) pretraining on a Language Modeling (LM) objective and fine-tuning on the supervised data, and 4) pretraining on the Cloze dataset and fine-tuning on the supervised data. The LM and Cloze methods use exactly the same data for pretraining, but differ in the loss functions used. We report F1 and EM scores on our test set using the official evaluation scripts provided by the authors of the dataset.\nTriviaQA BIBREF4 comprises of over 95K web question-answer-evidence triples. Like SQuAD, the answers are spans of text. Similar to the setting in SQuAD, we create multiple smaller subsets of the entire set. For our semi-supervised QA system, we use the BiDAF+SA model BIBREF1 – the highest performing publicly available system for TrivaQA. Here again, we compare the supervised learning (SL) settings against the pretraining on Cloze set and fine tuning on the supervised set. We report F1 and EM scores on the dev set.\nWe also test on the BioASQ 5b dataset, which consists of question-answer pairs from PubMed abstracts. We use the publicly available system from BIBREF14 , and follow the exact same setup as theirs, focusing only on factoid and list questions. For this setting, there are only 899 questions for training. Since this is already a low-resource problem we only report results using 5-fold cross-validation on all the available data. We report Mean Reciprocal Rank (MRR) on the factoid questions, and F1 score for the list questions.\nMain Results\nTable 2 shows a comparison of the discussed settings on both SQuAD and TriviaQA. Without any fine-tuning (column 0) the performance is low, probably because the model never saw a real question, but we see significant gains with Cloze pretraining even with very little labeled data. The BiDAF+SA model, exceeds an F1 score of $50\\%$ with only $1\\%$ of the training data (454 questions for SQuAD, and 746 questions for TriviaQA), and approaches $90\\%$ of the best performance with only $10\\%$ labeled data. The gains over the SL setting, however, diminish as the size of the labeled set increases and are small when the full dataset is available.\nCloze pretraining outperforms the GDAN baseline from BIBREF0 using the same SQuAD dataset splits. Additionally, we show improvements in the $90\\%$ data case unlike GDAN. Our approach is also applicable in the extremely low-resource setting of $1\\%$ data, which we suspect GDAN might have trouble with since it uses the labeled data to do reinforcement learning. Furthermore, we are able to use the same cloze dataset to improve performance on both SQuAD and TriviaQA datasets. When we use the same unlabeled data to pre-train with a language modeling objective, the performance is worse, showing the bias we introduce by constructing clozes is important.\nOn the BioASQ dataset (Table 3 ) we again see a significant improvement when pretraining with the cloze questions over the supervised baseline. The improvement is smaller than what we observe with SQuAD and TriviaQA datasets – we believe this is because questions are generally more difficult in BioASQ. BIBREF14 showed that pretraining on SQuAD dataset improves the downstream performance on BioASQ. Here, we show a much larger improvement by pretraining on cloze questions constructed in an unsupervised manner from the same domain.\nAnalysis\nRegression Analysis: To understand which types of questions benefit from pre-training, we pre-specified certain features (see Figure 1 right) for each of the dev set questions in SQuAD, and then performed linear regression to predict the F1 score for that question from these features. We predict the F1 scores from the cloze pretrained model ( $y^{\\text{cloze}}$ ), the supervised model ( $y^{\\text{sl}}$ ), and the difference of the two ( $y^{\\text{cloze}}-y^{\\text{sl}}$ ), when using $10\\%$ of labeled data. The coefficients of the fitted model are shown in Figure 1 (left) along with their std errors. Positive coefficients indicate that a high value of that feature is predictive of a high F1 score, and a negative coefficient indicates that a small value of that feature is predictive of a high F1 score (or a high difference of F1 scores from the two models in the case of $y^{\\text{cloze}}-y^{\\text{sl}}$ ).\nThe two strongest effects we observe are that a high lexical overlap between the question and the sentence containing the answer is indicative of high boost with pretraining, and that a high lexical overlap between the question and the whole passage is indicative of the opposite. This is hardly surprising, since our cloze construction process is biased towards questions which have a similar phrasing to the answer sentences in context. Hence, test questions with a similar property are answered correctly after pretraining, whereas those with a high overlap with the whole passage tend to have lower performance. The pretraining also favors questions with short answers because the cloze construction process produces short answer spans. Also passages and questions which consist of tokens infrequent in the SQuAD training corpus receive a large boost after pretraining, since the unlabeled data covers a larger domain.\nPerformance on question types: Figure 2 shows the average gain in F1 score for different types of questions, when we pretrain on the clozes compared to the supervised case. This analysis is done on the $10\\%$ split of the SQuAD training set. We consider two classifications of each question – one determined on the first word (usually a wh-word) of the question (Figure 2 (bottom)) and one based on the output of a separate question type classifier adapted from BIBREF21 . We use the coarse grain labels namely Abbreviation (ABBR), Entity (ENTY), Description (DESC), Human (HUM), Location (LOC), Numeric (NUM) trained on a Logistic Regression classification system . While there is an improvement across the board, we find that abbreviation questions in particular receive a large boost. Also, \"why\" questions show the least improvement, which is in line with our expectation, since these usually require reasoning or world knowledge which cloze questions rarely require.\nConclusion\nIn this paper, we show that pre-training QA models with automatically constructed cloze questions improves the performance of the models significantly, especially when there are few labeled examples. The performance of the model trained only on the cloze questions is poor, validating the need for fine-tuning. Through regression analysis, we find that pretraining helps with questions which ask for factual information located in a specific part of the context. For future work, we plan to explore the active learning setup for this task – specifically, which passages and / or types of questions can we select to annotate, such that there is a maximum performance gain from fine-tuning. We also want to explore how to adapt cloze style pre-training to NLP tasks other than QA.\nAcknowledgments\nBhuwan Dhingra is supported by NSF under grants CCF-1414030 and IIS-1250956 and by grants from Google. Danish Pruthi and Dheeraj Rajagopal are supported by the DARPA Big Mechanism program under ARO contract W911NF-14-1-0436."
+  ],
+  "questions": [
+    {
+      "id": "ca91b274c44baec976e7acbd926d7d823fd5a81e34dfcce1",
+      "question": "Is it possible to convert a cloze-style questions to a naturally-looking questions?",
+      "references": [
+        "Unanswerable",
+        "Unanswerable"
+      ],
+      "native_question": "63c3550c6fb42f41a0c93133e9fca12ac00df9b3",
+      "source_annotations": [
+        {
+          "citations": [],
+          "id": "99be5340527e2d6fe3e678e1e08bb83c78bd6e39",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        },
+        {
+          "citations": [],
+          "id": "f8db81ab7011b1d1fd66974bb5f10eadfa9bd60f",
+          "kind": "abstention",
+          "reference": "Unanswerable"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 1.0,
+            "exact_match": true
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "unanswerable"
+          },
+          "json": {
+            "exact_match": true,
+            "f1": 1.0,
+            "prediction": "unanswerable"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "1024_selected": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "2048": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_json": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        },
+        "stock_recent_text": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "unanswerable"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Deep learning has shown strong performance in extractive Question Answering (QA), especially with large-scale data, but low-resource settings remain challenging due to the high cost of labeled data. To address this, we propose a semi-supervised QA system that requires only a small set of labeled question-answer pairs and leverages unlabeled documents to improve performance. The system operates in three stages: first, it generates cloze-style questions by identifying key phrases in document introductions that match later content; second, it pre-trains a neural model—such as BiDAF with self-attention—on these automatically created clozes; and third, it fine-tunes the model on the provided labeled pairs.  \n\nCloze questions are built from the structure of real-world documents, which typically begin with an introduction summarizing the main body. We treat the first 20% of each document as the introduction and use NLP tools like Stanford CoreNLP and BANNER to detect named entities and phrases. When a phrase in the introduction matches a passage in the body—especially if it's a noun, verb, adjective phrase, or named entity—we create a cloze by replacing that phrase with a placeholder. This forms passage-question-answer triples, which are then filtered to remove cases with less than two overlapping words (excluding stop words).  \n\nWe generated 2.2 million clozes from Wikipedia and 1 million from PubMed, achieving 76% and 80% success rates in manually verifying answers, respectively. The clozes effectively paraphrase the content, providing useful signals for downstream QA. We tested subsets based on similarity, TF-IDF, and answer length but found the full dataset performs better. Pre-training on these clozes yields strong results: BiDAF+SA achieves 58% F1 and 55% EM on the cloze dev set, indicating a balanced difficulty.  \n\nOn SQuAD and TriviaQA, our system reaches over 50% F1 using just 1% of the training data, outperforming prior semi-supervised methods like GDAN and a language modeling baseline. In BioASQ, it surpasses the previous year’s best system and improves over a SQuAD-transfer baseline. The method works best for factual questions that directly reference specific content in the documents, showing that leveraging document structure and automatic cloze generation is effective even in low-resource settings.",
+          "stored_tokens": 486,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fb88e9e6d4bcc071d058ae6a10f0da8666dbfde359794ff2770b87e569365ad0",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 26, \"rendered_sha256\": \"fb88e9e6d4bcc071d058ae6a10f0da8666dbfde359794ff2770b87e569365ad0\", \"stored_tokens\": 486, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Deep learning performs well in extractive QA, especially with large data, but low-resource settings remain challenging due to high labeled data costs. We propose a semi-supervised QA system using only a small set of labeled pairs and unlabeled documents. The system generates cloze-style questions from document introductions, identifying key phrases that later appear in the body. These phrases are replaced with placeholders to form passage-question-answer triples, filtered to retain cases with at least two overlapping words.  \n\nWe created 2.2 million clozes from Wikipedia and 1 million from PubMed, achieving 76% and 80% manual verification success. Pre-training on these clozes with BiDAF+SA yields 58% F1 and 55% EM on the dev set. On SQuAD and TriviaQA, the system reaches over 50% F1 with just 1% labeled data, outperforming GDAN and language modeling baselines. On BioASQ, it surpasses the prior year’s best and improves over SQuAD-transfer baselines.  \n\nCloze pretraining works best for factual questions referencing specific content. It outperforms GDAN, especially with 1% data, and performs consistently across SQuAD, TriviaQA, and BioASQ. Language modeling pretraining yields worse results, showing cloze bias is critical. Regression analysis shows gains are strongest for questions with high lexical overlap between the question and answer sentence, short answers, and infrequent tokens. Abbreviation questions benefit most; \"why\" questions show minimal improvement.  \n\nThe method is effective in low-resource settings and generalizes across domains. Future work includes active learning to select high-impact passages and questions, and extending cloze pre-training to other NLP tasks.",
+          "stored_tokens": 361,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "3dba3c520ec5ddd9873b5436f5d53370a711a0791032a562227cf81e04dc6453",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 135, \"reason\": \"over_budget:647>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"c0a9f73b8860d33fe5709ee50c86767bed0e97f42eab0c8aac11471b9702d17c\", \"stored_tokens\": 647, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:647>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 151, \"rendered_sha256\": \"3dba3c520ec5ddd9873b5436f5d53370a711a0791032a562227cf81e04dc6453\", \"stored_tokens\": 361, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"advantage\":\"cloze generation is simple, automatic, and effective; outperforms GDAN and language modeling baselines; better than transfer learning from curated datasets\",\"cloze_generation\":\"uses NLP pipelines (Stanford CoreNLP, BANNER) to find exact phrase matches between intro and body; selects noun/verb/adjective phrases or named entities as answer spans; replaces span with placeholder to form Q&A pairs\",\"core_idea\":\"leverage unlabeled documents to generate cloze questions from document introductions that summarize main body content\",\"datasets\":{\"pubmed\":\"1M clozes for BioASQ\",\"wikipedia\":\"2.2M clozes for SQuAD/TriviaQA\"},\"fine_tuning\":\"fine-tunes pre-trained model on small labeled QA pairs\",\"key_insight\":\"factual questions matching specific document parts benefit most from cloze pretraining\",\"method\":\"semi-supervised QA using cloze-style questions\",\"performance\":\"76% of Wikipedia clozes and 80% of PubMed clozes are answerable; cloze data is paraphrased and informative\",\"pretraining\":\"uses cloze data to pre-train BiDAF+SA and GA Reader models; BiDAF+SA achieves 0.58 F1 and 0.55 EM on dev set\",\"pruning\":\"removes triples with <2 word overlap (excluding stop words) between question and passage\",\"results\":{\"bioasq\":\"outperforms previous year's best and SQuAD-transfer baseline\",\"squad\":\"F1 >50% with 1% training data\",\"triviaqa\":\"F1 >50% with 1% training data\"},\"structure_assumption\":\"introductions (first 20% of text) summarize content; answer spans in intro match detailed sections in body\"}",
+          "stored_tokens": 368,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e09ee0b2f3884d8a4bcd693c4f14be34b1cf3a7dbf07252d2bc9c4304ae19bbe",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 144, \"rendered_sha256\": \"e09ee0b2f3884d8a4bcd693c4f14be34b1cf3a7dbf07252d2bc9c4304ae19bbe\", \"stored_tokens\": 368, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"advantage\":\"cloze pretraining is simple, automatic, and effective; outperforms GDAN and language modeling baselines; works best with few labeled examples\",\"cloze_generation\":\"uses NLP pipelines to find exact phrase matches between intro and body; selects noun/verb/adjective phrases or named entities as answer spans; replaces span with placeholder to form Q&A pairs\",\"core_idea\":\"leverage unlabeled documents to generate cloze questions from document introductions that summarize main body content\",\"datasets\":{\"pubmed\":\"899 factoid/list questions in BioASQ 5b\",\"web\":\"TriviaQA BIBREF4: 95K+ question-answer-evidence triples\",\"wikipedia\":\"SQuAD BIBREF3: 1%–90% training data; 10% test split\"},\"fine_tuning\":\"fine-tunes pre-trained model on small labeled QA pairs; essential for performance\",\"key_insight\":\"factual questions with high lexical overlap to answer spans benefit most; short answers and rare tokens show large gains; 'why' questions see little improvement\",\"method\":\"semi-supervised QA using cloze-style questions; pretraining on cloze data + fine-tuning on labeled data\",\"performance\":{\"bioasq\":\"MRR on factoid questions; F1 on list questions; significant improvement over supervised baseline\",\"cloze_vs_lm\":\"cloze pretraining outperforms LM pretraining; shows domain bias is important\",\"squad\":\"F1 >50% with 1% data; approaches 90% of best performance with 10% data\",\"triviaqa\":\"F1 >50% with 1% data; similar gains as SQuAD\"},\"pruning\":\"removes triples with <2 word overlap (excluding stop words) between question and passage\",\"results\":{\"analysis\":\"lexical overlap with answer sentence boosts F1; high passage overlap reduces performance; short answers and rare tokens benefit; abbreviation questions gain most; 'why' questions gain least\",\"bioasq\":\"improves over supervised baseline; smaller gain due to harder questions\",\"squad\":\"exceeds 50% F1 with 1% data; gains diminish with larger labeled sets\",\"triviaqa\":\"exceeds 50% F1 with 1% data; outperforms GDAN baseline\"},\"structure_assumption\":\"introductions (first 20% of text) summarize content; answer spans in intro match detailed sections in body\"}",
+          "stored_tokens": 505,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "aa9228a9c64db801ad3c4e19ca891bb85ed0335b26680144a2d636e45774b16b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 7, \"rendered_sha256\": \"aa9228a9c64db801ad3c4e19ca891bb85ed0335b26680144a2d636e45774b16b\", \"stored_tokens\": 505, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Deep learning has shown strong performance in extractive Question Answering (QA), especially with large-scale labeled data. However, many real-world applications lack the resources to collect thousands of labeled question-answer pairs. To address this, semi-supervised QA methods leverage unlabeled data—easier and cheaper to obtain—to improve model performance. This work introduces a novel semi-supervised QA system that requires only a small set of labeled QA pairs and a set of base documents. The system operates in three stages: first, it generates cloze-style questions from unlabeled documents; second, it pre-trains a neural network on these clozes; and third, it fine-tunes the model on the small labeled dataset.\n\nCloze questions are constructed by exploiting the common structure of documents—most begin with an introduction that summarizes the main content. The first 20% of each document is treated as the introduction, and sentences from it are matched against the body of the document. If a phrase in the introduction matches a passage and is recognized as a noun phrase, verb phrase, adjective phrase, or named entity, it is selected as an answer span. The corresponding passage is then transformed into a cloze question by replacing the answer span with a placeholder. This creates passage-question-answer triples. To ensure quality, triples with less than two overlapping words (excluding stop words) are pruned. The method generates 2.2 million clozes from Wikipedia and 1 million from PubMed, with manual analysis showing that 76% of Wikipedia and 80% of PubMed clozes can be answered using the passage content.\n\nThe cloze data is not only large but also semantically meaningful—many clozes paraphrase the passage, providing useful signals for reading comprehension. Experiments show that using the full cloze dataset outperforms curated subsets based on Jaccard similarity, TF-IDF scores, or answer length. The system is tested on three datasets: SQuAD, TriviaQA-Web, and BioASQ. On SQuAD and TriviaQA, it achieves over 50% F1 score using just 1% of the training data, outperforming both prior semi-supervised methods and a baseline using language modeling pretraining. On BioASQ, it surpasses the previous year’s best system and improves over a SQuAD-transfer baseline. The results indicate that factual questions matching specific content in the documents benefit most from cloze pretraining.\n\nCompared to prior work, such as GDAN, which uses reinforcement learning to generate questions, this method uses a simpler, heuristic-based approach that proves more effective. While domain adaptation and transfer learning rely on manually curated source datasets (like SQuAD or Book Test), this system automatically constructs a source dataset from the same domain as the target, improving performance without manual effort. The approach is generalizable and can be applied to any domain with structured documents. Pretraining on cloze data yields strong results—BiDAF+SA achieves 58% F1 and 55% EM on the Wikipedia cloze dev set—showing the corpus is neither trivial nor overly difficult. This demonstrates that automatically generated cloze data is a powerful, scalable resource for low-resource QA.",
+          "stored_tokens": 653,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c0080e0fa36f0ca47567a766a122e195876814df658d7adc7579c1833ea528dd",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 371, \"rendered_sha256\": \"c0080e0fa36f0ca47567a766a122e195876814df658d7adc7579c1833ea528dd\", \"stored_tokens\": 653, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Deep learning excels in extractive Question Answering (QA), especially with large labeled datasets, but real-world applications often lack such resources. To address this, a novel semi-supervised QA system uses only a small set of labeled question-answer pairs and a base set of documents to improve performance. The system operates in three stages: first, it generates cloze-style questions from unlabeled documents; second, it pre-trains a neural network on these clozes; and third, it fine-tunes the model on the small labeled dataset. This approach is more effective than prior methods like GDAN, which rely on reinforcement learning and require extensive labeled data.\n\nCloze questions are created by analyzing document structure—most begin with an introduction that summarizes the content. The first 20% of each document is treated as the introduction, and sentences from it are matched against the body. If a phrase in the introduction matches a passage and is recognized as a noun, verb, adjective phrase, or named entity, it is selected as an answer span. The corresponding passage is transformed into a cloze question by replacing the span with a placeholder, forming passage-question-answer triples. Triples with less than two overlapping words (excluding stop words) are discarded. The method generates 2.2 million clozes from Wikipedia and 1 million from PubMed, with manual analysis showing 76% of Wikipedia and 80% of PubMed clozes are answerable using passage content.\n\nThe cloze data is semantically rich—many clozes paraphrase the passage—providing strong signals for reading comprehension. Experiments show that using the full cloze dataset outperforms curated subsets based on Jaccard similarity, TF-IDF, or answer length. The system is tested on SQuAD, TriviaQA-Web, and BioASQ. On SQuAD and TriviaQA, it achieves over 50% F1 score using just 1% of the training data, outperforming both prior semi-supervised methods and a language modeling baseline. On BioASQ, it surpasses the previous year’s best system and improves over a SQuAD-transfer baseline. The gains are most significant for factual questions that match specific content in the documents.\n\nCompared to prior work, this method uses a simple, heuristic-based approach that is more effective than reinforcement learning-based question generation. Unlike domain adaptation methods that rely on manually curated datasets like SQuAD or Book Test, this system automatically constructs a domain-specific source dataset from the same domain as the target, eliminating manual effort. It is generalizable across domains with structured documents. Pretraining on cloze data yields strong results—BiDAF+SA achieves 58% F1 and 55% EM on the Wikipedia cloze dev set—showing the data is neither trivial nor overly difficult.\n\nOn SQuAD, the BiDAF+SA model exceeds 50% F1 with just 1% of training data (454 questions) and approaches 90% of the best performance with 10% labeled data. Cloze pretraining consistently outperforms the GDAN baseline, especially in low-resource settings like 1% data, where GDAN struggles due to its reliance on reinforcement learning. The same cloze dataset improves performance on both SQuAD and TriviaQA, while language modeling pretraining performs worse, highlighting the value of the cloze construction bias. On BioASQ, cloze pretraining provides a significant boost over the supervised baseline, though the improvement is smaller due to the dataset’s higher difficulty. This suggests that pretraining on domain-specific, unsupervised cloze questions enhances downstream performance, especially for factual, context-specific queries.\n\nRegression analysis reveals that pretraining boosts performance for questions with high lexical overlap between the question and the answer sentence, and for those with short answers. Questions with infrequent tokens in the training corpus also benefit significantly, as the cloze data covers a broader domain. Abbreviation questions see the largest gains, while \"why\" questions show minimal improvement, as they require reasoning or world knowledge not present in cloze questions. These findings suggest that cloze pretraining is most effective for factual, context-bound queries. Future work will explore active learning to select high-impact passages and questions for annotation, and extend cloze-style pretraining to other NLP tasks.",
+          "stored_tokens": 888,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ac5b059e108854b5995c7fecb348b28e03d4ef0a208aace6b652de376b4ec716",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 136, \"rendered_sha256\": \"ac5b059e108854b5995c7fecb348b28e03d4ef0a208aace6b652de376b4ec716\", \"stored_tokens\": 888, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"cloze_datasets\":{\"PubMed\":\"1M clozes\",\"Wikipedia\":\"2.2M clozes\"},\"cloze_generation\":\"Uses introduction sentences as templates; identifies matching phrases in body passages via exact string match and NLP entity recognition (CoreNLP/BANNER); replaces matched spans with placeholders to form Q&A triples; prunes triples with <2 word overlap (excluding stop words)\",\"comparison\":\"outperforms GDAN (BIBREF0) and language modeling baseline; better than transfer learning from SQuAD to BioASQ\",\"core_idea\":\"Generate cloze questions from unlabeled documents by leveraging document structure (introduction → body) to create factual, extractive QA pairs\",\"datasets_used\":[\"SQuAD\",\"TriviaQA-Web\",\"BioASQ\"],\"document_structure_assumption\":\"Introduction (first 20% of text) summarizes main body; answer candidates in intro are likely discussed in detail in body\",\"domain_adaptation_note\":\"Automatically constructed cloze dataset from same domain as target is more effective than manually curated source data\",\"key_findings\":\"Factual questions matching specific document parts benefit most from cloze pretraining; full cloze dataset performs better than curated subsets (by Jaccard, TF-IDF, or length)\",\"method\":\"semi-supervised QA using cloze-style questions\",\"performance\":{\"BioASQ\":\"outperforms previous year's best system\",\"SQuAD\":\"F1 >50% using 1% labeled data\",\"TriviaQA\":\"F1 >50% using 1% labeled data\"},\"pretraining_model\":\"BiDAF + Self-Attention (from BIBREF1)\",\"pretraining_results\":{\"EM\":\"0.55\",\"F1\":\"0.58\"}}",
+          "stored_tokens": 351,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3d05b18003cbc2b1a50068019244284f099cce29de649ddc9db4273c1376b2cd",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 673, \"rendered_sha256\": \"3d05b18003cbc2b1a50068019244284f099cce29de649ddc9db4273c1376b2cd\", \"stored_tokens\": 351, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"analysis\":\"Regression analysis shows cloze pretraining boosts questions with high lexical overlap to answer sentence; short answers and rare tokens benefit most; 'why' questions show minimal gain; gains are larger for factual, extractive questions; cloze construction biases toward contextually similar questions\",\"cloze_datasets\":{\"PubMed\":\"1M clozes\",\"Wikipedia\":\"2.2M clozes\"},\"cloze_generation\":\"Uses introduction sentences as templates; identifies matching phrases in body passages via exact string match and NLP entity recognition (CoreNLP/BANNER); replaces matched spans with placeholders to form Q&A triples; prunes triples with <2 word overlap (excluding stop words)\",\"comparison\":\"outperforms GDAN (BIBREF0) and language modeling baseline; better than transfer learning from SQuAD to BioASQ; significantly improves performance with little labeled data; outperforms SL baseline even at 1% labeled data; shows larger gains on SQuAD/TriviaQA than BioASQ; gains diminish with larger labeled sets\",\"conclusion\":\"Cloze pretraining significantly improves QA model performance, especially with limited labeled data; most effective for factual, extractive questions with strong lexical overlap to answer spans; future work includes active learning and extending to other NLP tasks\",\"core_idea\":\"Generate cloze questions from unlabeled documents by leveraging document structure (introduction → body) to create factual, extractive QA pairs\",\"datasets_used\":[\"SQuAD\",\"TriviaQA-Web\",\"BioASQ\"],\"document_structure_assumption\":\"Introduction (first 20% of text) summarizes main body; answer candidates in intro are likely discussed in detail in body\",\"domain_adaptation_note\":\"Automatically constructed cloze dataset from same domain as target is more effective than manually curated source data\",\"key_findings\":\"Factual questions matching specific document parts benefit most from cloze pretraining; full cloze dataset performs better than curated subsets (by Jaccard, TF-IDF, or length); cloze pretraining boosts F1 significantly at 1% labeled data; gains are largest for questions with high lexical overlap to answer sentence; short answers and rare tokens show large performance boosts; abbreviation questions gain most; 'why' questions show least improvement\",\"method\":\"semi-supervised QA using cloze-style questions\",\"performance\":{\"BioASQ\":\"MRR on factoid questions; F1 on list questions; improvement over SL baseline, though smaller due to higher difficulty\",\"SQuAD\":\"F1 >50% with 1% labeled data; approaches 90% of best performance with 10% data\",\"TriviaQA\":\"F1 >50% with 1% labeled data; approaches 90% of best performance with 10% data\",\"cloze_vs_lm\":\"cloze pretraining outperforms language modeling pretraining; shows bias toward factual, extractive questions\",\"full_dataset\":\"gains diminish as labeled data increases; full dataset performance converges with SL\",\"low_resource\":\"effective in 1% data setting; outperforms GDAN in low-resource cases\",\"question_type_analysis\":\"best gains on abbreviation (ABBR) questions; least on 'why' questions; high lexical overlap with answer sentence boosts performance; high overlap with whole passage reduces performance\"},\"pretraining_model\":\"BiDAF + Self-Attention (from BIBREF1)\",\"pretraining_results\":{\"EM\":\"0.55\",\"F1\":\"0.58\"}}",
+          "stored_tokens": 698,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ce943c4bf550881486ec3cd64e3d4b30733621de18968c05a38e1b953667a649",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 326, \"rendered_sha256\": \"ce943c4bf550881486ec3cd64e3d4b30733621de18968c05a38e1b953667a649\", \"stored_tokens\": 698, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Deep learning has shown strong performance in extractive Question Answering (QA), especially with large-scale labeled data. However, many real-world applications lack the resources to collect thousands of labeled question-answer pairs. To address this, semi-supervised QA methods leverage unlabeled data—easier and cheaper to obtain—to improve model performance. This work introduces a novel semi-supervised QA system that requires only a small set of labeled QA pairs and a set of base documents. The system operates in three stages: first, it generates cloze-style questions from unlabeled documents; second, it pre-trains a neural network on these clozes; and third, it fine-tunes the model on the small labeled dataset.\n\nCloze questions are constructed by exploiting the common structure of documents—most begin with an introduction that summarizes the main content. The first 20% of each document is treated as the introduction, and sentences from it are matched against the body of the document. If a phrase in the introduction matches a passage and is recognized as a noun phrase, verb phrase, adjective phrase, or named entity, it is selected as an answer span. The corresponding passage is then transformed into a cloze question by replacing the span with a placeholder. This creates passage-question-answer triples. To improve quality, triples with less than two overlapping words (excluding stop words) are pruned. The method generates 2.2 million clozes from Wikipedia and 1 million from PubMed, with manual analysis showing that 76% of Wikipedia and 80% of PubMed clozes can be answered using the passage content.\n\nThe cloze data is not only large but also semantically meaningful—many clozes paraphrase the passage, providing useful signals for reading comprehension. Experiments show that using the full cloze dataset outperforms curated subsets based on Jaccard similarity, TF-IDF, or answer length. The system is tested on three datasets: SQuAD, TriviaQA-Web, and BioASQ. On SQuAD and TriviaQA, it achieves over 50% F1 score using just 1% of the training data, outperforming both prior semi-supervised methods and a baseline using language modeling. On BioASQ, it surpasses the previous year’s best system and improves over a SQuAD-transfer baseline. The results indicate that factual questions matching specific document sections benefit most from cloze pretraining. This approach enables effective low-resource QA without relying on expensive, manually curated datasets.",
+          "stored_tokens": 506,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1228274df47d8e66c78d0c41c29e10d02945a6304d3d5dbf9fb8d9ff6e1e766f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1542, \"rendered_sha256\": \"1228274df47d8e66c78d0c41c29e10d02945a6304d3d5dbf9fb8d9ff6e1e766f\", \"stored_tokens\": 506, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Deep learning excels in extractive Question Answering (QA), especially with large labeled datasets, but real-world applications often lack such resources. To address this, a semi-supervised QA system is proposed that requires only a small set of labeled question-answer pairs and a set of base documents. The system operates in three stages: first, it generates cloze-style questions from unlabeled documents; second, it pre-trains a neural network on these clozes; and third, it fine-tunes the model on the small labeled dataset. This approach enables effective low-resource QA without relying on expensive, manually curated data.\n\nCloze questions are created by analyzing document structure—most begin with an introduction that summarizes the content. The first 20% of each document is treated as the introduction, and sentences from it are matched against the body. If a phrase in the introduction matches a passage and is recognized as a noun, verb, adjective phrase, or named entity, it is selected as an answer span. The corresponding passage is transformed into a cloze question by replacing the span with a placeholder, forming passage-question-answer triples. Triples with less than two overlapping words (excluding stop words) are pruned. Manual analysis shows that 76% of Wikipedia and 80% of PubMed clozes can be answered using passage content. The cloze data is semantically rich, often paraphrasing the passage, and outperforms curated subsets based on Jaccard similarity, TF-IDF, or answer length.\n\nThe system is tested on three datasets: SQuAD, TriviaQA-Web, and BioASQ. On SQuAD and TriviaQA, it achieves over 50% F1 score using just 1% of the training data, outperforming prior semi-supervised methods and a language modeling baseline. On BioASQ, it surpasses the previous year’s best system and improves over a SQuAD-transfer baseline. The gains are most significant in low-resource settings, where the model uses only a handful of labeled questions to reach a substantial portion of full-data performance. Cloze pretraining consistently outperforms language modeling pretraining, showing that the bias introduced by cloze construction is critical for performance.\n\nOn SQuAD, the BiDAF+SA model reaches over 50% F1 with just 1% of the training data (454 questions) and approaches 90% of the best performance with 10% labeled data. The improvement over supervised learning diminishes as labeled data increases, but cloze pretraining still outperforms the GDAN baseline, especially at 90% data. The same cloze dataset improves performance on both SQuAD and TriviaQA, demonstrating cross-domain generalization. On BioASQ, with only 899 training questions, cloze pretraining significantly boosts performance, though gains are smaller due to the dataset’s difficulty. This improvement is larger than prior pretraining on SQuAD, showing that unsupervised cloze construction from domain-specific data enhances downstream performance.\n\nRegression analysis reveals that pretraining benefits questions with high lexical overlap between the question and the answer sentence, and with short, specific answers. Questions with high overlap to the entire passage perform worse, likely because cloze construction favors local, context-specific phrasing. Questions involving abbreviations see the largest gains, while \"why\" questions—requiring reasoning—show minimal improvement. These findings suggest that cloze pretraining is most effective for factual, context-bound queries. Future work will explore active learning to select high-impact passages and questions for annotation, and extend cloze-style pretraining to other NLP tasks.",
+          "stored_tokens": 745,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8a3f4c429d0cc5c775ab3f329d688b95e54d98f67f71ae801214b9ead9610d14",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1303, \"rendered_sha256\": \"8a3f4c429d0cc5c775ab3f329d688b95e54d98f67f71ae801214b9ead9610d14\", \"stored_tokens\": 745, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"cloze_gen\":\"intro = first 20% of doc; find exact word matches between intro and body; if match is entity or phrase, create cloze by replacing with placeholder; prune if Q-P overlap <2 words (stop words excluded)\",\"cloze_sizes\":{\"PubMed\":\"1M\",\"Wikipedia\":\"2.2M\"},\"comparison\":\"better than GDAN and language modeling baseline; beats SQuAD transfer to BioASQ\",\"core_idea\":\"use unlabeled documents to generate cloze questions from intro-body matches\",\"datasets\":[\"SQuAD\",\"TriviaQA\",\"BioASQ\"],\"document_structure\":\"introductions summarize body; answer spans in intro often appear in body\",\"key_benefit\":\"factual questions matching specific content gain most from cloze pretraining; full dataset outperforms curated subsets\",\"method\":\"semi-supervised QA with cloze questions\",\"pretrain_models\":[\"GA Reader\",\"BiDAF+SA\"],\"pretrain_scores\":{\"BiDAF+SA\":{\"EM\":\"0.55\",\"F1\":\"0.58\"}},\"results\":{\"BioASQ\":\"outperforms prior year's best\",\"SQuAD\":\"F1 >50% with 1% labeled data\",\"TriviaQA\":\"F1 >50% with 1% labeled data\"}}",
+          "stored_tokens": 262,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "a1d4a2b92392c979003a0032d37718b130bb285254fb067263bb1c9cbbcb138d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1786, \"rendered_sha256\": \"a1d4a2b92392c979003a0032d37718b130bb285254fb067263bb1c9cbbcb138d\", \"stored_tokens\": 262, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"cloze_gen\":\"intro = first 20% of doc; find exact word matches between intro and body; if match is entity or phrase, create cloze by replacing with placeholder; prune if Q-P overlap <2 words (stop words excluded)\",\"cloze_sizes\":{\"PubMed\":\"1M\",\"Wikipedia\":\"2.2M\"},\"comparison\":\"outperforms GDAN and language modeling baseline; gains significant F1 on SQuAD, TriviaQA, and BioASQ with minimal labeled data; best on low-resource (1%) settings\",\"core_idea\":\"use unlabeled documents to generate cloze questions from intro-body matches; pretraining on cloze improves factual QA performance\",\"datasets\":[\"SQuAD\",\"TriviaQA\",\"BioASQ\"],\"document_structure\":\"introductions summarize body; answer spans in intro often appear in body\",\"key_benefit\":\"factual questions with high lexical overlap to answer spans gain most from cloze pretraining; cloze pretraining works best with 1% labeled data; same cloze dataset improves performance across SQuAD, TriviaQA, and BioASQ\",\"method\":\"semi-supervised QA with cloze questions\",\"pretrain_models\":[\"GA Reader\",\"BiDAF+SA\"],\"pretrain_scores\":{\"BiDAF+SA\":{\"EM\":\"0.55\",\"F1\":\"0.58\"}},\"results\":{\"BioASQ\":\"MRR on factoid questions; F1 on list questions; improvement over supervised baseline; smaller gain due to higher difficulty\",\"SQuAD\":\"F1 >50% with 1% labeled data; approaches 90% of best performance with 10% data\",\"TriviaQA\":\"F1 >50% with 1% labeled data; approaches 90% of best performance with 10% data\",\"cloze_vs_lm\":\"cloze pretraining outperforms LM pretraining; shows bias in cloze construction is beneficial\",\"question_type_analysis\":{\"abbreviation_questions\":\"large boost\",\"lexical_overlap_answer\":\"positive boost\",\"lexical_overlap_passage\":\"negative boost\",\"rare_tokens\":\"positive boost\",\"short_answers\":\"positive boost\",\"why_questions\":\"least improvement\"}}}",
+          "stored_tokens": 440,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b2e24ac02a934e20d854efe11ed0342ef33748b1fd0a3c78066d874c0384e6f1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1608, \"rendered_sha256\": \"b2e24ac02a934e20d854efe11ed0342ef33748b1fd0a3c78066d874c0384e6f1\", \"stored_tokens\": 440, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1804.00720"
+}

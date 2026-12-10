@@ -1,0 +1,327 @@
+{
+  "paper_id": "59187f3bb6c53194d6165731b4d5b4914f8e8061f709eadfba97269953a20421",
+  "block": 5,
+  "source_chunks": [
+    "Introduction and Background\nMany reinforcement learning algorithms are designed for relatively small discrete or continuous action spaces and so have trouble scaling. Text-adventure games—or interaction fictions—are simulations in which both an agents' state and action spaces are in textual natural language. An example of a one turn agent interaction in the popular text-game Zork1 can be seen in Fig. FIGREF1. Text-adventure games provide us with multiple challenges in the form of partial observability, commonsense reasoning, and a combinatorially-sized state-action space. Text-adventure games are structured as long puzzles or quests, interspersed with bottlenecks. The quests can usually be completed through multiple branching paths. However, games can also feature one or more bottlenecks. Bottlenecks are areas that an agent must pass through in order to progress to the next section of the game regardless of what path the agent has taken to complete that section of the quest BIBREF0. In this work, we focus on more effectively exploring this space and surpassing these bottlenecks—building on prior work that focuses on tackling the other problems.\nFormally, we use the definition of text-adventure games as seen in BIBREF1 and BIBREF2. These games are partially observable Markov decision processes (POMDPs), represented as a 7-tuple of $\\langle S,T,A,\\Omega , O,R, \\gamma \\rangle $ representing the set of environment states, mostly deterministic conditional transition probabilities between states, the vocabulary or words used to compose text commands, observations returned by the game, observation conditional probabilities, reward function, and the discount factor respectively. For our purposes, understanding the exact state and action spaces we use in this work is critical and so we define each of these in relative depth.\nAction-Space. To solve Zork1, the cannonical text-adventure games, requires the generation of actions consisting of up to five-words from a relatively modest vocabulary of 697 words recognized by the game’s parser. This results in $\\mathcal {O}(697^5)={1.64e14}$ possible actions at every step. To facilitate text-adventure game playing, BIBREF2 introduce Jericho, a framework for interacting with text-games. They propose a template-based action space in which the agent first selects a template, consisting of an action verb and preposition, and then filling that in with relevant entities $($e.g. $[get]$ $ [from] $ $)$. Zork1 has 237 templates, each with up to two blanks, yielding a template-action space of size $\\mathcal {O}(237 \\times 697^2)={1.15e8}$. This space is still far larger than most used by previous approaches applying reinforcement learning to text-based games.\nState-Representation. Prior work has shown that knowledge graphs are effective in terms of dealing with the challenges of partial observability $($BIBREF3 BIBREF3; BIBREF4$)$. A knowledge graph is a set of 3-tuples of the form $\\langle subject, relation, object \\rangle $. These triples are extracted from the observations using Stanford's Open Information Extraction (OpenIE) BIBREF5. Human-made text-adventure games often contain relatively complex semi-structured information that OpenIE is not designed to parse and so they add additional rules to ensure that the correct information is parsed. The graph itself is more or less a map of the world, with information about objects' affordances and attributes linked to the rooms that they are place in a map. The graph also makes a distinction with respect to items that are in the agent's possession or in their immediate surrounding environment. An example of what the knowledge graph looks like and specific implementation details can be found in Appendix SECREF14.\nBIBREF6 introduce the KG-A2C, which uses a knowledge graph based state-representation to aid in the section of actions in a combinatorially-sized action-space—specifically they use the knowledge graph to constrain the kinds of entities that can be filled in the blanks in the template action-space. They test their approach on Zork1, showing the combination of the knowledge graph and template action selection resulted in improvements over existing methods. They note that their approach reaches a score of 40 which corresponds to a bottleneck in Zork1 where the player is eaten by a “grue” (resulting in negative reward) if the player has not first lit a lamp. The lamp must be lit many steps after first being encountered, in a different section of the game; this action is necessary to continue exploring but doesn’t immediately produce any positive reward. That is, there is a long term dependency between actions that is not immediately rewarded, as seen in Figure FIGREF1. Others using artificially constrained action spaces also report an inability to pass through this bottleneck BIBREF7, BIBREF8. They pose a significant challenge for these methods because the agent does not see the correct action sequence to pass the bottleneck enough times. This is in part due to the fact that for that sequence to be reinforced, the agent needs to reach the next possible reward beyond the bottleneck.\nMore efficient exploration strategies are required to pass bottlenecks. Our contributions are two-fold. We first introduce a method that detects bottlenecks in text-games using the overall reward gained and the knowledge graph state. This method freezes the policy used to reach the bottleneck and restarts the training from there on out, additionally conducting a backtracking search to ensure that a sub-optimal policy has not been frozen. The second contribution explore how to leverage knowledge graphs to improve existing exploration algorithms for dealing with combinatorial action-spaces such as Go-Explore BIBREF9. We additionally present a comparative ablation study analyzing the performance of these methods on the popular text-game Zork1.\nExploration Methods\nIn this section, we describe methods to explore combinatorially sized action spaces such as text-games—focusing especially on methods that can deal with their inherent bottleneck structure. We first describe our method that explicitly attempts to detect bottlenecks and then describe how an exploration algorithm such as Go Explore BIBREF9 can leverage knowledge graphs.\nKG-A2C-chained An example of a bottleneck can be seen in Figure FIGREF1. We extend the KG-A2C algorithm as follows. First, we detect bottlenecks as states where the agent is unable to progress any further. We set a patience parameter and if the agent has not seen a higher score in patience steps, the agent assumes it has been limited by a bottleneck. Second, when a bottleneck is found, we freeze the policy that gets the agent to the state with the highest score. The agent then begins training a new policy from that particular state.\nSimply freezing the policy that led to the bottleneck, however, can potentially result in a policy one that is globally sub-optimal. We therefore employ a backtracking strategy that restarts exploration from each of the $n$ previous steps—searching for a more optimal policy that reaches that bottleneck. At each step, we keep track of a buffer of $n$ states and admissible actions that led up to that locally optimal state. We force the agent to explore from this state to attempt to drive it out of the local optima. If it is further unable to find itself out of this local optima, we refresh the training process again, but starting at the state immediately before the agent reaches the local optima. If this continues to fail, we continue to iterate through this buffer of seen states states up to that local optima until we either find a more optimal state or we run out of states to refresh from, in which we terminate the training algorithm.\nKG-A2C-Explore Go-Explore BIBREF9 is an algorithm that is designed to keep track of sub-optimal and under-explored states in order to allow the agent to explore upon more optimal states that may be a result of sparse rewards. The Go-Explore algorithm consists of two phases, the first to continuously explore until a set of promising states and corresponding trajectories are found on the basis of total score, and the second to robustify this found policy against potential stochasticity in the game. Promising states are defined as those states when explored from will likely result in higher reward trajectories. Since the text games we are dealing with are mostly deterministic, with the exception of Zork in later stages, we only focus on using Phase 1 of the Go-Explore algorithm to find an optimal policy. BIBREF10 look at applying Go-Explore to text-games on a set of simpler games generated using the game generation framework TextWorld BIBREF1. Instead of training a policy network in parallel to generate actions used for exploration, they use a small set of “admissible actions”—actions guaranteed to change the world state at any given step during Phase 1—to explore and find high reward trajectories. This space of actions is relatively small (of the order of $10^2$ per step) and so finding high reward trajectories in larger action-spaces such as in Zork would be infeasible\nGo-Explore maintains an archive of cells—defined as a set of states that map to a single representation—to keep track of promising states. BIBREF9 simply encodes each cell by keeping track of the agent's position and BIBREF10 use the textual observations encoded by recurrent neural network as a cell representation. We improve on this implementation by training the KG-A2C network in parallel, using the snapshot of the knowledge graph in conjunction with the game state to further encode the current state and use this as a cell representation. At each step, Go-Explore chooses a cell to explore at random (weighted by score to prefer more advanced cells). The KG-A2C will run for a number of steps, starting with the knowledge graph state and the last seen state of the game from the cell. This will generate a trajectory ",
+    "for the agent while further training the KG-A2C at each iteration, creating a new representation for the knowledge graph as well as a new game state for the cell. After expanding a cell, Go-Explore will continue to sample cells by weight to continue expanding its known states. At the same time, KG-A2C will benefit from the heuristics of selecting preferred cells and be trained on promising states more often.\nEvaluation\nWe compare our two exploration strategies to the following baselines and ablations:\nKG-A2C This is the exact same method presented in BIBREF6 with no modifications.\nA2C Represents the same approach as KG-A2C but with all the knowledge graph components removed. The state representation is text only encoded using recurrent networks.\nA2C-chained Is a variation on KG-A2C-chained where we use our policy chaining approach with the A2C method to train the agent instead of KG-A2C.\nA2C-Explore Uses A2C in addition to the exploration strategy seen in KG-A2C-Explore. The cell representations here are defined in terms of the recurrent network based encoding of the textual observation.\nFigure FIGREF10 shows that agents utilizing knowledge-graphs in addition to either enhanced exploration method far outperform the baseline A2C and KG-A2C. KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40, whereas A2C-Explore gets to the bottleneck but cannot surpass it.\nThere are a couple of key insights that can be drawn from these results The first is that the knowledge graph appears to be critical; it is theorized to help with partial observability. However the knowledge graph representation isn't sufficient in that the knowledge graph representation without enhanced exploration methods cannot surpass the bottleneck. A2C-chained—which explores without a knowledge graph—fails to even outperform the baseline A2C. We hypothesize that this is due to the knowledge graph aiding implicitly in the sample efficiency of bottleneck detection and subsequent exploration. That is, exploring after backtracking from a potentially detected bottleneck is much more efficient in the knowledge graph based agent.\nThe Go-Explore based exploration algorithm sees less of a difference between agents. A2C-Explore converges more quickly, but to a lower reward trajectory that fails to pass the bottleneck, whereas KG-A2C-Explore takes longer to reach a similar reward but consistently makes it through the bottleneck. The knowledge graph cell representation appears to thus be a better indication of what a promising state is as opposed to just the textual observation.\nComparing the advanced exploration methods when using the knowledge graph, we see that both agents successfully pass the bottleneck corresponding to entering the cellar and lighting the lamp and reach comparable scores within a margin of error. KG-A2C-chained is significantly more sample efficient and converges faster. We can infer that chaining policies by explicitly detecting bottlenecks lets us pass it more quickly than attempting to find promising cell representations with Go-Explore. This form of chained exploration with backtracking is particularly suited to sequential decision making problems that can be represented as acyclic directed graphs as in Figure FIGREF1.\nAppendix ::: Zork1\nZork1 is one of the first text-adventure games and heavily influences games released later in terms of narrative style and game structure. It is a dungeon crawler where the player must explore a vast world and collect a series of treasures. It was identified by BIBREF2 as a moonshot game and has been the subject of much work in leaning agents BIBREF12, BIBREF7, BIBREF11, BIBREF8. Rewards are given to the player when they collect treasures as well as when important intermediate milestones needed to further explore the world are passed. Figure FIGREF15 and Figure FIGREF1 show us a map of the world of Zork1 and the corresponding quest structure.\nThe bottleneck seen at a score of around 40 is when the player first enters the cellar on the right side of the map. The cellar is dark and you need to immediately light the lamp to see anything. Attempting to explore the cellar in the dark results in you being instantly killed by a monster known as a “grue”.\nAppendix ::: Knowledge Graph Rules\nWe make no changes from the graph update rules used by BIBREF6. Candidate interactive objects are identified by performing part-of-speech tagging on the current observation, identifying singular and proper nouns as well as adjectives, and are then filtered by checking if they can be examined using the command $examine$ $OBJ$. Only the interactive objects not found in the inventory are linked to the node corresponding to the current room and the inventory items are linked to the “you” node. The only other rule applied uses the navigational actions performed by the agent to infer the relative positions of rooms, e.g. $\\langle kitchen,down,cellar \\rangle $ when the agent performs $go$ $down$ when in the kitchen to move to the cellar.\nAppendix ::: Hyperparameters\nHyperparameters used for our agents are given below. Patience and buffer size are used for the policy chaining method as described in Section SECREF2. Cell step size is a parameter used for Go-Explore and describes how many steps are taken when exploring in a given cell state. Base hyperparameters for KG-A2C are taken from BIBREF6 and the same parameters are used for A2C."
+  ],
+  "questions": [
+    {
+      "id": "3c1ef39c9ae5336afa8c7d3501bd8d24dc655c17ebf6c75f",
+      "question": "What are the results from these proposed strategies?",
+      "references": [
+        "Reward of 11.8 for the A2C-chained model, 41.8 for the KG-A2C-chained model, 40 for A2C-Explore and 44 for KG-A2C-Explore.",
+        "KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40"
+      ],
+      "native_question": "c5abe97625b9e1c8de8208e15d59c704a597b88c",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": true,
+              "fully_in_passages": false,
+              "source_offsets": [],
+              "text": "Figure 2: Ablation results on Zork1, averaged across 5 independent runs."
+            }
+          ],
+          "id": "3c5b848e4c3adce404df5db8ad33e8c9d7beaa55",
+          "kind": "cites_float",
+          "reference": "Reward of 11.8 for the A2C-chained model, 41.8 for the KG-A2C-chained model, 40 for A2C-Explore and 44 for KG-A2C-Explore."
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11104,
+                  11401
+                ]
+              ],
+              "text": "Figure FIGREF10 shows that agents utilizing knowledge-graphs in addition to either enhanced exploration method far outperform the baseline A2C and KG-A2C. KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40, whereas A2C-Explore gets to the bottleneck but cannot surpass it."
+            }
+          ],
+          "id": "955ce5af24c0a73ea5493aa343c318e8d91c2762",
+          "kind": "text",
+          "reference": "KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "KG-A2C-chained and KG-A2C-Explore pass bottleneck",
+            "f1": 0.6666666666666666,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "KG-A2C-chained converges faster and is significantly more sample-efficient than Go-Explore",
+            "f1": 0.20000000000000004,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "KG-A2C with exploration methods outperforms A2C and baseline KG-A2C",
+            "f1": 0.10526315789473685,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "KG-A2C-chained and KG-A2C-Explore pass bottleneck (score 40); A2C-Explore reaches bottleneck but fails to surpass it; knowledge graph is critical for partial observability and sample efficiency; without enhanced exploration, KG alone is insufficient; A2C-chained fails to outperform A2C; KG-A2C-chained converges faster and is more sample-efficient than KG-A2C-Explore; knowledge graph cell representations better indicate promising states than textual observation; Go-Explore shows smaller performance gap; KG-A2C-Explore takes longer but consistently passes bottleneck; chaining policies via backtracking",
+            "f1": 0.1686746987951807,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.20000000000000004,
+            "prediction": "KG-A2C-chained converges faster and is significantly more sample-efficient than Go-Explore"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.3018867924528302,
+            "prediction": "KG-A2C with exploration methods outperforms A2C and baseline KG-A2C; KG-A2C-chained and KG-A2C-Explore both pass bottleneck at score 40; A2C-Explore fails to surpass it; KG-A2C-chained converges faster and is more sample-efficient; Go-Explore shows less difference between agents; KG-A2C-Explore takes longer but consistently passes bottleneck"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": true,
+          "f1": 1.0,
+          "prediction": "KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.6896551724137931,
+          "prediction": "KG-A2C-chained and KG-A2C-Explore both pass the bottleneck of a score of 40, whereas A2C-Explore gets to the bottleneck but cannot surpass it."
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.5000000000000001,
+          "prediction": "The proposed strategies enable agents to pass the bottleneck at a score of 40, with KG-A2C-chained being more sample efficient and converging faster than KG-A2C-Explore."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.5000000000000001,
+          "prediction": "The proposed strategies enable agents to pass the bottleneck at a score of 40, with KG-A2C-chained being more sample efficient and converging faster than KG-A2C-Explore."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.29411764705882354,
+          "prediction": "KG-A2C-chained and KG-A2C-Explore pass the bottleneck; A2C-Explore reaches but fails to surpass it; KG improves exploration and sample efficiency; KG cell representation outperforms text-only encoding."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.15789473684210525,
+          "prediction": "KG-A2C outperforms A2C and A2C-chained; Go-Explore enables faster convergence but only reaches bottleneck, while KG-A2C-Explore consistently passes it; bottleneck detection and backtracking improve sample efficiency and policy robustness."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.17647058823529413,
+          "prediction": "The knowledge graph combined with enhanced exploration methods significantly outperforms baselines by successfully passing the bottleneck and achieving higher scores, with KG-A2C-chained being more sample efficient."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text-adventure games like Zork present unique challenges due to their large, combinatorial action spaces and partial observability. Actions are formed from up to five words drawn from a 697-word vocabulary, yielding over 160 trillion possible actions per step. To manage this, Jericho uses templates—237 verb-preposition pairs with up to two blanks—reducing the action space to about 115 million combinations. These games are modeled as POMDPs with state, transition, observation, reward, and discount components. The state is represented via a knowledge graph, built from observations using OpenIE, capturing object relationships, affordances, and spatial context. This graph distinguishes between items in possession and in the immediate environment.\n\nBottlenecks—critical points where progress is mandatory regardless of path—pose major challenges. In Zork, a key bottleneck requires lighting a lamp far after first encountering it, with no immediate reward. Agents fail to pass such bottlenecks because they lack long-term reward signals and cannot learn the required sequence. Prior methods like KG-A2C use knowledge graphs to constrain actions and achieve a score of 40, just before being eaten by a “grue,” highlighting the difficulty of overcoming these delays.\n\nWe introduce two key contributions. First, a bottleneck detection method that monitors reward stability and freezes the policy reaching a local maximum. To avoid suboptimal policies, we use backtracking: we restart training from each of the previous $n$ steps, exploring alternative paths to escape local optima. If no improvement is found, we continue backtracking until either a better path is discovered or the buffer is exhausted. Second, we enhance Go-Explore by using the knowledge graph and game state to encode cell representations, enabling more informed exploration of promising states. This improves trajectory discovery in sparse-reward environments, allowing agents to navigate bottlenecks more effectively.",
+          "stored_tokens": 388,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "8c582e75c90cb414d8eb187514b908350d1276e134b39815f0ae65a63acae611",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 124, \"rendered_sha256\": \"8c582e75c90cb414d8eb187514b908350d1276e134b39815f0ae65a63acae611\", \"stored_tokens\": 388, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text-adventure games like Zork feature vast action spaces and partial observability, with over 160 trillion possible actions formed from a 697-word vocabulary. Jericho reduces this using 237 verb-preposition templates, cutting the space to about 115 million combinations. These games are modeled as POMDPs, with states represented by knowledge graphs built from observations via OpenIE, capturing object relationships, affordances, and spatial context. Items are distinguished between those in possession and in the immediate environment.\n\nA key challenge is bottlenecks—critical points requiring long-term actions with no immediate reward. In Zork1, a major bottleneck occurs when entering the cellar, where the player must light a lamp immediately or be killed by a “grue.” Prior methods like KG-A2C achieve a score of 40 but fail to surpass it, highlighting the difficulty of navigating such delays. We introduce two key advances: a bottleneck detection method that monitors reward stability and freezes policies at local maxima, followed by backtracking—restarting training from prior steps to explore alternative paths. If no improvement is found, backtracking continues until a better path is discovered or the buffer is exhausted.\n\nWe enhance Go-Explore by encoding cell representations using the knowledge graph and game state, enabling more informed exploration. This allows agents to better identify promising states in sparse-reward environments. Evaluation against baselines shows that knowledge graphs are critical for handling partial observability, but alone are insufficient without enhanced exploration. A2C-chained and KG-A2C-Explore both pass the bottleneck, while A2C-Explore fails to surpass it. KG-A2C-chained converges faster due to policy chaining, which efficiently detects and navigates bottlenecks. Go-Explore is less effective in distinguishing promising states, as textual observation alone is less reliable than knowledge-graph-based representations. Both advanced methods successfully reach the cellar and light the lamp, achieving comparable scores with improved sample efficiency.",
+          "stored_tokens": 401,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6a0b4e2938237d066c5e039b5e225183a717025234e7c26c5f05f936f7dc33ee",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 111, \"rendered_sha256\": \"6a0b4e2938237d066c5e039b5e225183a717025234e7c26c5f05f936f7dc33ee\", \"stored_tokens\": 401, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"action_space\":\"Zork1 has 697 words, leading to 1.64e14 possible 5-word actions; Jericho uses 237 templates with up to two blanks, reducing space to 1.15e8 actions.\",\"bottlenecks\":\"Game sections agents must pass through regardless of path; e.g., in Zork1, lighting a lamp before being eaten by a grue; long-term dependencies, no immediate reward.\",\"evaluation\":\"Ablation study on Zork1 shows effectiveness of bottleneck detection and knowledge graph integration in overcoming long-term dependencies and bottlenecks.\",\"go_explore\":\"Explores under-explored states to find high-reward trajectories; uses cell representations (state + knowledge graph) to track promising states; phase 1 finds trajectories, phase 2 robustifies policy.\",\"improvements\":\"Enhances Go-Explore with knowledge graph-based state encoding; uses KG-A2C to generate trajectories from cell states; improves exploration in sparse-reward, bottleneck-heavy environments.\",\"kg_a2c\":\"Uses knowledge graph to constrain template actions; achieves score 40 in Zork1 (bottleneck); fails to pass bottlenecks due to sparse rewards and long-term dependencies.\",\"kg_a2c_chained\":\"Detects bottlenecks via reward stagnation; freezes policy at bottleneck state; uses backtracking to explore prior states to avoid local optima; restarts from previous states if stuck.\",\"state_representation\":\"Knowledge graphs (triples: subject, relation, object) extracted via OpenIE; track objects, affordances, possession, and environment; used to constrain template actions.\",\"text_adventure_games\":\"Simulations with textual state and action spaces; involve partial observability, commonsense reasoning, and combinatorially large state-action spaces.\"}",
+          "stored_tokens": 368,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0900dd4da51747c1a1ca2dfa8c18c868fb1c7741090efe1f21fa9c4f4be91b64",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 144, \"rendered_sha256\": \"0900dd4da51747c1a1ca2dfa8c18c868fb1c7741090efe1f21fa9c4f4be91b64\", \"stored_tokens\": 368, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"action_space\":\"Zork1 has 697 words, 1.64e14 possible 5-word actions; Jericho uses 237 templates with up to two blanks, reducing actions to 1.15e8.\",\"bottlenecks\":\"Score 40 bottleneck: entering cellar, must light lamp immediately or be eaten by grue; long-term dependencies, sparse rewards.\",\"evaluation\":\"KG-A2C-chained and KG-A2C-Explore pass bottleneck; A2C-Explore reaches it but fails to surpass; KG-A2C-chained converges faster and is more sample-efficient; knowledge graph critical for partial observability and bottleneck detection.\",\"go_explore\":\"Samples cells by weight after expansion; uses cell state + KG to track promising states; KG-A2C-Explore takes longer but consistently passes bottleneck; A2C-Explore converges faster but fails at bottleneck.\",\"improvements\":\"KG-A2C enhanced with state encoding and exploration; KG-A2C-chained detects bottlenecks via reward stagnation, freezes policy, backtracks, restarts; improves policy efficiency in sparse, bottleneck-heavy environments.\",\"kg_a2c\":\"Uses KG to constrain actions; achieves score 40; fails to pass bottleneck due to sparse rewards and long-term dependencies.\",\"kg_a2c_chained\":\"Detects bottlenecks via reward stagnation; freezes policy, backtracks, explores prior states; restarts from previous states; more sample-efficient than Go-Explore.\",\"knowledge_graph_rules\":\"Interactive objects identified via POS tagging (nouns, adjectives), filtered by $examine$ command; inventory linked to 'you' node; room navigation inferred from actions (e.g., $go$ down → $kitchen, down, cellar$).\",\"state_representation\":\"KG triples (subject, relation, object) from OpenIE; tracks objects, affordances, possession; used to constrain actions and represent promising states; outperforms text-only encoding in identifying high-reward states.\",\"text_adventure_games\":\"Text-based, partial observability, commonsense reasoning, combinatorially large state-action spaces; Zork1 is a dungeon crawler with narrative influence and moonshot status; rewards for treasure collection and milestones.\"}",
+          "stored_tokens": 458,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c4802034742e50b1f04bffede61fe8eedefb9b226dd5dc4aa2aaaaab5fdaf583",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 54, \"rendered_sha256\": \"c4802034742e50b1f04bffede61fe8eedefb9b226dd5dc4aa2aaaaab5fdaf583\", \"stored_tokens\": 458, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text-adventure games like Zork present unique challenges due to their large, combinatorial action and state spaces, partial observability, and complex narrative structures. Actions in these games are composed of up to five words from a vocabulary of 697 words, resulting in approximately 1.64 × 10¹⁴ possible actions per step. To manage this, Jericho introduces a template-based action space with 237 templates—each containing up to two blanks—reducing the effective action space to about 1.15 × 10⁸ options. Despite this, the space remains vast and difficult to navigate for reinforcement learning agents.\n\nThe environment is formally modeled as a partially observable Markov decision process (POMDP) with the 7-tuple ⟨S, T, A, Ω, O, R, γ⟩, where S represents states, T transition probabilities, A the action space, Ω observations, O observation probabilities, R the reward function, and γ the discount factor. State representation is enhanced using knowledge graphs—structured sets of ⟨subject, relation, object⟩ triples—extracted from game observations via OpenIE, with manual rules added to ensure accurate parsing of complex game content. These graphs encode object affordances, room layouts, and item locations, distinguishing between items in possession and in the immediate environment.\n\nPrior work, such as KG-A2C, leverages knowledge graphs to constrain template actions, improving performance on Zork1. However, agents still struggle with bottlenecks—critical game sections that must be passed regardless of prior paths. A key bottleneck in Zork1 occurs when the player is eaten by a “grue” unless they first light a lamp, which appears far from the initial encounter. This creates long-term dependencies with no immediate reward, making it hard for agents to learn the correct sequence. Existing methods often fail to pass such bottlenecks due to insufficient exploration of delayed reward paths.\n\nTo address this, we introduce two key contributions. First, a bottleneck detection method monitors reward progression and uses a patience threshold to identify when an agent is stuck. Upon detection, the policy leading to the bottleneck is frozen, and training restarts from that state. To avoid suboptimal policies, a backtracking strategy is employed: the agent explores backward through a buffer of previous states, attempting to find a better path to the bottleneck. If no improvement is found, the process repeats from earlier states until either a better policy is discovered or the buffer is exhausted.\n\nSecond, we enhance Go-Explore, an exploration algorithm that tracks promising states (cells) to find high-reward trajectories. Instead of using only position or observation encodings, we use a knowledge graph snapshot combined with the current game state to create richer cell representations. This allows more informed exploration in the vast action space. The algorithm selects cells at random, weighted by score, and uses the KG-A2C network to generate trajectories from them, enabling more effective navigation through complex, reward-sparse environments.",
+          "stored_tokens": 613,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "306c454f7ae3350ce4036cffb1654b37d35c5dddc19139502863e518b88fbc76",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 411, \"rendered_sha256\": \"306c454f7ae3350ce4036cffb1654b37d35c5dddc19139502863e518b88fbc76\", \"stored_tokens\": 613, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text-adventure games like Zork present immense challenges due to their vast action spaces, partial observability, and complex narrative structures. Actions are composed of up to five words from a 697-word vocabulary, yielding approximately 1.64 × 10¹⁴ possible actions per step. Jericho reduces this with 237 template-based actions—each with up to two blanks—cutting the effective space to about 1.15 × 10⁸ options. Despite this, the environment remains difficult for reinforcement learning agents due to sparse rewards and long-term dependencies.\n\nThe game is modeled as a POMDP ⟨S, T, A, Ω, O, R, γ⟩, where state representation is enhanced using knowledge graphs derived from observations via OpenIE. These graphs encode object affordances, room layouts, and item locations, distinguishing between items in possession and in the environment. Manual rules refine parsing, linking interactive objects (identified via POS tagging and examine commands) to rooms or the “you” node, and inferring room relationships from navigation actions like “go down.”\n\nA key bottleneck in Zork1 occurs at a score of 40 when the player enters a dark cellar and must immediately light a lamp to avoid being eaten by a grue. This creates a long-term dependency with no immediate reward, making it hard for agents to learn the correct sequence. Existing methods often fail to pass such bottlenecks due to insufficient exploration of delayed reward paths.\n\nWe introduce two key improvements. First, a bottleneck detection method uses a patience threshold to identify when an agent is stuck. Upon detection, the policy leading to the bottleneck is frozen, and training restarts from that state. A backtracking strategy explores previous states in a buffer to find a better path. If no improvement is found, the process repeats until a better policy is discovered or the buffer is exhausted.\n\nSecond, we enhance Go-Explore by using a knowledge graph snapshot combined with the current game state to create richer cell representations. Instead of relying solely on textual observations, this enables more informed exploration. Cells are sampled randomly but weighted by score, and trajectories are generated using the KG-A2C network. This allows more effective navigation in sparse, complex environments.\n\nEvaluation shows that knowledge graphs are critical for handling partial observability. However, they alone are insufficient without enhanced exploration. A2C-Explore, which uses only text-based encodings, fails to pass the bottleneck, while KG-A2C-Explore consistently succeeds. Go-Explore with knowledge graph representations outperforms text-only versions in identifying promising states.\n\nAmong the methods, KG-A2C-chained—using policy chaining and bottleneck detection—converges faster and is significantly more sample-efficient than Go-Explore. This suggests that explicitly detecting and backtracking from bottlenecks is more effective than exploring through randomly sampled cells. Both methods successfully pass the cellar bottleneck and reach comparable scores, with chaining being better suited for sequential, acyclic decision problems. The knowledge graph not only improves state representation but also enhances sample efficiency in bottleneck detection and exploration.",
+          "stored_tokens": 626,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "21a037b3e962bdd3ff16321d5ccdfa17b986962b43fe4032f7c363bf7bb385bb",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 398, \"rendered_sha256\": \"21a037b3e962bdd3ff16321d5ccdfa17b986962b43fe4032f7c363bf7bb385bb\", \"stored_tokens\": 626, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"backtracking_strategy\":\"Restarts training from previous n steps to avoid sub-optimal policies; maintains buffer of n states/actions; iterates until better policy found or buffer exhausted.\",\"bottleneck_detection\":\"Detects bottlenecks when agent fails to improve score over patience steps; freezes policy leading to bottleneck state.\",\"bottlenecks\":\"Game sections agents must pass through regardless of path; e.g., in Zork1, the agent must light a lamp before being eaten by a grue; long-term dependency without immediate reward.\",\"cell_representation\":\"State representation in Go-Explore; enhanced with knowledge graph and game state; used to weight random exploration of promising states.\",\"exploration_challenges\":\"Combinatorial action spaces, partial observability, sparse rewards, long-term dependencies, and bottlenecks hinder effective policy learning.\",\"go_explore\":\"Algorithm that tracks under-explored states to find high-reward trajectories; two phases; in text games, only Phase 1 used due to determinism.\",\"go_explore_improvement\":\"Uses KG-A2C snapshots with knowledge graph and game state to encode cell representations; improves state representation over simple position or observation encoding.\",\"kg_a2c\":\"Uses knowledge graph to constrain template actions; achieves score of 40 in Zork1 (bottleneck); fails to pass bottlenecks due to lack of long-term reward signals.\",\"knowledge_graph\":\"3-tuple structure <subject, relation, object>; extracted via OpenIE; tracks objects, affordances, attributes, and possession; used to constrain actions and represent world state.\",\"performance_comparison\":\"Ablation study on Zork1 evaluates bottleneck detection and knowledge graph integration in exploration methods.\",\"text_adventure_games\":\"Simulations with textual state and action spaces; involve partial observability, commonsense reasoning, and combinatorially large state-action spaces.\",\"zork1_action_space\":\"Up to 5-word actions from 697-word vocabulary; total actions: 1.64e14; template-based actions (237 templates, up to 2 blanks) reduce to 1.15e8.\"}",
+          "stored_tokens": 429,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a957c54041a7ab20f28625e1b4627c33764d1dcbef9df5b24c917c3828a8d9d4",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 595, \"rendered_sha256\": \"a957c54041a7ab20f28625e1b4627c33764d1dcbef9df5b24c917c3828a8d9d4\", \"stored_tokens\": 429, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"appendix_kg_rules\":\"Interactive objects identified via POS tagging and $examine$ command; only non-inventory items linked to current room; inventory items linked to 'you' node; room relationships inferred from navigation actions like $go$ down.\",\"appendix_zork1\":\"Zork1 is a narrative-driven dungeon crawler with a complex world and quest structure; identified as a moonshot game; rewards for treasure collection and milestone passage; map and quest structure shown in FIGREF15 and FIGREF1.\",\"backtracking_strategy\":\"Restarts training from previous n steps to avoid sub-optimal policies; maintains buffer of n states/actions; iterates until better policy found or buffer exhausted; improves sample efficiency by enabling efficient exploration after bottleneck detection.\",\"bottleneck_detection\":\"Detects bottlenecks when agent fails to improve score over patience steps; freezes policy to prevent degradation; critical for passing score thresholds like 40 in Zork1; enables policy chaining and backtracking.\",\"bottlenecks\":\"Game sections agents must pass through regardless of path; e.g., in Zork1, entering cellar requires immediate lamp lighting to avoid grue; long-term dependency without immediate reward; score of 40 marks entry into cellar.\",\"cell_representation\":\"Enhanced with knowledge graph and game state; better indicates promising states than raw textual observation; used to weight random exploration in Go-Explore; improves sample efficiency and policy convergence.\",\"evaluation_baselines\":\"KG-A2C (baseline), A2C (text-only), A2C-chained (policy chaining without KG), A2C-Explore (A2C + Go-Explore with text encoding); KG-A2C with exploration methods outperform all baselines.\",\"exploration_challenges\":\"Combinatorial action spaces, partial observability, sparse rewards, long-term dependencies, and bottlenecks hinder effective policy learning; knowledge graph helps with partial observability but not alone.\",\"exploration_hypothesis\":\"Knowledge graph aids in sample efficiency by enabling efficient backtracking after bottleneck detection; policy chaining with backtracking is more effective than Go-Explore for acyclic sequential decision problems.\",\"go_explore\":\"Algorithm that tracks under-explored states to find high-reward trajectories; two phases; in text games, only Phase 1 used due to determinism; samples cells by weight after expansion; slower convergence but consistently passes bottlenecks.\",\"go_explore_improvement\":\"Uses KG-A2C snapshots with knowledge graph and game state to encode cell representations; improves state representation over simple position or observation encoding; better identifies promising states.\",\"hyperparameters\":\"Patience and buffer size used for policy chaining; cell step size for Go-Explore; base hyperparameters from BIBREF6 used for KG-A2C and A2C; consistent across methods.\",\"kg_a2c\":\"Uses knowledge graph to constrain template actions; achieves score of 40 in Zork1 (bottleneck); fails to pass bottlenecks without enhanced exploration; state representation includes text and KG components.\",\"knowledge_graph\":\"3-tuple structure <subject, relation, object>; extracted via OpenIE; tracks objects, affordances, attributes, and possession; links interactive objects to room/inventory; infers room relationships from navigation actions; critical for partial observability.\",\"knowledge_graph_role\":\"Critical for partial observability and sample efficiency; enables efficient bottleneck detection and exploration; without enhanced exploration, cannot surpass bottleneck; improves state representation and policy selection.\",\"performance_comparison\":\"KG-A2C with exploration methods outperforms A2C and baseline KG-A2C; KG-A2C-chained and KG-A2C-Explore both pass bottleneck at score 40; A2C-Explore fails to surpass it; KG-A2C-chained converges faster and is more sample-efficient; Go-Explore shows less difference between agents; KG-A2C-Explore takes longer but consistently passes bottleneck.\",\"text_adventure_games\":\"Simulations with textual state and action spaces; involve partial observability, commonsense reasoning, and combinatorially large state-action spaces; Zork1 is a key example with narrative-driven structure.\",\"zork1_action_space\":\"Up to 5-word actions from 697-word vocabulary; total actions: 1.64e14; template-based actions (237 templates, up to 2 blanks) reduce to 1.15e8.\",\"zork1_bottleneck\":\"Score of 40 marks entry into cellar; must light lamp immediately to avoid grue; failure to do so results in instant death; requires long-term planning and immediate action.\"}",
+          "stored_tokens": 933,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "3ebb64539c2bb0257a3072d5c34d2dee441a7c144ab95a4e3708a564b6eb1056",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 91, \"rendered_sha256\": \"3ebb64539c2bb0257a3072d5c34d2dee441a7c144ab95a4e3708a564b6eb1056\", \"stored_tokens\": 933, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Text-adventure games like Zork present unique challenges due to their large, combinatorial action and state spaces, partial observability, and complex narrative structures. Actions in these games are composed of up to five words from a vocabulary of 697 words, resulting in approximately 164 trillion possible actions per step. To manage this, Jericho introduces a template-based action space with 237 templates—each with up to two blanks—reducing the effective action space to around 115 million, though still vast compared to typical reinforcement learning settings.\n\nThe environment is formally modeled as a POMDP with a 7-tuple: states (S), transitions (T), actions (A), observations (O), observation probabilities (Ω), rewards (R), and discount factor (γ). The state is represented via a knowledge graph—a set of triples ⟨subject, relation, object⟩—extracted from game observations using OpenIE, augmented with manual rules to handle complex or ambiguous text. This graph encodes object affordances, room layouts, and item locations, distinguishing between items in possession and in the immediate environment.\n\nPrior work, such as KG-A2C, leverages the knowledge graph to constrain template actions, improving performance on Zork. However, agents still struggle with bottlenecks—critical points where progress is blocked despite no immediate reward. A key bottleneck in Zork occurs when the player is eaten by a “grue” unless a lamp is lit, which happens far later in the game. This creates long-term dependencies that are not reinforced until after the bottleneck, making it difficult for agents to learn the correct sequence.\n\nTo address this, we introduce a bottleneck detection method that monitors reward progression. If an agent fails to improve over a set number of steps, it is flagged as being stuck in a bottleneck. The policy leading to that state is then frozen, and training restarts from that point. To avoid suboptimal policies, a backtracking strategy is employed: the agent explores backward through a buffer of previous states, attempting to find a better path to the bottleneck. If no improvement is found, the process repeats from earlier states until either a better trajectory is discovered or the buffer is exhausted.\n\nWe also enhance Go-Explore, a method designed to find high-reward trajectories by tracking promising states (cells). Instead of using only position or observation encodings, we use a knowledge graph snapshot combined with the current game state to create richer cell representations. This allows more informed exploration, especially in sparse-reward environments. The agent selects cells at random, weighted by their score, and uses the KG-A2C network to generate trajectories from them, enabling more effective navigation through complex, bottlenecked game paths.",
+          "stored_tokens": 553,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "dd53efb99ba503600d5838cedaf25db7b7cd9a89087d4b00bbc026b94d91622c",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1495, \"rendered_sha256\": \"dd53efb99ba503600d5838cedaf25db7b7cd9a89087d4b00bbc026b94d91622c\", \"stored_tokens\": 553, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Text-adventure games like Zork present massive challenges due to vast action spaces, partial observability, and complex narratives. Actions are composed of up to five words from a 697-word vocabulary, yielding 164 trillion possible combinations. Jericho reduces this with 237 template-based actions—each with up to two blanks—cutting the effective space to around 115 million. The environment is modeled as a POMDP with states, transitions, actions, observations, observation probabilities, rewards, and a discount factor. The state is captured via a knowledge graph—triples ⟨subject, relation, object⟩—extracted from game text using OpenIE and augmented with manual rules. This graph encodes object affordances, room layouts, and item locations, distinguishing between items in possession and in the environment.\n\nPrior work, such as KG-A2C, uses the knowledge graph to constrain actions and improve performance. Yet agents still struggle with bottlenecks—critical points where progress stalls despite no immediate reward. A key bottleneck in Zork1 occurs when the player enters the cellar and fails to light a lamp, resulting in instant death by a “grue.” This long-term dependency is not reinforced until after the event, making it hard for agents to learn the correct sequence. To address this, we introduce bottleneck detection: if an agent fails to improve over a set number of steps, it is flagged as stuck. The policy leading to that state is frozen, and training restarts from that point. A backtracking strategy explores previous states to find a better path; if no improvement is found, the process repeats from earlier states.\n\nWe enhance Go-Explore by using a knowledge graph snapshot combined with the current game state to create richer cell representations. Instead of relying solely on textual observations, this method enables more informed exploration. Cells are sampled randomly but weighted by their score, and trajectories are generated using the KG-A2C network. This allows more effective navigation through complex, bottlenecked paths. During training, the knowledge graph and game state are updated dynamically, creating new representations at each iteration. After expanding a cell, Go-Explore continues sampling weighted cells to expand known states, while KG-A2C is trained on promising, high-scoring states.\n\nEvaluation shows that knowledge graphs are critical for handling partial observability. However, they are not sufficient alone—agents without enhanced exploration fail to surpass the bottleneck. A2C-chained, which explores without a knowledge graph, underperforms baseline A2C. We hypothesize that the knowledge graph improves sample efficiency in bottleneck detection and exploration. Go-Explore shows modest gains: A2C-Explore converges faster but fails to pass the bottleneck, while KG-A2C-Explore takes longer but consistently succeeds. The knowledge graph-based cell representation better identifies promising states than text-only encodings.\n\nAmong advanced methods, KG-A2C-chained outperforms KG-A2C-Explore in sample efficiency, converging faster due to explicit policy chaining and bottleneck detection. This approach is especially effective in sequential decision problems modeled as acyclic directed graphs. The bottleneck at a score of 40—entering the cellar and lighting the lamp—is a key milestone in Zork1, a foundational text-adventure game known for its narrative depth and complex world structure. The game rewards treasure collection and intermediate milestones, with the cellar being a critical, high-risk zone. The knowledge graph rules identify interactive objects via part-of-speech tagging and examine commands, linking only non-inventory items to the current room. Room relationships are inferred from navigational actions, such as “go down” from kitchen to cellar.",
+          "stored_tokens": 739,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "dd9056ae44ec95697c0ee8348278641e649487699f487eac15fd9b0ab9c37844",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1309, \"rendered_sha256\": \"dd9056ae44ec95697c0ee8348278641e649487699f487eac15fd9b0ab9c37844\", \"stored_tokens\": 739, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"bottlenecks\":\"Game sections agents must pass through regardless of path; e.g., in Zork1, lighting a lamp before being eaten by a grue; long-term dependencies exist; cause agents to fail due to sparse rewards.\",\"contributions\":[\"Detect bottlenecks via reward stagnation and freeze policy at bottleneck; use backtracking to avoid sub-optimal policies\",\"Enhance Go-Explore with knowledge graph-based state encoding to improve exploration in text games\"],\"exploration_challenges\":\"Combinatorial action spaces, sparse rewards, long-term dependencies, partial observability; require efficient exploration to pass bottlenecks.\",\"go_explore\":\"Algorithm that tracks under-explored states to find high-reward trajectories; two phases; in text games, only Phase 1 used due to determinism.\",\"go_explore_improvement\":\"Uses KG-A2C snapshots with knowledge graph and game state to encode cell representations; improves state tracking over position or observation alone.\",\"kg_a2c\":\"Uses knowledge graph to constrain template actions; achieves score of 40 in Zork1 (bottleneck); fails to pass bottlenecks without explicit exploration strategies.\",\"kg_a2c_chained\":\"Detects bottlenecks via reward stagnation; freezes policy at bottleneck state; uses backtracking to explore prior states to avoid local optima; maintains buffer of n previous states to restart from.\",\"knowledge_graph\":\"3-tuple structure (subject, relation, object) extracted via OpenIE; represents world map, object affordances, and possession; used to constrain template actions in KG-A2C.\",\"text_adventure_games\":\"Simulations with textual state and action spaces; involve partial observability, commonsense reasoning, and combinatorially large state-action spaces.\",\"zork1_action_space\":\"Up to 5-word actions from 697-word vocabulary; total actions: 1.64e14; Jericho uses templates (237 with up to 2 blanks) reducing space to 1.15e8.\"}",
+          "stored_tokens": 411,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2cb300ba0df6d4ddd6d06f231ac91d1689a3472d19bf47d125d993fa39a073bb",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1637, \"rendered_sha256\": \"2cb300ba0df6d4ddd6d06f231ac91d1689a3472d19bf47d125d993fa39a073bb\", \"stored_tokens\": 411, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"bottlenecks\":\"In Zork1, bottleneck at score 40: entering cellar and lighting lamp before being eaten by grue; long-term dependencies cause failure without explicit exploration; agents must pass bottleneck to progress.\",\"contributions\":[\"Detect bottlenecks via reward stagnation; freeze policy and use backtracking to explore prior states; maintain buffer of n previous states to restart from\",\"Enhance Go-Explore with KG-based state encoding to improve exploration in text games\"],\"evaluation\":\"KG-A2C-chained and KG-A2C-Explore pass bottleneck (score 40); A2C-Explore reaches bottleneck but fails to surpass it; knowledge graph is critical for partial observability and sample efficiency; without enhanced exploration, KG alone is insufficient; A2C-chained fails to outperform A2C; KG-A2C-chained converges faster and is more sample-efficient than KG-A2C-Explore; knowledge graph cell representations better indicate promising states than textual observation; Go-Explore shows smaller performance gap; KG-A2C-Explore takes longer but consistently passes bottleneck; chaining policies via backtracking is more efficient for acyclic sequential tasks.\",\"exploration_challenges\":\"Combinatorial action spaces, sparse rewards, partial observability, long-term dependencies; require efficient exploration to pass bottlenecks.\",\"go_explore\":\"Two-phase algorithm; Phase 1 used in text games due to determinism; samples cells by weight to expand known states; improves state coverage through iterative expansion.\",\"go_explore_improvement\":\"Uses KG-A2C snapshots with knowledge graph and game state to encode cell representations; better captures promising states than raw observation alone.\",\"kg_a2c\":\"Uses knowledge graph to constrain template actions; achieves 40 in Zork1 (bottleneck); fails without explicit exploration strategies.\",\"kg_a2c_chained\":\"Detects bottlenecks via reward stagnation; freezes policy at bottleneck; uses backtracking to explore prior states; maintains buffer of n states; more sample-efficient than Go-Explore.\",\"knowledge_graph\":\"3-tuple (subject, relation, object) from OpenIE; represents world map, object affordances, and possession; updated via POS tagging and $examine$ commands; infers room relations from navigation actions like 'go down'; improves partial observability.\",\"knowledge_graph_rules\":\"Interactive objects identified via POS tagging (nouns, adjectives); filtered by $examine$ command; non-inventory items linked to current room; inventory items linked to 'you' node; room relations inferred from navigation actions (e.g., kitchen → cellar via 'go down')\",\"text_adventure_games\":\"Text-based games with partial observability, commonsense reasoning, and large state-action spaces; Zork1 is a key benchmark.\",\"zork1_action_space\":\"Up to 5-word actions from 697-word vocab; total actions: 1.64e14; Jericho uses templates (237 with up to 2 blanks) reducing space to 1.15e8.\",\"zork1_bottleneck\":\"Score 40: enter cellar, light lamp immediately to avoid grue; failure to light lamp results in instant death.\"}",
+          "stored_tokens": 651,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9eb1f7760baf60ca069b9c84e089aad3f10e4f1bb6aecf048133cdffae70d217",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1397, \"rendered_sha256\": \"9eb1f7760baf60ca069b9c84e089aad3f10e4f1bb6aecf048133cdffae70d217\", \"stored_tokens\": 651, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "2002.08795"
+}

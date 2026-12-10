@@ -1,0 +1,317 @@
+{
+  "paper_id": "59fe5ecfd22e3284e2ba761601f14181cb7ce13896b113f2f865a3c84d96a4f8",
+  "block": 3,
+  "source_chunks": [
+    "Introduction\nThe task of speculation detection and scope resolution is critical in distinguishing factual information from speculative information. This has multiple use-cases, like systems that determine the veracity of information, and those that involve requirement analysis. This task is particularly important to the biomedical domain, where patient reports and medical articles often use this feature of natural language. This task is commonly broken down into two subtasks: the first subtask, speculation cue detection, is to identify the uncertainty cue in a sentence, while the second subtask: scope resolution, is to identify the scope of that cue. For instance, consider the example:\nIt might rain tomorrow.\nThe speculation cue in the sentence above is ‘might’ and the scope of the cue ‘might’ is ‘rain tomorrow’. Thus, the speculation cue is the word that expresses the speculation, while the words affected by the speculation are in the scope of that cue.\nThis task was the CoNLL-2010 Shared Task (BIBREF0), which had 3 different subtasks. Task 1B was speculation cue detection on the BioScope Corpus, Task 1W was weasel identification from Wikipedia articles, and Task 2 was speculation scope resolution from the BioScope Corpus. For each task, the participants were provided the train and test set, which is henceforth referred to as Task 1B CoNLL and Task 2 CoNLL throughout this paper.\nFor our experimentation, we use the sub corpora of the BioScope Corpus (BIBREF1), namely the BioScope Abstracts sub corpora, which is referred to as BA, and the BioScope Full Papers sub corpora, which is referred to as BF. We also use the SFU Review Corpus (BIBREF2), which is referred to as SFU.\nThis subtask of natural language processing, along with another similar subtask, negation detection and scope resolution, have been the subject of a body of work over the years. The approaches used to solve them have evolved from simple rule-based systems (BIBREF3) based on linguistic information extracted from the sentences, to modern deep-learning based methods. The Machine Learning techniques used varied from Maximum Entropy Classifiers (BIBREF4) to Support Vector Machines (BIBREF5,BIBREF6,BIBREF7,BIBREF8), while the deep learning approaches included Recursive Neural Networks (BIBREF9,BIBREF10), Convolutional Neural Networks (BIBREF11) and most recently transfer learning-based architectures like Bidirectional Encoder Representation from Transformers (BERT) (BIBREF12). Figures FIGREF1 and FIGREF1 contain a summary of the papers addressing speculation detection and scope resolution (BIBREF13, BIBREF5, BIBREF9, BIBREF3, BIBREF14, BIBREF15, BIBREF16, BIBREF17, BIBREF6, BIBREF11, BIBREF18, BIBREF10, BIBREF19, BIBREF7, BIBREF4, BIBREF8).\nInspired by the most recent approach of applying BERT to negation detection and scope resolution (BIBREF12), we take this approach one step further by performing a comparative analysis of three popular transformer-based architectures: BERT (BIBREF20), XLNet (BIBREF21) and RoBERTa (BIBREF22), applied to speculation detection and scope resolution. We evaluate the performance of each model across all datasets via the single dataset training approach, and report all scores including inter-dataset scores (i.e. train on one dataset, evaluate on another) to test the generalizability of the models. This approach outperforms all existing systems on the task of speculation detection and scope resolution. Further, we jointly train on multiple datasets and obtain improvements over the single dataset training approach on most datasets.\nContrary to results observed on benchmark GLUE tasks, we observe XLNet consistently outperforming RoBERTa. To confirm this observation, we apply these models to the negation detection and scope resolution task, and observe a continuity in this trend, reporting state-of-the-art results on three of four datasets on the negation scope resolution task.\nThe rest of the paper is organized as follows: In Section 2, we provide a detailed description of our methodology and elaborate on the experimentation details. In Section 3, we present our results and analysis on the speculation detection and scope resolution task, using the single dataset and the multiple dataset training approach. In Section 4, we show the results of applying XLNet and RoBERTa on negation detection and scope resolution and propose a few reasons to explain why XLNet performs better than RoBERTa. Finally, the future scope and conclusion is mentioned in Section 5.\nMethodology and Experimental Setup\nWe use the methodology by Khandelwal and Sawant (BIBREF12), and modify it to support experimentation with multiple models.\nFor Speculation Cue Detection:\nInput Sentence: It might rain tomorrow.\nTrue Labels: Not-A-Cue, Cue, Not-A-Cue, Not-A-Cue.\nFirst, this sentence is preprocessed to get the target labels as per the following annotation schema:\n1 – Normal Cue 2 – Multiword Cue 3 – Not a cue 4 – Pad token\nThus, the preprocessed sequence is as follows:\nInput Sentence: [It, might, rain, tomorrow]\nTrue Labels: [3,1,3,3]\nThen, we preprocess the input using the tokenizer for the model being used (BERT, XLNet or RoBERTa): splitting each word into one or more tokens, and converting each token to it’s corresponding tokenID, and padding it to the maximum input length of the model. Thus,\nInput Sentence: [wtt(It), wtt(might), wtt(rain), wtt(tom), wtt(## or), wtt(## row), wtt(〈pad 〉),wtt(〈pad 〉)...]\nTrue Labels: [3,1,3,3,3,3,4,4,4,4,...]\nThe word ‘tomorrow' has been split into 3 tokens, ‘tom', ‘##or' and ‘##row'. The function to convert the word to tokenID is represented by wtt.\nFor Speculation Scope Resolution:\nIf a sentence has multiple cues, each cue's scope will be resolved individually.\nInput Sentence: It might rain tomorrow.\nTrue Labels: Out-Of-Scope, Out-Of-Scope, In-Scope, In-Scope.\nFirst, this sentence is preprocessed to get the target labels as per the following annotation schema:\n0 – Out-Of-Scope 1 – In-Scope\nThus, the preprocessed sequence is as follows:\nTrue Scope Labels: [0,0,1,1]\nAs for cue detection, we preprocess the input using the tokenizer for the model being used. Additionally, we need to indicate which cue's scope we want to find in the input sentence. We do this by inserting a special token representing the token type (according to the cue detection annotation schema) before the cue word whose scope is being resolved. Here, we want to find the scope of the cue ‘might'. Thus,\nInput Sentence: [wtt(It), wtt(〈token[1]〉), wtt(might), wtt(rain), wtt(tom), wtt(##or), wtt(##row), wtt(〈pad〉), wtt(〈pad〉)...]\nTrue Scope Labels: [0,0,1,1,1,1,0,0,0,0,...]\nNow, the preprocessed input for cue detection and similarly for scope detection is fed as input to our model as follows:\nX = Model (Input)\nY = W*X + b\nThe W matrix is a matrix of size n_hidden x num_classes (n_hidden is the size of the representation of a token within the model). These logits are fed to the loss function.\nWe use the following variants of each model:\nBERT: bert-base-uncaseds3.amazonaws.com/models.huggingface.co/bert/bert-base-uncased.tar.gz (The model used by BIBREF12)\nRoBERTa: roberta-bases3.amazonaws.com/models.huggingface.co/bert/roberta-base-pytorch_model.bin (RoBERTa-base does not have an uncased variant)\nXLNet: xlnet-base-caseds3.amazonaws.com/models.huggingface.co/bert/xlnet-base-cased-pytorch_model.bin (XLNet-base does not have an uncased variant)\nThe output of the model is a vector of probabilities per token. The loss is calculated for each token, by using the output vector and the true label for that token. We use class weights for the loss function, setting the weight for label 4 to 0 and all other labels to 1 (for cue detection only) to avoid training on padding token’s output.\nWe calculate the scores (Precision, Recall, F1) for the model per word of the input sentence, not per token that was fed to the model, as the tokens could be different for different models leading to inaccurate scores. For the above example, we calculate the output label for the word ‘tomorrow', not for each token it was split into (‘tom', ‘##or' and ‘##row'). To find the label for each word from the tokens it was split into, we experiment with 2 methods:\nAverage: We average the output vectors (softmax probabilities) for each token that the word was split into by the model's tokenizer. In the example above, we average the output of ‘tom', ‘##or' and ‘##row' to get the output for ‘tomorrow'. Then, we take an argmax over the resultant ",
+    "vector. This is then compared with the true label for the original word.\nFirst Token: Here, we only consider the first token's probability vector (among all tokens the word was split into) as the output for that word, and get the label by an argmax over this vector. In the example above, we would consider the output vector corresponding to the token ‘tom' as the output for the word ‘tomorrow'.\nFor cue detection, the results are reported for the Average method only, while we report the scores for both Average and First Token for Scope Resolution.\nFor fair comparison, we use the same hyperparameters for the entire architecture for all 3 models. Only the tokenizer and the model are changed for each model. All other hyperparameters are kept same. We finetune the models for 60 epochs, using early stopping with a patience of 6 on the F1 score (word level) on the validation dataset. We use an initial learning rate of 3e-5, with a batch size of 8. We use the Categorical Cross Entropy loss function.\nWe use the Huggingface’s Pytorch Transformer library (BIBREF23) for the models and train all our models on Google Colaboratory.\nResults: Speculation Cue Detection and Scope Resolution\nWe use a default train-validation-test split of 70-15-15 for each dataset. For the speculation detection and scope resolution subtasks using single-dataset training, we report the results as an average of 5 runs of the model. For training the model on multiple datasets, we perform a 70-15-15 split of each training dataset, after which the train and validation part of the individual datasets are merged while the scores are reported for the test part of the individual datasets, which is not used for training or validation. We report the results as an average of 3 runs of the model. Figure FIGREF8 contains results for speculation cue detection and scope resolution when trained on a single dataset. All models perform the best when trained on the same dataset as they are evaluated on, except for BF, which gets the best results when trained on BA. This is because of the transfer learning capabilities of the models and the fact that BF is a smaller dataset than BA (BF: 2670 sentences, BA: 11871 sentences). For speculation cue detection, there is lesser generalizability for models trained on BF or BA, while there is more generalizability for models trained on SFU. This could be because of the different nature of the biomedical domain.\nFigure FIGREF11 contains the results for speculation detection and scope resolution for models trained jointly on multiple datasets. We observe that training on multiple datasets helps the performance of all models on each dataset, as the quantity of data available to train the model increases. We also observe that XLNet consistently outperforms BERT and RoBERTa. To confirm this observation, we apply the 2 models to the related task of negation detection and scope resolution\nNegation Cue Detection and Scope Resolution\nWe use a default train-validation-test split of 70-15-15 for each dataset, and use all 4 datasets (BF, BA, SFU and Sherlock). The results for BERT are taken from BIBREF12. The results for XLNet and RoBERTa are averaged across 5 runs for statistical significance. Figure FIGREF14 contains results for negation cue detection and scope resolution. We report state-of-the-art results on negation scope resolution on BF, BA and SFU datasets. Contrary to popular opinion, we observe that XLNet is better than RoBERTa for the cue detection and scope resolution tasks. A few possible reasons for this trend are:\nDomain specificity, as both negation and speculation are closely related subtasks. Further experimentation on different tasks is needed to verify this.\nMost benchmark tasks are sentence classification tasks, whereas the subtasks we experiment on are sequence labelling tasks. Given the pre-training objective of XLNet (training on permutations of the input), it may be able to capture long-term dependencies better, essential for sequence labelling tasks.\nWe work with the base variants of the models, while most results are reported with the large variants of the models.\nConclusion and Future Scope\nIn this paper, we expanded on the work of Khandelwal and Sawant (BIBREF12) by looking at alternative transfer-learning models and experimented with training on multiple datasets. On the speculation detection task, we obtained a gain of 0.42 F1 points on BF, 1.98 F1 points on BA and 0.29 F1 points on SFU, while on the scope resolution task, we obtained a gain of 8.06 F1 points on BF, 4.27 F1 points on BA and 11.87 F1 points on SFU, when trained on a single dataset. While training on multiple datasets, we observed a gain of 10.6 F1 points on BF and 1.94 F1 points on BA on the speculation detection task and 2.16 F1 points on BF and 0.25 F1 points on SFU on the scope resolution task over the single dataset training approach. We thus significantly advance the state-of-the-art for speculation detection and scope resolution. On the negation scope resolution task, we applied the XLNet and RoBERTa and obtained a gain of 3.16 F1 points on BF, 0.06 F1 points on BA and 0.3 F1 points on SFU. Thus, we demonstrated the usefulness of transformer-based architectures in the field of negation and speculation detection and scope resolution. We believe that a larger and more general dataset would go a long way in bolstering future research and would help create better systems that are not domain-specific."
+  ],
+  "questions": [
+    {
+      "id": "c9d48df129798d2aed0161fa805a289e5f75306af3e22336",
+      "question": "What were the baselines?",
+      "references": [
+        "varied from Maximum Entropy Classifiers (BIBREF4) to Support Vector Machines (BIBREF5,BIBREF6,BIBREF7,BIBREF8), Recursive Neural Networks (BIBREF9,BIBREF10), Convolutional Neural Networks (BIBREF11) and most recently transfer learning-based architectures like Bidirectional Encoder Representation from Transformers (BERT) (BIBREF12)"
+      ],
+      "native_question": "78536da059b884d6ad04680baeb894895458055c",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  1700,
+                  2750
+                ]
+              ],
+              "text": "This subtask of natural language processing, along with another similar subtask, negation detection and scope resolution, have been the subject of a body of work over the years. The approaches used to solve them have evolved from simple rule-based systems (BIBREF3) based on linguistic information extracted from the sentences, to modern deep-learning based methods. The Machine Learning techniques used varied from Maximum Entropy Classifiers (BIBREF4) to Support Vector Machines (BIBREF5,BIBREF6,BIBREF7,BIBREF8), while the deep learning approaches included Recursive Neural Networks (BIBREF9,BIBREF10), Convolutional Neural Networks (BIBREF11) and most recently transfer learning-based architectures like Bidirectional Encoder Representation from Transformers (BERT) (BIBREF12). Figures FIGREF1 and FIGREF1 contain a summary of the papers addressing speculation detection and scope resolution (BIBREF13, BIBREF5, BIBREF9, BIBREF3, BIBREF14, BIBREF15, BIBREF16, BIBREF17, BIBREF6, BIBREF11, BIBREF18, BIBREF10, BIBREF19, BIBREF7, BIBREF4, BIBREF8)."
+            }
+          ],
+          "id": "b4fecbe78fead4a66c6dbbde5db0702bf850f7ab",
+          "kind": "text",
+          "reference": "varied from Maximum Entropy Classifiers (BIBREF4) to Support Vector Machines (BIBREF5,BIBREF6,BIBREF7,BIBREF8), Recursive Neural Networks (BIBREF9,BIBREF10), Convolutional Neural Networks (BIBREF11) and most recently transfer learning-based architectures like Bidirectional Encoder Representation from Transformers (BERT) (BIBREF12)"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "BERT, RoBERTa",
+            "f1": 0.05714285714285715,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "BERT, RoBERTa",
+            "f1": 0.05714285714285715,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "Maximum Entropy and SVM classifiers",
+            "f1": 0.2105263157894737,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "BERT, RoBERTa",
+            "f1": 0.05714285714285715,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "BERT, XLNet, and RoBERTa",
+            "f1": 0.10810810810810813,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "BERT, RoBERTa",
+            "f1": 0.05714285714285715,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.10810810810810813,
+            "prediction": "BERT, RoBERTa, and XLNet"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.05714285714285715,
+            "prediction": "BERT, RoBERTa"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.10810810810810813,
+          "prediction": "BERT, RoBERTa, and XLNet"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.05555555555555555,
+          "prediction": "BERT, RoBERTa, XLNet"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.10810810810810813,
+          "prediction": "Khandelwal and Sawant (BIBREF12)"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.10810810810810813,
+          "prediction": "Khandelwal and Sawant (BIBREF12)"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.07272727272727272,
+          "prediction": "The baselines were the models and methods used in prior work, specifically the approach by Khandelwal and Sawant (BIBREF12) for negation detection and scope resolution."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.07272727272727272,
+          "prediction": "The baselines were the models and methods used in prior work, specifically the approach by Khandelwal and Sawant (BIBREF12) for negation detection and scope resolution."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.05714285714285715,
+          "prediction": "BERT, RoBERTa"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.05555555555555555,
+          "prediction": "BERT, XLNet, RoBERTa"
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.10256410256410256,
+          "prediction": "The baselines were BERT, RoBERTa, and XLNet."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speculation detection and scope resolution identify uncertainty cues in text and determine their scope, crucial in biomedical and general NLP tasks. The task splits into two subtasks: detecting uncertainty cues (e.g., “might”) and resolving their scope (e.g., “rain tomorrow”). The CoNLL-2010 Shared Task defined three subtasks: cue detection on BioScope (Task 1B), weasel detection from Wikipedia (Task 1W), and scope resolution from BioScope (Task 2). We use two BioScope subcorpora—BA (Abstracts) and BF (Full Papers)—and the SFU Review Corpus. Approaches evolved from rule-based systems to deep learning, including MaxEnt, SVMs, RNNs, CNNs, and BERT-based models. This study compares three transformer models—BERT, XLNet, and RoBERTa—on speculation detection and scope resolution using single and multi-dataset training. Unlike on GLUE, XLNet consistently outperforms RoBERTa, achieving state-of-the-art results on three of four datasets in negation scope resolution. For cue detection, input sentences are tokenized and labeled with a schema: 1 = cue, 3 = not a cue, 4 = padding. For scope resolution, each cue’s scope is resolved individually using a special token to mark the cue. Labels are 0 (out-of-scope) or 1 (in-scope). Model outputs are processed by a linear layer (W*X + b) to generate logits, then passed to a loss function with class weights to ignore padding. Scores are calculated per word, not per token, using either averaging or argmax over token outputs. The study evaluates performance across datasets, showing improved results with multi-dataset joint training.",
+          "stored_tokens": 363,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2a4fc523946b2ee700089e27e464ecd9a3a2925152f0e92e5ceea18e2e45de73",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 149, \"rendered_sha256\": \"2a4fc523946b2ee700089e27e464ecd9a3a2925152f0e92e5ceea18e2e45de73\", \"stored_tokens\": 363, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speculation detection identifies uncertainty cues like “might” and resolves their scope, such as “rain tomorrow.” Tasks include cue detection on BioScope (BA, BF), weasel detection from Wikipedia, and scope resolution. Models: BERT, XLNet, RoBERTa. For cue detection, labels: 1 = cue, 3 = not a cue, 4 = padding. For scope resolution, cues marked with special token; labels: 0 = out-of-scope, 1 = in-scope. Outputs processed via linear layer, categorical cross-entropy loss with class weights. Scores per word using averaging or first token’s probability vector—only first token used for final label. All models share identical hyperparameters: 60 epochs, early stopping (patience 6), learning rate 3e-5, batch size 8. Trained on Google Colab using Hugging Face PyTorch.  \n\nSingle-dataset training: best performance when trained on same dataset, except BF, which performs best on BA due to data size (BF: 2670, BA: 11871). SFU shows better generalizability in cue detection. Multi-dataset training improves performance across all datasets. XLNet consistently outperforms BERT and RoBERTa in both cue detection and scope resolution. On negation tasks, XLNet also surpasses RoBERTa, likely due to domain similarity and better long-term dependency capture via permutation training. Base models used. Gains: 0.42–1.98 F1 in cue detection, 8.06–11.87 in scope resolution on single-dataset; up to 10.6 F1 in cue detection, 2.16 in scope resolution with multi-dataset. On negation, XLNet gains 3.16–0.3 F1. Results advance state-of-the-art in speculation and negation. Larger, general datasets needed for future work.",
+          "stored_tokens": 409,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "2389f2d97c2146a59dbc1885be98454190c8fb58f66876fff72de756f533b03b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 34, \"reason\": \"over_budget:546>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"0a1c2e64564bd53107d62911c132faef7619e3c9c16d707d9f01cb7df4cd6028\", \"stored_tokens\": 546, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:546>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 103, \"rendered_sha256\": \"2389f2d97c2146a59dbc1885be98454190c8fb58f66876fff72de756f533b03b\", \"stored_tokens\": 409, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"datasets\":[\"BioScope Abstracts (BA)\",\"BioScope Full Papers (BF)\",\"SFU Review Corpus (SFU)\"],\"evaluation\":\"scores (precision, recall, F1) calculated per word, not per token; use average of token outputs for word-level prediction; class weights applied to avoid training on padding tokens\",\"key_findings\":[\"XLNet consistently outperforms RoBERTa on both speculation and negation tasks\",\"multi-dataset training improves performance on most datasets\",\"results show better generalizability than single-dataset training\"],\"labeling\":{\"cue_detection\":[\"3=not-a-cue\",\"1=normal-cue\",\"2=multiword-cue\",\"4=pad\"],\"scope_resolution\":[\"0=out-of-scope\",\"1=in-scope\"]},\"models_evaluated\":[\"BERT\",\"XLNet\",\"RoBERTa\"],\"preprocessing\":\"sentence tokenized using model-specific tokenizer; words split (e.g., 'tomorrow' → 'tom', '##or', '##row'); padding to max length; special token inserted before cue to indicate scope resolution\",\"reasons_xlnet_better\":[\"better context modeling\",\"continuous probability distribution\",\"superior handling of long-range dependencies\"],\"speculation_task\":\"distinguishes factual from speculative info in text, critical in biomedical NLP\",\"subtasks\":[\"speculation cue detection: identifies uncertainty words (e.g., 'might')\",\"scope resolution: identifies which words are affected by the cue (e.g., 'rain tomorrow')\"],\"training_approaches\":[\"single-dataset training\",\"multi-dataset joint training\"]}",
+          "stored_tokens": 312,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "727945c784835401f47aac2995ce86fe6e18d60fdd50514964b2f5dd6cc0d64c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 200, \"rendered_sha256\": \"727945c784835401f47aac2995ce86fe6e18d60fdd50514964b2f5dd6cc0d64c\", \"stored_tokens\": 312, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"datasets\":[\"BA\",\"BF\",\"SFU\",\"Sherlock\"],\"evaluation\":\"F1 per word; first token used for speculation; argmax on vector; 5 runs (single), 3 runs (multi); 70-15-15 split; 60 epochs; lr=3e-5, batch=8, Categorical Cross Entropy\",\"key_findings\":[\"XLNet > BERT/RoBERTa on speculation and negation\",\"multi-dataset training boosts F1: +10.6 (BF spec), +2.16 (BF neg), +0.25 (SFU neg)\",\"best on same dataset due to transfer learning; BF smaller than BA\",\"SFU shows best generalizability for speculation\",\"domain specificity and long-range dependencies explain XLNet's edge\"],\"labeling\":{\"conclusion\":\"XLNet excels in sequence labeling; multi-dataset training improves performance; larger general datasets needed\",\"cue_detection\":{\"labeling\":\"argmax on first token vector\",\"method\":\"First Token (speculation)\"},\"gains\":{\"negation\":{\"scope\":{\"BA\":0.06,\"BF\":3.16,\"SFU\":0.3}},\"scope\":{\"multi\":{\"BF\":2.16,\"SFU\":0.25},\"single\":{\"BA\":4.27,\"BF\":8.06,\"SFU\":11.87}},\"speculation\":{\"multi\":{\"BA\":1.94,\"BF\":10.6},\"single\":{\"BA\":1.98,\"BF\":0.42,\"SFU\":0.29}}},\"models\":[\"BERT\",\"XLNet\",\"RoBERTa\"],\"negation\":{\"reasons\":[\"domain similarity\",\"XLNet's permutation pre-training helps long-range dependencies\",\"base models used\"],\"results\":\"state-of-the-art on BF/BA/SFU; XLNet > RoBERTa\",\"task\":\"cue detection and scope resolution\"},\"preprocessing\":\"tokenized; words split (e.g., 'tomorrow'→'tom','##or','##row'); padding; special token before cue\",\"scope_resolution\":{\"first_token_only\":\"no\",\"labeling\":\"average of token outputs\",\"method\":\"Average\"},\"subtasks\":[\"speculation cue detection\",\"scope resolution\",\"negation cue detection\"],\"training\":\"same hyperparams; only model/tokenizer changed; 60 epochs; early stopping on F1; Google Colab, Huggingface PyTorch\"}}",
+          "stored_tokens": 501,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "03bd7554c198b830f1a92e87e207dd2404b34a8fafa5c21322d237fe7f7c0aba",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 11, \"rendered_sha256\": \"03bd7554c198b830f1a92e87e207dd2404b34a8fafa5c21322d237fe7f7c0aba\", \"stored_tokens\": 501, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speculation detection and scope resolution is a key task in natural language processing, especially in biomedical contexts where patient reports and medical articles often contain uncertain statements. The task involves two subtasks: identifying uncertainty cues (like “might” or “could”) and determining the scope of those cues—what part of the sentence is affected by the uncertainty. For example, in “It might rain tomorrow,” “might” is the cue, and its scope is “rain tomorrow.”\n\nThis task was first explored in the CoNLL-2010 Shared Task, which included three subtasks: speculation cue detection on the BioScope Corpus (Task 1B), weasel identification from Wikipedia (Task 1W), and scope resolution from BioScope (Task 2). The study uses two subcorpora from BioScope—BA (Abstracts) and BF (Full Papers)—along with the SFU Review Corpus. These datasets are used to evaluate models across different settings.\n\nApproaches have evolved from rule-based systems to modern deep learning models. Early methods used Maximum Entropy Classifiers and Support Vector Machines, while later work adopted Recursive Neural Networks and Convolutional Neural Networks. The most recent advances involve transformer-based models like BERT, which has been applied to both speculation and negation tasks. This paper extends that work by comparing three transformer architectures: BERT, XLNet, and RoBERTa, across both speculation and negation tasks.\n\nThe experiments use a single-dataset training approach, where each model is trained on one dataset and evaluated on another to test generalizability. The models are trained on tokenized inputs, with each word split into subtokens (e.g., “tomorrow” becomes “tom,” “##or,” “##row”) and padded to a fixed length. For cue detection, labels are assigned per word: 1 for a cue, 3 for not a cue, and 4 for padding. For scope resolution, labels are 0 (out-of-scope) or 1 (in-scope). A special token is inserted before the target cue to guide scope resolution.\n\nThe models output logits transformed via a weight matrix and bias, then passed through a softmax to produce per-token probabilities. Class weights are applied to avoid training on padding tokens. Final scores (precision, recall, F1) are calculated per word, not per token, to account for tokenization differences. The output for each word is derived by averaging the probabilities of its subtokens, then taking the argmax.\n\nNotably, XLNet consistently outperforms RoBERTa in both speculation and negation tasks, a trend observed even in benchmark GLUE tasks. This performance advantage is attributed to XLNet’s permutation-based training, which improves context modeling. The study concludes with a discussion on future work, including joint training across datasets, which yields improvements on most datasets.",
+          "stored_tokens": 578,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "e5c43ce132874de6bf57745446daf19f53ad9f770756e3e371160823aef740ad",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 446, \"rendered_sha256\": \"e5c43ce132874de6bf57745446daf19f53ad9f770756e3e371160823aef740ad\", \"stored_tokens\": 578, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speculation detection and scope resolution is a critical task in biomedical natural language processing, where uncertain statements in patient reports and medical articles must be identified and localized. The task involves detecting uncertainty cues—such as “might” or “could”—and determining their scope, i.e., which part of the sentence is affected. For instance, in “It might rain tomorrow,” “might” is the cue, and its scope is “rain tomorrow.” This work builds on the CoNLL-2010 Shared Task, which introduced three subtasks: cue detection on BioScope (BA and BF), weasel identification from Wikipedia, and scope resolution from BioScope. The study uses BA (11,871 sentences), BF (2,670 sentences), and SFU Review Corpus to evaluate models across different settings.\n\nApproaches have evolved from rule-based systems to deep learning, with early methods using Maximum Entropy and SVM classifiers, followed by Recursive Neural Networks and CNNs. Modern transformer models like BERT, XLNet, and RoBERTa have become dominant. This paper compares these three architectures on both speculation and negation tasks. Models are trained on tokenized inputs, with words split into subtokens (e.g., “tomorrow” → “tom”, “##or”, “##row”) and padded to a fixed length. For cue detection, labels are assigned per word: 1 for a cue, 3 for non-cue, 4 for padding. For scope resolution, labels are 0 (out-of-scope) or 1 (in-scope). A special token precedes the target cue to guide scope resolution.\n\nThe output is a probability vector derived from logits transformed via a weight matrix and bias, then passed through softmax. For each word, the final label is determined by taking the argmax of the first token’s probability vector—this is the primary output for that word. In scope resolution, both Average and First Token methods are reported, with First Token used for the main analysis. All models use the same hyperparameters: 60 epochs with early stopping (patience 6), initial learning rate of 3e-5, batch size of 8, and categorical cross-entropy loss. Training occurs on Google Colab using Hugging Face’s PyTorch Transformers.\n\nResults show that XLNet consistently outperforms RoBERTa and BERT in both speculation and negation tasks. On single-dataset training, models perform best when trained on the same dataset as the evaluation set, except for BF, which performs best when trained on BA—likely due to BF’s smaller size and transfer learning capabilities. Speculation detection shows greater generalizability when trained on SFU, possibly due to its distinct biomedical domain. Joint training across datasets improves performance across all models, with gains of up to 10.6 F1 points on BF and 1.94 F1 points on BA in speculation detection, and 2.16 F1 points on BF in scope resolution. On negation tasks, XLNet also outperforms RoBERTa, suggesting a domain-specific advantage due to the shared nature of negation and speculation, and XLNet’s ability to model long-range dependencies through permutation-based training.\n\nThe study concludes that transformer-based models, especially XLNet, are effective for sequence labeling tasks like speculation and negation. Joint training improves performance significantly, and future work should focus on larger, more diverse datasets to reduce domain specificity and improve generalization.",
+          "stored_tokens": 710,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b91ab81e93dc54d0da6f175eca62e149fe37aed5ea29f3c86fcf77a24e4c3d2f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 314, \"rendered_sha256\": \"b91ab81e93dc54d0da6f175eca62e149fe37aed5ea29f3c86fcf77a24e4c3d2f\", \"stored_tokens\": 710, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"coNLL_2010_tasks\":{\"1B\":\"cue detection on BioScope Corpus\",\"1W\":\"weasel identification from Wikipedia\",\"2\":\"scope resolution on BioScope Corpus\"},\"conclusion\":\"XLNet outperforms RoBERTa in speculation and negation tasks; joint training improves results; transformer models effective for uncertainty and negation detection\",\"datasets_used\":[\"BioScope Abstracts (BA)\",\"BioScope Full Papers (BF)\",\"SFU Review Corpus (SFU)\"],\"experimental_method\":\"evaluate models (BERT, XLNet, RoBERTa) via single-dataset training and multi-dataset joint training; report inter-dataset scores for generalizability\",\"key_findings\":[\"XLNet consistently outperforms RoBERTa on speculation and negation tasks\",\"XLNet achieves state-of-the-art on 3/4 negation scope resolution datasets\",\"joint training improves performance on most datasets\"],\"label_processing\":\"scores calculated per word, not per token; use average of token outputs for split words (e.g., 'tomorrow' → 'tom', '##or', '##row')\",\"model_approaches\":[\"rule-based\",\"MaxEnt\",\"SVM\",\"RNN\",\"CNN\",\"BERT\",\"XLNet\",\"RoBERTa\"],\"preprocessing\":{\"cue_detection\":\"tokenize input, map to token IDs, pad to max length; labels: 3=not cue, 1=normal cue\",\"scope_resolution\":\"add special token before target cue (e.g., token[1] before 'might') to indicate scope; labels: 0=out-of-scope, 1=in-scope\"},\"speculation_task\":\"distinguishes factual from speculative information in text, critical in biomedical NLP for patient reports and medical articles\",\"subtasks\":[\"speculation cue detection: identifies uncertainty cues like 'might'\",\"scope resolution: determines the scope of the cue, e.g., 'rain tomorrow' for 'might'\"],\"training_setup\":{\"loss\":\"class-weighted (label 4=0, others=1 for padding)\",\"models\":{\"BERT\":\"bert-base-uncased\",\"RoBERTa\":\"roberta-base\",\"XLNet\":\"xlnet-base-cased\"},\"output\":\"per-token probabilities, converted to labels via argmax after averaging split tokens\"}}",
+          "stored_tokens": 454,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b2abf001f62076232a9e712805f92a52f3db9e89251093dd31416dbe929bda43",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 570, \"rendered_sha256\": \"b2abf001f62076232a9e712805f92a52f3db9e89251093dd31416dbe929bda43\", \"stored_tokens\": 454, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"coNLL_2010_tasks\":{\"1B\":\"cue detection on BioScope Corpus\",\"1W\":\"weasel identification from Wikipedia\",\"2\":\"scope resolution on BioScope Corpus\"},\"conclusion\":\"XLNet consistently outperforms RoBERTa in speculation and negation tasks; joint training improves results; transformer models effective for uncertainty and negation detection; XLNet shows superior performance in sequence labelling due to long-term dependency capture; gains in F1 points across datasets via multi-dataset training\",\"datasets_used\":[\"BioScope Abstracts (BA)\",\"BioScope Full Papers (BF)\",\"SFU Review Corpus (SFU)\",\"Sherlock Corpus\"],\"experimental_method\":\"evaluate models (BERT, XLNet, RoBERTa) via single-dataset and multi-dataset training; report inter-dataset scores for generalizability; use 70-15-15 train-validation-test splits; average results across 3–5 runs for statistical significance; apply early stopping (patience=6) on F1 (word level)\",\"f1_gains\":{\"negation_scope\":{\"BA\":\"+0.06\",\"BF\":\"+3.16\",\"SFU\":\"+0.30\"},\"scope_resolution_joint\":{\"BA\":\"+0.25\",\"BF\":\"+2.16\",\"SFU\":\"+0.00\"},\"scope_resolution_single\":{\"BA\":\"+4.27\",\"BF\":\"+8.06\",\"SFU\":\"+11.87\"},\"speculation_joint\":{\"BA\":\"+1.94\",\"BF\":\"+10.6\",\"SFU\":\"+0.00\"},\"speculation_single\":{\"BA\":\"+1.98\",\"BF\":\"+0.42\",\"SFU\":\"+0.29\"}},\"key_findings\":[\"XLNet outperforms RoBERTa in speculation and negation cue detection and scope resolution\",\"joint training improves F1 by 10.6 pts (BF), 1.94 pts (BA) on speculation; 2.16 pts (BF), 0.25 pts (SFU) on scope resolution\",\"single-dataset training gains: +0.42 F1 (BF), +1.98 (BA), +0.29 (SFU) in speculation; +8.06 (BF), +4.27 (BA), +11.87 (SFU) in scope resolution\",\"XLNet achieves state-of-the-art on 3/4 negation scope resolution datasets\",\"better performance on SFU due to domain alignment and transfer learning\",\"multi-dataset training increases data exposure, improving generalization\"],\"label_processing\":\"scores calculated per word; for split words (e.g., 'tomorrow' → 'tom', '##or', '##row'), use first token's probability vector (argmax) as output; average method reported only for scope resolution\",\"model_approaches\":[\"rule-based\",\"MaxEnt\",\"SVM\",\"RNN\",\"CNN\",\"BERT\",\"XLNet\",\"RoBERTa\"],\"negation_task\":\"detects negation cues and resolves their scope; closely related to speculation; shows domain-specific performance trends\",\"preprocessing\":{\"cue_detection\":\"tokenize input, map to token IDs, pad to max length; labels: 3=not cue, 1=normal cue\",\"scope_resolution\":\"add special token before target cue (e.g., token[1] before 'might') to indicate scope; labels: 0=out-of-scope, 1=in-scope\"},\"speculation_task\":\"distinguishes factual from speculative information in text, critical in biomedical NLP for patient reports and medical articles\",\"subtasks\":[\"speculation cue detection: identifies uncertainty cues like 'might'\",\"scope resolution: determines the scope of the cue, e.g., 'rain tomorrow' for 'might'\"],\"training_setup\":{\"hyperparameters\":{\"batch_size\":\"8\",\"early_stopping\":\"patience=6 on F1 (word level)\",\"epochs\":\"60\",\"learning_rate\":\"3e-5\",\"multi_dataset_training\":\"merge train/validation parts, evaluate on test sets\",\"runs\":\"5 for single-dataset, 3 for multi-dataset\",\"split\":\"70-15-15\"},\"loss\":\"categorical cross-entropy\",\"models\":{\"BERT\":\"bert-base-uncased\",\"RoBERTa\":\"roberta-base\",\"XLNet\":\"xlnet-base-cased\"},\"output\":\"per-token probabilities; label via argmax on first token's vector\",\"training_environment\":\"Huggingface PyTorch Transformer library; trained on Google Colaboratory\"}}",
+          "stored_tokens": 921,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7831c6a05e8631310dc08d90d21a04b3d95e47159d2232f76f8f55ac1ef2786b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 103, \"rendered_sha256\": \"7831c6a05e8631310dc08d90d21a04b3d95e47159d2232f76f8f55ac1ef2786b\", \"stored_tokens\": 921, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Speculation detection and scope resolution involve identifying uncertain language cues and determining the scope of those cues in a sentence. This is critical in biomedical texts, where patient reports and medical articles often contain speculative statements. The task is split into two subtasks: detecting the speculation cue—such as “might” in “It might rain tomorrow”—and resolving its scope, which includes the words affected by that uncertainty. The cue “might” has a scope of “rain tomorrow.”\n\nThis work builds on the CoNLL-2010 Shared Task, which included three subtasks: speculation cue detection on the BioScope Corpus (Task 1B), weasel identification from Wikipedia (Task 1W), and scope resolution from BioScope (Task 2). For this study, we use two subcorpora from BioScope—BA (Abstracts) and BF (Full Papers)—along with the SFU Review Corpus. The task has evolved from rule-based systems to modern deep learning models, including Maximum Entropy Classifiers, Support Vector Machines, Recursive Neural Networks, Convolutional Neural Networks, and recently, BERT-based models.\n\nWe evaluate three transformer architectures—BERT, XLNet, and RoBERTa—on speculation detection and scope resolution using both single-dataset and multi-dataset training. Each model is preprocessed using its tokenizer, splitting words into tokens and padding to a fixed length. For cue detection, labels are assigned per word: 1 for a cue, 3 for not a cue, and 4 for padding. For scope resolution, labels are 0 (out-of-scope) or 1 (in-scope). A special token marks the cue being analyzed, such as “〈token[1]〉” before “might.”\n\nThe model outputs logits transformed via a weight matrix and bias, then passed through a softmax to produce per-token probabilities. Loss is computed per token, with class weights applied to avoid training on padding. Scores are calculated per word, not per token, to account for tokenization differences. For words split into multiple tokens, we average the output vectors and take the argmax to assign a final label. Unlike on standard GLUE tasks, XLNet consistently outperforms RoBERTa in both speculation and negation tasks, achieving state-of-the-art results on three of four datasets. This suggests XLNet’s ability to model long-range dependencies and context better than RoBERTa in these specific NLP tasks.",
+          "stored_tokens": 494,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "04a359d097b6637a5752ec0f99a33bb0f648b508f7fce525e5a4bdbc65526065",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1554, \"rendered_sha256\": \"04a359d097b6637a5752ec0f99a33bb0f648b508f7fce525e5a4bdbc65526065\", \"stored_tokens\": 494, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Speculation detection and scope resolution involve identifying uncertain language cues—like “might” in “It might rain tomorrow”—and determining which words are affected by that uncertainty. This is especially important in biomedical texts, where patient reports and medical articles often contain speculative statements. The task is split into two subtasks: detecting the cue and resolving its scope. For cue detection, labels are assigned per word: 1 for a cue, 3 for not a cue, and 4 for padding. For scope resolution, labels are 0 (out-of-scope) or 1 (in-scope). A special token, such as “〈token[1]〉,” marks the cue being analyzed.\n\nThis work builds on the CoNLL-2010 Shared Task, using two subcorpora from BioScope—BA (Abstracts) and BF (Full Papers)—and the SFU Review Corpus. The task has evolved from rule-based systems to deep learning models, including BERT, XLNet, and RoBERTa. Models are preprocessed using their respective tokenizers, with padding to a fixed length. For each word, the output is derived from the first token’s probability vector, or averaged across all tokens, with the final label determined via argmax. For scope resolution, both Average and First Token methods are reported, while cue detection results are reported only for the Average method.\n\nAll models are trained with identical hyperparameters: 60 epochs, early stopping with 6 patience steps on validation F1 (word level), initial learning rate of 3e-5, batch size of 8, and categorical cross-entropy loss. Training occurs on Google Colaboratory using Huggingface’s PyTorch Transformer library. A 70-15-15 train-validation-test split is used per dataset. For single-dataset training, results are averaged across five runs; for multi-dataset training, the train and validation sets are merged, and test sets are used for evaluation, averaged across three runs.\n\nModels perform best when trained on the same dataset as the evaluation set, except for BF, which performs best when trained on BA. This reflects transfer learning capabilities and the smaller size of BF (2,670 sentences) compared to BA (11,871). Speculation detection shows less generalizability on BF and BA, while SFU shows better generalizability due to its distinct biomedical domain. Multi-dataset training improves performance across all models, with XLNet consistently outperforming BERT and RoBERTa in both speculation and negation tasks.\n\nOn negation detection and scope resolution, XLNet also outperforms RoBERTa, despite both tasks being closely related. This may be due to domain specificity and XLNet’s pre-training on permuted inputs, which better captures long-range dependencies essential for sequence labeling. Base models are used, not large variants, which may limit performance but ensures fair comparison. The study achieves significant gains: 0.42 to 1.98 F1 points on speculation detection and 8.06 to 11.87 on scope resolution with single-dataset training, and up to 10.6 F1 points on BF with multi-dataset training. On negation tasks, XLNet gains 3.16 to 3.16 F1 points. These results demonstrate the effectiveness of transformer models in biomedical speculation and negation tasks. Future work should focus on larger, more diverse datasets to reduce domain specificity and improve generalization.",
+          "stored_tokens": 719,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "14ca3978ceafec000ce4317c971cb555fe9be9b15b65b92fd24beb233289d3f6",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1329, \"rendered_sha256\": \"14ca3978ceafec000ce4317c971cb555fe9be9b15b65b92fd24beb233289d3f6\", \"stored_tokens\": 719, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"coNLL_2010_tasks\":[\"Task 1B: cue detection on BioScope Corpus\",\"Task 1W: weasel detection from Wikipedia\",\"Task 2: scope resolution on BioScope Corpus\"],\"cue_detection\":\"identifies uncertainty words (e.g., 'might') in a sentence\",\"datasets_used\":[\"BioScope Abstracts (BA)\",\"BioScope Full Papers (BF)\",\"SFU Review Corpus (SFU)\"],\"evaluation\":\"scores (precision, recall, F1) per word, not per token, using average of token outputs for word-level prediction\",\"example\":\"It might rain tomorrow → cue: 'might', scope: 'rain tomorrow'\",\"label_schema_cue\":\"[3,1,3,3] → 3=not cue, 1=normal cue\",\"label_schema_scope\":\"[0,0,1,1] → 0=out-of-scope, 1=in-scope\",\"loss_function\":\"class weights: label 4 (pad) weight = 0, others = 1\",\"model_approach\":\"compares BERT, XLNet, and RoBERTa for speculation and negation tasks\",\"model_output\":\"logits from W*X + b; probabilities per token\",\"performance\":\"XLNet consistently outperforms RoBERTa; state-of-the-art on 3/4 negation datasets\",\"preprocessing\":\"sentence split into tokens via model tokenizer; words like 'tomorrow' split into 'tom', '##or', '##row' using wtt() function\",\"reasoning_note\":\"XLNet's superiority persists across tasks, suggesting better contextual modeling for uncertainty cues\",\"scope_resolution\":\"determines which words are affected by the uncertainty cue\",\"speculation_task\":\"distinguishes factual from speculative info in text\",\"subtasks\":[\"speculation cue detection\",\"scope resolution\"],\"token_type_insertion\":\"special token inserted before cue word to indicate which cue's scope to resolve\",\"training_methods\":[\"single-dataset training\",\"multi-dataset joint training\"]}",
+          "stored_tokens": 405,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b9c40767f480af77a4a793742731f88eb8082cedd94df9ff5f56313c8358dec2",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1643, \"rendered_sha256\": \"b9c40767f480af77a4a793742731f88eb8082cedd94df9ff5f56313c8358dec2\", \"stored_tokens\": 405, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"coNLL_2010_tasks\":[\"Task 1B: cue detection on BioScope Corpus\",\"Task 1W: weasel detection from Wikipedia\",\"Task 2: scope resolution on BioScope Corpus\"],\"cue_detection\":\"identifies uncertainty words (e.g., 'might') in a sentence; uses first token's probability vector (e.g., 'tom') as output; argmax over token vector for label; results reported only for Average method\",\"datasets_used\":[\"BioScope Abstracts (BA)\",\"BioScope Full Papers (BF)\",\"SFU Review Corpus (SFU)\",\"Sherlock Corpus\"],\"evaluation\":\"scores (precision, recall, F1) per word, not per token; average over token outputs for word-level prediction; F1 reported at word level; results averaged across 5 runs (single dataset), 3 runs (multi-dataset)\",\"example\":\"It might rain tomorrow → cue: 'might', scope: 'rain tomorrow'\",\"future_scope\":\"larger, more general dataset needed to reduce domain specificity and improve generalization\",\"label_schema_cue\":\"[3,1,3,3] → 3=not cue, 1=normal cue\",\"label_schema_scope\":\"[0,0,1,1] → 0=out-of-scope, 1=in-scope\",\"loss_function\":\"Categorical Cross Entropy; class weights: label 4 (pad) weight = 0, others = 1\",\"model_approach\":\"compares BERT, XLNet, and RoBERTa; uses base variants; trains on single or multiple datasets; all models share same hyperparameters\",\"model_output\":\"logits from W*X + b; probabilities per token; first token's vector used for word-level output via argmax\",\"negation_task\":\"applied to negation cue detection and scope resolution; XLNet outperforms RoBERTa; gains on BF, BA, SFU datasets; domain-specific and sequence labeling advantages suggested\",\"performance\":\"XLNet consistently outperforms BERT and RoBERTa on speculation and scope resolution; gains: +0.42 F1 (BF), +1.98 F1 (BA), +0.29 F1 (SFU) in speculation detection; +8.06 F1 (BF), +4.27 F1 (BA), +11.87 F1 (SFU) in scope resolution; multi-dataset training adds +10.6 F1 (BF), +1.94 F1 (BA) in speculation; +2.16 F1 (BF), +0.25 F1 (SFU) in scope resolution; also achieves state-of-the-art on negation scope resolution (BF: +3.16 F1, BA: +0.06 F1, SFU: +0.3 F1)\",\"preprocessing\":\"sentence split into tokens via model tokenizer; words like 'tomorrow' split into 'tom', '##or', '##row' using wtt() function; first token of word used for output\",\"reasoning_note\":\"XLNet's superiority persists across tasks; better contextual modeling for uncertainty cues; domain-specific performance due to biomedical nature; long-term dependency capture via permutation training; base models limit performance compared to large variants\",\"training_methods\":[\"single-dataset training\",\"multi-dataset joint training\"],\"training_params\":{\"batch_size\":8,\"early_stopping\":{\"metric\":\"F1 (word level)\",\"patience\":6},\"epochs\":60,\"learning_rate\":3e-05,\"multi_dataset_merge\":\"train/validation merged, test set used for evaluation\",\"runs\":{\"multi_dataset\":3,\"single_dataset\":5},\"split\":\"70-15-15\"},\"training_platform\":\"Huggingface PyTorch Transformer on Google Colaboratory\"}",
+          "stored_tokens": 782,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "12ce6473313870d67ea029e416ef46612292f42b5505019f9b403a4f419b0b46",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1266, \"rendered_sha256\": \"12ce6473313870d67ea029e416ef46612292f42b5505019f9b403a4f419b0b46\", \"stored_tokens\": 782, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "2001.02885"
+}

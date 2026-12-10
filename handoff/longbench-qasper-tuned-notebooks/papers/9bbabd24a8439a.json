@@ -1,0 +1,585 @@
+{
+  "paper_id": "9bbabd24a8439aaea69e00c1a9d6d68e70a4a4dc90d8c63e69bcd733d3664777",
+  "block": 5,
+  "source_chunks": [
+    "Introduction\nThe irony is a kind of figurative language, which is widely used on social media BIBREF0 . The irony is defined as a clash between the intended meaning of a sentence and its literal meaning BIBREF1 . As an important aspect of language, irony plays an essential role in sentiment analysis BIBREF2 , BIBREF0 and opinion mining BIBREF3 , BIBREF4 .\nAlthough some previous studies focus on irony detection, little attention is paid to irony generation. As ironies can strengthen sentiments and express stronger emotions, we mainly focus on generating ironic sentences. Given a non-ironic sentence, we implement a neural network to transfer it to an ironic sentence and constrain the sentiment polarity of the two sentences to be the same. For example, the input is “I hate it when my plans get ruined\" which is negative in sentiment polarity and the output should be ironic and negative in sentiment as well, such as “I like it when my plans get ruined\". The speaker uses “like\" to be ironic and express his or her negative sentiment. At the same time, our model can preserve contents which are irrelevant to sentiment polarity and irony. According to the categories mentioned in BIBREF5 , irony can be classified into 3 classes: verbal irony by means of a polarity contrast, the sentences containing expression whose polarity is inverted between the intended and the literal evaluation; other types of verbal irony, the sentences that show no polarity contrast between the literal and intended meaning but are still ironic; and situational irony, the sentences that describe situations that fail to meet some expectations. As ironies in the latter two categories are obscure and hard to understand, we decide to only focus on ironies in the first category in this work. For example, our work can be specifically described as: given a sentence “I hate to be ignored\", we train our model to generate an ironic sentence such as “I love to be ignored\". Although there is “love\" in the generated sentence, the speaker still expresses his or her negative sentiment by irony. We also make some explorations in the transformation from ironic sentences to non-ironic sentences at the end of our work. Because of the lack of previous work and baselines on irony generation, we implement our model based on style transfer. Our work will not only provide the first large-scale irony dataset but also make our model as a benchmark for the irony generation.\nRecently, unsupervised style transfer becomes a very popular topic. Many state-of-the-art studies try to solve the task with sequence-to-sequence (seq2seq) framework. There are three main ways to build up models. The first is to learn a latent style-independent content representation and generate sentences with the content representation and another style BIBREF6 , BIBREF7 . The second is to directly transfer sentences from one style to another under the control of classifiers and reinforcement learning BIBREF8 . The third is to remove style attribute words from the input sentence and combine the remaining content with new style attribute words BIBREF9 , BIBREF10 . The first method usually obtains better performances via adversarial training with discriminators. The style-independent content representation, nevertheless, is not easily obtained BIBREF11 , which results in poor performances. The second method is suitable for complex styles which are difficult to model and describe. The model can learn the deep semantic features by itself but sometimes the model is sensitive to parameters and hard to train. The third method succeeds to preserve content but cannot work for some complex styles such as democratic and republican. Sentences with those styles usually do not have specific style attribute words. Unfortunately, due to the lack of large irony dataset and difficulties of modeling ironies, there has been little work trying to generate ironies based on seq2seq framework as far as we know. Inspired by methods for style transfer, we decide to implement a specifically designed model based on unsupervised style transfer to explore irony generation.\nIn this paper, in order to address the lack of irony data, we first crawl over 2M tweets from twitter to build a dataset with 262,755 ironic and 112,330 non-ironic tweets. Then, due to the lack of parallel data, we propose a novel model to transfer non-ironic sentences to ironic sentences in an unsupervised way. As ironic style is hard to model and describe, we implement our model with the control of classifiers and reinforcement learning. Different from other studies in style transfer, the transformation from non-ironic to ironic sentences has to preserve sentiment polarity as mentioned above. Therefore, we not only design an irony reward to control the irony accuracy and implement denoising auto-encoder and back-translation to control content preservation but also design a sentiment reward to control sentiment preservation.\nExperimental results demonstrate that our model achieves a high irony accuracy with well-preserved sentiment and content. The contributions of our work are as follows:\nRelated Work\nStyle Transfer: As irony is a complicated style and hard to model with some specific style attribute words, we mainly focus on studies without editing style attribute words.\nSome studies are trying to disentangle style representation from content representation. In BIBREF12 , authors leverage adversarial networks to learn separate content representations and style representations. In BIBREF13 and BIBREF6 , researchers combine variational auto-encoders (VAEs) with style discriminators.\nHowever, some recent studies BIBREF11 reveal that the disentanglement of content and style representations may not be achieved in practice. Therefore, some other research studies BIBREF9 , BIBREF10 strive to separate content and style by removing stylistic words. Nonetheless, many non-ironic sentences do not have specific stylistic words and as a result, we find it difficult to transfer non-ironic sentences to ironic sentences through this way in practice.\nBesides, some other research studies do not disentangle style from content but directly learn representations of sentences. In BIBREF8 , authors propose a dual reinforcement learning framework without separating content and style representations. In BIBREF7 , researchers utilize a machine translation model to learn a sentence representation preserving the meaning of the sentence but reducing stylistic properties. In this method, the quality of generated sentences relies on the performance of classifiers to a large extent. Meanwhile, such models are usually sensitive to parameters and difficult to train. In contrast, we combine a pre-training process with reinforcement learning to build up a stable language model and design special rewards for our task.\nIrony Detection: With the development of social media, irony detection becomes a more important task. Methods for irony detection can be mainly divided into two categories: methods based on feature engineering and methods based on neural networks.\nAs for methods based on feature engineering, In BIBREF1 , authors investigate pragmatic phenomena and various irony markers. In BIBREF14 , researchers leverage a combination of sentiment, distributional semantic and text surface features. Those models rely on hand-crafted features and are hard to implement.\nWhen it comes to methods based on neural networks, long short-term memory (LSTM) BIBREF15 network is widely used and is very efficient for irony detection. In BIBREF16 , a tweet is divided into two segments and a subtract layer is implemented to calculate the difference between two segments in order to determine whether the tweet is ironic. In BIBREF17 , authors utilize a recurrent neural network with Bi-LSTM and self-attention without hand-crafted features. In BIBREF18 , researchers propose a system based on a densely connected LSTM network.\nOur Dataset\nIn this section, we describe how we build our dataset with tweets. First, we crawl over 2M tweets from twitter using GetOldTweets-python. We crawl English tweets from 04/09/2012 to /12/18/2018. We first remove all re-tweets and use langdetect to remove all non-English sentences. Then, we remove hashtags attached at the end of the tweets because they are usually not parts of sentences and will confuse our language model. After that, we utilize Ekphrasis to process tweets. We remove URLs and restore remaining hashtags, elongated words, repeated words, and all-capitalized words. To simplify our dataset, We replace all “ INLINEFORM0 money INLINEFORM1 \" and “ INLINEFORM2 time INLINEFORM3 \" tokens with “ INLINEFORM4 number INLINEFORM5 \" token when using Ekphrasis. And we delete sentences whose lengths are less than 10 or greater than 40. In order to restore abbreviations, we download an abbreviation dictionary from webopedia and restore abbreviations to normal words or phrases according to the dictionary. Finally, we remove sentences which have more than two rare words (appearing less than three times) in order to constrain the size of vocabulary. Finally, we get 662,530 sentences after pre-processing.\nAs neural networks are proved effective in irony detection, we decide to implement a neural classifier in order to classify the sentences into ironic and non-ironic sentences. However, the only high-quality irony dataset we can obtain is the dataset of Semeval-2018 Task 3 and the dataset is pretty small, which will cause overfitting to complex models. Therefore, we just implement a simple one-layer RNN with LSTM cell to classify pre-processed sentences into ironic sentences and non-ironic sentences because LSTM networks are widely used in irony detection. We train the model with the dataset of Semeval-2018 Task 3. After classification, we get 262,755 ironic sentences and 399,775 non-ironic sentences. According to our observation, not all non-ironic sentences are suitable to be transferred into ironic sentences. For example, “just hanging out . watching . is it monday yet\" is hard to transfer because it does not have an ",
+    "explicit sentiment polarity. So we remove all interrogative sentences from the non-ironic sentences and only obtain the sentences which have words expressing strong sentiments. We evaluate the sentiment polarity of each word with TextBlob and we view those words with sentiment scores greater than 0.5 or less than -0.5 as words expressing strong sentiments. Finally, we build our irony dataset with 262,755 ironic sentences and 102,330 non-ironic sentences.\n[t] Irony Generation Algorithm\nINLINEFORM0 pre-train with auto-encoder Pre-train INLINEFORM1 , INLINEFORM2 with INLINEFORM3 using MLE based on Eq. EQREF16 Pre-train INLINEFORM4 , INLINEFORM5 with INLINEFORM6 using MLE based on Eq. EQREF17 INLINEFORM7 pre-train with back-translation Pre-train INLINEFORM8 , INLINEFORM9 , INLINEFORM10 , INLINEFORM11 with INLINEFORM12 using MLE based on Eq. EQREF19 Pre-train INLINEFORM13 , INLINEFORM14 , INLINEFORM15 , INLINEFORM16 with INLINEFORM17 using MLE based on Eq. EQREF20\nINLINEFORM0 train with RL each epoch e = 1, 2, ..., INLINEFORM1 INLINEFORM2 train non-irony2irony with RL INLINEFORM3 in N INLINEFORM4 update INLINEFORM5 , INLINEFORM6 , using INLINEFORM7 based on Eq. EQREF29 INLINEFORM8 back-translation INLINEFORM9 INLINEFORM10 INLINEFORM11 update INLINEFORM12 , INLINEFORM13 , INLINEFORM14 , INLINEFORM15 using MLE based on Eq. EQREF19 INLINEFORM16 train irony2non-irony with RL INLINEFORM17 in I INLINEFORM18 update INLINEFORM19 , INLINEFORM20 , using INLINEFORM21 similar to Eq. EQREF29 INLINEFORM22 back-translation INLINEFORM23 INLINEFORM24 INLINEFORM25 update INLINEFORM26 , INLINEFORM27 , INLINEFORM28 , INLINEFORM29 using MLE based on Eq. EQREF20\nOur Method\nGiven two non-parallel corpora: non-ironic corpus N={ INLINEFORM0 , INLINEFORM1 , ..., INLINEFORM2 } and ironic corpus I={ INLINEFORM3 , INLINEFORM4 , ..., INLINEFORM5 }, the goal of our irony generation model is to generate an ironic sentence from a non-ironic sentence while preserving the content and sentiment polarity of the source input sentence. We implement an encoder-decoder framework where two encoders are utilized to encode ironic sentences and non-ironic sentences respectively and two decoders are utilized to decode ironic sentences and non-ironic sentences from latent representations respectively. In order to enforce a shared latent space, we share two layers on both the encoder side and the decoder side. Our model architecture is illustrated in Figure FIGREF13 . We denote irony encoder as INLINEFORM6 , irony decoder as INLINEFORM7 and non-irony encoder as INLINEFORM8 , non-irony decoder as INLINEFORM9 . Their parameters are INLINEFORM10 , INLINEFORM11 , INLINEFORM12 and INLINEFORM13 .\nOur irony generation algorithm is shown in Algorithm SECREF3 . We first pre-train our model using denoising auto-encoder and back-translation to build up language models for both styles (section SECREF14 ). Then we implement reinforcement learning to train the model to transfer sentences from one style to another (section SECREF21 ). Meanwhile, to achieve content preservation, we utilize back-translation for one time in every INLINEFORM0 time steps.\nPretraining\nIn order to build up our language model and preserve the content, we apply the auto-encoder model. To prevent the model from simply copying the input sentence, we randomly add some noises in the input sentence. Specifically, for every word in the input sentence, there is 10% chance that we delete it, 10 % chance that we duplicate it, 10% chance that we swap it with the next word, or it remains unchanged. We first encode the input sentence INLINEFORM0 or INLINEFORM1 with respective encoder INLINEFORM2 or INLINEFORM3 to obtain its latent representation INLINEFORM4 or INLINEFORM5 and reconstruct the input sentence with the latent representation and respective decoder. So we can get the reconstruction loss for auto-encoder INLINEFORM6 : DISPLAYFORM0 DISPLAYFORM1\nIn addition to denoising auto-encoder, we implement back-translation BIBREF19 to generate a pseudo-parallel corpus. Suppose our model takes non-ironic sentence INLINEFORM0 as input. We first encode INLINEFORM1 with INLINEFORM2 to obtain its latent representation INLINEFORM3 and decode the latent representation with INLINEFORM4 to get a transferred sentence INLINEFORM5 . Then we encode INLINEFORM6 with INLINEFORM7 and decode its latent representation with INLINEFORM8 to reconstruct the original input sentence INLINEFORM9 . Therefore, our reconstruction loss for back-translation INLINEFORM10 : DISPLAYFORM0\nAnd if our model takes ironic sentence INLINEFORM0 as input, we can get the reconstruction loss for back-translation as: DISPLAYFORM0\nReinforcement Learning\nSince the gold transferred result of input is unavailable, we cannot evaluate the quality of the generated sentence directly. Therefore, we implement reinforcement learning and elaborately design two rewards to describe the irony accuracy and sentiment preservation, respectively.\nA pre-trained binary irony classifier based on CNN BIBREF20 is used to evaluate how ironic a sentence is. We denote the parameter of the classifier as INLINEFORM0 and it is fixed during the training process.\nIn order to facilitate the transformation, we design the irony reward as the difference between the irony score of the input sentence and that of the output sentence. Formally, when we input a non-ironic sentence INLINEFORM0 and transfer it to an ironic sentence INLINEFORM1 , our irony reward is defined as: DISPLAYFORM0\nwhere INLINEFORM0 denotes ironic style and INLINEFORM1 is the probability of that a sentence INLINEFORM2 is ironic.\nTo preserve the sentiment polarity of the input sentence, we also need to use classifiers to evaluate the sentiment polarity of the sentences. However, the sentiment analysis of ironic sentences and non-ironic sentences are different. In the case of figurative languages such as irony, sarcasm or metaphor, the sentiment polarity of the literal meaning may differ significantly from that of the intended figurative meaning BIBREF0 . As we aim to train our model to transfer sentences from non-ironic to ironic, using only one classifier is not enough. As a result, we implement two pre-trained sentiment classifiers for non-ironic sentences and ironic sentences respectively. We denote the parameter of the sentiment classifier for ironic sentences as INLINEFORM0 and that of the sentiment classifier for non-ironic sentences as INLINEFORM1 .\nA challenge, when we implement two classifiers to evaluate the sentiment polarity, is that the two classifiers trained with different datasets may have different distributions of scores. That means we cannot directly calculate the sentiment reward with scores applied by two classifiers. To alleviate this problem and standardize the prediction results of two classifiers, we set a threshold for each classifier and subtract the respective threshold from scores applied by the classifier to obtain the comparative sentiment polarity score. We get the optimal threshold by maximizing the ability of the classifier according to the distribution of our training data.\nWe denote the threshold of ironic sentiment classifier as INLINEFORM0 and the threshold of non-ironic sentiment classifier as INLINEFORM1 . The standardized sentiment score is defined as INLINEFORM2 and INLINEFORM3 where INLINEFORM4 denotes the positive sentiment polarity and INLINEFORM5 is the probability of that a sentence is positive in sentiment polarity.\nAs mentioned above, the input sentence and the generated sentence should express the same sentiment. For example, if we input a non-ironic sentence “I hate to be ignored\" which is negative in sentiment polarity, the generated ironic sentence should be also negative, such as “I love to be ignored\". To achieve sentiment preservation, we design the sentiment reward as that one minus the absolute value of the difference between the standardized sentiment score of the input sentence and that of the generated sentence. Formally, when we input a non-ironic sentence INLINEFORM0 and transfer it to an ironic sentence INLINEFORM1 , our sentiment reward is defined as: DISPLAYFORM0\nTo encourage our model to focus on both the irony accuracy and the sentiment preservation, we apply the harmonic mean of irony reward and sentiment reward: DISPLAYFORM0\nPolicy Gradient\nThe policy gradient algorithm BIBREF21 is a simple but widely-used algorithm in reinforcement learning. It is used to maximize the expected reward INLINEFORM0 . The objective function to minimize is defined as: DISPLAYFORM0\nwhere INLINEFORM0 , INLINEFORM1 is the reward of INLINEFORM2 and INLINEFORM3 is the input size.\nTraining Details\nINLINEFORM0 , INLINEFORM1 , INLINEFORM2 and INLINEFORM3 in our model are Transformers BIBREF22 with 4 layers and 2 shared layers. The word embeddings of 128 dimensions are learned during the training process. Our maximum sentence length is set as 40. The optimizer is Adam BIBREF23 and the learning rate is INLINEFORM4 . The batch size is 32 and harmonic weight INLINEFORM5 in Eq.9 is 0.5. We set the interval INLINEFORM6 as 200. The model is pre-trained for 6 epochs and trained for 15 epochs for reinforcement learning.\nIrony Classifier: We implement a CNN classifier trained with our irony dataset. All the CNN classifiers we utilize in this paper use the same parameters as BIBREF20 .\nSentiment Classifier for Irony: We first implement a one-layer LSTM network to classify ironic sentences in our ",
+    "dataset into positive and negative ironies. The LSTM network is trained with the dataset of Semeval 2015 Task 11 BIBREF0 which is used for the sentiment analysis of figurative language in twitter. Then, we use the positive ironies and negative ironies to train the CNN sentiment classifier for irony.\nSentiment Classifier for Non-irony: Similar to the training process of the sentiment classifier for irony, we first implement a one-layer LSTM network trained with the dataset for the sentiment analysis of common twitters to classify the non-ironies into positive and negative non-ironies. Then we use the positive and negative non-ironies to train the sentiment classifier for non-irony.\nBaselines\nWe compare our model with the following state-of-art generative models:\nBackTrans BIBREF7 : In BIBREF7 , authors propose a model using machine translation in order to preserve the meaning of the sentence while reducing stylistic properties.\nUnpaired BIBREF10 : In BIBREF10 , researchers implement a method to remove emotional words and add desired sentiment controlled by reinforcement learning.\nCrossAlign BIBREF6 : In BIBREF6 , authors leverage refined alignment of latent representations to perform style transfer and a cross-aligned auto-encoder is implemented.\nCPTG BIBREF24 : An interpolated reconstruction loss is introduced in BIBREF24 and a discriminator is implemented to control attributes in this work.\nDualRL BIBREF8 : In BIBREF8 , researchers use two reinforcement rewards simultaneously to control style accuracy and content preservation.\nEvaluation Metrics\nIn order to evaluate sentiment preservation, we use the absolute value of the difference between the standardized sentiment score of the input sentence and that of the generated sentence. We call the value as sentiment delta (senti delta). Besides, we report the sentiment accuracy (Senti ACC) which measures whether the output sentence has the same sentiment polarity as the input sentence based on our standardized sentiment classifiers. The BLEU score BIBREF25 between the input sentences and the output sentences is calculated to evaluate the content preservation performance. In order to evaluate the overall performance of different models, we also report the geometric mean (G2) and harmonic mean (H2) of the sentiment accuracy and the BLEU score. As for the irony accuracy, we only report it in human evaluation results because it is more accurate for the human to evaluate the quality of irony as it is very complicated.\nWe first sample 50 non-ironic input sentences and their corresponding output sentences of different models. Then, we ask four annotators who are proficient in English to evaluate the qualities of the generated sentences of different models. They are required to rank the output sentences of our model and baselines from the best to the worst in terms of irony accuracy (Irony), Sentiment preservation (Senti) and content preservation (Content). The best output is ranked with 1 and the worst output is ranked with 6. That means that the smaller our human evaluation value is, the better the corresponding model is.\nResults and Discussions\nTable TABREF35 shows the automatic evaluation results of the models in the transformation from non-ironic sentences to ironic sentences. From the results, our model obtains the best result in sentiment delta. The DualRL model achieves the highest result in other metrics, but most of its outputs are the almost same as the input sentences. So it is reasonable that DualRL system outperforms ours in these metrics but it actually does not transfer the non-ironic sentences to ironic sentences at all. From this perspective, we cannot view DualRL as an effective model for irony generation. In contrast, our model gets results close to those of DualRL and obtains a balance between irony accuracy, sentiment preservation, and content preservation if we also consider the irony accuracy discussed below.\nAnd from human evaluation results shown in Table TABREF36 , our model gets the best average rank in irony accuracy. And as mentioned above, the DualRL model usually does not change the input sentence and outputs the same sentence. Therefore, it is reasonable that it obtains the best rank in sentiment and content preservation and ours is the second. However, it still demonstrates that our model, instead of changing nothing, transfers the style of the input sentence with content and sentiment preservation at the same time.\nCase Study\nIn the section, we present some example outputs of different models. Table TABREF37 shows the results of the transformation from non-ironic sentences to ironic sentences. We can observe that: (1) The BackTrans system, the Unpaired system, the CrossAlign system and the CPTG system tends to generate sentences which are towards irony but do not preserve content. (2) The DualRL system preserves content and sentiment very well but even does not change the input sentence. (3) Our model considers both aspects and achieves a better balance among irony accuracy, sentiment and content preservation.\nError Analysis\nAlthough our model outperforms other style transfer baselines according to automatic and human evaluation results, there are still some failure cases because irony generation is still a very challenging task. We would like to share the issues we meet during our experiments and our solutions to some of them in this section.\nNo Change: As mentioned above, many style transfer models, such as DualRL, tend to make few changes to the input sentence and output the same sentence. Actually, this is a common issue for unsupervised style transfer systems and we also meet it during our experiments. The main reason for the issue is that rewards for content preservation are too prominent and rewards for style accuracy cannot work well. In contrast, in order to guarantee the readability and fluency of the output sentence, we also cannot emphasize too much on rewards for style accuracy because it may cause some other issues such as word repetition mentioned below. A method to solve the problem is tuning hyperparameters and this is also the method we implement in this work. As for content preservation, maybe MLE methods such as back-translation are not enough because they tend to force models to generate specific words. In the future, we should further design some more suitable methods to control content preservation for models without disentangling style and content representations, such as DualRL and ours.\nWord Repetition: During our experiments, we observe that some of the outputs prefer to repeat the same word as shown in Table TABREF38 . This is because reinforcement learning rewards encourage the model to generate words which can get high scores from classifiers and even back-translation cannot stop it. Our solution is that we can lower the probability of decoding a word in decoders if the word has been generated in the previous time steps during testing. We also try to implement this method during training time but obtain worse performances because it may limit the effects of training. Some previous studies utilize language models to control the fluency of the output sentence and we also try this method. Nonetheless, pre-training a language model with tweets and using it to generate rewards is difficult because tweets are more casual and have more noise. Rewards from that kind of language model are usually not accurate and may confuse the model. In the future, we should come up with better methods to model language fluency with the consideration of irony accuracy, sentiment and content preservation, especially for tweets.\nImproper Words: As ironic style is hard for our model to learn, it may generate some improper words which make the sentence strange. As the example shown in the Table TABREF38 , the sentiment word in the input sentence is “wonderful\" and the model should change it into a negative word such as “sad\" to make the output sentence ironic. However, the model changes “friday\" and “fifa\" which are not related to ironic styles. We have not found a very effective method to address this issue and maybe we should further explore stronger models to learn ironic styles better.\nAdditional Experiments\nIn this section, we describe some additional experiments on the transformation from ironic sentences to non-ironic sentences. Sometimes ironies are hard to understand and may cause misunderstanding, for which our task also explores the transformation from ironic sentences to non-ironic sentences.\nAs shown in Table TABREF46 , we also conduct automatic evaluations and the conclusions are similar to those of the transformation from non-ironic sentences to ironic sentences. As for human evaluation results in Table TABREF47 , our model still can achieve the second-best results in sentiment and content preservation. Nevertheless, DualRL system and ours get poor performances in irony accuracy. The reason may be that the other four baselines tend to generate common and even not fluent sentences which are irrelevant to the input sentences and are hard to be identified as ironies. So annotators usually mark these output sentences as non-ironic sentences, which causes these models to obtain better performances than DualRL and ours but much poorer results in sentiment and content preservation. Some examples are shown in Table TABREF52 .\nConclusion and Future Work\nIn this paper, we first systematically define irony generation based on style transfer. Because of the lack of irony data, we make use of twitter and build a large-scale dataset. In order to control irony accuracy, sentiment preservation and content preservation at the same time, we also design a combination of rewards for reinforcement learning and incorporate reinforcement learning with a pre-training process. Experimental results demonstrate that our model outperforms other generative models and our rewards are effective. Although our model design is effective, there are still many errors and we systematically analyze them. In the future, we are interested in exploring these directions and our work may extend to other kinds of ironies which are more difficult to model."
+  ],
+  "questions": [
+    {
+      "id": "4eb3ad14a5fbb16b03f54ef42febd2f167f8b2a9f5a26343",
+      "question": "What is the combination of rewards for reinforcement learning?",
+      "references": [
+        "irony accuracy, sentiment preservation",
+        " irony accuracy and sentiment preservation"
+      ],
+      "native_question": "3f0ae9b772eeddfbfd239b7e3196dc6dfa21365f",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14818,
+                  15098
+                ]
+              ],
+              "text": "Since the gold transferred result of input is unavailable, we cannot evaluate the quality of the generated sentence directly. Therefore, we implement reinforcement learning and elaborately design two rewards to describe the irony accuracy and sentiment preservation, respectively."
+            }
+          ],
+          "id": "2f5a9abbc4da817206292dd3edad0f7acc0b37a0",
+          "kind": "text",
+          "reference": "irony accuracy, sentiment preservation"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  14818,
+                  15098
+                ]
+              ],
+              "text": "Since the gold transferred result of input is unavailable, we cannot evaluate the quality of the generated sentence directly. Therefore, we implement reinforcement learning and elaborately design two rewards to describe the irony accuracy and sentiment preservation, respectively."
+            }
+          ],
+          "id": "d32507f5e0ce41caee557d0423de285d0f2376e9",
+          "kind": "text",
+          "reference": " irony accuracy and sentiment preservation"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "irony accuracy and sentiment preservation",
+            "f1": 1.0,
+            "exact_match": true
+          },
+          "json": {
+            "prediction": "sentiment delta, BLEU, and human-annotated irony accuracy",
+            "f1": 0.6666666666666666,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "The difference between input and output irony scores and the harmonic mean of the absolute difference between standardized sentiment scores and input scores",
+            "f1": 0.24,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "content and sentiment",
+            "f1": 0.5,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "an irony reward based on the difference in irony scores between input and output, and a sentiment reward that preserves polarity by standardizing scores from separate sentiment classifiers.",
+            "f1": 0.19999999999999998,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "harmonic mean of irony and sentiment rewards",
+            "f1": 0.5,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.6,
+            "prediction": "irony reward and sentiment reward"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "content/style rewards"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.6,
+          "prediction": "irony reward and sentiment reward"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.6,
+          "prediction": "irony reward and sentiment reward"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.6,
+          "prediction": "irony reward and sentiment reward"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.6,
+          "prediction": "irony reward and sentiment reward"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.3,
+          "prediction": "The combination of rewards for reinforcement learning is the harmonic mean of irony reward and sentiment reward."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.3,
+          "prediction": "The combination of rewards for reinforcement learning is the harmonic mean of irony reward and sentiment reward."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.625,
+          "prediction": "Irony accuracy, sentiment preservation, and content preservation via shared latent space."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4615384615384615,
+          "prediction": "Harmonic mean of irony reward and sentiment reward."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.625,
+          "prediction": "A combination of rewards for irony accuracy, sentiment preservation, and content preservation."
+        }
+      }
+    },
+    {
+      "id": "78224546bfb859e5412a0d5ef1b030ea0b3844c9987c79ff",
+      "question": "What experiments are conducted?",
+      "references": [
+        "Irony Classifier, Sentiment Classifier for Irony, Sentiment Classifier for Non-irony, transformation from ironic sentences to non-ironic sentences"
+      ],
+      "native_question": "5c3e98e3cebaecd5d3e75ec2c9fc3dd267ac3c83",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  19337,
+                  19503
+                ]
+              ],
+              "text": "Irony Classifier: We implement a CNN classifier trained with our irony dataset. All the CNN classifiers we utilize in this paper use the same parameters as BIBREF20 ."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  19504,
+                  19916
+                ]
+              ],
+              "text": "Sentiment Classifier for Irony: We first implement a one-layer LSTM network to classify ironic sentences in our dataset into positive and negative ironies. The LSTM network is trained with the dataset of Semeval 2015 Task 11 BIBREF0 which is used for the sentiment analysis of figurative language in twitter. Then, we use the positive ironies and negative ironies to train the CNN sentiment classifier for irony."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  19917,
+                  20305
+                ]
+              ],
+              "text": "Sentiment Classifier for Non-irony: Similar to the training process of the sentiment classifier for irony, we first implement a one-layer LSTM network trained with the dataset for the sentiment analysis of common twitters to classify the non-ironies into positive and negative non-ironies. Then we use the positive and negative non-ironies to train the sentiment classifier for non-irony."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  27859,
+                  28156
+                ]
+              ],
+              "text": "In this section, we describe some additional experiments on the transformation from ironic sentences to non-ironic sentences. Sometimes ironies are hard to understand and may cause misunderstanding, for which our task also explores the transformation from ironic sentences to non-ironic sentences."
+            }
+          ],
+          "id": "25afa4620b5bcade3e3ddcbb5dc52f6c48f370c3",
+          "kind": "text",
+          "reference": "Irony Classifier, Sentiment Classifier for Irony, Sentiment Classifier for Non-irony, transformation from ironic sentences to non-ironic sentences"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "ironic→non-ironic, automatic, case study, errors, human",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "A large-scale irony dataset was built from 2 million English tweets (2012–2018)",
+            "f1": 0.14285714285714285,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "transform ironic to non-ironic sentences",
+            "f1": 0.3636363636363636,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.21052631578947367,
+            "prediction": "A large-scale irony dataset was built from 2 million English tweets (2012–2018). After removing retweets, non-English content, URLs, hashtags, and short/long sentences, and applying text normalization via Ekphrasis, 662,530 sentences remained. Rare words (appearing fewer than three times) were filtered out. A simple LSTM classifier on the Semeval-2018 dataset identified 262,755 ironic and 399,775 non-ironic sentences. Only non-ironic sentences with strong sentiment"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.3636363636363636,
+            "prediction": "transform ironic to non-ironic sentences"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.1818181818181818,
+          "prediction": "irony generation and irony detection"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "automatic evaluations and human evaluations"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.1818181818181818,
+          "prediction": "irony generation and irony detection"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.3404255319148936,
+          "prediction": "Experiments conducted include transformation from non-ironic to ironic sentences, transformation from ironic to non-ironic sentences, automatic evaluation, human evaluation, error analysis, and additional experiments on irony generation and style transfer."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.3404255319148936,
+          "prediction": "Experiments conducted include transformation from non-ironic to ironic sentences, transformation from ironic to non-ironic sentences, automatic evaluation, human evaluation, error analysis, and additional experiments on irony generation and style transfer."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.4666666666666667,
+          "prediction": "Experiments include irony generation, transformation from ironic to non-ironic sentences, and error analysis."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0.3404255319148936,
+          "prediction": "Experiments conducted include transformation from non-ironic to ironic sentences, transformation from ironic to non-ironic sentences, automatic evaluations, human evaluations, error analysis, and additional experiments on irony generation and style transfer."
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Irony is a figurative language involving a contrast between a sentence’s literal and intended meanings, widely used in social media and crucial for sentiment and opinion analysis. It can be categorized into three types: verbal irony with polarity inversion, verbal irony without polarity contrast, and situational irony. This work focuses solely on the first category—polarity-inverted verbal irony—such as transforming “I hate to be ignored” into “I love to be ignored,” where the emotional sentiment remains negative despite the word choice.  \n\nTo address the lack of irony data, a large-scale dataset of 262,755 ironic and 112,330 non-ironic tweets was built from 2M Twitter posts crawled between April 2012 and December 2018. Preprocessing involved removing retweets, non-English content, URLs, hashtags, and short/long sentences, followed by normalization using Ekphrasis and abbreviation restoration. Sentences with rare words were filtered to maintain vocabulary size. A simple LSTM-based classifier trained on Semeval-2018 data identified ironic and non-ironic sentences.  \n\nThe irony generation model is based on unsupervised style transfer, using a seq2seq framework with reinforcement learning and classifier control. Unlike traditional style transfer methods that disentangle content and style or remove stylistic words, this approach preserves sentiment polarity and content integrity. A sentiment reward ensures emotional consistency, while an irony reward improves the accuracy of generated ironic sentences. Denoising auto-encoders and back-translation help maintain content fidelity.  \n\nThis work introduces the first large-scale irony dataset and proposes a novel, stable model for irony generation. Experimental results show high irony accuracy with preserved sentiment and content. The model serves as a benchmark for future irony generation research, especially in the absence of prior work or baselines.",
+          "stored_tokens": 379,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a5da8b0ee3222c7665ea7940094a320d5a7d599a854476ff6aa416aaa9ab1fdc",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 133, \"rendered_sha256\": \"a5da8b0ee3222c7665ea7940094a320d5a7d599a854476ff6aa416aaa9ab1fdc\", \"stored_tokens\": 379, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Irony involves a contrast between literal and intended meaning, particularly in verbal irony where sentiment polarity is inverted—such as “I love to be ignored” expressing dislike. This work focuses on polarity-inverted verbal irony, using a large-scale dataset of 262,755 ironic and 102,330 non-ironic tweets derived from 2M Twitter posts (2012–2018). Non-ironic sentences are filtered to include only those with strong sentiment words (score >0.5 or <−0.5) using TextBlob, removing interrogatives. The dataset is built to ensure emotional clarity and linguistic consistency.\n\nA novel irony generation model uses an encoder-decoder framework with shared latent layers to preserve both content and sentiment. Two encoders (non-ironic and ironic) and two decoders process sentences, enabling style transfer while maintaining semantic integrity. Pre-training begins with denoising auto-encoders that introduce random noise—10% chance of deletion, duplication, or word swap—to prevent copying. Back-translation generates pseudo-parallel data by transferring sentences and reconstructing them, enhancing content fidelity.\n\nReinforcement learning trains the model to generate ironic sentences with two key rewards: irony accuracy (difference in irony scores from input to output) and sentiment preservation (harmonic mean of standardized sentiment scores). Sentiment scores are standardized using thresholds derived from training data to align classifiers for ironic and non-ironic sentences. The policy gradient method maximizes expected reward, with training over 6 pre-training and 15 RL epochs using Adam optimizer, 32-batch size, and 4-layer Transformers with 128-dim embeddings. The model achieves high irony accuracy while preserving sentiment polarity, serving as a benchmark for future irony generation.",
+          "stored_tokens": 368,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "cf47c06c0907582d5b08e1fb7866996db2dbbc932cfdd0de647cea59fc22f060",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 144, \"rendered_sha256\": \"cf47c06c0907582d5b08e1fb7866996db2dbbc932cfdd0de647cea59fc22f060\", \"stored_tokens\": 368, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Irony involves a contrast between literal and intended meaning, especially in verbal irony where sentiment is inverted. A dataset of 262,755 ironic and 102,330 non-ironic tweets (2M posts, 2012–2018) is built with strong sentiment (|score| >0.5) and excludes interrogatives. The model uses shared latent encoders and decoders for style transfer with content and sentiment preservation. Pre-training with denoising auto-encoders (10% noise) and back-translation improves fidelity. Reinforcement learning uses two rewards: irony accuracy (score difference) and sentiment preservation (harmonic mean of standardized scores). Sentiment scores are standardized using training thresholds. Training spans 6 pre-training and 15 RL epochs with Adam, 32-batch, 4-layer Transformers, 128-dim embeddings. The model achieves high irony accuracy and sentiment preservation. Evaluation includes sentiment delta (absolute score difference), sentiment accuracy (polarity match), BLEU (content), and G2/H2 (harmonic mean of sentiment and BLEU). Human evaluation ranks outputs on irony, sentiment, and content (1 = best). Our model ranks best in irony accuracy and balances all metrics. DualRL scores highest in automatic metrics but outputs near-identical sentences, failing true irony generation. Other models (BackTrans, Unpaired, CrossAlign, CPTG) generate ironic-sounding but content-losing outputs. Our model avoids repetition and improper word changes. In ironic-to-non-ironic transformation, our model maintains sentiment and content, though irony accuracy is lower. Future work includes improving fluency, reducing word repetition, and handling improper substitutions.",
+          "stored_tokens": 357,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "4b202a52140855debd8a8177fd6ef5ccee8326c79bb09ac8054c841763493345",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 46, \"reason\": \"over_budget:558>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"d0f7530a07f34f79708031b5b4f4fca9954b464ddaf538871828bbdad6005e83\", \"stored_tokens\": 558, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:558>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 155, \"rendered_sha256\": \"4b202a52140855debd8a8177fd6ef5ccee8326c79bb09ac8054c841763493345\", \"stored_tokens\": 357, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"categories\":[\"verbal irony with polarity contrast (e.g., 'I love to be ignored' for negative sentiment')\",\"verbal irony without polarity contrast\",\"situational irony (unmet expectations)\"],\"chosen_method\":\"classifier and reinforcement learning control due to lack of style markers in irony\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark model for irony generation\",\"preserves sentiment and content during transformation\"],\"dataset\":\"2M tweets crawled from Twitter (2012–2018), filtered for English, cleaned using Ekphrasis, length 10–40, rare words <3\",\"example_input\":\"I hate it when my plans get ruined\",\"example_output\":\"I like it when my plans get ruined\",\"final_dataset_size\":{\"ironic\":262755,\"non_ironic\":112330},\"focus\":\"only verbal irony with polarity contrast due to clarity and understandability\",\"generation_goal\":\"convert non-ironic sentences to ironic ones while preserving sentiment polarity and content\",\"irony_definition\":\"a clash between a sentence's intended and literal meanings\",\"model_approach\":\"unsupervised style transfer using seq2seq with reinforcement learning and classifiers\",\"related_work\":{\"irony_detection\":[\"feature-based (hand-crafted)\",\"neural (LSTM, Bi-LSTM, self-attention)\"],\"style_transfer\":[\"adversarial networks\",\"VAE with discriminators\",\"style word removal\",\"dual reinforcement learning\",\"machine translation for style reduction\"]},\"rewards\":[\"irony accuracy reward\",\"sentiment preservation reward\",\"content preservation via denoising auto-encoder and back-translation\"],\"roles\":[\"key in sentiment analysis\",\"important in opinion mining\"],\"style_transfer_methods\":[\"disentangle content and style via latent representations\",\"direct style transfer with classifiers/reinforcement learning\",\"remove style words and recombine\"],\"usage\":\"widely used in social media\"}",
+          "stored_tokens": 381,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "58c4d426ad99d25218fc5aa594f9d95fd84919ed3a0a66749a20ad9e8b2b39bc",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 131, \"rendered_sha256\": \"58c4d426ad99d25218fc5aa594f9d95fd84919ed3a0a66749a20ad9e8b2b39bc\", \"stored_tokens\": 381, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"categories\":[\"verbal irony with polarity contrast\"],\"chosen_method\":\"encoder-decoder with reinforcement learning and shared latent space\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark model for irony generation\",\"preserves sentiment and content during transformation\"],\"dataset\":\"2M tweets (2012–2018), filtered for English, cleaned with Ekphrasis, length 10–40, rare words <3; final: 262,755 ironic, 102,330 non-ironic sentences\",\"example_input\":\"I hate it when my plans get ruined\",\"example_output\":\"I like it when my plans get ruined\",\"irony_definition\":\"clash between intended and literal meanings\",\"model_approach\":\"encoder-decoder with shared latent layers, pre-trained via denoising auto-encoder and back-translation, trained with reinforcement learning\",\"pretraining\":[\"denoising auto-encoder (10% word noise: delete, duplicate, swap)\",\"back-translation to build pseudo-parallel corpus\"],\"reinforcement_learning\":\"policy gradient, harmonic mean of irony and sentiment rewards\",\"related_work\":{\"irony_detection\":[\"feature-based\",\"neural (LSTM, Bi-LSTM, self-attention)\"],\"style_transfer\":[\"adversarial networks\",\"VAE with discriminators\",\"style word removal\",\"dual RL\",\"machine translation\"]},\"rewards\":[\"irony accuracy (difference in irony scores)\",\"sentiment preservation (harmonic mean of standardized sentiment scores)\",\"content preservation via latent space alignment\"],\"sentiment_polarity\":\"standardized using thresholds to align classifier distributions\",\"sentiment_selection\":\"strong sentiment words (score >0.5 or < -0.5) via TextBlob\",\"style_transfer_methods\":[\"shared encoder-decoder layers\",\"back-translation every 200 steps\"],\"training\":\"Transformers (4 layers, 2 shared), 128-dim embeddings, max length 40, Adam optimizer, lr=1e-4, 6 pre-training + 15 RL epochs\",\"usage\":\"widely used in social media, sentiment analysis, opinion mining\"}",
+          "stored_tokens": 430,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c8baafb1ddc657884194f02b758f71956698b5cc0fb8a2eab8d46d9aec8fc831",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 82, \"rendered_sha256\": \"c8baafb1ddc657884194f02b758f71956698b5cc0fb8a2eab8d46d9aec8fc831\", \"stored_tokens\": 430, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"baselines\":[\"BackTrans (translation-based)\",\"Unpaired (removes emotion)\",\"CrossAlign (latent alignment)\",\"CPTG (interpolated loss + discriminator)\",\"DualRL (two RL rewards)\"],\"categories\":[\"verbal irony with polarity contrast\"],\"chosen_method\":\"encoder-decoder with RL and shared latent space\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark model for irony generation\",\"preserves sentiment and content\",\"balanced irony, sentiment, content in human evaluation\"],\"dataset\":\"262k ironic, 102k non-ironic tweets (2012–2018), filtered, cleaned, 10–40 words\",\"evaluation\":[\"sentiment delta (absolute difference)\",\"sentiment accuracy (polarity match)\",\"BLEU (content preservation)\",\"G2/H2 (harmonic/geometric mean)\",\"human evaluation: 4 annotators rank on irony, sentiment, content (1=best)\"],\"irony_definition\":\"clash between intended and literal meanings\",\"model_approach\":\"shared encoder-decoder, pre-trained with denoising auto-encoder and back-translation, trained with RL\",\"pretraining\":[\"10% word noise (delete, duplicate, swap)\",\"back-translation for pseudo-parallel data\"],\"reinforcement_learning\":\"policy gradient with sentiment delta, BLEU, and human-annotated irony accuracy\",\"results\":{\"additional_experiments\":\"ironic→non-ironic: our model second in sentiment/content; poor irony accuracy due to unrecognizable outputs\",\"automatic\":\"our model best in sentiment delta; DualRL best in BLEU/Senti ACC but outputs unchanged\",\"case_study\":\"others generate irony without content; DualRL preserves content/sentiment but no change; our model achieves balance\",\"errors\":{\"improper_words\":\"changes unrelated words (e.g., 'friday'→'sad'); no fix yet\",\"no_change\":\"content rewards too strong; tuned via hyperparameters\",\"word_repetition\":\"repeats words; reduced probability if repeated\"},\"human\":\"our model best in irony accuracy; DualRL best in sentiment/content but no change\"},\"sentiment_polarity\":\"standardized using thresholds\",\"sentiment_selection\":\"strong words (score >0.5 or < -0.5) via TextBlob\",\"training\":\"4-layer Transformers, 128-dim, max len 40, Adam, lr=1e-4, 6 pretrain + 15 RL epochs\"}",
+          "stored_tokens": 495,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "3ad3842546f55aa97c8574e168a5bda3b0c15e4796d9ebbbda9759c71d1d928f",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 196, \"reason\": \"over_budget:708>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"1951aa28733fe7c8c873a86d96e7bcd6781125e86cde9615dd40e89b1928ce59\", \"stored_tokens\": 708, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:708>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 17, \"rendered_sha256\": \"3ad3842546f55aa97c8574e168a5bda3b0c15e4796d9ebbbda9759c71d1d928f\", \"stored_tokens\": 495, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Irony is a figurative language involving a contrast between a sentence’s literal and intended meanings, widely used in social media. It plays a key role in sentiment analysis and opinion mining, where detecting and generating ironic expressions helps capture nuanced emotions. This work focuses on generating ironic sentences from non-ironic ones, preserving both sentiment polarity and core content. For instance, “I hate it when my plans get ruined” can be transformed into the ironic “I like it when my plans get ruined,” maintaining negative sentiment through irony. Irony is categorized into three types: verbal irony with polarity reversal, verbal irony without polarity contrast, and situational irony. The study focuses only on the first category—polarity-reversed verbal irony—due to its clarity and feasibility in modeling.  \n\nTo address the lack of irony data, a large-scale dataset was built by crawling 2 million English tweets from Twitter between April 2012 and December 2018. After filtering out retweets, non-English content, URLs, hashtags, and short or long sentences, and applying text normalization via Ekphrasis, the dataset was reduced to 662,530 sentences. Rare words (appearing fewer than three times) were also removed to limit vocabulary size. A simple LSTM-based classifier trained on the Semeval-2018 Task 3 dataset identified 262,755 ironic and 399,775 non-ironic sentences. Not all non-ironic sentences are suitable for ironic transformation—phrases lacking emotional or contrastive elements, such as “just hanging out. watching. is it monday yet,” remain difficult to convert.  \n\nThe irony generation model is built on unsupervised style transfer, inspired by sequence-to-sequence frameworks. Unlike methods that disentangle content and style or remove stylistic words, this approach avoids editing explicit style markers. Instead, it uses classifiers and reinforcement learning to guide the transformation. A key constraint is preserving sentiment polarity: the generated ironic sentence must match the original in sentiment. To ensure accuracy, a custom irony reward is introduced, while content preservation is maintained through denoising auto-encoders and back-translation. A sentiment reward further enforces polarity consistency.  \n\nThe model achieves high irony accuracy with strong content and sentiment preservation. It provides the first large-scale irony dataset and establishes a new benchmark for irony generation. While previous work has explored irony detection using feature engineering or neural networks like LSTM and Bi-LSTM, this study introduces a novel generation framework tailored to the challenges of irony. The approach is robust, scalable, and applicable to real-world social media content, offering a foundation for future research in emotional expression and language modeling.",
+          "stored_tokens": 553,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "729cc6f41b2d67f0adea27ef399a3b1e23c16349db98c5071e81878360df318b",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 471, \"rendered_sha256\": \"729cc6f41b2d67f0adea27ef399a3b1e23c16349db98c5071e81878360df318b\", \"stored_tokens\": 553, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Irony is a figurative language where a sentence’s literal meaning contrasts with its intended one, commonly used in social media. It plays a key role in sentiment analysis and opinion mining, especially in detecting and generating ironic expressions to capture nuanced emotions. This work focuses on transforming non-ironic sentences into ironic ones while preserving both sentiment polarity and core content. For example, “I hate it when my plans get ruined” becomes “I like it when my plans get ruined,” maintaining negative sentiment through irony. Irony is categorized into three types: verbal irony with polarity reversal, verbal irony without polarity contrast, and situational irony. The study focuses solely on polarity-reversed verbal irony due to its clarity and feasibility.\n\nTo build a large-scale irony dataset, 2 million English tweets from Twitter (2012–2018) were crawled. After removing retweets, non-English content, URLs, hashtags, and short/long sentences, and applying text normalization via Ekphrasis, 662,530 sentences remained. Rare words (appearing fewer than three times) were filtered out. A simple LSTM classifier on the Semeval-2018 dataset identified 262,755 ironic and 399,775 non-ironic sentences. However, not all non-ironic sentences are suitable for transformation—phrases lacking emotional or contrastive elements, such as “just hanging out. watching. is it monday yet,” remain difficult to convert. To refine the dataset, only non-ironic sentences with strong sentiment expressions were retained. Using TextBlob, words with sentiment scores above 0.5 or below -0.5 were selected, resulting in a final dataset of 262,755 ironic and 102,330 non-ironic sentences.\n\nThe irony generation model uses an unsupervised style transfer approach based on an encoder-decoder framework. Two encoders—irony and non-irony—encode respective sentences, and two decoders reconstruct them from shared latent representations. Shared layers ensure a unified latent space. The model is trained in two phases: pre-training and reinforcement learning. During pre-training, denoising auto-encoders are used to preserve content. Noise is introduced by randomly deleting, duplicating, or swapping words (10% chance each), and reconstruction loss is minimized. Back-translation is applied to generate pseudo-parallel data: non-ironic sentences are transformed into ironic ones, then reconstructed back to original form, ensuring style consistency.\n\nReinforcement learning guides the transformation. A pre-trained CNN classifier evaluates irony accuracy, with the irony reward defined as the difference between input and output irony scores. To preserve sentiment, two classifiers—one for non-ironic and one for ironic sentences—are used. Sentiment scores are standardized by subtracting thresholds derived from training data distributions. The sentiment reward is the harmonic mean of the absolute difference between standardized scores and the input score. The final reward combines both irony and sentiment, maximizing the harmonic mean. Policy gradient optimization is used to update the model parameters, minimizing the negative expected reward.\n\nThe model uses Transformers with 4 layers and 2 shared layers, 128-dimensional embeddings, and a maximum sentence length of 40. Training uses Adam optimizer with a learning rate of 1e-4, batch size of 32, and 15 reinforcement learning epochs. The model is pre-trained for 6 epochs. A harmonic weight of 0.5 balances irony and sentiment rewards. Back-translation is applied every 200 steps. The model achieves high irony accuracy with strong content and sentiment preservation, establishing a new benchmark for irony generation. It is robust, scalable, and applicable to real-world social media content.",
+          "stored_tokens": 775,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ba2d256bc4c12eab6a440f0115f8cf549a3e27be645eaa8ec363dc77be03f232",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 249, \"rendered_sha256\": \"ba2d256bc4c12eab6a440f0115f8cf549a3e27be645eaa8ec363dc77be03f232\", \"stored_tokens\": 775, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Irony is a figurative language where the literal meaning contrasts with the intended one, widely used in social media. It plays a key role in sentiment analysis and opinion mining, especially in detecting and generating ironic expressions to capture nuanced emotions. This work focuses on transforming non-ironic sentences into ironic ones while preserving sentiment polarity and core content. For example, “I hate it when my plans get ruined” becomes “I like it when my plans get ruined,” maintaining negative sentiment through irony. Irony is categorized into three types: verbal irony with polarity reversal, verbal irony without polarity contrast, and situational irony. The study focuses solely on polarity-reversed verbal irony due to its clarity and feasibility.\n\nA large-scale irony dataset was built from 2 million English tweets (2012–2018). After removing retweets, non-English content, URLs, hashtags, and short/long sentences, and applying text normalization via Ekphrasis, 662,530 sentences remained. Rare words (appearing fewer than three times) were filtered out. A simple LSTM classifier on the Semeval-2018 dataset identified 262,755 ironic and 399,775 non-ironic sentences. Only non-ironic sentences with strong sentiment—those with TextBlob scores above 0.5 or below -0.5—were retained, resulting in a final dataset of 262,755 ironic and 102,330 non-ironic sentences. The dataset is split into positive and negative ironies, and a one-layer LSTM trained on Semeval-2015 Task 11 data is used to classify non-ironic sentences into positive and negative categories. Separate CNN classifiers are trained for irony and non-irony to standardize sentiment scores.\n\nThe irony generation model uses an unsupervised style transfer approach based on an encoder-decoder framework with two encoders (irony and non-irony) and two decoders. Shared latent layers ensure a unified representation space. The model is trained in two phases: pre-training and reinforcement learning. During pre-training, denoising auto-encoders preserve content by randomly deleting, duplicating, or swapping words (10% chance each), minimizing reconstruction loss. Back-translation generates pseudo-parallel data by transforming non-ironic sentences into ironic ones and then back to original form, ensuring style consistency. Reinforcement learning uses a CNN classifier to evaluate irony accuracy, with irony reward defined as the difference between input and output irony scores. Sentiment reward is the harmonic mean of the absolute difference between standardized sentiment scores and input scores. The final reward combines both, maximizing the harmonic mean via policy gradient optimization.\n\nThe model uses Transformers with 4 layers and 2 shared layers, 128-dimensional embeddings, and a maximum sentence length of 40. Training uses Adam optimizer with a learning rate of 1e-4, batch size of 32, and 15 reinforcement learning epochs. Pre-training lasts 6 epochs, with back-translation applied every 200 steps. A harmonic weight of 0.5 balances irony and sentiment rewards. The model achieves high irony accuracy with strong content and sentiment preservation, establishing a new benchmark for irony generation.\n\nEvaluation metrics include sentiment delta (absolute difference in standardized sentiment scores), sentiment accuracy (whether output matches input polarity), BLEU score (content preservation), and geometric/harmonic means of these metrics. Human evaluation involves four annotators ranking model outputs on irony accuracy, sentiment, and content preservation (best = 1, worst = 6). Our model achieves the best average rank in irony accuracy and a balanced performance across all metrics. In contrast, DualRL produces outputs nearly identical to inputs, failing to generate true irony despite high sentiment and content scores. BackTrans, Unpaired, CrossAlign, and CPTG generate ironic-sounding sentences with poor content preservation. Our model better balances irony, sentiment, and content.\n\nError analysis reveals issues like no change (due to overemphasized content preservation), word repetition (solved by reducing repeated word probabilities during testing), and improper word generation (e.g., changing unrelated words like “friday” or “fifa”). These issues stem from reinforcement learning rewards and lack of fluency control. Future work includes improving content control, modeling fluency with better language models, and extending the model to other types of irony. The model also supports reverse transformation from ironic to non-ironic sentences, showing similar performance trends.",
+          "stored_tokens": 935,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "115335f647107b255d4fd26ded93ea11b67885beade72ee69f7ce4b404af3779",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 89, \"rendered_sha256\": \"115335f647107b255d4fd26ded93ea11b67885beade72ee69f7ce4b404af3779\", \"stored_tokens\": 935, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy\":\"high irony accuracy with preserved sentiment and content\",\"classification_model\":\"simple LSTM due to small dataset and overfitting risk\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark for irony generation\"],\"dataset\":\"262,755 ironic, 399,775 non-ironic tweets from 2M crawled tweets\",\"detection_methods\":[\"feature engineering\",\"neural networks (LSTM, Bi-LSTM, attention)\"],\"example\":\"input: 'I hate it when my plans get ruined' → output: 'I like it when my plans get ruined'\",\"focus\":\"only polarity contrast irony\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity contrast (e.g., 'I love to be ignored' for negative sentiment')\",\"no polarity contrast\",\"situational irony\"],\"limitations\":[\"disentanglement not practical\",\"style word removal fails for no-style sentences\"],\"model\":\"unsupervised style transfer with reinforcement learning and classifiers\",\"preprocessing\":[\"remove retweets\",\"filter English\",\"remove URLs, end hashtags\",\"clean with Ekphrasis\",\"replace money/time with number\",\"truncate to 10–40 tokens\",\"restore abbreviations\",\"remove sentences with >2 rare words\"],\"preservation\":\"content via denoising auto-encoder and back-translation; sentiment via sentiment reward\",\"sentiment_rule\":\"output keeps same sentiment polarity\",\"style_transfer_methods\":[\"disentangle content/style\",\"direct transfer with classifiers\",\"remove style words\"]}",
+          "stored_tokens": 304,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "f76765f89fb7a5d8ad0add89d0bd5b6312d73c19dcf81524402770918510439d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 720, \"rendered_sha256\": \"f76765f89fb7a5d8ad0add89d0bd5b6312d73c19dcf81524402770918510439d\", \"stored_tokens\": 304, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy\":\"high irony accuracy with preserved sentiment and content\",\"classification_model\":\"simple LSTM due to small dataset and overfitting risk\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark for irony generation\"],\"dataset\":\"262,755 ironic, 399,775 non-ironic tweets from 2M crawled tweets\",\"detection_methods\":[\"feature engineering\",\"neural networks (LSTM, Bi-LSTM, attention)\"],\"example\":\"input: 'I hate it when my plans get ruined' → output: 'I like it when my plans get ruined'\",\"focus\":\"only polarity contrast irony\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity contrast (e.g., 'I love to be ignored' for negative sentiment')\",\"no polarity contrast\",\"situational irony\"],\"limitations\":[\"disentanglement not practical\",\"style word removal fails for no-style sentences\"],\"model\":\"unsupervised style transfer with reinforcement learning and classifiers\",\"preprocessing\":[\"remove retweets\",\"filter English\",\"remove URLs, end hashtags\",\"clean with Ekphrasis\",\"replace money/time with number\",\"truncate to 10–40 tokens\",\"restore abbreviations\",\"remove sentences with >2 rare words\"],\"preservation\":\"content via denoising auto-encoder and back-translation; sentiment via sentiment reward\",\"sentiment_rule\":\"output keeps same sentiment polarity\",\"style_transfer_methods\":[\"disentangle content/style\",\"direct transfer with classifiers\",\"remove style words\"]}",
+          "stored_tokens": 304,
+          "attempts": 3,
+          "fallback": true,
+          "state_sha256": "f76765f89fb7a5d8ad0add89d0bd5b6312d73c19dcf81524402770918510439d",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_rejected:malformed_json",
+            "memory_fallback:previous_valid_memory"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"accuracy\":\"high irony accuracy via human evaluation; sentiment and content preserved; outperforms baselines in balance\",\"additional_experiments\":\"transform ironic to non-ironic sentences; similar automatic results; human evaluation shows poor irony accuracy for DualRL and ours; baselines generate non-fluent, non-ironic outputs; annotators mark them as non-ironic\",\"baselines\":[\"BackTrans: preserves meaning, reduces style\",\"Unpaired: removes emotional words, sentiment-controlled\",\"CrossAlign: latent alignment, cross-aligned auto-encoder\",\"CPTG: interpolated loss, discriminator for attribute control\",\"DualRL: two rewards for style accuracy and content preservation\"],\"classification_model\":\"LSTM for irony and non-irony classification; CNN for sentiment classifier trained on positive/negative subsets\",\"dataset\":\"262,755 ironic, 399,775 non-ironic tweets from 2M crawled tweets; split into positive/negative ironies and non-ironies\",\"detection_methods\":[\"feature engineering\",\"neural networks (LSTM, Bi-LSTM, attention)\",\"sentiment classifier for irony and non-irony\"],\"error_analysis\":{\"improper_words\":\"model changes unrelated words (e.g., 'friday', 'fifa'); no effective fix yet\",\"no_change\":\"rewards for content preservation too strong; tuning hyperparameters resolves issue\",\"word_repetition\":\"reinforcement rewards encourage repeated words; solution: reduce word probability if repeated in previous steps\"},\"evaluation_metrics\":[\"sentiment delta (absolute difference in standardized scores)\",\"sentiment accuracy (Senti ACC)\",\"BLEU (content preservation)\",\"geometric mean (G2)\",\"harmonic mean (H2)\"],\"example\":\"input: 'I hate it when my plans get ruined' → output: 'I like it when my plans get ruined'\",\"focus\":\"polarity contrast irony; also evaluates non-ironic to ironic and ironic to non-ironic transformations\",\"future_work\":\"improve content preservation with better methods; explore stronger models for ironic style learning; extend to other irony types\",\"human_evaluation\":\"4 annotators rank outputs on irony accuracy (Irony), sentiment (Senti), content (Content); best rank = 1; smaller value = better performance\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity contrast (e.g., 'I love to be ignored' for negative sentiment')\",\"no polarity contrast\"],\"limitations\":[\"no change outputs (common in style transfer)\",\"word repetition\",\"improper word generation (e.g., changes unrelated words)\",\"disentanglement not practical\",\"style word removal fails for no-style sentences\"],\"model\":\"unsupervised style transfer with reinforcement learning and classifiers; combines content/style rewards\",\"preprocessing\":[\"remove retweets\",\"filter English\",\"remove URLs, end hashtags\",\"clean with Ekphrasis\",\"replace money/time with number\",\"truncate to 10–40 tokens\",\"restore abbreviations\",\"remove sentences with >2 rare words\"],\"preservation\":\"content via denoising auto-encoder and back-translation; sentiment via sentiment reward; content and sentiment preserved in both directions\",\"results\":\"best in sentiment delta; DualRL best in other metrics but outputs near input; our model balances irony, sentiment, and content; best average rank in irony accuracy; DualRL fails to generate irony due to no change\",\"sentiment_rule\":\"output keeps same sentiment polarity\",\"style_transfer_methods\":[\"disentangle content/style\",\"direct transfer with classifiers\",\"remove style words\"]}",
+          "stored_tokens": 710,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "9aa2243950b1ba0b553438c1ee5c15a83cb0fc52ec6f580b19d3f0c8762395fc",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 314, \"rendered_sha256\": \"9aa2243950b1ba0b553438c1ee5c15a83cb0fc52ec6f580b19d3f0c8762395fc\", \"stored_tokens\": 710, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "Irony is a figurative language involving a contrast between a sentence’s literal and intended meanings, widely used in social media. It plays a key role in sentiment analysis and opinion mining, where detecting and generating ironic expressions helps capture nuanced emotions. This work focuses on generating ironic sentences from non-ironic ones, preserving both sentiment polarity and core content. For instance, “I hate it when my plans get ruined” can be transformed into the ironic “I like it when my plans get ruined,” maintaining negative sentiment through irony. Irony is categorized into three types: verbal irony with polarity reversal, verbal irony without polarity contrast, and situational irony. The study focuses only on the first category—polarity-reversed verbal irony—due to its clarity and feasibility in modeling.\n\nTo address the lack of irony data, a large-scale dataset was built by crawling over 2 million English tweets from Twitter between April 2012 and December 2018. After filtering out retweets, non-English content, URLs, hashtags, and short or long sentences, and applying text normalization via Ekphrasis, the dataset was reduced to 662,530 sentences. Rare words (appearing fewer than three times) were also removed to limit vocabulary size. A simple LSTM-based classifier trained on the Semeval-2018 Task 3 dataset identified 262,755 ironic and 399,775 non-ironic sentences. Not all non-ironic sentences are suitable for ironic transformation—those lacking clear sentiment contrasts or expressive potential, like “just hanging out. watching. is it monday yet,” are excluded.\n\nThe irony generation model is based on unsupervised style transfer, using a sequence-to-sequence framework. Unlike methods that disentangle content and style, this approach avoids removing style words, as many non-ironic sentences lack explicit stylistic markers. Instead, it uses reinforcement learning with classifiers to guide the transformation. Two key rewards are introduced: an irony reward to ensure the output is genuinely ironic and a sentiment reward to preserve the original sentiment polarity. The model also incorporates denoising auto-encoders and back-translation to maintain content fidelity. Experimental results show high irony accuracy with strong preservation of both sentiment and content.\n\nThis work makes several contributions: it creates the first large-scale irony dataset, proposes a novel unsupervised irony generation model, and establishes a benchmark for future research. The model is particularly effective in generating polarity-reversed verbal irony, offering a practical and scalable solution for sentiment expression in social media.",
+          "stored_tokens": 526,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7c3abe4c236903f8071ef09402f6d30730268fc47db26cac1387aaef1f8035d3",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1522, \"rendered_sha256\": \"7c3abe4c236903f8071ef09402f6d30730268fc47db26cac1387aaef1f8035d3\", \"stored_tokens\": 526, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "Irony is a figurative language where a sentence’s literal meaning contrasts with its intended one, commonly used in social media. This work focuses on generating ironic sentences from non-ironic ones while preserving both sentiment polarity and core content. For example, “I hate it when my plans get ruined” becomes “I like it when my plans get ruined,” maintaining negative sentiment through irony. Irony is categorized into three types—verbal irony with polarity reversal, verbal irony without polarity contrast, and situational irony—but the study focuses only on polarity-reversed verbal irony due to its clarity and modeling feasibility.\n\nTo build a large-scale irony dataset, over 2 million English tweets were crawled from Twitter between April 2012 and December 2018. After filtering out retweets, non-English content, URLs, hashtags, and short or long sentences, and applying text normalization via Ekphrasis, the dataset was reduced to 662,530 sentences. Rare words (appearing fewer than three times) were removed to limit vocabulary size. A CNN-based classifier trained on Semeval-2018 Task 3 identified 262,755 ironic and 399,775 non-ironic sentences. However, only non-ironic sentences containing strong sentiment expressions—defined as words with TextBlob scores above 0.5 or below -0.5—are retained. Interrogative sentences are excluded, and after filtering, the final dataset includes 262,755 ironic sentences and 102,330 non-ironic ones.\n\nThe irony generation model uses an encoder-decoder framework with two encoders—one for ironic and one for non-ironic sentences—and two decoders to reconstruct each style from latent representations. Shared layers ensure a unified latent space. The model is trained in two phases: first, pre-training with denoising auto-encoders and back-translation to build language models and preserve content. Noise is introduced by randomly deleting, duplicating, or swapping words (10% chance each), and reconstruction loss is minimized. Back-translation generates pseudo-parallel data by transferring sentences and reconstructing them, improving style alignment.\n\nReinforcement learning guides the transformation. Two rewards are used: an irony reward based on the difference in irony scores between input and output, and a sentiment reward that preserves polarity by standardizing scores from separate non-ironic and ironic sentiment classifiers. Thresholds are set for each classifier to align score distributions, and the sentiment reward is the harmonic mean of the absolute difference between standardized scores. The final reward combines both, maximizing irony accuracy and sentiment consistency.\n\nThe model uses policy gradient to optimize the policy, with a Transformer architecture (4 layers, 2 shared) and 128-dimensional embeddings. Training occurs over 6 pre-training and 15 reinforcement learning epochs, with a batch size of 32, maximum sentence length of 40, and Adam optimizer. The harmonic weight is set to 0.5, and back-translation is applied every 200 steps. The model achieves high irony accuracy while preserving sentiment and content, offering a scalable solution for irony generation in social media.",
+          "stored_tokens": 660,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1dcb1d97a95008f5f8ba0ca8e8a53c49c12f7276b245292e4d79464878f4bda4",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1388, \"rendered_sha256\": \"1dcb1d97a95008f5f8ba0ca8e8a53c49c12f7276b245292e4d79464878f4bda4\", \"stored_tokens\": 660, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "Irony is a figurative language where the literal meaning contrasts with the intended one, commonly used in social media. This work focuses on generating ironic sentences from non-ironic ones while preserving sentiment polarity and core content. For example, “I hate it when my plans get ruined” becomes “I like it when my plans get ruined,” maintaining negative sentiment through irony. The study centers on polarity-reversed verbal irony due to its clarity and modeling feasibility, distinguishing it from verbal irony without polarity contrast or situational irony.\n\nA large-scale irony dataset was built from over 2 million English tweets crawled between April 2012 and December 2018. After filtering retweets, non-English content, URLs, hashtags, and short or long sentences, and applying text normalization via Ekphrasis, the dataset reduced to 662,530 sentences. Rare words (appearing fewer than three times) were removed. A CNN-based classifier trained on Semeval-2018 Task 3 identified 262,755 ironic and 399,775 non-ironic sentences. Only non-ironic sentences with strong sentiment—defined by TextBlob scores above 0.5 or below -0.5—are retained. Interrogative sentences are excluded, resulting in 262,755 ironic and 102,330 non-ironic sentences.\n\nThe irony generation model uses an encoder-decoder framework with separate encoders and decoders for ironic and non-ironic sentences, sharing latent representations to ensure a unified space. Pre-training occurs via denoising auto-encoders and back-translation: noise is introduced by randomly deleting, duplicating, or swapping words (10% chance each), and reconstruction loss is minimized. Back-translation generates pseudo-parallel data by transferring and reconstructing sentences, improving style alignment. Reinforcement learning guides transformation using two rewards: an irony reward based on the difference in irony scores between input and output, and a sentiment reward that preserves polarity by standardizing scores from separate sentiment classifiers. The sentiment reward is the harmonic mean of absolute differences in standardized scores, with a weight of 0.5. The final reward combines both, maximizing irony accuracy and sentiment consistency.\n\nThe model uses a Transformer architecture (4 layers, 2 shared) with 128-dimensional embeddings, trained over 6 pre-training and 15 reinforcement learning epochs. Batch size is 32, maximum sentence length 40, and Adam optimizer is used. Back-translation is applied every 200 steps. Evaluation includes sentiment delta (absolute difference in standardized sentiment scores), sentiment accuracy (whether polarity matches), BLEU (content preservation), and geometric/harmonic means of these metrics. Human evaluation involves four annotators ranking model outputs on irony accuracy, sentiment preservation, and content preservation from 1 (best) to 6 (worst). Our model achieves the best average rank in irony accuracy and a balanced performance across all metrics.\n\nCompared to baselines—BackTrans, Unpaired, CrossAlign, CPTG, and DualRL—our model outperforms in sentiment delta and achieves a better balance between irony, sentiment, and content preservation. DualRL, while excelling in sentiment and content metrics, often outputs unchanged sentences, indicating poor style transfer. Our model effectively transforms non-ironic sentences into ironic ones while preserving both sentiment and content. In reverse transformations (ironic to non-ironic), our model maintains strong sentiment and content preservation, though irony accuracy remains lower due to annotators’ difficulty in identifying generated ironies.\n\nError analysis reveals issues such as no change (due to overemphasized content preservation), word repetition (solved by reducing repeated word probabilities during decoding), and improper word generation (e.g., changing unrelated words like “friday” or “fifa”). These stem from reinforcement learning rewards and lack of fluency control. Future work includes refining content preservation methods, improving fluency via better language models, and exploring stronger architectures to better model ironic styles. The approach extends to other types of irony and may be applied to other figurative language tasks.",
+          "stored_tokens": 854,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "19663ce4969287542596cc6bb21b134e39918ec5e1a2170fb87918ea646d6251",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1194, \"rendered_sha256\": \"19663ce4969287542596cc6bb21b134e39918ec5e1a2170fb87918ea646d6251\", \"stored_tokens\": 854, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"accuracy\":\"high irony accuracy with preserved sentiment and content\",\"contributions\":[\"first large-scale irony dataset\",\"benchmark for irony generation\",\"novel unsupervised irony generation method\"],\"dataset\":\"2M Twitter tweets (2012–2018), filtered for English, cleaned, 662k sentences; 262k ironic, 112k non-ironic after filtering\",\"example\":\"input: 'I hate it when my plans get ruined' → output: 'I like it when my plans get ruined'\",\"focus\":\"only polarity-contrast verbal irony\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity-contrast verbal irony (e.g., 'I love to be ignored' for negative sentiment')\",\"non-polarity verbal irony\",\"situational irony\"],\"model\":\"unsupervised style transfer with reinforcement learning and classifiers\",\"preservation\":\"content via denoising auto-encoder and back-translation; sentiment via sentiment reward\",\"sentiment_rule\":\"output must match input sentiment polarity\",\"style_transfer\":[\"disentangle content/style (limited by training)\",\"remove style words (fails without markers)\",\"direct transfer (used here, stable with rewards\"]}",
+          "stored_tokens": 246,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "59ef61a8771cb1e9d9e8207ff493a5eef5de7fc6d2c22bf397b7a7698c9f1973",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1802, \"rendered_sha256\": \"59ef61a8771cb1e9d9e8207ff493a5eef5de7fc6d2c22bf397b7a7698c9f1973\", \"stored_tokens\": 246, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"accuracy\":\"high irony accuracy with preserved sentiment and content\",\"classifier_details\":{\"irony\":\"CNN, trained on dataset\",\"sentiment_ironic\":\"one-layer LSTM\",\"sentiment_non_ironic\":\"pre-trained on non-ironic data\",\"strong_sentiment_criterion\":\"words with TextBlob score >0.5 or < -0.5, interrogatives removed from non-ironic set\",\"thresholding\":\"thresholds optimized to align classifier distributions\"},\"contributions\":[\"first large-scale irony dataset\",\"benchmark for irony generation\",\"novel unsupervised irony generation method\",\"dual sentiment classifier for polarity alignment\"],\"dataset\":\"2M Twitter tweets (2012–2018), filtered for English, cleaned, 662k sentences; 262k ironic, 112k non-ironic after filtering; final dataset: 262,755 ironic, 102,330 non-ironic (strong sentiment only)\",\"example\":\"input: 'I hate to be ignored' → output: 'I love to be ignored'\",\"focus\":\"only polarity-contrast verbal irony\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity-contrast verbal irony (e.g., 'I love to be ignored' for negative sentiment')\",\"non-polarity verbal irony\",\"situational irony\"],\"model\":\"encoder-decoder with shared latent layers, pre-trained via denoising auto-encoder and back-translation, trained with reinforcement learning\",\"pretraining\":[\"denoising auto-encoder: 10% chance of deleting, duplicating, swapping words\",\"back-translation: generates pseudo-parallel corpus via encoder-decoder loop\"],\"reinforcement_learning\":[\"irony reward: difference in irony scores (input vs output)\",\"sentiment reward: 1 minus absolute difference in standardized sentiment scores\",\"final reward: harmonic mean of irony and sentiment rewards\"],\"sentiment_processing\":\"two classifiers (non-ironic and ironic) with thresholds applied to standardize scores; difference in scores is minimized\",\"sentiment_rule\":\"output must match input sentiment polarity via standardized scores\",\"style_transfer\":[\"disentangle content/style (limited by training)\",\"remove style words (fails without markers)\",\"direct transfer (used here, stable with rewards\"],\"training\":\"Transformers (4 layers, 2 shared), 128-dim embeddings, max length 40, Adam optimizer, lr=1e-4, batch size 32, 6 pre-training + 15 RL epochs, harmonic weight 0.5, RL interval 200\"}",
+          "stored_tokens": 534,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "1302ecbea5192cd2aabccc18de71f367414c2d02e9ddb3573a131606a6f46b36",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1514, \"rendered_sha256\": \"1302ecbea5192cd2aabccc18de71f367414c2d02e9ddb3573a131606a6f46b36\", \"stored_tokens\": 534, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"accuracy\":\"high irony accuracy (human-evaluated), balanced sentiment and content preservation\",\"baselines\":[\"BackTrans: preserves meaning, reduces style\",\"Unpaired: removes emotional words, RL-controlled sentiment\",\"CrossAlign: latent alignment, cross-aligned auto-encoder\",\"CPTG: interpolated loss + discriminator for attribute control\",\"DualRL: dual rewards for style and content, but outputs near input\"],\"classifier_details\":{\"irony\":\"CNN trained on Semeval 2015 Task 11 dataset (figurative language sentiment)\",\"sentiment_ironic\":\"one-layer LSTM trained on positive/negative ironies\",\"sentiment_non_ironic\":\"one-layer LSTM trained on positive/negative non-ironies\",\"strong_sentiment_criterion\":\"TextBlob score >0.5 or < -0.5, interrogatives removed\",\"thresholding\":\"standardized scores used for polarity alignment\"},\"dataset\":\"2M Twitter tweets (2012–2018), filtered to English, cleaned; 262k ironic, 112k non-ironic after filtering; final: 262,755 ironic, 102,330 non-ironic (strong sentiment only); Semeval 2015 Task 11 used for sentiment analysis of figurative language\",\"error_analysis\":{\"improper_words\":\"model changes unrelated words (e.g., 'friday' → 'sad'); no effective fix yet\",\"no_change\":\"rewards for content preservation too strong; solution: tune hyperparameters\",\"word_repetition\":\"model repeats words to maximize classifier scores; solution: reduce word probability if repeated in previous steps\"},\"evaluation\":\"sentiment delta (absolute difference in standardized scores), sentiment accuracy (Senti ACC: polarity match), BLEU (content preservation), G2/H2 (geometric/harmonic mean of Senti ACC and BLEU)\",\"example\":\"input: 'I hate to be ignored' → output: 'I love to be ignored'\",\"focus\":\"polarity-contrast verbal irony only\",\"future_work\":\"improve fluency, address improper word generation, explore stronger models, extend to other irony types (e.g., situational, non-polarity)\",\"human_evaluation\":\"4 annotators rank outputs (1=best, 6=worst) on irony accuracy, sentiment, content; our model ranks best in irony accuracy\",\"irony_definition\":\"clash between intended and literal meaning\",\"irony_types\":[\"polarity-contrast verbal irony (e.g., 'I love to be ignored' for negative sentiment')\",\"non-polarity verbal irony\",\"situational irony\"],\"model\":\"encoder-decoder with shared latent layers, pre-trained via denoising auto-encoder and back-translation, trained with reinforcement learning\",\"pretraining\":[\"denoising auto-encoder: 10% chance of deleting, duplicating, swapping words\",\"back-translation: generates pseudo-parallel corpus via encoder-decoder loop\"],\"reinforcement_learning\":[\"irony reward: difference in irony scores (input vs output)\",\"sentiment reward: 1 minus absolute difference in standardized sentiment scores\",\"final reward: harmonic mean of irony and sentiment rewards\"],\"results\":\"best in sentiment delta (auto); DualRL best in other metrics but outputs near input; our model balances irony, sentiment, content; human eval: best average rank in irony accuracy; DualRL best in sentiment/content but fails to generate irony\",\"sentiment_processing\":\"two classifiers (non-ironic and ironic) with thresholds applied; standardized scores used to ensure polarity match\",\"sentiment_rule\":\"output must match input sentiment polarity via standardized scores\",\"style_transfer\":[\"disentangle content/style (limited by training)\",\"remove style words (fails without markers)\",\"direct transfer (used here, stable with rewards)\",\"solutions: tune hyperparameters, reduce word repetition via decoder history filtering\"],\"training\":\"Transformers (4 layers, 2 shared), 128-dim embeddings, max length 40, Adam optimizer, lr=1e-4, batch size 32, 6 pre-training + 15 RL epochs, harmonic weight 0.5, RL interval 200\"}",
+          "stored_tokens": 852,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7313f17287417e09fb025ff59570c0a1a2391cccc52ec4c3545005cf4a32796b",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1196, \"rendered_sha256\": \"7313f17287417e09fb025ff59570c0a1a2391cccc52ec4c3545005cf4a32796b\", \"stored_tokens\": 852, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1909.06200"
+}

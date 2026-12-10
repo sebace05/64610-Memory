@@ -1,0 +1,777 @@
+{
+  "paper_id": "67631a9f6fd1ea44c64cb611f6f31a9dd6e7f1f7f36d6ce53dfb272880db88ff",
+  "block": 3,
+  "source_chunks": [
+    "Introduction\nThe Transformer architecture BIBREF0 for deep neural networks has quickly risen to prominence in NLP through its efficiency and performance, leading to improvements in the state of the art of Neural Machine Translation BIBREF1, BIBREF2, as well as inspiring other powerful general-purpose models like BERT BIBREF3 and GPT-2 BIBREF4. At the heart of the Transformer lie multi-head attention mechanisms: each word is represented by multiple different weighted averages of its relevant context. As suggested by recent works on interpreting attention head roles, separate attention heads may learn to look for various relationships between tokens BIBREF5, BIBREF6, BIBREF7, BIBREF8, BIBREF9.\nThe attention distribution of each head is predicted typically using the softmax normalizing transform. As a result, all context words have non-zero attention weight. Recent work on single attention architectures suggest that using sparse normalizing transforms in attention mechanisms such as sparsemax – which can yield exactly zero probabilities for irrelevant words – may improve performance and interpretability BIBREF12, BIBREF13, BIBREF14. Qualitative analysis of attention heads BIBREF0 suggests that, depending on what phenomena they capture, heads tend to favor flatter or more peaked distributions.\nRecent works have proposed sparse Transformers BIBREF10 and adaptive span Transformers BIBREF11. However, the “sparsity\" of those models only limits the attention to a contiguous span of past tokens, while in this work we propose a highly adaptive Transformer model that is capable of attending to a sparse set of words that are not necessarily contiguous. Figure FIGREF1 shows the relationship of these methods with ours.\nOur contributions are the following:\nWe introduce sparse attention into the Transformer architecture, showing that it eases interpretability and leads to slight accuracy gains.\nWe propose an adaptive version of sparse attention, where the shape of each attention head is learnable and can vary continuously and dynamically between the dense limit case of softmax and the sparse, piecewise-linear sparsemax case.\nWe make an extensive analysis of the added interpretability of these models, identifying both crisper examples of attention head behavior observed in previous work, as well as novel behaviors unraveled thanks to the sparsity and adaptivity of our proposed model.\nBackground ::: The Transformer\nIn NMT, the Transformer BIBREF0 is a sequence-to-sequence (seq2seq) model which maps an input sequence to an output sequence through hierarchical multi-head attention mechanisms, yielding a dynamic, context-dependent strategy for propagating information within and across sentences. It contrasts with previous seq2seq models, which usually rely either on costly gated recurrent operations BIBREF15, BIBREF16 or static convolutions BIBREF17.\nGiven $n$ query contexts and $m$ sequence items under consideration, attention mechanisms compute, for each query, a weighted representation of the items. The particular attention mechanism used in BIBREF0 is called scaled dot-product attention, and it is computed in the following way:\nwhere $\\mathbf {Q} \\in \\mathbb {R}^{n \\times d}$ contains representations of the queries, $\\mathbf {K}, \\mathbf {V} \\in \\mathbb {R}^{m \\times d}$ are the keys and values of the items attended over, and $d$ is the dimensionality of these representations. The $\\mathbf {\\pi }$ mapping normalizes row-wise using softmax, $\\mathbf {\\pi }(\\mathbf {Z})_{ij} = \\operatornamewithlimits{\\mathsf {softmax}}(\\mathbf {z}_i)_j$, where\nIn words, the keys are used to compute a relevance score between each item and query. Then, normalized attention weights are computed using softmax, and these are used to weight the values of each item at each query context.\nHowever, for complex tasks, different parts of a sequence may be relevant in different ways, motivating multi-head attention in Transformers. This is simply the application of Equation DISPLAY_FORM7 in parallel $H$ times, each with a different, learned linear transformation that allows specialization:\nIn the Transformer, there are three separate multi-head attention mechanisms for distinct purposes:\nEncoder self-attention: builds rich, layered representations of each input word, by attending on the entire input sentence.\nContext attention: selects a representative weighted average of the encodings of the input words, at each time step of the decoder.\nDecoder self-attention: attends over the partial output sentence fragment produced so far.\nTogether, these mechanisms enable the contextualized flow of information between the input sentence and the sequential decoder.\nBackground ::: Sparse Attention\nThe softmax mapping (Equation DISPLAY_FORM8) is elementwise proportional to $\\exp $, therefore it can never assign a weight of exactly zero. Thus, unnecessary items are still taken into consideration to some extent. Since its output sums to one, this invariably means less weight is assigned to the relevant items, potentially harming performance and interpretability BIBREF18. This has motivated a line of research on learning networks with sparse mappings BIBREF19, BIBREF20, BIBREF21, BIBREF22. We focus on a recently-introduced flexible family of transformations, $\\alpha $-entmax BIBREF23, BIBREF14, defined as:\nwhere $\\triangle ^d \\lbrace \\mathbf {p}\\in \\mathbb {R}^d:\\sum _{i} p_i = 1\\rbrace $ is the probability simplex, and, for $\\alpha \\ge 1$, $\\mathsf {H}^{\\textsc {T}}_\\alpha $ is the Tsallis continuous family of entropies BIBREF24:\nThis family contains the well-known Shannon and Gini entropies, corresponding to the cases $\\alpha =1$ and $\\alpha =2$, respectively.\nEquation DISPLAY_FORM14 involves a convex optimization subproblem. Using the definition of $\\mathsf {H}^{\\textsc {T}}_\\alpha $, the optimality conditions may be used to derive the following form for the solution (Appendix SECREF83):\nwhere $[\\cdot ]_+$ is the positive part (ReLU) function, $\\mathbf {1}$ denotes the vector of all ones, and $\\tau $ – which acts like a threshold – is the Lagrange multiplier corresponding to the $\\sum _i p_i=1$ constraint.\nBackground ::: Sparse Attention ::: Properties of @!START@$\\alpha $@!END@-entmax.\nThe appeal of $\\alpha $-entmax for attention rests on the following properties. For $\\alpha =1$ (i.e., when $\\mathsf {H}^{\\textsc {T}}_\\alpha $ becomes the Shannon entropy), it exactly recovers the softmax mapping (We provide a short derivation in Appendix SECREF89.). For all $\\alpha >1$ it permits sparse solutions, in stark contrast to softmax. In particular, for $\\alpha =2$, it recovers the sparsemax mapping BIBREF19, which is piecewise linear. In-between, as $\\alpha $ increases, the mapping continuously gets sparser as its curvature changes.\nTo compute the value of $\\alpha $-entmax, one must find the threshold $\\tau $ such that the r.h.s. in Equation DISPLAY_FORM16 sums to one. BIBREF23 propose a general bisection algorithm. BIBREF14 introduce a faster, exact algorithm for $\\alpha =1.5$, and enable using $\\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}$ with fixed $\\alpha $ within a neural network by showing that the $\\alpha $-entmax Jacobian w.r.t. $\\mathbf {z}$ for $\\mathbf {p}^\\star = \\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}(\\mathbf {z})$ is\nOur work furthers the study of $\\alpha $-entmax by providing a derivation of the Jacobian w.r.t. the hyper-parameter $\\alpha $ (Section SECREF3), thereby allowing the shape and sparsity of the mapping to be learned automatically. This is particularly appealing in the context of multi-head attention mechanisms, where we shall show in Section SECREF35 that different heads tend to learn different sparsity behaviors.\nAdaptively Sparse Transformers with @!START@$\\alpha $@!END@-entmax\nWe now propose a novel Transformer architecture wherein we simply replace softmax with $\\alpha $-entmax in the attention heads. Concretely, we replace the row normalization $\\mathbf {\\pi }$ in Equation DISPLAY_FORM7 by\nThis change leads to sparse attention weights, as long as $\\alpha >1$; in particular, $\\alpha =1.5$ is a sensible starting point BIBREF14.\nAdaptively Sparse Transformers with @!START@$\\alpha $@!END@-entmax ::: Different @!START@$\\alpha $@!END@ per head.\nUnlike LSTM-based seq2seq models, where $\\alpha $ can be more easily tuned by grid search, in a Transformer, there are many attention heads in multiple layers. Crucial to the power of such models, the different heads capture different linguistic phenomena, some of them isolating important words, others spreading out attention across phrases BIBREF0. This motivates using different, adaptive $\\alpha $ values for each attention head, such that some heads may learn to be sparser, and others may become closer to softmax. We propose doing so by treating the $\\alpha $ values as neural network parameters, optimized via stochastic gradients along with the other weights.\nAdaptively Sparse Transformers with @!START@$\\alpha $@!END@-entmax ::: Derivatives w.r.t. @!START@$\\alpha $@!END@.\n",
+    "In order to optimize $\\alpha $ automatically via gradient methods, we must compute the Jacobian of the entmax output w.r.t. $\\alpha $. Since entmax is defined through an optimization problem, this is non-trivial and cannot be simply handled through automatic differentiation; it falls within the domain of argmin differentiation, an active research topic in optimization BIBREF25, BIBREF26.\nOne of our key contributions is the derivation of a closed-form expression for this Jacobian. The next proposition provides such an expression, enabling entmax layers with adaptive $\\alpha $. To the best of our knowledge, ours is the first neural network module that can automatically, continuously vary in shape away from softmax and toward sparse mappings like sparsemax.\nProposition 1 Let $\\mathbf {p}^\\star \\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}(\\mathbf {z})$ be the solution of Equation DISPLAY_FORM14. Denote the distribution $\\tilde{p}_i {(p_i^\\star )^{2 - \\alpha }}{ \\sum _j(p_j^\\star )^{2-\\alpha }}$ and let $h_i -p^\\star _i \\log p^\\star _i$. The $i$th component of the Jacobian $\\mathbf {g} \\frac{\\partial \\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}(\\mathbf {z})}{\\partial \\alpha }$ is\nproof uses implicit function differentiation and is given in Appendix SECREF10.\nProposition UNKREF22 provides the remaining missing piece needed for training adaptively sparse Transformers. In the following section, we evaluate this strategy on neural machine translation, and analyze the behavior of the learned attention heads.\nExperiments\nWe apply our adaptively sparse Transformers on four machine translation tasks. For comparison, a natural baseline is the standard Transformer architecture using the softmax transform in its multi-head attention mechanisms. We consider two other model variants in our experiments that make use of different normalizing transformations:\n1.5-entmax: a Transformer with sparse entmax attention with fixed $\\alpha =1.5$ for all heads. This is a novel model, since 1.5-entmax had only been proposed for RNN-based NMT models BIBREF14, but never in Transformers, where attention modules are not just one single component of the seq2seq model but rather an integral part of all of the model components.\n$\\alpha $-entmax: an adaptive Transformer with sparse entmax attention with a different, learned $\\alpha _{i,j}^t$ for each head.\nThe adaptive model has an additional scalar parameter per attention head per layer for each of the three attention mechanisms (encoder self-attention, context attention, and decoder self-attention), i.e.,\nand we set $\\alpha _{i,j}^t = 1 + \\operatornamewithlimits{\\mathsf {sigmoid}}(a_{i,j}^t) \\in ]1, 2[$. All or some of the $\\alpha $ values can be tied if desired, but we keep them independent for analysis purposes.\nExperiments ::: Datasets.\nOur models were trained on 4 machine translation datasets of different training sizes:\n[itemsep=.5ex,leftmargin=2ex]\nIWSLT 2017 German $\\rightarrow $ English BIBREF27: 200K sentence pairs.\nKFTT Japanese $\\rightarrow $ English BIBREF28: 300K sentence pairs.\nWMT 2016 Romanian $\\rightarrow $ English BIBREF29: 600K sentence pairs.\nWMT 2014 English $\\rightarrow $ German BIBREF30: 4.5M sentence pairs.\nAll of these datasets were preprocessed with byte-pair encoding BIBREF31, using joint segmentations of 32k merge operations.\nExperiments ::: Training.\nWe follow the dimensions of the Transformer-Base model of BIBREF0: The number of layers is $L=6$ and number of heads is $H=8$ in the encoder self-attention, the context attention, and the decoder self-attention. We use a mini-batch size of 8192 tokens and warm up the learning rate linearly until 20k steps, after which it decays according to an inverse square root schedule. All models were trained until convergence of validation accuracy, and evaluation was done at each 10k steps for ro$\\rightarrow $en and en$\\rightarrow $de and at each 5k steps for de$\\rightarrow $en and ja$\\rightarrow $en. The end-to-end computational overhead of our methods, when compared to standard softmax, is relatively small; in training tokens per second, the models using $\\alpha $-entmax and $1.5$-entmax are, respectively, $75\\%$ and $90\\%$ the speed of the softmax model.\nExperiments ::: Results.\nWe report test set tokenized BLEU BIBREF32 results in Table TABREF27. We can see that replacing softmax by entmax does not hurt performance in any of the datasets; indeed, sparse attention Transformers tend to have slightly higher BLEU, but their sparsity leads to a better potential for analysis. In the next section, we make use of this potential by exploring the learned internal mechanics of the self-attention heads.\nAnalysis\nWe conduct an analysis for the higher-resource dataset WMT 2014 English $\\rightarrow $ German of the attention in the sparse adaptive Transformer model ($\\alpha $-entmax) at multiple levels: we analyze high-level statistics as well as individual head behavior. Moreover, we make a qualitative analysis of the interpretability capabilities of our models.\nAnalysis ::: High-Level Statistics ::: What kind of @!START@$\\alpha $@!END@ values are learned?\nFigure FIGREF37 shows the learning trajectories of the $\\alpha $ parameters of a selected subset of heads. We generally observe a tendency for the randomly-initialized $\\alpha $ parameters to decrease initially, suggesting that softmax-like behavior may be preferable while the model is still very uncertain. After around one thousand steps, some heads change direction and become sparser, perhaps as they become more confident and specialized. This shows that the initialization of $\\alpha $ does not predetermine its sparsity level or the role the head will have throughout. In particular, head 8 in the encoder self-attention layer 2 first drops to around $\\alpha =1.3$ before becoming one of the sparsest heads, with $\\alpha \\approx 2$.\nThe overall distribution of $\\alpha $ values at convergence can be seen in Figure FIGREF38. We can observe that the encoder self-attention blocks learn to concentrate the $\\alpha $ values in two modes: a very sparse one around $\\alpha \\rightarrow 2$, and a dense one between softmax and 1.5-entmax . However, the decoder self and context attention only learn to distribute these parameters in a single mode. We show next that this is reflected in the average density of attention weight vectors as well.\nAnalysis ::: High-Level Statistics ::: Attention weight density when translating.\nFor any $\\alpha >1$, it would still be possible for the weight matrices in Equation DISPLAY_FORM9 to learn re-scalings so as to make attention sparser or denser. To visualize the impact of adaptive $\\alpha $ values, we compare the empirical attention weight density (the average number of tokens receiving non-zero attention) within each module, against sparse Transformers with fixed $\\alpha =1.5$.\nFigure FIGREF40 shows that, with fixed $\\alpha =1.5$, heads tend to be sparse and similarly-distributed in all three attention modules. With learned $\\alpha $, there are two notable changes: (i) a prominent mode corresponding to fully dense probabilities, showing that our models learn to combine sparse and dense attention, and (ii) a distinction between the encoder self-attention – whose background distribution tends toward extreme sparsity – and the other two modules, who exhibit more uniform background distributions. This suggests that perhaps entirely sparse Transformers are suboptimal.\nThe fact that the decoder seems to prefer denser attention distributions might be attributed to it being auto-regressive, only having access to past tokens and not the full sentence. We speculate that it might lose too much information if it assigned weights of zero to too many tokens in the self-attention, since there are fewer tokens to attend to in the first place.\nTeasing this down into separate layers, Figure FIGREF41 shows the average (sorted) density of each head for each layer. We observe that $\\alpha $-entmax is able to learn different sparsity patterns at each layer, leading to more variance in individual head behavior, to clearly-identified dense and sparse heads, and overall to different tendencies compared to the fixed case of $\\alpha =1.5$.\nAnalysis ::: High-Level Statistics ::: Head diversity.\nTo measure the overall disagreement between attention heads, as a measure of head diversity, we use the following generalization of the Jensen-Shannon divergence:\nwhere $\\mathbf {p}_j$ is the vector of attention weights assigned by head $j$ to each word in the sequence, and $\\mathsf {H}^\\textsc {S}$ is the Shannon entropy, base-adjusted based on the dimension of $\\mathbf {p}$ such that $JS \\le 1$. We average this measure over the entire validation set. The higher this metric is, the more the heads are taking different roles in the model.\nFigure FIGREF44 shows that both sparse Transformer variants show more diversity than the traditional softmax one. Interestingly, diversity seems to peak in the middle layers of the encoder self-attention and context attention, while this is not the case for the decoder self-attention.\nThe statistics shown in this ",
+    "section can be found for the other language pairs in Appendix SECREF8.\nAnalysis ::: Identifying Head Specializations\nPrevious work pointed out some specific roles played by different heads in the softmax Transformer model BIBREF33, BIBREF5, BIBREF9. Identifying the specialization of a head can be done by observing the type of tokens or sequences that the head often assigns most of its attention weight; this is facilitated by sparsity.\nAnalysis ::: Identifying Head Specializations ::: Positional heads.\nOne particular type of head, as noted by BIBREF9, is the positional head. These heads tend to focus their attention on either the previous or next token in the sequence, thus obtaining representations of the neighborhood of the current time step. In Figure FIGREF47, we show attention plots for such heads, found for each of the studied models. The sparsity of our models allows these heads to be more confident in their representations, by assigning the whole probability distribution to a single token in the sequence. Concretely, we may measure a positional head's confidence as the average attention weight assigned to the previous token. The softmax model has three heads for position $-1$, with median confidence $93.5\\%$. The $1.5$-entmax model also has three heads for this position, with median confidence $94.4\\%$. The adaptive model has four heads, with median confidences $95.9\\%$, the lowest-confidence head being dense with $\\alpha =1.18$, while the highest-confidence head being sparse ($\\alpha =1.91$).\nFor position $+1$, the models each dedicate one head, with confidence around $95\\%$, slightly higher for entmax. The adaptive model sets $\\alpha =1.96$ for this head.\nAnalysis ::: Identifying Head Specializations ::: BPE-merging head.\nDue to the sparsity of our models, we are able to identify other head specializations, easily identifying which heads should be further analysed. In Figure FIGREF51 we show one such head where the $\\alpha $ value is particularly high (in the encoder, layer 1, head 4 depicted in Figure FIGREF37). We found that this head most often looks at the current time step with high confidence, making it a positional head with offset 0. However, this head often spreads weight sparsely over 2-3 neighboring tokens, when the tokens are part of the same BPE cluster or hyphenated words. As this head is in the first layer, it provides a useful service to the higher layers by combining information evenly within some BPE clusters.\nFor each BPE cluster or cluster of hyphenated words, we computed a score between 0 and 1 that corresponds to the maximum attention mass assigned by any token to the rest of the tokens inside the cluster in order to quantify the BPE-merging capabilities of these heads. There are not any attention heads in the softmax model that are able to obtain a score over $80\\%$, while for $1.5$-entmax and $\\alpha $-entmax there are two heads in each ($83.3\\%$ and $85.6\\%$ for $1.5$-entmax and $88.5\\%$ and $89.8\\%$ for $\\alpha $-entmax).\nAnalysis ::: Identifying Head Specializations ::: Interrogation head.\nOn the other hand, in Figure FIGREF52 we show a head for which our adaptively sparse model chose an $\\alpha $ close to 1, making it closer to softmax (also shown in encoder, layer 1, head 3 depicted in Figure FIGREF37). We observe that this head assigns a high probability to question marks at the end of the sentence in time steps where the current token is interrogative, thus making it an interrogation-detecting head. We also observe this type of heads in the other models, which we also depict in Figure FIGREF52. The average attention weight placed on the question mark when the current token is an interrogative word is $98.5\\%$ for softmax, $97.0\\%$ for $1.5$-entmax, and $99.5\\%$ for $\\alpha $-entmax.\nFurthermore, we can examine sentences where some tendentially sparse heads become less so, thus identifying sources of ambiguity where the head is less confident in its prediction. An example is shown in Figure FIGREF55 where sparsity in the same head differs for sentences of similar length.\nRelated Work ::: Sparse attention.\nPrior work has developed sparse attention mechanisms, including applications to NMT BIBREF19, BIBREF12, BIBREF20, BIBREF22, BIBREF34. BIBREF14 introduced the entmax function this work builds upon. In their work, there is a single attention mechanism which is controlled by a fixed $\\alpha $. In contrast, this is the first work to allow such attention mappings to dynamically adapt their curvature and sparsity, by automatically adjusting the continuous $\\alpha $ parameter. We also provide the first results using sparse attention in a Transformer model.\nRelated Work ::: Fixed sparsity patterns.\nRecent research improves the scalability of Transformer-like networks through static, fixed sparsity patterns BIBREF10, BIBREF35. Our adaptively-sparse Transformer can dynamically select a sparsity pattern that finds relevant words regardless of their position (e.g., Figure FIGREF52). Moreover, the two strategies could be combined. In a concurrent line of research, BIBREF11 propose an adaptive attention span for Transformer language models. While their work has each head learn a different contiguous span of context tokens to attend to, our work finds different sparsity patterns in the same span. Interestingly, some of their findings mirror ours – we found that attention heads in the last layers tend to be denser on average when compared to the ones in the first layers, while their work has found that lower layers tend to have a shorter attention span compared to higher layers.\nRelated Work ::: Transformer interpretability.\nThe original Transformer paper BIBREF0 shows attention visualizations, from which some speculation can be made of the roles the several attention heads have. BIBREF7 study the syntactic abilities of the Transformer self-attention, while BIBREF6 extract dependency relations from the attention weights. BIBREF8 find that the self-attentions in BERT BIBREF3 follow a sequence of processes that resembles a classical NLP pipeline. Regarding redundancy of heads, BIBREF9 develop a method that is able to prune heads of the multi-head attention module and make an empirical study of the role that each head has in self-attention (positional, syntactic and rare words). BIBREF36 also aim to reduce head redundancy by adding a regularization term to the loss that maximizes head disagreement and obtain improved results. While not considering Transformer attentions, BIBREF18 show that traditional attention mechanisms do not necessarily improve interpretability since softmax attention is vulnerable to an adversarial attack leading to wildly different model predictions for the same attention weights. Sparse attention may mitigate these issues; however, our work focuses mostly on a more mechanical aspect of interpretation by analyzing head behavior, rather than on explanations for predictions.\nConclusion and Future Work\nWe contribute a novel strategy for adaptively sparse attention, and, in particular, for adaptively sparse Transformers. We present the first empirical analysis of Transformers with sparse attention mappings (i.e., entmax), showing potential in both translation accuracy as well as in model interpretability.\nIn particular, we analyzed how the attention heads in the proposed adaptively sparse Transformer can specialize more and with higher confidence. Our adaptivity strategy relies only on gradient-based optimization, side-stepping costly per-head hyper-parameter searches. Further speed-ups are possible by leveraging more parallelism in the bisection algorithm for computing $\\alpha $-entmax.\nFinally, some of the automatically-learned behaviors of our adaptively sparse Transformers – for instance, the near-deterministic positional heads or the subword joining head – may provide new ideas for designing static variations of the Transformer.\nAcknowledgments\nThis work was supported by the European Research Council (ERC StG DeepSPIN 758969), and by the Fundação para a Ciência e Tecnologia through contracts UID/EEA/50008/2019 and CMUPERI/TIC/0046/2014 (GoLocal). We are grateful to Ben Peters for the $\\alpha $-entmax code and Erick Fonseca, Marcos Treviso, Pedro Martins, and Tsvetomila Mihaylova for insightful group discussion. We thank Mathieu Blondel for the idea to learn $\\alpha $. We would also like to thank the anonymous reviewers for their helpful feedback.\nSupplementary Material\nBackground ::: Regularized Fenchel-Young prediction functions\nDefinition 1 (BIBREF23)\nLet $\\Omega \\colon \\triangle ^d \\rightarrow {\\mathbb {R}}\\cup \\lbrace \\infty \\rbrace $ be a strictly convex regularization function. We define the prediction function $\\mathbf {\\pi }_{\\Omega }$ as\nBackground ::: Characterizing the @!START@$\\alpha $@!END@-entmax mapping\nLemma 1 (BIBREF14) For any $\\mathbf {z}$, there exists a unique $\\tau ^\\star $ such that\nProof: From the definition of $\\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}$,\nwe may easily identify it with a regularized prediction function (Def. UNKREF81):\nWe first note that for all $\\mathbf {p}\\in \\triangle ^d$,\nFrom the constant ",
+    "invariance and scaling properties of $\\mathbf {\\pi }_{\\Omega }$ BIBREF23,\nUsing BIBREF23, noting that $g^{\\prime }(t) = t^{\\alpha - 1}$ and $(g^{\\prime })^{-1}(u) = u^{{1}{\\alpha -1}}$, yields\nSince $\\mathsf {H}^{\\textsc {T}}_\\alpha $ is strictly convex on the simplex, $\\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}$ has a unique solution $\\mathbf {p}^\\star $. Equation DISPLAY_FORM88 implicitly defines a one-to-one mapping between $\\mathbf {p}^\\star $ and $\\tau ^\\star $ as long as $\\mathbf {p}^\\star \\in \\triangle $, therefore $\\tau ^\\star $ is also unique.\nBackground ::: Connections to softmax and sparsemax\nThe Euclidean projection onto the simplex, sometimes referred to, in the context of neural attention, as sparsemax BIBREF19, is defined as\nThe solution can be characterized through the unique threshold $\\tau $ such that $\\sum _i \\operatornamewithlimits{\\mathsf {sparsemax}}(\\mathbf {z})_i = 1$ and BIBREF38\nThus, each coordinate of the sparsemax solution is a piecewise-linear function. Visibly, this expression is recovered when setting $\\alpha =2$ in the $\\alpha $-entmax expression (Equation DISPLAY_FORM85); for other values of $\\alpha $, the exponent induces curvature.\nOn the other hand, the well-known softmax is usually defined through the expression\nwhich can be shown to be the unique solution of the optimization problem\nwhere $\\mathsf {H}^\\textsc {S}(\\mathbf {p}) -\\sum _i p_i \\log p_i$ is the Shannon entropy. Indeed, setting the gradient to 0 yields the condition $\\log p_i = z_j - \\nu _i - \\tau - 1$, where $\\tau $ and $\\nu > 0$ are Lagrange multipliers for the simplex constraints $\\sum _i p_i = 1$ and $p_i \\ge 0$, respectively. Since the l.h.s. is only finite for $p_i>0$, we must have $\\nu _i=0$ for all $i$, by complementary slackness. Thus, the solution must have the form $p_i = {\\exp (z_i)}{Z}$, yielding Equation DISPLAY_FORM92.\nJacobian of @!START@$\\alpha $@!END@-entmax w.r.t. the shape parameter @!START@$\\alpha $@!END@: Proof of Proposition @!START@UID22@!END@\nRecall that the entmax transformation is defined as:\nwhere $\\alpha \\ge 1$ and $\\mathsf {H}^{\\textsc {T}}_{\\alpha }$ is the Tsallis entropy,\nand $\\mathsf {H}^\\textsc {S}(\\mathbf {p}):= -\\sum _j p_j \\log p_j$ is the Shannon entropy.\nIn this section, we derive the Jacobian of $\\operatornamewithlimits{\\mathsf {entmax }}$ with respect to the scalar parameter $\\alpha $.\nJacobian of @!START@$\\alpha $@!END@-entmax w.r.t. the shape parameter @!START@$\\alpha $@!END@: Proof of Proposition @!START@UID22@!END@ ::: General case of @!START@$\\alpha >1$@!END@\nFrom the KKT conditions associated with the optimization problem in Eq. DISPLAY_FORM85, we have that the solution $\\mathbf {p}^{\\star }$ has the following form, coordinate-wise:\nwhere $\\tau ^{\\star }$ is a scalar Lagrange multiplier that ensures that $\\mathbf {p}^{\\star }$ normalizes to 1, i.e., it is defined implicitly by the condition:\nFor general values of $\\alpha $, Eq. DISPLAY_FORM98 lacks a closed form solution. This makes the computation of the Jacobian\nnon-trivial. Fortunately, we can use the technique of implicit differentiation to obtain this Jacobian.\nThe Jacobian exists almost everywhere, and the expressions we derive expressions yield a generalized Jacobian BIBREF37 at any non-differentiable points that may occur for certain ($\\alpha $, $\\mathbf {z}$) pairs. We begin by noting that $\\frac{\\partial p_i^{\\star }}{\\partial \\alpha } = 0$ if $p_i^{\\star } = 0$, because increasing $\\alpha $ keeps sparse coordinates sparse. Therefore we need to worry only about coordinates that are in the support of $\\mathbf {p}^\\star $. We will assume hereafter that the $i$th coordinate of $\\mathbf {p}^\\star $ is non-zero. We have:\nWe can see that this Jacobian depends on $\\frac{\\partial \\tau ^{\\star }}{\\partial \\alpha }$, which we now compute using implicit differentiation.\nLet $\\mathcal {S} = \\lbrace i: p^\\star _i > 0 \\rbrace $). By differentiating both sides of Eq. DISPLAY_FORM98, re-using some of the steps in Eq. DISPLAY_FORM101, and recalling Eq. DISPLAY_FORM97, we get\nfrom which we obtain:\nFinally, plugging Eq. DISPLAY_FORM103 into Eq. DISPLAY_FORM101, we get:\nwhere we denote by\nThe distribution $\\tilde{\\mathbf {p}}(\\alpha )$ can be interpreted as a “skewed” distribution obtained from $\\mathbf {p}^{\\star }$, which appears in the Jacobian of $\\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}(\\mathbf {z})$ w.r.t. $\\mathbf {z}$ as well BIBREF14.\nJacobian of @!START@$\\alpha $@!END@-entmax w.r.t. the shape parameter @!START@$\\alpha $@!END@: Proof of Proposition @!START@UID22@!END@ ::: Solving the indetermination for @!START@$\\alpha =1$@!END@\nWe can write Eq. DISPLAY_FORM104 as\nWhen $\\alpha \\rightarrow 1^+$, we have $\\tilde{\\mathbf {p}}(\\alpha ) \\rightarrow \\mathbf {p}^{\\star }$, which leads to a $\\frac{0}{0}$ indetermination.\nTo solve this indetermination, we will need to apply L'Hôpital's rule twice. Let us first compute the derivative of $\\tilde{p}_i(\\alpha )$ with respect to $\\alpha $. We have\ntherefore\nDifferentiating the numerator and denominator in Eq. DISPLAY_FORM107, we get:\nwith\nand\nWhen $\\alpha \\rightarrow 1^+$, $B$ becomes again a $\\frac{0}{0}$ indetermination, which we can solve by applying again L'Hôpital's rule. Differentiating the numerator and denominator in Eq. DISPLAY_FORM112:\nFinally, summing Eq. DISPLAY_FORM111 and Eq. DISPLAY_FORM113, we get\nJacobian of @!START@$\\alpha $@!END@-entmax w.r.t. the shape parameter @!START@$\\alpha $@!END@: Proof of Proposition @!START@UID22@!END@ ::: Summary\nTo sum up, we have the following expression for the Jacobian of $\\mathop {\\mathsf {\\alpha }\\textnormal {-}\\mathsf {entmax }}$ with respect to $\\alpha $:"
+  ],
+  "questions": [
+    {
+      "id": "8b6bf313950a892cbda035f2c7b3d8b01472ff34749f028d",
+      "question": "How does their model improve interpretability compared to softmax transformers?",
+      "references": [
+        "the attention heads in the proposed adaptively sparse Transformer can specialize more and with higher confidence",
+        "We introduce sparse attention into the Transformer architecture"
+      ],
+      "native_question": "5913930ce597513299e4b630df5e5153f3618038",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  25515,
+                  25904
+                ]
+              ],
+              "text": "In particular, we analyzed how the attention heads in the proposed adaptively sparse Transformer can specialize more and with higher confidence. Our adaptivity strategy relies only on gradient-based optimization, side-stepping costly per-head hyper-parameter searches. Further speed-ups are possible by leveraging more parallelism in the bisection algorithm for computing $\\alpha $-entmax."
+            }
+          ],
+          "id": "88cd24b41b1f658522fcd3bb1060809343cf8f49",
+          "kind": "text",
+          "reference": "the attention heads in the proposed adaptively sparse Transformer can specialize more and with higher confidence"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": true,
+              "source_offsets": [
+                [
+                  1771,
+                  1910
+                ]
+              ],
+              "text": "We introduce sparse attention into the Transformer architecture, showing that it eases interpretability and leads to slight accuracy gains."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  4725,
+                  5341
+                ]
+              ],
+              "text": "The softmax mapping (Equation DISPLAY_FORM8) is elementwise proportional to $\\exp $, therefore it can never assign a weight of exactly zero. Thus, unnecessary items are still taken into consideration to some extent. Since its output sums to one, this invariably means less weight is assigned to the relevant items, potentially harming performance and interpretability BIBREF18. This has motivated a line of research on learning networks with sparse mappings BIBREF19, BIBREF20, BIBREF21, BIBREF22. We focus on a recently-introduced flexible family of transformations, $\\alpha $-entmax BIBREF23, BIBREF14, defined as:"
+            }
+          ],
+          "id": "e02d66e2bb3b896a2f78591ab4984e59649cb1ec",
+          "kind": "text",
+          "reference": "We introduce sparse attention into the Transformer architecture"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "adaptive sparsity",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "head specialization",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "adaptive sparsity",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "adaptive sparse attention",
+            "f1": 0.4,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "α-entmax enables sparse, zero-weighted tokens when α > 1, unlike traditional softmax that assigns non-zero weights to all tokens.",
+            "f1": 0.08,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "adaptive α enables dynamic, interpretable sparsity",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0,
+            "prediction": "adaptive sparsity"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.4,
+            "prediction": "adaptive sparse attention"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "sparsity"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "sparsity"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "adaptive sparse attention"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.22222222222222224,
+          "prediction": "By enabling sparse, adaptive attention that leads to crisper, more interpretable head behaviors."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.22222222222222224,
+          "prediction": "By enabling sparse, adaptive attention that leads to crisper, more interpretable head behaviors."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0.09523809523809523,
+          "prediction": "Sparsity highlights relevant tokens and head functions."
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.08333333333333333,
+          "prediction": "Sparsity improves interpretability by highlighting relevant tokens and reducing noise."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        }
+      }
+    },
+    {
+      "id": "11be2f14f540e957e9797cc962203b8186ca10561228f81f",
+      "question": "What tasks are used for evaluation?",
+      "references": [
+        "four machine translation tasks: German -> English, Japanese -> English, Romanian -> English, English -> German",
+        " four machine translation tasks, IWSLT 2017 German $\\rightarrow $ English BIBREF27, KFTT Japanese $\\rightarrow $ English BIBREF28, WMT 2016 Romanian $\\rightarrow $ English BIBREF29, WMT 2014 English $\\rightarrow $ German BIBREF30"
+      ],
+      "native_question": "5c5aeee83ea3b34f5936404f5855ccb9869356c1",
+      "source_annotations": [
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10646,
+                  10980
+                ]
+              ],
+              "text": "We apply our adaptively sparse Transformers on four machine translation tasks. For comparison, a natural baseline is the standard Transformer architecture using the softmax transform in its multi-head attention mechanisms. We consider two other model variants in our experiments that make use of different normalizing transformations:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12031,
+                  12102
+                ]
+              ],
+              "text": "IWSLT 2017 German $\\rightarrow $ English BIBREF27: 200K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12103,
+                  12170
+                ]
+              ],
+              "text": "KFTT Japanese $\\rightarrow $ English BIBREF28: 300K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12171,
+                  12242
+                ]
+              ],
+              "text": "WMT 2016 Romanian $\\rightarrow $ English BIBREF29: 600K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12243,
+                  12312
+                ]
+              ],
+              "text": "WMT 2014 English $\\rightarrow $ German BIBREF30: 4.5M sentence pairs."
+            }
+          ],
+          "id": "0b47efe11c866b21fe1767b1a0ede6228025f81d",
+          "kind": "text",
+          "reference": "four machine translation tasks: German -> English, Japanese -> English, Romanian -> English, English -> German"
+        },
+        {
+          "citations": [
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  10646,
+                  10980
+                ]
+              ],
+              "text": "We apply our adaptively sparse Transformers on four machine translation tasks. For comparison, a natural baseline is the standard Transformer architecture using the softmax transform in its multi-head attention mechanisms. We consider two other model variants in our experiments that make use of different normalizing transformations:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  11914,
+                  12000
+                ]
+              ],
+              "text": "Our models were trained on 4 machine translation datasets of different training sizes:"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12001,
+                  12030
+                ]
+              ],
+              "text": "[itemsep=.5ex,leftmargin=2ex]"
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12031,
+                  12102
+                ]
+              ],
+              "text": "IWSLT 2017 German $\\rightarrow $ English BIBREF27: 200K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12103,
+                  12170
+                ]
+              ],
+              "text": "KFTT Japanese $\\rightarrow $ English BIBREF28: 300K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12171,
+                  12242
+                ]
+              ],
+              "text": "WMT 2016 Romanian $\\rightarrow $ English BIBREF29: 600K sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12243,
+                  12312
+                ]
+              ],
+              "text": "WMT 2014 English $\\rightarrow $ German BIBREF30: 4.5M sentence pairs."
+            },
+            {
+              "figure_or_table": false,
+              "fully_in_passages": false,
+              "source_offsets": [
+                [
+                  12313,
+                  12437
+                ]
+              ],
+              "text": "All of these datasets were preprocessed with byte-pair encoding BIBREF31, using joint segmentations of 32k merge operations."
+            }
+          ],
+          "id": "2cda1de47438e485eef6459914665037b35754c4",
+          "kind": "text",
+          "reference": " four machine translation tasks, IWSLT 2017 German $\\rightarrow $ English BIBREF27, KFTT Japanese $\\rightarrow $ English BIBREF28, WMT 2016 Romanian $\\rightarrow $ English BIBREF29, WMT 2014 English $\\rightarrow $ German BIBREF30"
+        }
+      ],
+      "notebook_answers": {
+        "512": {
+          "prose": {
+            "prediction": "translation tasks",
+            "f1": 0.2857142857142857,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "IWSLT 2017, KFTT, WMT 2016, WMT 2014",
+            "f1": 0.4117647058823529,
+            "exact_match": false
+          }
+        },
+        "1024": {
+          "prose": {
+            "prediction": "machine translation",
+            "f1": 0.2857142857142857,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "Machine translation",
+            "f1": 0.2857142857142857,
+            "exact_match": false
+          }
+        },
+        "2048": {
+          "prose": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          },
+          "json": {
+            "prediction": "unanswerable",
+            "f1": 0,
+            "exact_match": false
+          }
+        },
+        "1024_selected": {
+          "prose": {
+            "exact_match": false,
+            "f1": 0.2857142857142857,
+            "prediction": "machine translation"
+          },
+          "json": {
+            "exact_match": false,
+            "f1": 0.2857142857142857,
+            "prediction": "machine translation"
+          }
+        }
+      },
+      "full_paper_answers": {
+        "1024": {
+          "exact_match": false,
+          "f1": 0.26666666666666666,
+          "prediction": "Neural machine translation"
+        },
+        "1024_selected": {
+          "exact_match": false,
+          "f1": 0.26666666666666666,
+          "prediction": "Neural machine translation"
+        },
+        "2048": {
+          "exact_match": false,
+          "f1": 0.26666666666666666,
+          "prediction": "neural machine translation"
+        },
+        "512": {
+          "exact_match": false,
+          "f1": 0.26666666666666666,
+          "prediction": "neural machine translation"
+        },
+        "stock": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "Machine translation tasks."
+        }
+      },
+      "stock_controls": {
+        "stock_full_article": {
+          "exact_match": false,
+          "f1": 0.4,
+          "prediction": "Machine translation tasks."
+        },
+        "stock_json": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_no_context": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        },
+        "stock_prose": {
+          "exact_match": false,
+          "f1": 0.358974358974359,
+          "prediction": "Evaluation on 4 MT datasets: IWSLT 2017, KFTT, WMT 2016, WMT 2014."
+        },
+        "stock_recent_text": {
+          "exact_match": false,
+          "f1": 0,
+          "prediction": "unanswerable"
+        }
+      }
+    }
+  ],
+  "notebooks": {
+    "512": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The Transformer architecture has become foundational in NLP, powering breakthroughs in neural machine translation and inspiring models like BERT and GPT-2. At its core are multi-head attention mechanisms, where each head learns to detect different relationships between tokens—such as syntax, semantics, or discourse—through weighted context averages. Standard attention uses softmax to normalize attention weights, ensuring all context items have non-zero weights, which can reduce interpretability and performance. Recent work shows that sparse attention mechanisms, like sparsemax, can assign exactly zero weights to irrelevant tokens, improving both efficiency and clarity.  \n\nWe introduce adaptively sparse Transformers that replace softmax with α-entmax, a flexible family of sparse normalizing functions. For α = 1, α-entmax recovers softmax; for α > 1, it enables sparsity, with α = 2 corresponding to sparsemax. As α increases, the attention distribution becomes progressively sparser and more piecewise linear. Crucially, we allow each attention head to learn its own α value, enabling dynamic adaptation between dense and sparse behavior. This adaptivity lets different heads specialize: some focus tightly on key words, others spread attention across phrases.  \n\nThe model’s sparsity enhances interpretability by producing crisper, more focused attention patterns. We derive the gradient of α-entmax with respect to α, enabling end-to-end training where sparsity and attention shape are jointly optimized. Unlike fixed α values, this approach allows the network to discover optimal sparsity per head, revealing novel patterns in how attention captures linguistic phenomena. Our method improves model transparency while maintaining or slightly boosting accuracy, offering a practical path toward more interpretable and efficient Transformers.",
+          "stored_tokens": 338,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "2404c2fafdfa038d39647abdc8da19b42513f753cc0c60850f70584cc139b02a",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 174, \"rendered_sha256\": \"2404c2fafdfa038d39647abdc8da19b42513f753cc0c60850f70584cc139b02a\", \"stored_tokens\": 338, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "The Transformer architecture powers modern NLP, with multi-head attention enabling diverse token relationships through weighted context averages. Standard softmax attention assigns non-zero weights to all tokens, reducing interpretability. Sparse alternatives like sparsemax assign zero weights to irrelevant tokens, improving efficiency and clarity. We introduce adaptively sparse Transformers using α-entmax, a flexible normalizing function that recovers softmax at α=1 and approaches sparsemax at α=2. Each attention head learns its own α value, allowing dynamic adaptation between dense and sparse attention patterns. This enables specialization: some heads focus tightly on key words, others spread attention across phrases.  \n\nA key contribution is a closed-form Jacobian derivation for α-entmax with respect to α, enabling end-to-end training of adaptive sparsity. This is the first neural module that continuously varies from softmax to sparse mappings. The model learns α values per head per layer, with α initialized randomly and updated via sigmoid-based learning: α = 1 + sigmoid(a). The adaptive model outperforms or matches standard softmax and fixed 1.5-entmax in translation tasks, with slightly higher BLEU scores. Training occurs on four datasets—German-English, Japanese-English, Romanian-English, and English-German—with 200K to 4.5M sentence pairs, using BPE preprocessing.  \n\nExperiments show that learned α values initially decrease, suggesting softmax-like behavior during early training, then shift toward sparsity as models gain confidence. Encoder self-attention develops two α modes: dense (near 1.5) and sparse (near 2), while decoder and context attention remain in a single sparse mode. Attention density analysis reveals that learned α enables both dense and sparse patterns, with encoder self-attention favoring extreme sparsity and decoder attention preferring denser distributions—possibly due to auto-regressive constraints. Head diversity, measured via Jensen-Shannon divergence, peaks in middle encoder layers, indicating specialized roles. The adaptive model achieves better interpretability, with clearer distinctions between dense and sparse heads and greater head diversity than baseline models.",
+          "stored_tokens": 420,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "328461e77f64043eb708bbdb79b03f204cf6fcb4e568c7780389ca27c8c69943",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 92, \"rendered_sha256\": \"328461e77f64043eb708bbdb79b03f204cf6fcb4e568c7780389ca27c8c69943\", \"stored_tokens\": 420, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "The Transformer uses multi-head attention to model diverse token relationships. Softmax assigns weights to all tokens, reducing interpretability. Sparsemax assigns zero weights to irrelevant tokens, improving efficiency. We introduce α-entmax, a flexible normalizing function that recovers softmax at α=1 and approaches sparsemax at α=2. Each head learns its own α value, enabling dynamic adaptation between dense and sparse attention. This allows specialization: some heads focus on key words, others spread attention across phrases.\n\nA closed-form Jacobian enables end-to-end training of adaptive sparsity. The model learns α per head per layer, initialized randomly and updated via sigmoid: α = 1 + sigmoid(a). It outperforms or matches softmax and fixed 1.5-entmax in translation, with slightly higher BLEU scores. Training uses four language pairs—German-English, Japanese-English, Romanian-English, English-German—with 200K to 4.5M sentence pairs and BPE preprocessing.\n\nLearned α values start low (softmax-like), then shift toward sparsity as training progresses. Encoder self-attention develops dense (near 1.5) and sparse (near 2) modes; decoder and context attention remain sparse. Encoder favors extreme sparsity, decoder prefers denser distributions—possibly due to auto-regressive constraints. Head diversity peaks in middle encoder layers, indicating specialized roles.\n\nWe identify three head types: positional, BPE-merging, and interrogation-detecting. Positional heads focus on adjacent tokens. Adaptive model shows higher confidence: 95.9% for −1, 95% for +1, compared to 93.5% and 94.4% in softmax and 1.5-entmax. One head in layer 1, head 4, merges BPE clusters with up to 89.8% attention mass—exceeding softmax’s 80% and 1.5-entmax’s 85.6%. Another head with α near 1 detects question marks with 99.5% attention—outperforming 98.5% in softmax and 97.0% in 1.5-entmax.\n\nAdaptive sparsity enables clearer, more confident head behaviors, improving both accuracy and interpretability. The method uses gradient-based optimization, avoiding costly hyperparameter searches. Future work may design static Transformer variants inspired by these learned behaviors.",
+          "stored_tokens": 504,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "dbe97d7f0bc9ee09b15c7eba82a55a1b19f2e6186389180cd72bd61d8bd9efec",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 82, \"reason\": \"over_budget:594>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"61be44900a045aedca1b7afa7a7350a276cf4082cfa9dfb4dff247868c72b325\", \"stored_tokens\": 594, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:594>512",
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 8, \"rendered_sha256\": \"dbe97d7f0bc9ee09b15c7eba82a55a1b19f2e6186389180cd72bd61d8bd9efec\", \"stored_tokens\": 504, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "The Transformer’s multi-head attention mechanism uses α-entmax to dynamically balance dense and sparse attention. At α=1, it recovers softmax, while at α=2, it approaches sparsemax, assigning zero weights to irrelevant tokens. Each head learns its own α value via sigmoid: α = 1 + sigmoid(a), enabling adaptive sparsity. This flexibility improves both efficiency and interpretability, with learned α values shifting from dense to sparse as training progresses. Encoder self-attention exhibits both dense (near 1.5) and sparse (near 2) modes, while decoder and context attention remain sparse—possibly due to auto-regressive constraints. Head diversity peaks in middle encoder layers, indicating specialized roles. Three head types emerge: positional, BPE-merging, and interrogation-detecting. Positional heads focus on adjacent tokens, while one head in layer 1, head 4, merges BPE clusters with 89.8% attention—exceeding softmax (80%) and 1.5-entmax (85.6%). Another head with α near 1 detects question marks with 99.5% attention—outperforming softmax (98.5%) and 1.5-entmax (97.0%). The model achieves higher confidence: 95.9% for −1, 95% for +1. A closed-form Jacobian enables end-to-end training of adaptive sparsity, avoiding hyperparameter tuning. The α-entmax transformation has a unique solution on the simplex, with a one-to-one mapping between the output distribution and a threshold τ. For α > 1, the Jacobian is derived via implicit differentiation, showing dependence on the derivative of τ with respect to α. At α=1, L’Hôpital’s rule resolves the indeterminate form, yielding a well-defined limit. The resulting Jacobian reveals a skewed distribution, interpreted as a generalized gradient behavior. This mathematical foundation supports the model’s ability to learn and adapt sparsity patterns, enhancing both performance and interpretability in translation tasks across four language pairs.",
+          "stored_tokens": 432,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b6c301d78a9364521812ac0fc3093ab17519e96cbd8c40bb1d9f4afae4a8f5f4",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 80, \"rendered_sha256\": \"b6c301d78a9364521812ac0fc3093ab17519e96cbd8c40bb1d9f4afae4a8f5f4\", \"stored_tokens\": 432, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"adaptive_sparse_transformer\":\"Proposes learning α per attention head, allowing dynamic sparsity between dense (softmax) and sparse (sparsemax) limits.\",\"attention_mechanism\":\"Each attention head computes weighted averages of context tokens via scaled dot-product attention, with weights normalized by softmax or sparse alternatives.\",\"head_specialization\":\"Different attention heads capture distinct linguistic patterns—some focus on key words, others spread attention across phrases—enabling adaptive sparsity per head.\",\"sparse_attention\":\"Sparse attention replaces softmax with α-entmax, allowing exact zero weights for irrelevant tokens, improving interpretability and performance.\",\"sparsity_benefits\":\"Sparse attention enhances interpretability by highlighting relevant tokens and reduces noise from irrelevant context.\",\"training_approach\":\"α values are learned via gradient descent, jointly optimized with other model parameters, enabling continuous adaptation between dense and sparse regimes.\",\"transformer_architecture\":\"Transformer uses multi-head attention to enable context-dependent information flow in NLP tasks like Neural Machine Translation.\",\"α_entmax_properties\":\"For α=1, α-entmax equals softmax; for α>1, it enables sparsity, with α=2 corresponding to sparsemax; higher α increases sparsity and curvature.\"}",
+          "stored_tokens": 239,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ee99efdd8be37a1ebccfc9f0e00cdba91782565fbbdf8c24ba2175636fd57c19",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 273, \"rendered_sha256\": \"ee99efdd8be37a1ebccfc9f0e00cdba91782565fbbdf8c24ba2175636fd57c19\", \"stored_tokens\": 239, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"adaptive_sparse_transformer\":\"Learns α per attention head to dynamically switch between dense (softmax) and sparse (sparsemax) regimes.\",\"architecture\":\"6 layers, 8 heads per module; batch size 8192; warm-up to 20k steps, inverse square root decay; trained until convergence.\",\"computational_overhead\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax.\",\"datasets\":\"IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all use BPE (32k merges).\",\"head_diversity\":\"Higher than softmax; peaks in middle encoder layers; decoder shows less diversity due to auto-regressive constraints.\",\"head_specialization\":\"Different heads focus on key words or phrases, enabling adaptive sparsity per head.\",\"model_variants\":\"1.5-entmax: fixed α=1.5; α-entmax: learned α per head, with α ∈ (1,2).\",\"performance\":\"Entmax maintains or improves BLEU; sparse models show better interpretability and sparsity.\",\"sparse_attention\":\"Uses α-entmax to assign exact zero weights to irrelevant tokens, improving interpretability and performance.\",\"sparsity_behavior\":\"Initial α decreases, then some heads become sparse after ~1k steps; encoder self-attention learns sparse mode (α≈2), decoder prefers denser attention.\",\"training_approach\":\"α learned via gradient descent using closed-form Jacobian; initialized randomly, evolves during training; α ∈ (1,2) with α = 1 + sigmoid(a)\",\"α_entmax_properties\":\"α=1 → softmax; α>1 → sparsity (α=2 → sparsemax); higher α increases sparsity and curvature.\"}",
+          "stored_tokens": 395,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "c12b963f2ac3504dc46d82a4be9cff6f129df357e278d463acb70045ea7e4e7c",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 85, \"reason\": \"over_budget:597>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"64ef64b100448d4776ab8381046079fa4cb478f33d548ad740dc2bb43fc7a891\", \"stored_tokens\": 597, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:597>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 117, \"rendered_sha256\": \"c12b963f2ac3504dc46d82a4be9cff6f129df357e278d463acb70045ea7e4e7c\", \"stored_tokens\": 395, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"adaptive_sparse_transformer\":\"Learns α per head to switch between dense and sparse attention; enables head specialization via gradient descent.\",\"architecture\":\"6 layers, 8 heads; batch size 8192; warm-up to 20k steps; trained until convergence.\",\"computational_overhead\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax.\",\"datasets\":\"IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all use BPE (32k merges).\",\"future_work\":\"Static sparsity patterns and adaptive attention spans can be combined; learned behaviors may inspire static Transformer designs; faster α computation via parallelization.\",\"head_specialization\":\"Positional heads focus on ±1 tokens; median confidence: 95.9% (adaptive), 94.4% (1.5-entmax), 93.5% (softmax); BPE-merging heads combine tokens in same cluster; interrogation heads detect question marks with 99.5% attention (adaptive), 98.5% (softmax), 97.0% (1.5-entmax).\",\"interpretability\":\"Clear head roles: positional, BPE-merging, interrogation; sparsity improves confidence and clarity.\",\"performance\":\"Entmax maintains or improves BLEU; sparse models show better interpretability and sparsity.\",\"sparsity_behavior\":\"Initial α decreases; encoder learns sparse mode (α≈2); decoder prefers denser attention.\",\"training_approach\":\"α learned via gradient descent; initialized randomly; α ∈ (1,2) with α = 1 + sigmoid(a).\"}",
+          "stored_tokens": 378,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "ef905ca0c27314595694187108704b3d27700cc78b2c8bf1634865518b1bbde6",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 34, \"reason\": \"over_budget:546>512\", \"remaining_tokens\": 0, \"rendered_sha256\": \"e11cf2f7f1406baa8579da27b8191a63528d9e41215c52d6cebcb9935133d406\", \"stored_tokens\": 546, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:546>512",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 134, \"rendered_sha256\": \"ef905ca0c27314595694187108704b3d27700cc78b2c8bf1634865518b1bbde6\", \"stored_tokens\": 378, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"adaptive_sparse_transformer\":\"Learns α per head to enable head specialization via gradient descent; α ∈ (1,2) initialized randomly, α = 1 + sigmoid(a).\",\"architecture\":\"6 layers, 8 heads; batch size 8192; warm-up to 20k steps; trained until convergence.\",\"computational_overhead\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax; Jacobian of α-entmax w.r.t. α exists almost everywhere with generalized form at non-differentiable points.\",\"datasets\":\"IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all use BPE (32k merges).\",\"head_specialization\":\"Positional heads focus on ±1 tokens; median confidence: 95.9% (adaptive), 94.4% (1.5-entmax), 93.5% (softmax); BPE-merging heads combine tokens in same cluster; interrogation heads detect question marks with 99.5% (adaptive), 98.5% (softmax), 97.0% (1.5-entmax).\",\"interpretability\":\"Clear head roles: positional, BPE-merging, interrogation; sparsity improves confidence and clarity.\",\"invariance_scaling\":\"α-entmax has unique solution p⋆ on simplex; α controls curvature: α=2 recovers sparsemax, α→∞ approaches sparsemax, α=1 yields softmax limit via L'Hôpital's rule.\",\"performance\":\"Entmax maintains or improves BLEU; sparse models show better interpretability and sparsity.\",\"sparsity_behavior\":\"Initial α decreases; encoder learns sparse mode (α≈2); decoder prefers denser attention.\",\"training_approach\":\"α learned via gradient descent; α-entmax has unique solution p⋆ due to strict convexity of Tsallis entropy; τ⋆ uniquely defines normalization; Jacobian derived via implicit differentiation; at α→1⁺, limit computed via L'Hôpital's rule twice.\"}",
+          "stored_tokens": 466,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "12c54ab6e25051785097fab12137f20c3d8abec2521b0310b4ea20d07176c948",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 512, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 46, \"rendered_sha256\": \"12c54ab6e25051785097fab12137f20c3d8abec2521b0310b4ea20d07176c948\", \"stored_tokens\": 466, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "1024": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The Transformer architecture has become a cornerstone in natural language processing, powering breakthroughs in neural machine translation and inspiring models like BERT and GPT-2. At its core lies multi-head attention, where each head learns to focus on different types of relationships between words—such as syntax, semantics, or discourse—through weighted averages of context. These attention weights are traditionally computed using softmax, which assigns non-zero values to all context words, even irrelevant ones. This leads to reduced interpretability and potential performance loss, as irrelevant tokens still influence the output.\n\nTo address this, researchers have explored sparse attention mechanisms like sparsemax, which can assign exactly zero weights to irrelevant words, improving both interpretability and model efficiency. The α-entmax family generalizes these ideas, offering a continuous transition between softmax (α=1) and sparsemax (α=2). As α increases beyond 1, the attention distribution becomes sparser, with sharper peaks on relevant tokens and exact zeros on others. This sparsity is not just a mathematical property—it reflects real linguistic patterns, where certain heads focus tightly on key words while others spread attention across phrases.\n\nWe introduce an adaptive version of α-entmax in the Transformer, where each attention head learns its own α value during training. This allows different heads to specialize: some become sparser to highlight critical words, others remain close to softmax to capture broader context. The model dynamically adjusts sparsity based on task demands, enabling more interpretable and nuanced attention patterns. Unlike fixed α values, this adaptive approach leverages gradients to optimize both the attention weights and the α parameters simultaneously.\n\nOur analysis reveals that sparsity enhances interpretability by making attention behaviors more distinct and observable. Some heads show clear peaks on specific words, while others exhibit flat distributions across phrases. These patterns are not only clearer than in standard Transformers but also reveal new, previously unseen dynamics in how attention operates across different linguistic phenomena. The adaptive α mechanism allows the model to learn optimal sparsity per head, balancing interpretability with performance. This results in slight accuracy gains and a deeper understanding of how attention functions in real-world language tasks.",
+          "stored_tokens": 426,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "0fa37b228a0f84969c6e0e1f8280b63a942be2f7c6d6075c368447b14974f371",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 598, \"rendered_sha256\": \"0fa37b228a0f84969c6e0e1f8280b63a942be2f7c6d6075c368447b14974f371\", \"stored_tokens\": 426, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "The Transformer architecture, central to modern natural language processing, relies on multi-head attention to capture diverse linguistic relationships. Traditional softmax attention assigns non-zero weights to all context tokens, reducing interpretability and efficiency. To address this, sparse attention mechanisms like sparsemax and the α-entmax family have been developed, offering a continuous transition from softmax (α=1) to sparsemax (α=2), where higher α values yield sharper peaks on relevant tokens and exact zeros on irrelevant ones. This sparsity mirrors real linguistic patterns, where certain attention heads focus tightly on key words while others maintain broader context.\n\nWe introduce an adaptive α-entmax mechanism where each attention head learns its own α value during training. This allows dynamic specialization: some heads become highly sparse to highlight critical words, while others remain near softmax to preserve broader context. The model adjusts sparsity based on task demands, improving both interpretability and performance. A key technical contribution is a closed-form expression for the Jacobian of the entmax output with respect to α, derived via implicit function differentiation. This enables gradient-based optimization of α, making it the first neural network module capable of continuously varying from softmax to sparsemax in a trainable, end-to-end manner.\n\nExperiments on four machine translation datasets—IWSLT 2017, KFTT, WMT 2016 Romanian→English, and WMT 2014 English→German—show that replacing softmax with entmax does not degrade performance; in fact, sparse attention models achieve slightly higher BLEU scores. The adaptive α-entmax model, with learned α values per head per layer, outperforms both standard softmax and fixed α=1.5 entmax in terms of interpretability. Training uses standard Transformer-Base dimensions (6 layers, 8 heads), with a batch size of 8192 tokens and a learning rate schedule that warm-ups for 20k steps before decaying. The adaptive model incurs only a 25% training overhead compared to softmax, with 1.5-entmax at 10% slower.\n\nAnalysis reveals that α values initially decrease from random initialization, suggesting a preference for softmax-like behavior during early training. After ~1k steps, many heads transition to sparser values, indicating specialization. In encoder self-attention, some heads reach α≈2, showing extreme sparsity. The final α distribution shows two modes: one dense (near α=1.5) and one sparse (near α=2), with decoder and context attention favoring a single, denser mode. This suggests that dense attention is more effective in decoder self-attention, likely due to its auto-regressive nature and limited access to future tokens.\n\nHead diversity, measured by Jensen-Shannon divergence, is higher in sparse models, indicating more distinct roles per head. Diversity peaks in middle encoder layers, suggesting deeper contextual specialization. The adaptive model learns varied sparsity across layers, enabling clearer separation between dense and sparse heads and more nuanced attention patterns. These findings demonstrate that adaptive sparsity enhances both model performance and interpretability, revealing new dynamics in how attention operates across linguistic phenomena.",
+          "stored_tokens": 639,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "6ec1a520fa58af7c544621ec57781a0f65f892e22989edd5f08e0ae85966ed63",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 385, \"rendered_sha256\": \"6ec1a520fa58af7c544621ec57781a0f65f892e22989edd5f08e0ae85966ed63\", \"stored_tokens\": 639, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "The Transformer architecture uses multi-head attention to capture diverse linguistic relationships, with traditional softmax attention assigning non-zero weights to all context tokens, reducing interpretability and efficiency. Sparse attention mechanisms like sparsemax and the α-entmax family offer a continuous transition from softmax (α=1) to sparsemax (α=2), where higher α values produce sharp peaks on relevant tokens and exact zeros on irrelevant ones, better mirroring real linguistic patterns. We introduce an adaptive α-entmax mechanism where each attention head learns its own α value during training, enabling dynamic specialization: some heads become highly sparse to highlight key words, while others remain near softmax to preserve broader context. This improves both interpretability and performance, with a key technical contribution being a closed-form Jacobian expression for the entmax output with respect to α, enabling gradient-based optimization of α. This makes it the first neural network module capable of continuously varying from softmax to sparsemax in a trainable, end-to-end manner.\n\nExperiments on four machine translation datasets—IWSLT 2017, KFTT, WMT 2016 Romanian→English, and WMT 2014 English→German—show that replacing softmax with entmax does not degrade performance and can slightly improve BLEU scores. The adaptive α-entmax model, with learned α values per head per layer, outperforms both standard softmax and fixed α=1.5 entmax in interpretability. Training uses standard Transformer-Base dimensions (6 layers, 8 heads), with a batch size of 8192 tokens and a warm-up learning rate schedule over 20k steps. The adaptive model incurs only a 25% training overhead, compared to 10% slower for 1.5-entmax.\n\nAnalysis reveals that α values initially decrease from random initialization, indicating a preference for softmax-like behavior early in training. After ~1k steps, many heads transition to sparser values, showing specialization. In encoder self-attention, some heads reach α≈2, indicating extreme sparsity. The final α distribution shows two modes: one dense (near α=1.5) and one sparse (near α=2), with decoder and context attention favoring a single denser mode, likely due to the auto-regressive nature of decoding and limited future token access. Head diversity, measured by Jensen-Shannon divergence, is higher in sparse models, peaking in middle encoder layers, indicating deeper contextual specialization. The adaptive model learns varied sparsity across layers, enabling clearer separation between dense and sparse heads.\n\nWe identify specific head specializations through sparsity. Positional heads focus on adjacent tokens: for position -1, the adaptive model achieves median confidence of 95.9%, with one head at α=1.91 showing near-deterministic attention. For position +1, the adaptive model sets α=1.96, achieving ~95% confidence. A BPE-merging head in layer 1, head 4, assigns high attention to tokens within the same BPE cluster or hyphenated word, with maximum attention mass reaching 89.8%, far exceeding the softmax model’s 80% threshold. An interrogation-detecting head (layer 1, head 3) assigns 99.5% attention to question marks when the current token is interrogative, outperforming softmax (98.5%) and 1.5-entmax (97.0%). These specialized heads reveal dynamic, interpretable behaviors, such as detecting sentence endings or merging subword units. Some heads show variable sparsity across sentences, indicating ambiguity and context sensitivity. These findings demonstrate that adaptive sparsity enhances both performance and interpretability, revealing new, structured roles for attention heads in language processing.",
+          "stored_tokens": 776,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "7b1481296c8b3e02bc74e2c790df84074e900e9c5130c1b3aaf3166f3332d9f2",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 248, \"rendered_sha256\": \"7b1481296c8b3e02bc74e2c790df84074e900e9c5130c1b3aaf3166f3332d9f2\", \"stored_tokens\": 776, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "The Transformer architecture uses multi-head attention to capture diverse linguistic relationships, with traditional softmax attention assigning non-zero weights to all context tokens, reducing interpretability and efficiency. Sparse attention mechanisms like sparsemax and the α-entmax family offer a continuous transition from softmax (α=1) to sparsemax (α=2), where higher α values produce sharp peaks on relevant tokens and exact zeros on irrelevant ones, better mirroring real linguistic patterns. We introduce an adaptive α-entmax mechanism where each attention head learns its own α value during training, enabling dynamic specialization: some heads become highly sparse to highlight key words, while others remain near softmax to preserve broader context. This improves both interpretability and performance, with a key technical contribution being a closed-form Jacobian expression for the entmax output with respect to α, enabling gradient-based optimization of α. This makes it the first neural network module capable of continuously varying from softmax to sparsemax in a trainable, end-to-end manner.\n\nExperiments on four machine translation datasets—IWSLT 2017, KFTT, WMT 2016 Romanian→English, and WMT 2014 English→German—show that replacing softmax with entmax does not degrade performance and can slightly improve BLEU scores. The adaptive α-entmax model, with learned α values per head per layer, outperforms both standard softmax and fixed α=1.5 entmax in interpretability. Training uses standard Transformer-Base dimensions (6 layers, 8 heads), with a batch size of 8192 tokens and a warm-up learning rate schedule over 20k steps. The adaptive model incurs only a 25% training overhead, compared to 10% slower for 1.5-entmax.\n\nAnalysis reveals that α values initially decrease from random initialization, indicating a preference for softmax-like behavior early in training. After ~1k steps, many heads transition to sparser values, showing specialization. In encoder self-attention, some heads reach α≈2, indicating extreme sparsity. The final α distribution shows two modes: one dense (near α=1.5) and one sparse (near α=2), with decoder and context attention favoring a single denser mode, likely due to the auto-regressive nature of decoding and limited future token access. Head diversity, measured by Jensen-Shannon divergence, is higher in sparse models, peaking in middle encoder layers, indicating deeper contextual specialization. The adaptive model learns varied sparsity across layers, enabling clearer separation between dense and sparse heads.\n\nSpecific head specializations are identified through sparsity. Positional heads focus on adjacent tokens: for position -1, the adaptive model achieves median confidence of 95.9%, with one head at α=1.91 showing near-deterministic attention. For position +1, the adaptive model sets α=1.96, achieving ~95% confidence. A BPE-merging head in layer 1, head 4, assigns high attention to tokens within the same BPE cluster or hyphenated word, with maximum attention mass reaching 89.8%, far exceeding the softmax model’s 80% threshold. An interrogation-detecting head (layer 1, head 3) assigns 99.5% attention to question marks when the current token is interrogative, outperforming softmax (98.5%) and 1.5-entmax (97.0%). These specialized heads reveal dynamic, interpretable behaviors, such as detecting sentence endings or merging subword units. Some heads show variable sparsity across sentences, indicating ambiguity and context sensitivity. These findings demonstrate that adaptive sparsity enhances both performance and interpretability, revealing new, structured roles for attention heads in language processing.\n\nThe α-entmax function is strictly convex on the simplex, ensuring a unique solution $\\mathbf{p}^\\star$ for each input. This solution is defined implicitly by a threshold $\\tau^\\star$, which is unique when $\\mathbf{p}^\\star$ lies within the simplex. When $\\alpha = 2$, α-entmax reduces to sparsemax, with piecewise-linear outputs. For other values of $\\alpha$, the exponent introduces curvature, enabling a smooth transition between dense and sparse attention. The Jacobian of α-entmax with respect to α is derived via implicit differentiation, showing that it depends on the derivative of $\\tau^\\star$ with respect to $\\alpha$. For coordinates where $p_i^\\star > 0$, the Jacobian is non-zero and depends on a skewed distribution $\\tilde{\\mathbf{p}}(\\alpha)$, which emerges from the optimization structure. At $\\alpha = 1$, a $\\frac{0}{0}$ indetermination arises, resolved via L'Hôpital’s rule applied twice, yielding a well-defined limit. The resulting closed-form Jacobian enables end-to-end training of α, making adaptive sparsity both theoretically sound and practically feasible.",
+          "stored_tokens": 1024,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "b50a1523a6ae5740d26103337d66785fab92f5857544c59ae44bc3f98c1df83f",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 0, \"rendered_sha256\": \"b50a1523a6ae5740d26103337d66785fab92f5857544c59ae44bc3f98c1df83f\", \"stored_tokens\": 1024, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"adaptive_sparse_transformer\":\"Proposes replacing softmax with α-entmax in each attention head, allowing each head to learn its own α value dynamically.\",\"adaptive_α_per_head\":\"Different attention heads capture distinct linguistic patterns; adaptive α per head enables some to be sparse, others to remain dense (near softmax), enhancing interpretability.\",\"attention_mechanism\":\"Scaled dot-product attention computes weighted representations of context items using queries, keys, and values; attention weights are normalized via softmax by default.\",\"interpretability_analysis\":\"Models show crisper attention patterns and novel behaviors due to sparsity and adaptivity, revealing clearer insights into head-specific functions.\",\"key_contribution\":\"Introduces adaptive sparse attention in Transformers, where each head learns its own sparsity level, balancing interpretability and performance.\",\"sparse_attention\":\"Sparse attention replaces softmax with α-entmax, allowing exact zero weights for irrelevant tokens, improving interpretability and performance.\",\"sparsity_benefits\":\"Sparse attention improves model interpretability by highlighting relevant tokens and reducing noise from irrelevant context; leads to slight accuracy gains.\",\"transformer_architecture\":\"Transformer architecture uses multi-head attention to enable context-dependent information flow in sequence-to-sequence models, outperforming earlier models relying on gated recurrences or static convolutions.\",\"α_entmax_properties\":\"For α=1, α-entmax equals softmax; for α>1, it enables sparsity, with α=2 corresponding to sparsemax; as α increases, sparsity increases continuously.\",\"α_jacobian\":\"Derivatives of α-entmax w.r.t. α are derived, enabling gradient-based optimization of sparsity levels per attention head.\"}",
+          "stored_tokens": 330,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d5abd367ded735a60e99adbe535ac0599a411f7956fc2eb7e4a5ceb40948f498",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 694, \"rendered_sha256\": \"d5abd367ded735a60e99adbe535ac0599a411f7956fc2eb7e4a5ceb40948f498\", \"stored_tokens\": 330, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"adaptive_sparse_transformer\":\"Introduces adaptive sparse attention in Transformers where each head learns its own sparsity level via dynamic α values, enabling both sparse and dense attention patterns.\",\"adaptive_α_per_head\":\"Each attention head learns a unique α value (α > 1) via gradient optimization, allowing some heads to be sparse, others dense, enhancing interpretability and functional diversity.\",\"attention_density\":\"Learned α enables mixed sparsity: dense and sparse heads coexist; encoder self-attention shows extreme sparsity; decoder prefers denser attention due to auto-regressive constraints.\",\"attention_mechanism\":\"Scaled dot-product attention uses queries, keys, and values to compute weighted context; α-entmax replaces softmax, enabling exact zero weights for irrelevant tokens.\",\"experiments\":\"Trained on 4 MT datasets: IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all preprocessed with BPE (32k merges).\",\"head_diversity\":\"Measured via Jensen-Shannon divergence; both sparse models show higher head diversity than softmax; diversity peaks in middle encoder layers; decoder shows less variation.\",\"interpretability\":\"Adaptive α enables clearer insight into head-specific functions; models learn to balance sparsity and density, revealing functional specialization and improved analysis potential.\",\"key_contribution\":\"First neural network module that automatically and continuously varies from softmax to sparse mappings (e.g., sparsemax) via learned α values.\",\"model_variants\":\"1.5-entmax: fixed α=1.5 across heads; α-entmax: learned α per head per layer (encoder, context, decoder), with α_{i,j}^t = 1 + sigmoid(a_{i,j}^t) ∈ (1,2).\",\"performance\":\"No performance drop; α-entmax and 1.5-entmax achieve slightly higher BLEU than softmax; 75% and 90% training speed of softmax respectively.\",\"sparsity_benefits\":\"Sparse attention improves interpretability by highlighting relevant tokens, reducing noise; leads to slight accuracy gains and better head-level analysis.\",\"training\":\"Transformer-Base dimensions: L=6 layers, H=8 heads; batch size 8192; warm-up to 20k steps, then inverse sqrt decay; trained until validation convergence; evaluation every 5k–10k steps.\",\"α_distribution\":\"Encoder self-attention learns two modes: dense (near 1.5) and sparse (near 2); decoder and context attention converge to a single mode.\",\"α_entmax_properties\":\"For α=1, α-entmax equals softmax; for α>1, sparsity increases continuously; α=2 corresponds to sparsemax.\",\"α_jacobian\":\"Closed-form Jacobian of α-entmax w.r.t. α is derived via implicit function differentiation, enabling gradient-based optimization of sparsity per head.\",\"α_learning\":\"Initial α values drop, suggesting softmax-like behavior during early training; after ~1k steps, some heads become sparser as they specialize; head 8 in encoder layer 2 reaches α≈2.\"}",
+          "stored_tokens": 663,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "31f27540f76721b5e28654a4171bbe32da183210197fa28785fe9d46dcf99f8e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 361, \"rendered_sha256\": \"31f27540f76721b5e28654a4171bbe32da183210197fa28785fe9d46dcf99f8e\", \"stored_tokens\": 663, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"adaptive_sparse_transformer\":\"Introduces adaptive sparse attention in Transformers with dynamic α values per head, enabling both sparse and dense patterns.\",\"adaptive_α_per_head\":\"Each head learns unique α (α > 1) via gradient optimization, allowing functional specialization and interpretability.\",\"attention_density\":\"Mixed sparsity: dense and sparse heads coexist; encoder shows extreme sparsity; decoder prefers denser attention.\",\"attention_mechanism\":\"α-entmax replaces softmax, enabling exact zero weights for irrelevant tokens.\",\"bpe_merging_heads\":\"Merge BPE clusters or hyphenated words; adaptive model reaches up to 89.8% cluster attention; softmax has no head above 80%; 1.5-entmax and adaptive have two such heads each with 83.3% and 85.6% respectively.\",\"conclusion\":\"First empirical analysis of sparse attention in Transformers; shows improved interpretability and accuracy; enables head specialization with high confidence; provides insights for static Transformer design.\",\"experiments\":\"Trained on 4 MT datasets: IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all with BPE (32k merges).\",\"head_diversity\":\"Higher than softmax; peaks in middle encoder layers; decoder shows less variation.\",\"head_specialization\":\"Adaptive sparsity enables clear identification of positional, BPE-merging, and interrogation heads; reveals functional roles not visible in softmax.\",\"interpretability\":\"Clearer insight into head-specific functions; reveals functional specialization and improved analysis.\",\"interrogation_heads\":\"Detect question marks when current token is interrogative; adaptive assigns 99.5% attention; softmax: 98.5%, 1.5-entmax: 97.0%\",\"key_contribution\":\"First neural module to automatically and continuously vary from softmax to sparse mappings via learned α.\",\"model_variants\":\"1.5-entmax: fixed α=1.5; α-entmax: learned α per head per layer (α ∈ (1,2)).\",\"performance\":\"No performance drop; α-entmax and 1.5-entmax achieve slightly higher BLEU; 75% and 90% training speed vs softmax.\",\"positional_heads\":\"Focus on previous or next token; adaptive model achieves up to 96% confidence; median: softmax 93.5%, 1.5-entmax 94.4%, adaptive 95.9%; one head with α=1.96 assigned to +1 position.\",\"related_work\":\"First to apply sparse attention in Transformers with dynamic α; prior work uses fixed α; fixed sparsity patterns are static; adaptive model selects sparsity based on context; some findings align with adaptive attention span research.\",\"sparsity_benefits\":\"Improves interpretability by highlighting relevant tokens; reduces noise; slight accuracy gains.\",\"training\":\"L=6 layers, H=8 heads; batch size 8192; warm-up to 20k steps; inverse sqrt decay; trained until convergence.\",\"α_distribution\":\"Encoder: dense (near 1.5), sparse (near 2); decoder and context converge to single mode.\",\"α_entmax_properties\":\"α=1 → softmax; α>1 → increasing sparsity; α=2 → sparsemax.\",\"α_learning\":\"Initial α drops; after ~1k steps, heads specialize; head 8 in encoder layer 2 reaches α≈2.\"}",
+          "stored_tokens": 743,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "ddab31da22ee9e996588d60404f6f7df469e484819226c4507eeeef104380aba",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 46, \"reason\": \"over_budget:1070>1024\", \"remaining_tokens\": 0, \"rendered_sha256\": \"41f8186c9a126723654b207abd18a934066679eeee905b8a2b3507b69b0643c3\", \"stored_tokens\": 1070, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:over_budget:1070>1024",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 281, \"rendered_sha256\": \"ddab31da22ee9e996588d60404f6f7df469e484819226c4507eeeef104380aba\", \"stored_tokens\": 743, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"adaptive_sparse_transformer\":\"Introduces adaptive sparse attention in Transformers with dynamic α values per head, enabling both sparse and dense patterns.\",\"adaptive_α_per_head\":\"Each head learns unique α (α > 1) via gradient optimization, allowing functional specialization and interpretability.\",\"attention_density\":\"Mixed sparsity: dense and sparse heads coexist; encoder shows extreme sparsity; decoder prefers denser attention.\",\"attention_mechanism\":\"α-entmax replaces softmax, enabling exact zero weights for irrelevant tokens.\",\"bpe_merging_heads\":\"Merge BPE clusters or hyphenated words; adaptive model reaches up to 89.8% cluster attention; softmax has no head above 80%; 1.5-entmax and adaptive have two such heads each with 83.3% and 85.6% respectively.\",\"conclusion\":\"First empirical analysis of sparse attention in Transformers; shows improved interpretability and accuracy; enables head specialization with high confidence; provides insights for static Transformer design.\",\"distribution_skew\":\"The distribution ~p(α) is a skewed version of p* and appears in the Jacobian; reflects how attention distribution evolves with α.\",\"experiments\":\"Trained on 4 MT datasets: IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all with BPE (32k merges).\",\"head_diversity\":\"Higher than softmax; peaks in middle encoder layers; decoder shows less variation.\",\"head_specialization\":\"Adaptive sparsity enables clear identification of positional, BPE-merging, and interrogation heads; reveals functional roles not visible in softmax.\",\"interpretability\":\"Clearer insight into head-specific functions; reveals functional specialization and improved analysis.\",\"interrogation_heads\":\"Detect question marks when current token is interrogative; adaptive assigns 99.5% attention; softmax: 98.5%, 1.5-entmax: 97.0%\",\"jacobian_limit\":\"As α→1+, Jacobian limit found via L'Hôpital's rule applied twice; yields continuous transition from softmax to sparsemax.\",\"jacobian_property\":\"Jacobian of α-entmax w.r.t. α exists almost everywhere; computed via implicit differentiation; depends on ∂τ*/∂α; non-zero only for supported coordinates; generalized Jacobian at non-differentiable points.\",\"key_contribution\":\"First neural module to automatically and continuously vary from softmax to sparse mappings via learned α.\",\"model_variants\":\"1.5-entmax: fixed α=1.5; α-entmax: learned α per head per layer (α ∈ (1,2)).\",\"performance\":\"No performance drop; α-entmax and 1.5-entmax achieve slightly higher BLEU; 75% and 90% training speed vs softmax.\",\"positional_heads\":\"Focus on previous or next token; adaptive model achieves up to 96% confidence; median: softmax 93.5%, 1.5-entmax 94.4%, adaptive 95.9%; one head with α=1.96 assigned to +1 position.\",\"related_work\":\"First to apply sparse attention in Transformers with dynamic α; prior work uses fixed α; fixed sparsity patterns are static; adaptive model selects sparsity based on context; some findings align with adaptive attention span research.\",\"sparsity_benefits\":\"Improves interpretability by highlighting relevant tokens; reduces noise; slight accuracy gains.\",\"training\":\"L=6 layers, H=8 heads; batch size 8192; warm-up to 20k steps; inverse sqrt decay; trained until convergence.\",\"α_distribution\":\"Encoder: dense (near 1.5), sparse (near 2); decoder and context converge to single mode.\",\"α_entmax_properties\":\"α=1 → softmax; α>1 → increasing sparsity; α=2 → sparsemax.\",\"α_entmax_theory\":\"α-entmax has unique solution p* on simplex; defined by unique threshold τ*; α=2 recovers sparsemax; α>1 introduces curvature; α=1 recovers softmax.\",\"α_learning\":\"Initial α drops; after ~1k steps, heads specialize; head 8 in encoder layer 2 reaches α≈2.\"}",
+          "stored_tokens": 906,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "fe71c340cf792b9ace9982fe70d3a469e576b390d14a2f02161b018ed99aad15",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 1024, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 118, \"rendered_sha256\": \"fe71c340cf792b9ace9982fe70d3a469e576b390d14a2f02161b018ed99aad15\", \"stored_tokens\": 906, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    },
+    "2048": {
+      "prose": [
+        {
+          "chunk": 1,
+          "state": "The Transformer architecture has become foundational in natural language processing, powering breakthroughs in neural machine translation and inspiring models like BERT and GPT-2. At its core are multi-head attention mechanisms, where each head learns to focus on different types of relationships between words—such as syntax, semantics, or discourse—through weighted averages of context. These attention weights are traditionally computed using softmax, which assigns non-zero values to all context words, even irrelevant ones, limiting interpretability and potentially degrading performance.\n\nRecent research has shown that replacing softmax with sparse attention mechanisms—like sparsemax or α-entmax—can yield exactly zero weights for irrelevant tokens, improving both model interpretability and accuracy. The α-entmax family generalizes softmax and sparsemax: at α=1, it recovers softmax; as α increases beyond 1, it produces sparser, piecewise-linear distributions, with α=2 corresponding to sparsemax. For values between 1 and 2, the sparsity increases continuously, allowing a smooth transition from dense to sparse attention.\n\nWe introduce an adaptive Transformer that replaces softmax with α-entmax in each attention head, enabling each head to learn its own sparsity level. Unlike fixed models, this approach allows different heads to specialize—some focusing tightly on key words, others spreading attention across phrases—by treating α as a learnable parameter. This adaptivity enables the model to capture diverse linguistic patterns more effectively.\n\nThe model’s performance benefits from both interpretability and dynamic sparsity. Analysis reveals crisper, more distinct attention behaviors than in prior work, with novel patterns emerging due to the flexibility of α-entmax. The Jacobian of α-entmax with respect to both input and α is derived, enabling gradient-based optimization of sparsity across heads. This makes the model not only more interpretable but also better suited to complex language tasks where different parts of a sentence require different attention strategies.",
+          "stored_tokens": 387,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "a2b417b9e1d739093c02d1edd5f48a23762e48e9ea6cfd02caa661a169c01192",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1661, \"rendered_sha256\": \"a2b417b9e1d739093c02d1edd5f48a23762e48e9ea6cfd02caa661a169c01192\", \"stored_tokens\": 387, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "The Transformer architecture, central to modern natural language processing, relies on multi-head attention mechanisms that weigh relationships between words. Traditional softmax attention assigns non-zero weights to all context tokens, limiting interpretability and potentially reducing performance. To address this, recent work introduces sparse attention via α-entmax, a generalization of softmax that produces exactly zero weights for irrelevant tokens when α > 1. At α = 1, α-entmax recovers softmax; as α increases, sparsity grows smoothly, with α = 2 corresponding to sparsemax. This enables adaptive, head-specific sparsity, where each attention head learns its own α value, allowing specialization in syntax, semantics, or discourse.\n\nA key innovation is the derivation of a closed-form Jacobian of α-entmax with respect to α, enabling gradient-based optimization of sparsity. This makes the model trainable and continuously adjustable, unlike prior fixed-sparsity approaches. Our work is the first neural module that automatically and continuously transitions from softmax to sparse attention, offering both interpretability and flexibility. The adaptive α is learned per head per layer, initialized in (1,2) via sigmoid, and can be tied or kept independent. The model’s overhead is minimal—α-entmax achieves 75% of softmax speed, while 1.5-entmax reaches 90%, with negligible computational cost.\n\nWe evaluate on four machine translation tasks: IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), and WMT 2014 (4.5M) sentence pairs, all preprocessed with BPE (32k merges). Training follows the Transformer-Base setup: 6 layers, 8 heads per attention type, batch size 8192, warm-up to 20k steps, then inverse-square-root decay. Models converge on validation accuracy, with evaluation every 5k–10k steps. Results show no performance drop; in fact, sparse attention models achieve slightly higher BLEU, with improved interpretability due to clearer attention patterns.\n\nAnalysis reveals that α values evolve during training: initial random values often decrease, suggesting a preference for dense attention early on, before stabilizing into sparser configurations as models gain confidence. In encoder self-attention, some heads reach α ≈ 2, indicating extreme sparsity. Overall, α converges in two modes: dense (near softmax) and sparse (near 2), especially in encoder self-attention. Decoder and context attention show a single mode, suggesting denser attention is preferred—possibly due to auto-regressive constraints, where missing future context makes zero weights risk information loss.\n\nEmpirical attention density shows learned α enables both dense and sparse patterns, unlike fixed α = 1.5. Encoder self-attention becomes highly sparse, while decoder and context attention remain denser. Layer-wise analysis reveals sparsity varies across layers, with distinct dense and sparse head clusters emerging. Head diversity—measured by Jensen-Shannon divergence—peaks in middle encoder layers, indicating specialized roles. This diversity exceeds softmax models, showing that adaptive sparsity enhances model robustness and functional specialization.",
+          "stored_tokens": 656,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "83422cb08194c5432e503188e6593a6def70333aa9e69ec0f913f523e16b1f85",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1392, \"rendered_sha256\": \"83422cb08194c5432e503188e6593a6def70333aa9e69ec0f913f523e16b1f85\", \"stored_tokens\": 656, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "The Transformer architecture uses multi-head attention to weigh relationships between words, with traditional softmax assigning non-zero weights to all tokens—limiting interpretability. Sparse attention via α-entmax improves this by producing exactly zero weights for irrelevant tokens when α > 1, with α = 1 recovering softmax. As α increases, sparsity grows smoothly, reaching sparsemax at α = 2. Each attention head learns its own α value, enabling adaptive, head-specific sparsity for syntax, semantics, or discourse. A closed-form Jacobian allows gradient-based optimization, making the model trainable and continuously adjustable—unlike fixed-sparsity methods. The adaptive α is learned per head per layer, initialized in (1,2) via sigmoid, and can be tied or independent. Performance remains strong: α-entmax achieves 75% of softmax speed, with 1.5-entmax reaching 90%, and no performance drop is observed. In fact, sparse models achieve slightly higher BLEU scores and clearer attention patterns.\n\nDuring training, α values evolve: initial random values often decrease, indicating a preference for dense attention early on, before stabilizing into sparser configurations. Encoder self-attention reaches α ≈ 2 in some heads, showing extreme sparsity, while decoder and context attention remain denser—likely due to auto-regressive constraints where missing future context risks information loss. Sparsity varies across layers, with distinct dense and sparse head clusters emerging. Head diversity, measured by Jensen-Shannon divergence, peaks in middle encoder layers, indicating specialized roles. This diversity exceeds softmax models, enhancing robustness and functional specialization.\n\nWe identify specific head specializations through sparsity. Positional heads focus on adjacent tokens: in the adaptive model, median confidence for position −1 reaches 95.9%, with one head at α = 1.91 achieving near-total attention. For position +1, the adaptive model sets α = 1.96, achieving ~95% confidence. A BPE-merging head in layer 1, head 4, assigns high attention to tokens within the same BPE cluster or hyphenated word, with maximum attention mass reaching 89.8%. In contrast, softmax models lack heads with scores above 80%, while adaptive models achieve up to 89.8%. An interrogation-detecting head assigns 99.5% attention to question marks when the current token is interrogative—higher than softmax (98.5%) or 1.5-entmax (97.0%). These specialized behaviors emerge automatically, without manual tuning.\n\nThe adaptive model’s learned sparsity enables clearer, more confident attention patterns. Some heads become less sparse in ambiguous cases, revealing sources of uncertainty. These findings suggest that adaptive sparsity not only improves performance but also provides deeper interpretability, revealing roles such as positional sensing, subword merging, and interrogative detection. These behaviors may inspire future static Transformer designs with fixed sparsity patterns.",
+          "stored_tokens": 609,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "ab9925450b14f4312805373fa319037ffb4d5e10c35262ebcea0d84fa7907996",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1439, \"rendered_sha256\": \"ab9925450b14f4312805373fa319037ffb4d5e10c35262ebcea0d84fa7907996\", \"stored_tokens\": 609, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "The Transformer’s multi-head attention mechanism uses α-entmax to improve interpretability by enabling sparse, zero-weighted tokens when α > 1, unlike traditional softmax that assigns non-zero weights to all tokens. As α increases, sparsity grows smoothly, reaching sparsemax at α = 2, with each head learning its own α value for adaptive, task-specific sparsity in syntax, semantics, or discourse. The closed-form Jacobian allows gradient-based optimization, making the model trainable and continuously adjustable—unlike fixed-sparsity methods. α values are initialized in (1,2) via sigmoid and can be tied or independent across heads and layers. Performance remains strong: α-entmax achieves 75% of softmax speed, with 1.5-entmax reaching 90%, and no performance drop is observed. In fact, sparse models achieve slightly higher BLEU scores and clearer attention patterns.\n\nDuring training, α values evolve: initial random values often decrease, indicating a preference for dense attention early on, before stabilizing into sparser configurations. Encoder self-attention reaches α ≈ 2 in some heads, showing extreme sparsity, while decoder and context attention remain denser—likely due to auto-regressive constraints where missing future context risks information loss. Sparsity varies across layers, with distinct dense and sparse head clusters emerging. Head diversity, measured by Jensen-Shannon divergence, peaks in middle encoder layers, indicating specialized roles. This diversity exceeds softmax models, enhancing robustness and functional specialization.\n\nSpecific head specializations emerge automatically: positional heads focus on adjacent tokens, with one head at α = 1.91 assigning near-total attention to position −1 (95.9%) and another at α = 1.96 to position +1 (~95%). A BPE-merging head assigns high attention to tokens in the same BPE cluster or hyphenated word, reaching 89.8%—a level not seen in softmax models. An interrogation-detecting head assigns 99.5% attention to question marks when the current token is interrogative—outperforming softmax (98.5%) and 1.5-entmax (97.0%). These behaviors reveal roles in positional sensing, subword merging, and interrogative detection, emerging without manual tuning.\n\nMathematically, α-entmax is defined via Tsallis entropy and has a unique solution $\\mathbf{p}^\\star$ on the simplex due to strict convexity of $\\mathsf{H}^{\\textsc{T}}_\\alpha$. For α = 2, it reduces to sparsemax, while softmax emerges as α → 1, with a unique solution derived from Shannon entropy and Lagrange multipliers. The Jacobian of α-entmax with respect to α exists almost everywhere and is computed via implicit differentiation, yielding a generalized Jacobian at non-differentiable points. For α > 1, the Jacobian depends on $\\frac{\\partial \\tau^\\star}{\\partial \\alpha}$, derived from differentiating the normalization condition. At α = 1, a 0/0 indetermination is resolved using L'Hôpital’s rule twice, resulting in a well-defined limit. The resulting expression involves a skewed distribution $\\tilde{\\mathbf{p}}(\\alpha)$, which appears in both the Jacobian with respect to α and the input gradients. This mathematical foundation supports the model’s continuous, adaptive, and interpretable behavior.",
+          "stored_tokens": 712,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "c6bc93c89e8717f41d83ca9ee6f3fbd15d49b187c26889b883e84cee237f5232",
+          "update_events": [
+            "notebook_check:{\"format\": \"prose\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1336, \"rendered_sha256\": \"c6bc93c89e8717f41d83ca9ee6f3fbd15d49b187c26889b883e84cee237f5232\", \"stored_tokens\": 712, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_accepted"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "chunk": 1,
+          "state": "{\"adaptive_alpha\":\"Each head learns a unique α via gradient descent, enabling focused or broad attention patterns.\",\"adaptive_sparse_transformer\":\"Replaces softmax with α-entmax per attention head, allowing each head to learn its own α value.\",\"alpha_entmax\":\"Generalizes softmax (α=1) and sparsemax (α=2); α>1 enables sparser, piecewise-linear attention distributions.\",\"attention_mechanism\":\"Scaled dot-product attention computes weighted context representations using queries, keys, and values, normalized by softmax.\",\"core_concepts\":[\"multi-head attention\",\"sparsemax\",\"α-entmax\",\"adaptive sparsity\",\"dynamic α\",\"interpretability\"],\"interpretability_gains\":\"Sparse attention reveals crisper, more interpretable attention patterns and novel linguistic behaviors.\",\"key_models\":[\"BERT\",\"GPT-2\",\"NMT\"],\"multi_head_attention\":\"Multiple heads specialize in different linguistic patterns: encoder self-attention builds input context, context attention selects relevant input tokens, decoder self-attention tracks generated output.\",\"performance\":\"Slight accuracy gains and improved interpretability without performance loss.\",\"sparse_attention\":\"Softmax assigns non-zero weights to all items, reducing interpretability; sparsemax assigns zero weights to irrelevant items.\",\"sparsity_properties\":\"Higher α increases sparsity; α=1.5 is a practical balance between sparsity and performance.\",\"transformer_architecture\":\"Transformer uses multi-head attention for context-aware sequence modeling, outperforming RNNs and convolutions in NLP.\"}",
+          "stored_tokens": 296,
+          "attempts": 2,
+          "fallback": false,
+          "state_sha256": "000755461695f8f09910e333ef8462c073f3369bcfb6f9fa58ac883f8b3e839e",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": null, \"reason\": \"malformed_json\", \"remaining_tokens\": null, \"rendered_sha256\": null, \"stored_tokens\": null, \"tool\": \"check_notebook\", \"valid\": false, \"version\": \"check-notebook-v1\"}",
+            "memory_rejected:malformed_json",
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1752, \"rendered_sha256\": \"000755461695f8f09910e333ef8462c073f3369bcfb6f9fa58ac883f8b3e839e\", \"stored_tokens\": 296, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_repair_json_canonicalized",
+            "memory_repair_accepted"
+          ]
+        },
+        {
+          "chunk": 2,
+          "state": "{\"adaptive_alpha\":\"Each head learns a unique α via gradient descent; α starts near 1 (softmax-like) and increases to near 2 (sparse) as model confidence grows.\",\"adaptive_sparse_transformer\":\"Introduces α-entmax per attention head, enabling continuous, adaptive sparsity; first neural module to learn α continuously from softmax to sparsemax.\",\"alpha_entmax\":\"Generalizes softmax (α=1) and sparsemax (α=2); α>1 creates sparser, piecewise-linear attention; closed-form Jacobian enables automatic α optimization via gradient descent.\",\"analysis\":\"α values start near 1, decrease initially, then increase to near 2 in some heads (e.g., head 8 in encoder layer 2); encoder self-attention learns two α modes: dense (1.5–2) and sparse (near 2); decoder and context attention converge to one mode.\",\"attention_density\":\"Fixed α=1.5 leads to uniform sparsity; learned α enables dense and sparse modes; encoder self-attention becomes highly sparse; decoder prefers denser attention due to auto-regressive constraints.\",\"conclusion\":\"Adaptive α enables dynamic, interpretable sparsity; models learn specialized attention patterns; improves interpretability and head diversity without performance loss.\",\"core_concepts\":[\"multi-head attention\",\"sparsemax\",\"α-entmax\",\"adaptive sparsity\",\"dynamic α\",\"interpretability\"],\"experiments\":\"Trained on 4 MT datasets: IWSLT 2017 (200K), KFTT (300K), WMT 2016 (600K), WMT 2014 (4.5M); all preprocessed with BPE (32k merges).\",\"head_diversity\":\"Measured via Jensen-Shannon divergence; α-entmax and 1.5-entmax show higher head diversity; diversity peaks in middle encoder layers; decoder shows less diversity.\",\"interpretability_gains\":\"Sparse attention reveals crisper, more interpretable patterns; learned α enables diverse, specialized head behaviors; higher head diversity improves model transparency.\",\"key_models\":[\"BERT\",\"GPT-2\",\"NMT\",\"Transformer-base\"],\"multi_head_attention\":\"Multiple heads specialize in different linguistic patterns: encoder self-attention builds input context, context attention selects relevant input tokens, decoder self-attention tracks generated output.\",\"performance\":\"No performance loss; α-entmax and 1.5-entmax achieve or exceed BLEU scores of softmax baseline; slight gains in BLEU observed.\",\"results\":\"All models achieve or exceed BLEU; α-entmax shows slightly higher BLEU; sparsity improves interpretability without performance cost.\",\"sparse_attention\":\"Softmax assigns non-zero weights to all items, reducing interpretability; sparsemax assigns zero weights to irrelevant items; adaptive α balances sparsity and performance.\",\"sparsity_properties\":\"Higher α increases sparsity; α=1.5 is a practical balance; learned α enables dynamic sparsity per head and module.\",\"speed\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax in training tokens per second.\",\"training\":\"6 layers, 8 heads per attention module; batch size 8192; warm-up to 20k steps, then inverse square root decay; trained until validation convergence; 10k/5k steps for evaluation (ro→en, en→de vs de→en, ja→en).\",\"transformer_architecture\":\"Transformer uses multi-head attention for context-aware sequence modeling, outperforming RNNs and convolutions in NLP.\"}",
+          "stored_tokens": 741,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "f9a85a8070649ec34b17da48b64e0eb84b6616a553ae14aa155ad0f17c5aafb1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1307, \"rendered_sha256\": \"f9a85a8070649ec34b17da48b64e0eb84b6616a553ae14aa155ad0f17c5aafb1\", \"stored_tokens\": 741, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 3,
+          "state": "{\"adaptive_alpha\":\"Each head learns unique α via gradient descent; α starts near 1 (softmax-like), increases to near 2 (sparse) as confidence grows; adaptive α enables dynamic, interpretable sparsity.\",\"adaptive_sparse_transformer\":\"First neural module to learn α continuously from softmax to sparsemax; enables per-head sparsity adaptation without performance loss.\",\"alpha_entmax\":\"Generalizes softmax (α=1) and sparsemax (α=2); α>1 creates sparser, piecewise-linear attention; closed-form Jacobian enables gradient-based α optimization.\",\"analysis\":\"α values start near 1, decrease then increase to near 2 in some heads (e.g., head 8, layer 2); encoder self-attention learns dense (1.5–2) and sparse (near 2) modes; decoder and context attention converge to one mode.\",\"attention_density\":\"Fixed α=1.5 leads to uniform sparsity; learned α enables dense and sparse modes; encoder becomes highly sparse; decoder prefers denser attention due to auto-regressive constraints.\",\"bpe_merging_heads\":\"In encoder layer 1, head 4 assigns high attention to BPE clusters or hyphenated words; max attention score 89.8% in α-entmax; softmax has no head above 80%\",\"conclusion\":\"Adaptive α enables dynamic, interpretable sparsity; models learn specialized attention patterns; improves interpretability and head diversity without performance loss; near-deterministic heads suggest design of static Transformer variants\",\"head_diversity\":\"Measured by Jensen-Shannon divergence; α-entmax and 1.5-entmax show higher diversity; peaks in middle encoder layers; decoder shows less diversity.\",\"head_specializations\":\"Identified via sparsity: positional, BPE-merging, and interrogation heads; positional heads focus on previous/next token with high confidence (95%+); BPE-merging heads combine tokens in same cluster (max attention score 89.8% in α-entmax); interrogation heads detect question marks (avg 99.5% in α-entmax).\",\"interpretability_gains\":\"Sparse attention reveals crisper, more interpretable patterns; learned α enables specialized head behaviors; higher diversity improves transparency.\",\"interrogation_heads\":\"Detect question marks when current token is interrogative; α-entmax achieves 99.5% average attention to question mark; softmax: 98.5%, 1.5-entmax: 97.0%\",\"key_models\":[\"BERT\",\"GPT-2\",\"NMT\",\"Transformer-base\"],\"multi_head_attention\":\"Multiple heads specialize in different linguistic patterns: encoder builds input context, context attention selects input tokens, decoder tracks generated output.\",\"performance\":\"No performance loss; α-entmax and 1.5-entmax achieve or exceed BLEU baseline; slight BLEU gains observed.\",\"positional_heads\":\"Focus on previous (+1) or next (−1) token; adaptive model achieves 95.9% median confidence (α=1.18 to 1.91); softmax: 93.5%, 1.5-entmax: 94.4%\",\"related_work\":\"First to dynamically adapt α in Transformer; prior work used fixed α or static sparsity patterns; adaptive α allows context-agnostic sparsity; differs from fixed spans by enabling diverse sparsity patterns within same context window\",\"results\":\"All models achieve or exceed BLEU; α-entmax shows slightly higher BLEU; sparsity improves interpretability without performance cost.\",\"sparse_attention\":\"Softmax assigns non-zero weights to all items, reducing interpretability; sparsemax assigns zero weights to irrelevant items; adaptive α balances sparsity and performance.\",\"sparsity_properties\":\"Higher α increases sparsity; α=1.5 is practical balance; learned α enables dynamic sparsity per head and module.\",\"speed\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax in training tokens per second.\",\"training\":\"6 layers, 8 heads per module; batch size 8192; warm-up to 20k steps, inverse square root decay; trained until validation convergence; 10k/5k steps for evaluation (ro→en, en→de vs de→en, ja→en).\",\"transformer_architecture\":\"Transformer uses multi-head attention for context-aware sequence modeling, outperforming RNNs and convolutions in NLP.\"}",
+          "stored_tokens": 929,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "d9f68d64ec9096dd93549ef8b71668b67b3b31d2919cb75c672d885c264d8934",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 1119, \"rendered_sha256\": \"d9f68d64ec9096dd93549ef8b71668b67b3b31d2919cb75c672d885c264d8934\", \"stored_tokens\": 929, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        },
+        {
+          "chunk": 4,
+          "state": "{\"adaptive_alpha\":\"Each head learns unique α via gradient descent; α starts near 1 (softmax-like), increases to near 2 (sparse) as confidence grows; adaptive α enables dynamic, interpretable sparsity.\",\"adaptive_sparse_transformer\":\"First neural module to learn α continuously from softmax to sparsemax; enables per-head sparsity adaptation without performance loss.\",\"alpha_entmax\":\"Generalizes softmax (α=1) and sparsemax (α=2); α>1 creates sparser, piecewise-linear attention; closed-form Jacobian enables gradient-based α optimization.\",\"analysis\":\"α values start near 1, decrease then increase to near 2 in some heads (e.g., head 8, layer 2); encoder self-attention learns dense (1.5–2) and sparse (near 2) modes; decoder and context attention converge to one mode.\",\"attention_density\":\"Fixed α=1.5 leads to uniform sparsity; learned α enables dense and sparse modes; encoder becomes highly sparse; decoder prefers denser attention due to auto-regressive constraints.\",\"bpe_merging_heads\":\"In encoder layer 1, head 4 assigns high attention to BPE clusters or hyphenated words; max attention score 89.8% in α-entmax; softmax has no head above 80%\",\"conclusion\":\"Adaptive α enables dynamic, interpretable sparsity; models learn specialized attention patterns; improves interpretability and head diversity without performance loss; near-deterministic heads suggest design of static Transformer variants\",\"head_diversity\":\"Measured by Jensen-Shannon divergence; α-entmax and 1.5-entmax show higher diversity; peaks in middle encoder layers; decoder shows less diversity.\",\"head_specializations\":\"Identified via sparsity: positional, BPE-merging, and interrogation heads; positional heads focus on previous/next token with high confidence (95%+); BPE-merging heads combine tokens in same cluster (max attention score 89.8% in α-entmax); interrogation heads detect question marks (avg 99.5% in α-entmax).\",\"interpretability_gains\":\"Sparse attention reveals crisper, more interpretable patterns; learned α enables specialized head behaviors; higher diversity improves transparency.\",\"interrogation_heads\":\"Detect question marks when current token is interrogative; α-entmax achieves 99.5% average attention to question mark; softmax: 98.5%, 1.5-entmax: 97.0%\",\"invariance_scaling\":\"α-entmax has unique solution p* on simplex; τ* is uniquely determined; mapping between p* and τ* is one-to-one; α=2 recovers sparsemax; α=1 recovers softmax; curvature increases with α, enabling richer sparsity patterns\",\"jacobian_properties\":\"Closed-form Jacobian of α-entmax w.r.t. α exists; for α>1, it depends on implicit threshold τ; at α=1, L'Hôpital's rule resolves 0/0 indetermination; Jacobian yields a skewed distribution tilde p(α) that reflects sensitivity to α changes\",\"key_models\":[\"BERT\",\"GPT-2\",\"NMT\",\"Transformer-base\"],\"multi_head_attention\":\"Multiple heads specialize in different linguistic patterns: encoder builds input context, context attention selects input tokens, decoder tracks generated output.\",\"performance\":\"No performance loss; α-entmax and 1.5-entmax achieve or exceed BLEU baseline; slight BLEU gains observed.\",\"positional_heads\":\"Focus on previous (+1) or next (−1) token; adaptive model achieves 95.9% median confidence (α=1.18 to 1.91); softmax: 93.5%, 1.5-entmax: 94.4%\",\"related_work\":\"First to dynamically adapt α in Transformer; prior work used fixed α or static sparsity patterns; adaptive α allows context-agnostic sparsity; differs from fixed spans by enabling diverse sparsity patterns within same context window\",\"results\":\"All models achieve or exceed BLEU; α-entmax shows slightly higher BLEU; sparsity improves interpretability without performance cost.\",\"sparse_attention\":\"Softmax assigns non-zero weights to all items, reducing interpretability; sparsemax assigns zero weights to irrelevant items; adaptive α balances sparsity and performance.\",\"sparsity_properties\":\"Higher α increases sparsity; α=1.5 is practical balance; learned α enables dynamic sparsity per head and module.\",\"speed\":\"α-entmax and 1.5-entmax are 75% and 90% as fast as softmax in training tokens per second.\",\"training\":\"6 layers, 8 heads per module; batch size 8192; warm-up to 20k steps, inverse square root decay; trained until validation convergence; 10k/5k steps for evaluation (ro→en, en→de vs de→en, ja→en).\",\"transformer_architecture\":\"Transformer uses multi-head attention for context-aware sequence modeling, outperforming RNNs and convolutions in NLP.\"}",
+          "stored_tokens": 1061,
+          "attempts": 1,
+          "fallback": false,
+          "state_sha256": "23baf0ba52ceb29c4df301afeb8c899b01f93fd30e7523f86137dc18b9e091a1",
+          "update_events": [
+            "notebook_check:{\"format\": \"json\", \"limit_tokens\": 2048, \"over_by\": 0, \"reason\": null, \"remaining_tokens\": 987, \"rendered_sha256\": \"23baf0ba52ceb29c4df301afeb8c899b01f93fd30e7523f86137dc18b9e091a1\", \"stored_tokens\": 1061, \"tool\": \"check_notebook\", \"valid\": true, \"version\": \"check-notebook-v1\"}",
+            "memory_json_canonicalized",
+            "memory_accepted"
+          ]
+        }
+      ]
+    }
+  },
+  "native_paper": "1909.00015"
+}

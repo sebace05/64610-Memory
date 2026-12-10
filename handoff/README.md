@@ -1,5 +1,9 @@
 # Evidence for the Modal handoff
 
+The [fine-tuned LongBench notebook review index](longbench-qasper-tuned-notebooks/README.md)
+links each public question to the source passages, intermediate paragraph and
+JSON notebooks, cited evidence, reader predictions and scores.
+
 The [QASPER v4 notebook handoff](qasper-v4-notebooks/README.md) contains the
 final prose and JSON notebooks and every intermediate update, with source-chunk
 offsets, QA join keys and the original evaluation cohorts.
